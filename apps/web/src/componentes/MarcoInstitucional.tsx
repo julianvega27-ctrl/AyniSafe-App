@@ -1,8 +1,7 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink } from 'react-router';
-import type { Rol, SeccionPanel, UsuarioInstitucional } from '../api/cliente';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router';
+import { api, type Aviso, type Rol, type SeccionPanel, type UsuarioInstitucional } from '../api/cliente';
 import { Boton } from './Boton';
-import { Icono } from './iconos';
 
 /**
  * Marco institucional reproducido del origen (DESIGN.md): barra lateral, cabecera con campana y cuenta, y
@@ -59,36 +58,152 @@ function useDesplegable() {
   return { abierto, setAbierto, area, disparador };
 }
 
-/** Campana del origen sin capacidad de avisos: no consulta servicios ni afirma que haya cero avisos. */
-export function CampanaPendiente() {
+/** Intervalo de consulta de la campana con la pestana visible (ADR-011, documento 09 paso 6). */
+export const INTERVALO_AVISOS_MS = 30_000;
+
+/** Destino de un aviso del panel: el caso para el operador; Inicio para las tareas del administrador. */
+function destinoAviso(rol: Rol, aviso: Aviso): string | null {
+  if (rol === 'operador' && aviso.incidenteId) return `${rutaSeccion('operador', 'incidentes')}/${aviso.incidenteId}`;
+  if (rol === 'administrador' && aviso.tipo.startsWith('ADMIN_')) return rutaSeccion('administrador', 'inicio');
+  return null;
+}
+
+const fechaAviso = (iso: string): string =>
+  new Date(iso).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' });
+
+/**
+ * Campana del origen (Notifications.jsx) con avisos reales por usuario (P8): contador de no leidos, sondeo
+ * cada 30 s con la pestana visible y al recuperar el foco, lista de no leidos, marcar como leido al abrir y
+ * region de estado para avisos nuevos. Leer un aviso no confirma recepcion ni atencion del caso.
+ */
+export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: () => void }) {
   const { abierto, setAbierto, area, disparador } = useDesplegable();
   const id = useId();
+  const navegar = useNavigate();
+  const [avisos, setAvisos] = useState<readonly Aviso[] | null>(null);
+  const [error, setError] = useState('');
+  const [nuevo, setNuevo] = useState('');
+  const conocidos = useRef<Set<string> | null>(null);
+
+  const recargar = useCallback(async () => {
+    try {
+      const r = await api.avisos(true);
+      if (r.tipo === 'ok') {
+        const lista = r.datos.datos;
+        if (conocidos.current !== null) {
+          const llegado = lista.find((a) => !conocidos.current!.has(a.id));
+          if (llegado) setNuevo(llegado.titulo);
+        }
+        conocidos.current = new Set(lista.map((a) => a.id));
+        setAvisos(lista);
+        setError('');
+      } else if (r.tipo === 'error' && r.estado === 401) {
+        onSesionVencida?.();
+      } else {
+        setError('No se pudieron actualizar los avisos.');
+      }
+    } catch {
+      /* cancelada */
+    }
+  }, [onSesionVencida]);
+
+  useEffect(() => {
+    void recargar();
+    let temporizador: number | undefined;
+    const programar = () => {
+      window.clearInterval(temporizador);
+      if (document.visibilityState === 'visible') temporizador = window.setInterval(() => void recargar(), INTERVALO_AVISOS_MS);
+    };
+    const visible = () => {
+      programar();
+      if (document.visibilityState === 'visible') void recargar();
+    };
+    const foco = () => void recargar();
+    programar();
+    document.addEventListener('visibilitychange', visible);
+    window.addEventListener('focus', foco);
+    return () => {
+      window.clearInterval(temporizador);
+      document.removeEventListener('visibilitychange', visible);
+      window.removeEventListener('focus', foco);
+    };
+  }, [recargar]);
+
+  async function abrir(aviso: Aviso) {
+    const r = await api.marcarAvisoLeido(aviso.id);
+    if (r.tipo !== 'ok' && !(r.tipo === 'error' && r.estado === 404)) {
+      setError('No se pudo marcar el aviso como leído.');
+      return;
+    }
+    conocidos.current?.delete(aviso.id);
+    setAvisos((actual) => (actual ?? []).filter((a) => a.id !== aviso.id));
+    setAbierto(false);
+    setNuevo('');
+    const destino = destinoAviso(rol, aviso);
+    if (destino) void navegar(destino);
+  }
+
+  async function marcarTodos() {
+    const r = await api.marcarAvisosLeidos();
+    if (r.tipo === 'ok') setAvisos([]);
+    else setError('No se pudieron marcar los avisos como leídos.');
+  }
+
+  const total = avisos?.length ?? null;
   return (
     <div className="notification-area" ref={area}>
       <button
         type="button"
         ref={disparador}
         className="notification-button"
-        aria-label="Avisos: aún no disponible"
+        aria-label={total === null ? 'Avisos' : `Avisos: ${total} sin leer`}
         aria-expanded={abierto}
         aria-controls={id}
-        onClick={() => setAbierto((v) => !v)}
+        onClick={() => {
+          setAbierto((v) => !v);
+          setNuevo('');
+        }}
       >
         <span aria-hidden="true">🔔</span>
         <span>Avisos</span>
+        {total ? <span className="notification-count">{total}</span> : null}
       </button>
+      <div role="status" aria-live="polite" className={nuevo && !abierto ? 'notification-toast' : 'solo-lectores'}>
+        {nuevo && !abierto ? `${nuevo} · Abre Avisos para verlo` : ''}
+      </div>
       {abierto ? (
-        <div id={id} className="notification-popover" role="region" aria-label="Avisos">
+        <div id={id} className="notification-popover" role="region" aria-label="Avisos sin leer">
           <div className="notification-heading">
-            <strong>Avisos</strong>
-          </div>
-          <p className="notification-empty notification-pending">
-            <Icono nombre="reloj" />
-            <span>
-              <strong>Aún no disponible.</strong> Los avisos se habilitarán junto con la gestión de incidentes; hoy no se
-              consultan ni se generan avisos.
+            <strong>Avisos sin leer</strong>
+            <span className="notification-heading-actions">
+              {total ? (
+                <button type="button" onClick={() => void marcarTodos()}>
+                  Marcar todos
+                </button>
+              ) : null}
+              <button type="button" onClick={() => void recargar()}>
+                Actualizar
+              </button>
             </span>
-          </p>
+          </div>
+          {error ? (
+            <p className="notification-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {avisos === null && !error ? <p className="notification-empty">Cargando avisos…</p> : null}
+          {avisos && avisos.length ? (
+            <div className="notification-list">
+              {avisos.map((a) => (
+                <button type="button" className="notification-entry" key={a.id} onClick={() => void abrir(a)}>
+                  <strong>{a.titulo}</strong>
+                  <span>{a.mensaje}</span>
+                  <small>{fechaAviso(a.creadoEn)}</small>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {avisos && !avisos.length ? <p className="notification-empty">No tienes avisos pendientes.</p> : null}
         </div>
       ) : null}
     </div>

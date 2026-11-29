@@ -79,26 +79,26 @@ describe('shell por rol', () => {
       'Contenido y contactos',
       'Historial',
     ]);
-    // P3.2: organizacion; P4.2: Inicio con solo el bloque de enrutamiento pendiente. El resto sigue pendiente.
+    // P3.2: organizacion; P4.2 y P8: Inicio con resumen y pendientes; P8: Historial. El resto sigue pendiente.
     items.forEach((item, n) => {
-      if ([0, 1, 2, 3].includes(n)) expect(item).not.toHaveTextContent('Aún no disponible');
+      if ([0, 1, 2, 3, 7].includes(n)) expect(item).not.toHaveTextContent('Aún no disponible');
       else expect(item).toHaveTextContent('Aún no disponible');
     });
-    // Inicio es el destino activo: solo pendientes reales; el resumen se declara no disponible, sin cifras.
+    // Inicio: cifras de la API (aqui ceros calculados por el doble) y pendientes reales.
     expect(within(nav).getByRole('link', { name: /^Inicio/ })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
     expect(await screen.findByText('No hay casos sin asignar.')).toBeInTheDocument();
-    expect(screen.getByText('Resumen administrativo aún no disponible')).toBeInTheDocument();
-    expect(screen.getByText(/No se muestran cifras de ejemplo/)).toBeInTheDocument();
+    expect(await screen.findByText('Designaciones pendientes')).toBeInTheDocument();
+    expect(screen.getByText('Sin datos')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ })).toHaveTextContent('Administrador');
     expect(document.body.textContent).not.toMatch(/\d{2,}\s*(reportes|incidentes)/i);
     expect(document.body.textContent).not.toMatch(/DEMO/);
   });
 
-  it('operador: Inicio, Incidentes, Mapa, Indicadores e Historial; disponibles Incidentes y Mapa', async () => {
+  it('operador: Inicio, Incidentes, Mapa, Indicadores e Historial; solo Indicadores pendiente', async () => {
     instalarApi(servidorFalso({ sesion: operador }).manejador);
     renderizarApp('/panel');
-    await screen.findByRole('heading', { name: 'Panel del operador' });
+    await screen.findByRole('heading', { name: 'Centro de operaciones' });
     const nav = await screen.findByRole('navigation', { name: /secciones del panel del operador/i });
     expect(within(nav).getAllByRole('listitem').map((i) => i.querySelector('.nav-text')?.firstChild?.textContent)).toEqual([
       'Inicio',
@@ -108,21 +108,68 @@ describe('shell por rol', () => {
       'Historial',
     ]);
     within(nav).getAllByRole('listitem').forEach((item, n) => {
-      if (n === 1 || n === 2) expect(item).not.toHaveTextContent('Aún no disponible');
+      if (n !== 3) expect(item).not.toHaveTextContent('Aún no disponible');
       else expect(item).toHaveTextContent('Aún no disponible');
     });
   });
 
-  it('seleccionar Historial abre su explicacion pendiente sin consultar servicios futuros', async () => {
+  it('seleccionar Indicadores abre su explicacion pendiente sin consultar servicios futuros', async () => {
     const { llamadas } = instalarApi(servidorFalso({ sesion: operador }).manejador);
-    renderizarApp('/panel');
+    renderizarApp('/panel/operador/incidentes');
     const nav = await screen.findByRole('navigation', { name: /secciones del panel del operador/i });
-    await userEvent.click(within(nav).getByRole('link', { name: /^Historial/ }));
-    expect(await screen.findByRole('heading', { name: 'Historial', level: 2 })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: /^Historial/ })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(within(nav).getByRole('link', { name: /^Indicadores/ }));
+    expect(await screen.findByRole('heading', { name: 'Indicadores', level: 2 })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /^Indicadores/ })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Aún no disponible', { selector: '.mensaje__titulo' })).toBeInTheDocument();
-    expect(document.title).toBe('Historial · Panel del operador · AyniSafe');
-    expect(llamadas.map((l) => l.ruta)).toEqual(['/api/v1/auth/institucional/sesion', '/api/v1/operador/panel']);
+    expect(document.title).toBe('Indicadores · Panel del operador · AyniSafe');
+    expect(llamadas.some((l) => /indicador|estadistic/i.test(l.ruta))).toBe(false);
+  });
+
+  it('Historial del operador: alcance declarado, filtros y entradas sin identificadores internos', async () => {
+    const s = servidorFalso({ sesion: operador });
+    const { llamadas } = instalarApi((l) => {
+      if (l.ruta.startsWith('/api/v1/panel/historial')) {
+        return json(200, {
+          periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+          alcance: 'INCIDENTES',
+          siguiente: null,
+          datos: [{
+            id: 'h1', incidenteId: 'i1', referencia: 'INC-AAAA1-BBBBB', distrito: 'Ayacucho', accion: 'transicion', institucion: 'pnp',
+            actorTipo: 'operador', actorNombre: 'Omar Quispe', valorAnterior: 'REGISTRADO', valorNuevo: 'EN_REVISION', motivo: null,
+            instante: '2026-11-27T15:00:00.000Z',
+          }],
+        });
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/operador/historial');
+    expect(await screen.findByRole('heading', { name: 'Historial', level: 1 })).toBeInTheDocument();
+    expect(screen.getByText(/auditoría de cambios de sedes, coberturas y cuentas está pendiente/)).toBeInTheDocument();
+    expect(await screen.findByText('Cambio de estado · INC-AAAA1-BBBBB')).toBeInTheDocument();
+    expect(screen.getByText(/Registrado → En revisión/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir caso' })).toHaveAttribute('href', '/panel/operador/incidentes/i1');
+    await userEvent.selectOptions(screen.getByLabelText('Acción'), 'reasignar');
+    await waitFor(() => expect(llamadas.some((l) => l.ruta.includes('accion=reasignar'))).toBe(true));
+  });
+
+  it('Inicio del operador: cifras de la API, recientes y accesos a la bandeja', async () => {
+    const s = servidorFalso({ sesion: operador });
+    instalarApi((l) =>
+      l.ruta === '/api/v1/panel/resumen'
+        ? json(200, {
+            rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+            sinTomar: 2, mios: 1, porEstado: { REGISTRADO: 2, EN_REVISION: 1, EN_ATENCION: 3 }, cerrados7d: { ATENDIDO: 4, DESCARTADO: 1 },
+            recientes: [{ id: 'i1', referencia: 'INC-AAAA1-BBBBB', estado: 'EN_REVISION', categoria: 'Robo', prioridad: 'ALTA', registradoEn: '2026-11-27T15:00:00.000Z' }],
+          })
+        : s.manejador(l),
+    );
+    renderizarApp('/panel');
+    expect(await screen.findByRole('heading', { name: 'Centro de operaciones', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByText('Sin tomar')).toBeInTheDocument();
+    expect(screen.getByText('Atendidos: 4 · Descartados: 1 · últimos 7 días')).toBeInTheDocument();
+    const reciente = screen.getByRole('link', { name: /Robo/ });
+    expect(reciente).toHaveAttribute('href', '/panel/operador/incidentes/i1');
+    expect(reciente).toHaveTextContent('Prioridad: Alta');
   });
 
   it('una seccion inexistente vuelve a Inicio del rol', async () => {
@@ -131,20 +178,44 @@ describe('shell por rol', () => {
     expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
   });
 
-  it('campana: anuncia «Aún no disponible», sin contador ni solicitudes de avisos', async () => {
-    const { llamadas } = instalarApi(servidorFalso({ sesion: admin }).manejador);
+  it('campana: contador real, abrir marca como leido y lleva al caso; Escape devuelve el foco', async () => {
+    const s = servidorFalso({ sesion: operador });
+    let avisos = [
+      { id: 'a1', tipo: 'OPERADOR_CASO_NUEVO', titulo: 'Nuevo caso: Robo', mensaje: 'INC-AAAA1-BBBBB · Robo · Ayacucho.', creadoEn: '2026-11-27T15:00:00.000Z', leido: false, incidenteId: 'i1' },
+    ];
+    const { llamadas } = instalarApi((l) => {
+      if (l.ruta === '/api/v1/avisos?noLeidos=true') return json(200, { datos: avisos });
+      if (l.ruta === '/api/v1/avisos/a1/lectura' && l.metodo === 'POST') {
+        avisos = [];
+        return json(204);
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/operador/mapa');
+    const campana = await screen.findByRole('button', { name: 'Avisos: 1 sin leer' });
+    expect(campana).toHaveTextContent('1');
+    await userEvent.click(campana);
+    const region = screen.getByRole('region', { name: 'Avisos sin leer' });
+    expect(within(region).getByText('Nuevo caso: Robo')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    expect(campana).toHaveFocus();
+    await userEvent.click(campana);
+    await userEvent.click(screen.getByRole('button', { name: /Nuevo caso: Robo/ }));
+    expect(llamadas.some((l) => l.ruta === '/api/v1/avisos/a1/lectura' && l.metodo === 'POST')).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Avisos: 0 sin leer' })).toBeInTheDocument();
+    await waitFor(() => expect(llamadas.some((l) => l.ruta === '/api/v1/operador/incidentes/i1')).toBe(true));
+  });
+
+  it('campana: sin respuesta no muestra contador ni cero inventado y avisa del error', async () => {
+    const s = servidorFalso({ sesion: admin });
+    instalarApi((l) => (l.ruta.startsWith('/api/v1/avisos') ? json(503, { error: { code: 'SERVICE_UNAVAILABLE' } }) : s.manejador(l)));
     renderizarApp('/panel');
     await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
-    const campana = screen.getByRole('button', { name: 'Avisos: aún no disponible' });
-    expect(campana).toHaveAttribute('aria-expanded', 'false');
+    const campana = screen.getByRole('button', { name: 'Avisos' });
+    expect(campana.querySelector('.notification-count')).toBeNull();
     await userEvent.click(campana);
-    const region = screen.getByRole('region', { name: 'Avisos' });
-    expect(region).toHaveTextContent('Aún no disponible');
-    expect(region.textContent).not.toMatch(/\b0\b|no tienes avisos/i);
-    await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('region', { name: 'Avisos' })).not.toBeInTheDocument();
-    expect(campana).toHaveFocus();
-    expect(llamadas.some((l) => /notific|avisos|alert/i.test(l.ruta))).toBe(false);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron actualizar los avisos.');
+    expect(screen.queryByText('No tienes avisos pendientes.')).not.toBeInTheDocument();
   });
 
   it('menu de cuenta operable con teclado: identidad autorizada, Escape devuelve el foco', async () => {

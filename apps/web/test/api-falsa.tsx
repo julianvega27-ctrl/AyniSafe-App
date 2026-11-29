@@ -62,15 +62,26 @@ export const SECCIONES_ADMIN = [
   { id: 'categorias', titulo: 'Categorías', disponible: false },
   { id: 'reglas', titulo: 'Reglas', disponible: false },
   { id: 'contenido-contactos', titulo: 'Contenido y contactos', disponible: false },
-  { id: 'historial', titulo: 'Historial', disponible: false },
+  { id: 'historial', titulo: 'Historial', disponible: true },
 ];
 export const SECCIONES_OPERADOR = [
-  { id: 'inicio', titulo: 'Inicio', disponible: false },
+  { id: 'inicio', titulo: 'Inicio', disponible: true },
   { id: 'incidentes', titulo: 'Incidentes', disponible: true },
   { id: 'mapa', titulo: 'Mapa', disponible: true },
   { id: 'indicadores', titulo: 'Indicadores', disponible: false },
-  { id: 'historial', titulo: 'Historial', disponible: false },
+  { id: 'historial', titulo: 'Historial', disponible: true },
 ];
+
+/** Resumen del doble de la API (P8): ceros y sin recientes salvo que la prueba instale los suyos. */
+export const resumenOperadorVacio = {
+  rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+  sinTomar: 0, mios: 0, porEstado: { REGISTRADO: 0, EN_REVISION: 0, EN_ATENCION: 0 }, cerrados7d: { ATENDIDO: 0, DESCARTADO: 0 }, recientes: [],
+};
+export const resumenAdminVacio = {
+  rol: 'administrador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+  designacionesPendientes: 0, reasignacionesPendientes: 0, sedesOperativas: 0, operadoresActivos: 0,
+  porEstado: { REGISTRADO: 0, EN_REVISION: 0, EN_ATENCION: 0 }, cerrados7d: { ATENDIDO: 0, DESCARTADO: 0 }, minutosHastaAsignacion: null,
+};
 
 /** API de un servidor ficticio con estado de sesion: simula la cookie sin que la web la toque. */
 export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; contenido?: ContenidoPublico } = {}) {
@@ -101,6 +112,17 @@ export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; 
       if (!estado.sesion) return json(401, { error: { code: 'UNAUTHENTICATED' } });
       if (estado.sesion.rol !== panel[1]) return json(403, { error: { code: 'FORBIDDEN' } });
       return json(200, { usuario: estado.sesion, secciones: panel[1] === 'administrador' ? SECCIONES_ADMIN : SECCIONES_OPERADOR });
+    }
+    // P8: avisos, resumen e historial vacios por defecto (las pruebas de la campana instalan los suyos).
+    if (ruta.startsWith('/api/v1/avisos') || ruta.startsWith('/api/v1/panel/')) {
+      if (!estado.sesion) return json(401, { error: { code: 'UNAUTHENTICATED' } });
+      if (ruta.startsWith('/api/v1/avisos?')) return json(200, { datos: [] });
+      if (ruta === '/api/v1/avisos/contador') return json(200, { noLeidos: 0 });
+      if (ruta === '/api/v1/avisos/lectura') return json(200, { marcados: 0 });
+      if (ruta === '/api/v1/panel/resumen') return json(200, estado.sesion.rol === 'operador' ? resumenOperadorVacio : resumenAdminVacio);
+      if (ruta.startsWith('/api/v1/panel/historial')) {
+        return json(200, { periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', datos: [], siguiente: null });
+      }
     }
     // P4.2: sin casos por defecto (las pruebas de bandeja y pendientes instalan los suyos).
     if (ruta.startsWith('/api/v1/admin/enrutamientos-pendientes') && metodo === 'GET') {

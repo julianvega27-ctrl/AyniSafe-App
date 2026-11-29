@@ -5,13 +5,15 @@ import { Boton, BotonEnlace } from '../componentes/Boton';
 import { useTitulo } from '../componentes/Estructura';
 import { FalloDeConexion } from '../componentes/FalloDeConexion';
 import { Icono } from '../componentes/iconos';
-import { CampanaPendiente, ETIQUETA_ROL, MarcoInstitucional, MenuCuenta, rutaSeccion } from '../componentes/MarcoInstitucional';
+import { Campana, ETIQUETA_ROL, MarcoInstitucional, MenuCuenta, rutaSeccion } from '../componentes/MarcoInstitucional';
 import { Mensaje } from '../componentes/Mensaje';
 import { useSesion } from '../sesion/SesionContexto';
 import { Bandeja, olvidarBandeja, ResumenIncidenteVista } from './incidentes/Bandeja';
 import { EnrutamientoPendiente } from './incidentes/Pendientes';
 import { ResponsablesActivos } from './incidentes/Responsables';
 import { MapaOperativo } from './incidentes/MapaOperativo';
+import { InicioPanel } from './inicio/InicioPanel';
+import { HistorialPanel } from './historial/HistorialPanel';
 import { DESCRIPCION_SECCION, SeccionOrganizacion } from './organizacion/Organizacion';
 
 /**
@@ -87,7 +89,22 @@ const INTRO_P42: Record<string, { eyebrow: string; titulo: string; texto: string
   'administrador:inicio': {
     eyebrow: 'Administración',
     titulo: 'Panel del administrador',
-    texto: 'Casos que necesitan una sede. El resto del resumen administrativo se habilitará en una próxima entrega.',
+    texto: 'Resumen del área piloto y casos que necesitan una sede o un nuevo responsable.',
+  },
+  'operador:inicio': {
+    eyebrow: 'Vista general',
+    titulo: 'Centro de operaciones',
+    texto: 'Revisa los reportes de tu sede, identifica los que necesitan atención y coordina la respuesta de tu institución.',
+  },
+  'operador:historial': {
+    eyebrow: 'Trazabilidad',
+    titulo: 'Historial',
+    texto: 'Consulta quién realizó cada acción sobre los incidentes de tu sede.',
+  },
+  'administrador:historial': {
+    eyebrow: 'Trazabilidad',
+    titulo: 'Historial',
+    texto: 'Consulta las acciones registradas sobre los incidentes del área piloto.',
   },
 };
 
@@ -145,7 +162,7 @@ export function PanelRol({ rol }: { rol: Rol }) {
   // Identidad de la propia sesion verificada; las secciones solo llegan con la respuesta de la API del rol.
   const acciones = usuario ? (
     <>
-      <CampanaPendiente />
+      <Campana rol={rol} onSesionVencida={expirar} />
       <MenuCuenta usuario={usuario} onSalir={() => void cerrarSesion()} saliendo={saliendo} />
     </>
   ) : null;
@@ -199,15 +216,15 @@ export function PanelRol({ rol }: { rol: Rol }) {
       {resumen ? <ResumenIncidenteVista key={resumen} id={resumen} /> : null}
       {intro && seccion?.id === 'incidentes' && !resumen ? <Bandeja /> : null}
       {intro && seccion?.id === 'mapa' ? <MapaOperativo /> : null}
-      {intro && seccion?.id === 'inicio' ? (
+      {intro && seccion?.id === 'inicio' && rol === 'administrador' ? (
         <>
+          <InicioPanel onSesionVencida={expirar} />
           <EnrutamientoPendiente />
           <ResponsablesActivos />
-          <Mensaje tipo="info" titulo="Resumen administrativo aún no disponible">
-            Los indicadores y avisos del panel se habilitarán en una próxima entrega. No se muestran cifras de ejemplo.
-          </Mensaje>
         </>
       ) : null}
+      {intro && seccion?.id === 'inicio' && rol === 'operador' ? <InicioPanel onSesionVencida={expirar} /> : null}
+      {intro && seccion?.id === 'historial' ? <HistorialPanel rol={rol} onSesionVencida={expirar} /> : null}
 
       {seccion && !operativa ? (
         <section className="panel" aria-labelledby="titulo-seccion">

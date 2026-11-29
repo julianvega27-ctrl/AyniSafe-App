@@ -314,3 +314,53 @@
   .map-filter-footer { align-items: flex-start; flex-wrap: wrap; }
   .map-frame { height: clamp(380px, 55vh, 560px); min-height: 380px; }
 }
+
+/* P8: avisos, Inicio e Historial. Cascada del origen (style.css: notification-*, metric-grid, quick-actions,
+   recent-incidents, timeline y sus sobrescrituras a 1050/900/600 px). Adaptaciones AA: texto secundario con el
+   rol central de texto suave, tamanos en rem y objetivos de 48. */
+.notification-count { min-width: 20px; height: 20px; display: grid; place-items: center; border-radius: 99px; background: #c74844; color: #fff; font-size: 0.75rem; padding: 0 5px; }
+.notification-heading button { border: 0; background: none; color: var(--color-enlace); font-size: 0.75rem; font-weight: 700; min-height: 48px; padding: 0 6px; }
+.notification-heading-actions { display: flex; gap: 4px; }
+.notification-list { display: grid; }
+.notification-entry { display: grid; gap: 4px; width: 100%; min-height: 48px; text-align: left; border: 0; border-bottom: 1px solid #eef2f2; padding: 12px 16px; background: #fff; color: #294850; }
+.notification-entry:hover { background: #f0f8f5; }
+.notification-entry:focus-visible { outline: 3px solid var(--color-accion); outline-offset: -3px; }
+.notification-entry strong { font-size: 0.75rem; }
+.notification-entry span { font-size: 0.75rem; line-height: 1.4; }
+.notification-entry small { font-size: 0.75rem; color: var(--color-texto-suave); }
+.notification-error { padding: 14px 16px; font-size: 0.75rem; margin: 0; color: var(--color-error-texto); background: var(--color-error-fondo); }
+.notification-toast { position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; padding: 10px 13px; border-radius: 9px; background: #164f53; color: #fff; box-shadow: 0 8px 22px #143b4340; font-size: 0.75rem; z-index: 1999; }
+.page-stack { display: grid; gap: 24px; }
+.page-stack > .panel { min-width: 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.metric { background: #fff; border: 1px solid var(--color-divisor); border-radius: 13px; padding: 22px; display: grid; gap: 8px; }
+.metric span { font-size: 0.75rem; color: var(--color-texto-suave); }
+.metric strong { font: 800 1.6875rem Manrope, sans-serif; color: #183c44; }
+.metric small { font-size: 0.75rem; color: var(--color-texto-suave); }
+.quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.quick-actions a { display: grid; gap: 8px; padding: 22px; border: 1px solid #bcded6; border-radius: 16px; background: linear-gradient(125deg, #e7f6ef, #fff); color: #164f53; text-decoration: none; box-shadow: 0 5px 18px #17383b08; }
+.quick-actions a:hover { border-color: #147d72; box-shadow: 0 6px 20px #17383b18; }
+.quick-actions a:focus-visible { outline: 3px solid var(--color-accion); outline-offset: 2px; }
+.quick-actions span { font-size: 0.8125rem; line-height: 1.5; color: var(--color-texto-suave); }
+.recent-incidents { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.recent-incident { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px; border: 1px solid #dce8e6; border-radius: 10px; color: var(--color-texto); }
+.recent-incident:hover { background: #f2f9f6; border-color: #147d72; text-decoration: none; }
+.recent-incident-title { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.recent-incident-title strong { font-size: 0.875rem; }
+.recent-incident-title small { font-size: 0.75rem; color: var(--color-texto-suave); }
+.recent-incident .incident-indicators { margin: 0; }
+.map-note { font-size: 0.75rem; color: var(--color-texto-suave); margin: 11px 0 0; }
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.timeline li { border-left: 3px solid #b5ded4; padding: 0 0 0 16px; display: grid; gap: 4px; font-size: 0.75rem; }
+.timeline span, .timeline small { color: var(--color-texto-suave); }
+@media (max-width: 1050px) {
+  .recent-incident { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+@media (max-width: 900px) {
+  .metric-grid { grid-template-columns: repeat(2, 1fr); }
+  .notification-toast { left: 0; right: auto; }
+}
+@media (max-width: 600px) {
+  .metric-grid { grid-template-columns: 1fr 1fr; }
+  .recent-incident { padding: 14px; }
+}
