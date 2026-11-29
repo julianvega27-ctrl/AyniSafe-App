@@ -5,9 +5,10 @@ import { crearApp } from '../../src/app';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto } from '../../src/modules/consultas';
 import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/modules/reportes';
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
-import { alertasDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
+import { alertasDe, analisisDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
 import type { ConsumidorEventos } from '../../src/compartido/eventos/eventos';
 import type { ModuloAlertas, ProveedorPush } from '../../src/modules/alertas';
+import type { ModuloAnalisis } from '../../src/modules/analisis';
 import { ProcesadorEntregas } from '../../src/compartido/eventos/procesador-entregas';
 import { PrismaOrganizacionAdapter } from '../../src/modules/identidad/infraestructura/prisma-organizacion.adapter';
 import type { EventoLog, Logger } from '../../src/compartido/logger';
@@ -110,6 +111,8 @@ export interface OpcionesArnes {
   /** P8: reloj de Alertas (caducidad, vencimientos y ubicacion). */
   readonly ahoraAlertas?: () => Date;
   readonly radioCercaniaM?: number;
+  /** Consolidacion 5: registra el consumidor de posibles duplicados (Analisis). Por defecto, no. */
+  readonly analizar?: boolean;
 }
 
 export interface Arnes {
@@ -125,6 +128,7 @@ export interface Arnes {
   readonly atencion: ServicioAtencion;
   readonly publicacion: ServicioPublicacion;
   readonly alertas: ModuloAlertas;
+  readonly analisis: ModuloAnalisis;
   readonly deps: DependenciasIdentidad;
   /** Adaptador de correo en memoria (salvo que se sobrescriba): no valida el proveedor real. */
   readonly correo: CorreoPruebaAdapter;
@@ -218,12 +222,14 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
       ...(opciones.radioCercaniaM ? { radioCercaniaM: opciones.radioCercaniaM } : {}),
     },
   );
+  const analisis = analisisDe(prisma, { identidad: modulo, operaciones, enrutamiento, obtenerReportes: () => reportes! }, logger);
   const procesador = new ProcesadorEntregas(
     prisma,
     [
       ...(opciones.consumidores ?? []),
       ...(opciones.enrutar ? [enrutamiento.consumidor()] : []),
       ...(opciones.avisos ? alertas.consumidores() : []),
+      ...(opciones.analizar ? [analisis.consumidor()] : []),
     ],
     logger,
   );
@@ -246,10 +252,11 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     reportes,
     operaciones: routerOperaciones(enrutamiento, modulo, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
     alertas: alertas.router,
+    analisis: analisis.router,
   });
   return {
     app, prisma, reloj, logger, modulo, reportes, operaciones, procesador, enrutamiento, atencion,
-    publicacion: publicacion.servicio, alertas, deps, correo, almacenEvidencias,
+    publicacion: publicacion.servicio, alertas, analisis, deps, correo, almacenEvidencias,
   };
 }
 
@@ -257,6 +264,7 @@ export async function limpiarBd(prisma: PrismaClient): Promise<void> {
   // Un procesador de una prueba anterior puede seguir enrutando: TRUNCATE choca con sus bloqueos de fila
   // (40P01). Se espera a que todos queden en reposo antes de limpiar.
   await Promise.all([...procesadoresCreados].map((p) => p.esperarReposo()));
+  await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis');
   await prisma.$executeRawUnsafe('TRUNCATE participaciones_incidente, enrutamientos_incidente, entregas_evento, eventos, solicitudes_envio, envios_incidente, incidentes CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE envios_correo, tokens_cuenta, sesiones, usuarios, ventanas_intentos CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE estado_territorial, geometrias_distritales, versiones_territoriales CASCADE');

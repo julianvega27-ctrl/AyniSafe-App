@@ -13,6 +13,8 @@ export interface OpcionesApp {
   readonly operaciones?: Router;
   /** P8: avisos, preferencias de alertas y dispositivos push (modulo Alertas). */
   readonly alertas?: Router;
+  /** Consolidacion 5: posibles duplicados del operador (modulo Analisis). */
+  readonly analisis?: Router;
 }
 
 /** Composicion general del backend. */
@@ -26,6 +28,7 @@ export function crearApp(opciones: OpcionesApp): Express {
   app.use('/api/v1', opciones.consultas.router);
   // Catalogo publico de categorias (Reportes).
   app.use('/api/v1', opciones.reportes.router);
+  if (opciones.analisis) app.use('/api/v1', opciones.analisis);
   if (opciones.operaciones) app.use('/api/v1', opciones.operaciones);
   if (opciones.alertas) app.use('/api/v1', opciones.alertas);
   // Paginas de respaldo del enlace del correo y assetlinks.json (fuera de /api/v1).
