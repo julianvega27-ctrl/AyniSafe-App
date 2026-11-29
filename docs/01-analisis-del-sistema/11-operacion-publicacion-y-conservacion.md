@@ -145,6 +145,40 @@ Cada ciudadano puede activar ambas modalidades, elegir categorías y desactivar 
 - Aplicar permisos, categorías seleccionadas y autorización de publicación antes de resolver destinatarios. Si coinciden distrito y cercanía, generar un solo aviso por usuario/incidente y versión relevante. La proximidad se calcula en el backend con coordenadas restringidas; la notificación muestra solo zona aproximada.
 - Valor inicial: alertar al publicarse un incidente ocurrido en las últimas 24 horas. No reenviar solo por cada sondeo; una actualización requiere hecho relevante documentado. La caducidad se verifica también al entregar, evitando avisos preventivos obsoletos después de una suspensión. El polling del panel no es una alerta ciudadana ni exige ubicación personal del operador.
 
+**Precisiones de P8, decisión del 28/11/2026.** Concretan esta sección y la §3 sin cambiar sus valores iniciales.
+
+- **Solo con cuenta.** Las alertas preventivas y los avisos de seguimiento requieren cuenta ciudadana. El invitado no recibe avisos: consulta su caso con el código secreto (§3). Esto concreta «cada ciudadano» de esta sección: sin cuenta no hay identidad a la que asociar preferencias ni avisos.
+- **Preferencias.**
+  - **Distritos:** de cero a cinco.
+  - **Categorías:** por defecto, las 16.
+  - **Cercanía:** activada o desactivada.
+  - **Interruptor general:** «Desactivar alertas preventivas», independiente del seguimiento de mis reportes.
+  - **Valores iniciales:** las preventivas empiezan desactivadas y el seguimiento activado.
+- **Ubicación compartida para cercanía.** Es una acción expresa, «Compartir mi ubicación para alertas», en la pantalla Alertas.
+  - **Lectura:** envía una sola lectura, válida 24 horas.
+  - **Consulta:** la app muestra cuándo se actualizó.
+  - **Borrado:** «Borrar» la elimina del backend de inmediato.
+  - **Vencimiento:** al vencer, el backend deja de usarla y una limpieza la elimina.
+  - **Recordatorio:** si la cercanía está activa y la ubicación venció, la app sugiere actualizarla al abrirse; no la actualiza sola.
+  - **Mapa de P7:** «Mi ubicación» del mapa público sigue calculándose solo en el teléfono y no comparte nada.
+  - **Radio:** valor inicial de 1 km, configurable.
+- **Contenido de los avisos.** Sin descripción, teléfono, código, datos sanitarios, nombres de operadores ni coordenadas.
+  - **Aviso preventivo:** categoría, distrito y antigüedad; al tocarlo se abre el mapa público. Esto cumple «solo zona aproximada»: el distrito es la zona. El aviso no lleva el identificador interno del incidente.
+  - **Aviso al autor:** referencia pública, categoría y nuevo estado o hito.
+- **Deduplicación.** Un aviso por usuario y hecho (clave única).
+  - **Preventivo:** uno solo por usuario e incidente. Republicar no avisa de nuevo, y si coinciden distrito y cercanía sale un solo aviso.
+  - **Autor:** no recibe el preventivo de su propio incidente.
+- **Caducidad.** Al generar el aviso y al entregar el push, se comprueba de nuevo:
+  - que la publicación siga vigente;
+  - que el incidente siga abierto;
+  - que la ocurrencia tenga menos de 24 horas.
+
+  Si no se cumple, el aviso se omite. El push de cualquier aviso no se envía después de 24 horas de creado.
+- **Avisos del panel (RF34).**
+  - **Operador:** caso nuevo enrutado a su sede; incorporación posterior de su institución; asignación automática o reasignación a su nombre; liberación o reasignación de su caso.
+  - **Administrador:** designaciones pendientes y tareas de reasignación. **Cambia** el documento 09 (distribución, paso 4): ya no recibe un aviso por cada reporte del área piloto; su Inicio muestra los conteos del área.
+- **Push.** Se usa FCM (ADR-008) solo cuando el proveedor está validado. Sin validación, los avisos existen en la app y en el panel y el push queda pendiente. Los tokens se asocian a la sesión del dispositivo y se retiran al cerrarla o cuando FCM los declara inválidos (§7).
+
 ## 7. Fotografías, conservación y eliminación
 
 Máximo **3 fotografías de hasta 5 MB cada una**, sin videos ni documentos. Usar JPEG, PNG o WebP; convertir HEIC/HEIF en el cliente cuando sea posible o explicar el formato admitido. Verificar formato real y tamaño también en la API; eliminar EXIF/GPS de la copia almacenada por el MVP y comprimir en el dispositivo para reducir transferencia. No describir estas imágenes normalizadas como originales forenses. No habilitar carga pública ni presets sin autorización del servidor. Los límites de cuota del proveedor pueden impedir adjuntar más fotos; ofrecer enviar sin ellas sin borrar reportes confirmados.
