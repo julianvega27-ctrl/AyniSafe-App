@@ -43,6 +43,7 @@ describe('migracion desde base vacia', () => {
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'`,
     );
     expect(tablas.rows.map((t) => t.tablename).sort()).toEqual([
+      'accesos_contacto',
       'accesos_evaluacion',
       'accesos_evidencia',
       'asignaciones_incidente',
@@ -501,5 +502,21 @@ describe('incidentes (P4.1)', () => {
     }
     await bd.query(`INSERT INTO incidentes (referencia) VALUES ('INC-7K3M9-Q2TXA')`);
     expect(await codigoDeError(bd.query(`INSERT INTO incidentes (referencia) VALUES ('INC-7K3M9-Q2TXA')`))).toBe('23505');
+  });
+});
+
+describe('accesos de contacto (consolidacion-telefono-contacto)', () => {
+  it('sin columna para el numero, modalidad cerrada (23514) y FK al envio y al usuario (23503)', async () => {
+    const columnas = await bd.query<{ column_name: string }>(
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'accesos_contacto' ORDER BY column_name`,
+    );
+    expect(columnas.rows.map((c) => c.column_name)).toEqual(['accedido_en', 'id', 'incidente_id', 'modalidad', 'usuario_id']);
+    const indices = await bd.query<{ indexname: string }>(`SELECT indexname FROM pg_indexes WHERE tablename = 'accesos_contacto'`);
+    expect(indices.rows.map((i) => i.indexname)).toContain('accesos_contacto_incidente');
+
+    const usuario = await crearUsuario('auditoria-contacto@ejemplo.com');
+    const inexistente = '00000000-0000-4000-8000-000000000000';
+    expect(await codigoDeError(bd.query('INSERT INTO accesos_contacto (incidente_id, usuario_id, modalidad) VALUES ($1, $2, $3)', [inexistente, usuario, 'invitado']))).toBe('23503');
+    expect(await codigoDeError(bd.query('INSERT INTO accesos_contacto (incidente_id, usuario_id, modalidad) VALUES ($1, $2, $3)', [inexistente, usuario, 'otra']))).toBe('23514');
   });
 });

@@ -1,7 +1,7 @@
 import type { Router } from 'express';
 import type { Logger } from '../../compartido/logger';
 import type { Entorno } from '../../config/entorno';
-import { ActualizarPerfilUseCase, ConsultarPerfilUseCase } from './aplicacion/perfil.use-case';
+import { ActualizarPerfilUseCase, ConsultarPerfilUseCase, TelefonoAutorizadoUseCase } from './aplicacion/perfil.use-case';
 import { CerrarSesionUseCase } from './aplicacion/cerrar-sesion.use-case';
 import { ConsultarSesionUseCase } from './aplicacion/consultar-sesion.use-case';
 import { IdentificarSolicitanteUseCase, type CredencialesSolicitud, type Solicitante } from './aplicacion/identificar-solicitante.use-case';
@@ -123,6 +123,11 @@ export interface ModuloIdentidad {
   readonly identificarSolicitante: (cabeceras: { readonly authorization?: string; readonly cookie?: string }) => Promise<Solicitante>;
   /** Limitador persistente de intentos (HMAC del identificador) para otros modulos (P4.1). */
   readonly limitador: LimitadorPort;
+  /**
+   * Telefono autorizado de una cuenta ciudadana activa, o null (consolidacion-telefono-contacto).
+   * Solo lo consume la entrega auditada del contacto al responsable de la principal.
+   */
+  readonly telefonoAutorizado: (usuarioId: string) => Promise<string | null>;
 }
 
 /**
@@ -149,6 +154,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
   const despertarEnvios = (): void => gestorEnvios.despertar();
   const consultarAmbitoOperador = new ConsultarAmbitoOperadorUseCase(deps.organizacion);
   const sedesEnrutamiento = new SedesEnrutamientoUseCase(deps.organizacion);
+  const telefonoAutorizado = new TelefonoAutorizadoUseCase(deps.cuentas);
   const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion, () => deps.reloj.ahora());
   const router = crearRutasAuth(
     {
@@ -241,6 +247,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
     sedesEnrutamiento,
     operadoresAtencion,
     origenWebPermitido: (origin, sitio) => origin === deps.web.origen && sitio !== 'cross-site',
+    telefonoAutorizado: (usuarioId) => telefonoAutorizado.ejecutar(usuarioId),
     identificarSolicitante,
     limitador: deps.limitador,
   };

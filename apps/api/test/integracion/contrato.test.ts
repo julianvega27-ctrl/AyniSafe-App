@@ -1506,6 +1506,44 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     }
   });
 
+  it('contacto del informante (consolidacion-telefono-contacto): cada estado documentado coincide con la respuesta real', async () => {
+    const arnes = crearArnes({ prisma, enrutar: true });
+    const { app } = arnes;
+    await new PrismaTerritorioAdapter(prisma).importar(paqueteSintetico().preparado, true);
+    const pnp = await crearSedeDePrueba(prisma, { institucion: 'pnp', categorias: ['robo'], operadores: ['activo', 'activo'] });
+    const inc = await registrarIncidente(app, prisma);
+    await arnes.procesador.esperarReposo();
+    for (let i = 0; i < 5 && (await arnes.procesador.procesarPendientes()) > 0; i++);
+    const [a, b] = await Promise.all(pnp.operadores.map((o) => cookieInstitucional(app, o.correo)));
+    await request(app).post(`/api/v1/operador/incidentes/${inc.id}/asumir`).set('Cookie', a!).set('Origin', ORIGEN_WEB_PRUEBA);
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const cookieAdmin = await cookieInstitucional(app, admin.correo);
+    const CT = '/operador/incidentes/{id}/contacto';
+    const U = `/api/v1/operador/incidentes/${inc.id}/contacto`;
+
+    verificar(CT, 'get', await request(app).get(U).set('Cookie', a!)); // 200
+    verificar(CT, 'get', await request(app).get(`${U}?x=1`).set('Cookie', a!)); // 400
+    verificar(CT, 'get', await request(app).get(U)); // 401
+    verificar(CT, 'get', await request(app).get(U).set('Cookie', cookieAdmin)); // 403 FORBIDDEN
+    const restringido = await request(app).get(U).set('Cookie', b!);
+    expect(restringido.body.error.code).toBe('CONTACTO_RESTRINGIDO');
+    verificar(CT, 'get', restringido); // 403 CONTACTO_RESTRINGIDO
+    verificar(CT, 'get', await request(app).get('/api/v1/operador/incidentes/00000000-0000-4000-8000-000000000000/contacto').set('Cookie', a!)); // 404
+
+    // 503: la auditoria falla y no sale ningun numero.
+    await prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION falla_contrato_contacto() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'falla'; END $$`);
+    await prisma.$executeRawUnsafe('CREATE TRIGGER falla_accesos_contacto BEFORE INSERT ON accesos_contacto FOR EACH ROW EXECUTE FUNCTION falla_contrato_contacto()');
+    try {
+      const caida = await request(app).get(U).set('Cookie', a!);
+      expect(caida.status).toBe(503);
+      expect(JSON.stringify(caida.body)).not.toContain('987654321');
+      verificar(CT, 'get', caida);
+    } finally {
+      await prisma.$executeRawUnsafe('DROP TRIGGER IF EXISTS falla_accesos_contacto ON accesos_contacto');
+      await prisma.$executeRawUnsafe('DROP FUNCTION IF EXISTS falla_contrato_contacto()');
+    }
+  });
+
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {
     const documentados = new Set<string>();
     for (const [ruta, metodos] of Object.entries(api.paths)) {

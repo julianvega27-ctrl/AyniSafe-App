@@ -111,6 +111,19 @@ export interface EvidenciasLecturaPort {
   ): Promise<{ readonly bytes: Buffer; readonly tipo: string } | null>;
 }
 
+/** Contacto entregado por Reportes: el numero o el motivo `no_compartido`. */
+export type ContactoVista =
+  | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: string; readonly motivo: null }
+  | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: null; readonly motivo: 'no_compartido' };
+
+/**
+ * Puerto hacia Reportes: telefono de contacto (consolidacion-telefono-contacto). Reportes audita la
+ * entrega; Consultas autoriza antes de llamar. Null si el envio no existe.
+ */
+export interface ContactoBandejaPort {
+  contacto(incidenteId: string, operadorId: string): Promise<ContactoVista | null>;
+}
+
 /** Puertos del mapa operativo (P7 grupo B): participaciones filtradas, puntos exactos y publicacion. */
 export interface MapaOperativoPort {
   participaciones(
@@ -136,6 +149,8 @@ export interface DependenciasBandeja {
   readonly atencion?: AtencionBandejaPort;
   /** Mapa operativo (P7 grupo B). Sin el, no se expone la ruta. */
   readonly mapaOperativo?: MapaOperativoPort;
+  /** Telefono de contacto (consolidacion-telefono-contacto). Sin el, la consulta responde 404. */
+  readonly contacto?: ContactoBandejaPort;
   readonly ahora?: () => Date;
 }
 
@@ -158,6 +173,17 @@ export class ConsultaBandejaInvalidaError extends Error {
     this.name = 'ConsultaBandejaInvalidaError';
   }
 }
+/** Motivos por los que un operador participante no recibe el telefono (documento 11 §1). */
+export type MotivoContactoRestringido = 'no_responsable' | 'cerrado' | 'vinculado';
+
+/** El operador participa en el caso, pero no puede ver el telefono de contacto (403). */
+export class ContactoRestringidoError extends Error {
+  constructor(readonly motivo: MotivoContactoRestringido) {
+    super('Contacto restringido');
+    this.name = 'ContactoRestringidoError';
+  }
+}
+
 /** Mismo error para inexistente, ajeno al ambito o identificador malformado. */
 export class IncidenteNoDisponibleError extends Error {
   constructor() {
@@ -320,6 +346,24 @@ export class BandejaInstitucional {
     const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
     if (!p || !this.d.evidencias) throw new IncidenteNoDisponibleError();
     const r = await this.d.evidencias.contenido(p.incidenteId, evidenciaId, { usuarioId, rol: 'operador' });
+    if (!r) throw new IncidenteNoDisponibleError();
+    return r;
+  }
+
+  /**
+   * Telefono de contacto del informante (spec `consultas/contacto-informante`, documento 11 §1):
+   * solo el responsable activo de la institucion principal, con el caso abierto y sin vinculo como
+   * duplicado. Quien no participa recibe el mismo 404 de la bandeja; un participante sin derecho,
+   * 403 con el motivo. El orden de las comprobaciones da un motivo estable.
+   */
+  async contacto(usuarioId: string, incidenteId: string): Promise<ContactoVista> {
+    const ambito = await this.ambito(usuarioId);
+    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    if (!p || !this.d.contacto) throw new IncidenteNoDisponibleError();
+    if (p.vinculado) throw new ContactoRestringidoError('vinculado');
+    if (p.estado === 'CERRADO') throw new ContactoRestringidoError('cerrado');
+    if (p.papel !== 'principal' || !p.responsableId || p.responsableId !== usuarioId) throw new ContactoRestringidoError('no_responsable');
+    const r = await this.d.contacto.contacto(p.incidenteId, usuarioId);
     if (!r) throw new IncidenteNoDisponibleError();
     return r;
   }

@@ -322,6 +322,11 @@ const PEN = '/api/v1/admin/enrutamientos-pendientes';
 const ASI = '/api/v1/admin/asignaciones';
 const enc = encodeURIComponent;
 
+/** Telefono de contacto del informante (consolidacion-telefono-contacto). */
+export type ContactoInformante =
+  | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: string; readonly motivo: null }
+  | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: null; readonly motivo: 'no_compartido' };
+
 export interface ContenidoPublico {
   readonly version: number;
   readonly app: { readonly estado: EstadoAprobacion; readonly finalidad?: string; readonly funcionamiento?: string };
@@ -438,6 +443,8 @@ export type Resultado<T> =
       readonly requisitos?: readonly string[];
       /** Estado vigente del incidente en un conflicto de atencion (P6). */
       readonly estadoActual?: EstadoIncidente;
+      /** Motivo de un 403 CONTACTO_RESTRINGIDO (consolidacion-telefono-contacto). */
+      readonly motivo?: string;
     }
   /** Sin conexion o la solicitud no llego. */
   | { readonly tipo: 'red' }
@@ -496,10 +503,12 @@ async function llamar<T>(ruta: string, opciones: Opciones = {}): Promise<Resulta
   let faltantes: string[] | undefined;
   let requisitos: string[] | undefined;
   let estadoActual: EstadoIncidente | undefined;
+  let motivo: string | undefined;
   try {
     const json = (await respuesta.json()) as {
-      error?: { code?: string; fields?: Record<string, string>; faltantes?: string[]; requisitos?: string[]; estadoActual?: EstadoIncidente };
+      error?: { code?: string; fields?: Record<string, string>; faltantes?: string[]; requisitos?: string[]; estadoActual?: EstadoIncidente; motivo?: string };
     };
+    motivo = typeof json.error?.motivo === 'string' ? json.error.motivo : undefined;
     codigo = json.error?.code;
     campos = json.error?.fields;
     faltantes = Array.isArray(json.error?.faltantes) ? json.error.faltantes : undefined;
@@ -518,6 +527,7 @@ async function llamar<T>(ruta: string, opciones: Opciones = {}): Promise<Resulta
     faltantes,
     requisitos,
     ...(estadoActual ? { estadoActual } : {}),
+    ...(motivo ? { motivo } : {}),
   };
 }
 
@@ -618,6 +628,9 @@ export const api = {
   resumenIncidente: (id: string, senal?: AbortSignal) => llamar<ResumenIncidente>(`/api/v1/operador/incidentes/${enc(id)}`, { senal }),
   contenidoEvidencia: (id: string, evidenciaId: string, senal?: AbortSignal) =>
     obtenerImagen(`/api/v1/operador/incidentes/${enc(id)}/evidencias/${enc(evidenciaId)}/contenido`, senal),
+  // consolidacion-telefono-contacto: solo el responsable de la principal; cada entrega se audita.
+  contactoInformante: (id: string, senal?: AbortSignal) =>
+    llamar<ContactoInformante>(`/api/v1/operador/incidentes/${enc(id)}/contacto`, { senal }),
   // Evaluacion rapida (P5.1): el detalle solo responde al operador SAMU participante.
   evaluacionSanitaria: (id: string, senal?: AbortSignal) =>
     llamar<DetalleSanitario>(`/api/v1/operador/incidentes/${enc(id)}/evaluacion`, { senal }),

@@ -83,6 +83,8 @@ export function dependenciasRegistro(
       return referencia ? ((await modulos.operaciones.incidentes.porReferencia(referencia))?.id ?? null) : null;
     },
     territorio: puertoTerritorio(modulos.consultas),
+    // consolidacion-telefono-contacto: telefono autorizado de la cuenta, para la entrega auditada.
+    telefonoAutorizado: modulos.identidad.telefonoAutorizado,
     limitador: modulos.identidad.limitador,
     identificarSolicitante: modulos.identidad.identificarSolicitante,
     eventos: new PrismaPublicadorEventos(),
@@ -229,6 +231,9 @@ export function opcionesBandeja(
       detalleSanitario: (incidenteId, usuarioId) => lecturaEvaluacion(obtenerReportes).detalleSanitario(incidenteId, usuarioId),
     },
     evidencias: puertoEvidencias(obtenerReportes),
+    contacto: {
+      contacto: async (incidenteId, operadorId) => (await obtenerReportes().lecturaContacto?.contacto(incidenteId, operadorId)) ?? null,
+    },
     identificar: identidad.identificarSolicitante,
     logger,
   };

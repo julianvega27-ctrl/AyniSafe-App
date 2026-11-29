@@ -228,6 +228,13 @@
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: 14px; font-size: 0.8125rem; align-items: center; margin: 0; }
 .kv dt { color: var(--color-texto-suave); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
+/* AyniSafe (consolidacion-telefono-contacto): dato restringido con su control Mostrar/Ocultar en la misma
+   fila. Solo disposicion; el boton y el texto usan los componentes y roles centrales. */
+.kv-accion { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px; }
+/* El control (solo el icono del ojo, variante enlace) va primero, con un area de 48 x 48 y anclado arriba:
+   cambiar el valor (enmascarado, numero o aviso) no lo desplaza. Sin fondo al pulsar. */
+.kv-accion > .boton { width: var(--altura-minima); min-width: var(--altura-minima); padding: 0; align-self: start; margin-left: calc((1.25rem - var(--altura-minima)) / 2); }
+.kv-accion > .boton--enlace:active { background: transparent; color: var(--color-enlace); }
 /* Fotografias del reporte (efc1bce8: .evidence-grid, .evidence-card). AyniSafe: la miniatura es un boton para
    ampliarla con teclado y el pie usa el texto suave del sistema para contraste AA. */
 .evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }

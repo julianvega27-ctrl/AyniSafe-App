@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.10.0
+  version: 0.11.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -1715,6 +1715,46 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /operador/incidentes/{id}/contacto:
+    get:
+      tags: [Bandeja]
+      operationId: consultarContactoInformante
+      summary: Telefono de contacto del informante para el responsable de la principal
+      description: |
+        consolidacion-telefono-contacto (documento 11 §1, RF51). Solo el operador responsable activo de la
+        institucion principal, cuya sede participa dentro de su ambito vigente, con el incidente abierto y
+        no vinculado como duplicado. Invitado: su telefono de contacto. Con cuenta: el telefono del perfil
+        solo si su titular tiene la autorizacion vigente; si no, `telefono` es nulo con motivo
+        `no_compartido` (sin distinguir si existe un numero). Cada entrega del numero se registra
+        (incidente, operador, modalidad e instante) sin copiar el numero. Un participante sin derecho
+        recibe 403 `CONTACTO_RESTRINGIDO` con su motivo; quien no participa, el mismo 404 de la bandeja.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 64 } }
+      responses:
+        '200':
+          description: Modalidad y telefono, o motivo `no_compartido` sin numero.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactoInformante' }
+        '400': { $ref: '#/components/responses/ConsultaBandejaInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: |
+            `FORBIDDEN` si la sesion no es de operador o su sede no esta habilitada; `CONTACTO_RESTRINGIDO`
+            si participa pero no es el responsable de la principal, o el caso esta cerrado o vinculado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/Error' }
+                  - { $ref: '#/components/schemas/ContactoRestringido' }
+        '404': { $ref: '#/components/responses/IncidenteNoDisponible' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /operador/incidentes/{id}/asumir:
     post:
       tags: [Atencion]
@@ -4360,6 +4400,29 @@ components:
         institucion: { enum: [pnp, bomberos, samu, serenazgo, null] }
         informadaEn: { type: string, format: date-time }
         observacionesInformadas: { type: boolean }
+    ContactoInformante:
+      type: object
+      additionalProperties: false
+      required: [modalidad, telefono, motivo]
+      properties:
+        modalidad: { type: string, enum: [invitado, cuenta] }
+        telefono: { type: [string, 'null'], pattern: '^\+?[0-9]{7,15}$' }
+        motivo: { type: [string, 'null'], enum: [no_compartido, null] }
+      example: { modalidad: invitado, telefono: '987654321', motivo: null }
+    ContactoRestringido:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message, motivo, requestId]
+          properties:
+            code: { type: string, const: CONTACTO_RESTRINGIDO }
+            message: { type: string }
+            motivo: { type: string, enum: [no_responsable, cerrado, vinculado] }
+            requestId: { type: string }
     DetalleSanitario:
       type: object
       additionalProperties: false

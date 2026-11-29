@@ -322,7 +322,8 @@ void main() {
       expect(find.textContaining('verificado'), findsNothing);
       expect(find.text('987654321'), findsOneWidget);
       expect(find.text('Autorizado'), findsOneWidget);
-      expect(find.textContaining('Por ahora no se comparte con ninguna institución'), findsOneWidget);
+      expect(find.textContaining('solo lo verá el responsable de la institución principal'), findsOneWidget);
+      expect(find.textContaining('no se comparte con ninguna institución'), findsNothing);
       expect(find.byType(TextField), findsNothing, reason: 'el correo no tiene control de edición');
       // Consolidación: Preferencias ofrece el acceso a Alertas, sin declararlas no disponibles.
       expect(find.textContaining('Aún no disponible'), findsNothing);
@@ -441,11 +442,13 @@ void main() {
       expect(interruptor.onChanged, isNull);
     });
 
-    testWidgets('el aviso del consentimiento dice que aún no se comparte con nadie', (tester) async {
+    testWidgets('el aviso del consentimiento explica que solo lo ve el responsable de la principal', (tester) async {
       await montar(tester);
       await abrirPerfil(tester);
       await tocar(tester, find.widgetWithText(OutlinedButton, 'Editar datos'));
-      expect(find.textContaining('Por ahora no se comparte con ninguna institución'), findsOneWidget);
+      expect(find.textContaining('no se comparte con ninguna institución'), findsNothing);
+      expect(find.textContaining('solo lo verá el responsable de la institución principal de tus reportes'), findsOneWidget);
+      expect(find.textContaining('no se publica ni va en los avisos'), findsOneWidget);
       expect(find.textContaining('Puedes revocarlo cuando quieras'), findsOneWidget);
     });
 

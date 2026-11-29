@@ -113,9 +113,9 @@ class _EditarPerfilPantallaState extends State<EditarPerfilPantalla> {
               minTileHeight: alturaMinimaControl,
               title: const Text('Autorizo compartir mi teléfono'),
               subtitle: const Text(
-                'Por ahora no se comparte con ninguna institución. Si autorizas, solo se '
-                'usaría, con tu consentimiento, para las instituciones del caso que reportes. '
-                'Puedes revocarlo cuando quieras. Si cambias o borras el número, deberás volver a autorizarlo.',
+                'Si autorizas, solo lo verá el responsable de la institución principal de tus reportes '
+                'abiertos; no se publica ni va en los avisos. Puedes revocarlo cuando quieras. Si cambias '
+                'o borras el número, deberás volver a autorizarlo.',
               ),
               value: _compartir,
               onChanged: (_hayTelefono && !c.guardando)
