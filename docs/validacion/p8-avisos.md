@@ -102,7 +102,7 @@ Desglose de cobertura de P8 (líneas / ramas):
 
 ## No verificado o pendiente, sin presentarlo como hecho
 
-- **Push real (C4):** sin proyecto Firebase no se validó el envío, la entrega en el Samsung, las cuotas ni la recuperación con FCM. Para validarlo, el responsable debe aportar:
+- **Push real (C4):** por decisión del responsable (28/11/2026), se implementa y valida después, fuera de P8. Sin proyecto Firebase no se validó el envío, la entrega en el Samsung, las cuotas ni la recuperación con FCM. Para validarlo, el responsable debe aportar:
   - los valores `--dart-define` de la app (`FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID` y `FIREBASE_PROJECT_ID`);
   - en la API, `FCM_PROJECT_ID` y `GOOGLE_APPLICATION_CREDENTIALS` (ruta local de la cuenta de servicio, fuera del repositorio).
 - **Token de la app:** usa `getToken()`, que está obsoleto. El envío por Installation ID de `register()` no se validó con `firebase-admin`.
@@ -121,3 +121,23 @@ Prueba del responsable en Android y en el panel, contra la API local:
 
 El push real sigue sin validar (falta la configuración de Firebase).
 
+## CI remoto y fusión
+
+- **PR:** [#19](https://github.com/julianvega27-ctrl/AyniSafe-App/pull/19), rama `feat/p8-avisos`.
+- **Commits:**
+  - reglas y OpenSpec: `74bafe6`;
+  - API: `697cf08`;
+  - web: `a4bdd04`;
+  - móvil: `fe03c4e`;
+  - guía UI y evidencia: `00f748c`.
+
+**GitHub Actions del PR, ejecución [46209551517](https://github.com/julianvega27-ctrl/AyniSafe-App/actions/runs/46209551517)** (`pull_request` sobre `00f748c`, 29/11/2026 UTC): aprobada.
+
+| Job | Resultado | Duración |
+|---|---|---|
+| API (tipos, arquitectura, contrato y Jest con cobertura) | Aprobado | 6 min 35 s |
+| Flutter (análisis y pruebas) | Aprobado | 1 min 43 s |
+| Web (lint, tipos, compilación y pruebas) | Aprobado | 45 s |
+| Escaneo de secretos del repositorio | Aprobado | 6 s |
+
+**Fusión:** el PR #19 se fusionó en `main` como `ae49480dd153b2557c2b4d7c1a9485ee40fc2319`. La ejecución [46210821699](https://github.com/julianvega27-ctrl/AyniSafe-App/actions/runs/46210821699) (`push` a `main`) aprobó sus 4 jobs.
