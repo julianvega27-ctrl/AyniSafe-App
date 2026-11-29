@@ -12,6 +12,9 @@ import { crearApp } from '../../src/app';
 import { crearModuloConsultas } from '../../src/modules/consultas';
 import { crearModuloReportes } from '../../src/modules/reportes';
 import { crearRouterAlertas } from '../../src/modules/alertas/presentacion/alertas.routes';
+import { crearRouterAnalisis } from '../../src/modules/analisis/presentacion/analisis.routes';
+import { ServicioSugerencias } from '../../src/modules/analisis';
+import type { AnalisisRepositorio } from '../../src/modules/analisis/aplicacion/puertos';
 import express from 'express';
 import {
   crearRouterAtencion,
@@ -1565,6 +1568,73 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       await prisma.$executeRawUnsafe('DROP TRIGGER IF EXISTS falla_accesos_contacto ON accesos_contacto');
       await prisma.$executeRawUnsafe('DROP FUNCTION IF EXISTS falla_contrato_contacto()');
     }
+  });
+
+  it('posibles duplicados (consolidacion-analisis): cada estado documentado coincide con la respuesta real', async () => {
+    const arnes = crearArnes({ prisma, enrutar: true, analizar: true });
+    const { app } = arnes;
+    await new PrismaTerritorioAdapter(prisma).importar(paqueteSintetico().preparado, true);
+    const pnp = await crearSedeDePrueba(prisma, { institucion: 'pnp', categorias: ['robo'], operadores: ['activo', 'activo'] });
+    const a = await registrarIncidente(app, prisma);
+    const b = await registrarIncidente(app, prisma, { punto: { latitud: 1.0005, longitud: 1, origen: 'manual' } });
+    for (let i = 0; i < 5; i++) {
+      await arnes.procesador.esperarReposo();
+      if ((await arnes.procesador.procesarPendientes()) === 0) break;
+    }
+    const [opA, opB] = await Promise.all(pnp.operadores.map((o) => cookieInstitucional(app, o.correo)));
+    await request(app).post(`/api/v1/operador/incidentes/${a.id}/asumir`).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA);
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const cookieAdmin = await cookieInstitucional(app, admin.correo);
+    const ajena = await crearSedeDePrueba(prisma, { institucion: 'pnp', distritos: ['DIS-02'], categorias: ['robo'] });
+    const opAjeno = await cookieInstitucional(app, ajena.operadores[0]!.correo);
+    const PD = '/operador/incidentes/{id}/posibles-duplicados';
+    const DS = '/operador/incidentes/{id}/posibles-duplicados/{sugerenciaId}/descartar';
+    const U = `/api/v1/operador/incidentes/${a.id}/posibles-duplicados`;
+    const motivo = { motivo: 'Son dos hechos distintos en la cuadra' };
+    const descartar = (cookie: string | null, id: string, cuerpo: unknown = motivo) => {
+      const r = request(app).post(`${U}/${id}/descartar`).set('Origin', ORIGEN_WEB_PRUEBA).set('Content-Type', 'application/json');
+      return (cookie ? r.set('Cookie', cookie) : r).send(JSON.stringify(cuerpo));
+    };
+
+    const lista = await request(app).get(U).set('Cookie', opA!);
+    verificar(PD, 'get', lista); // 200
+    expect(lista.body.sugerencias).toHaveLength(1);
+    expect(lista.body.sugerencias[0].incidente.id).toBe(b.id);
+    const sid = lista.body.sugerencias[0].id as string;
+    verificar(PD, 'get', await request(app).get(U)); // 401
+    verificar(PD, 'get', await request(app).get(U).set('Cookie', cookieAdmin)); // 403
+    verificar(PD, 'get', await request(app).get(U).set('Cookie', opAjeno)); // 404
+
+    verificar(DS, 'post', await descartar(opA!, sid, { motivo: 'corto' })); // 400
+    verificar(DS, 'post', await descartar(null, sid)); // 401
+    verificar(DS, 'post', await descartar(opB!, sid)); // 403 NO_RESPONSABLE
+    verificar(DS, 'post', await descartar(opA!, '00000000-0000-4000-8000-000000000000')); // 404
+    verificar(DS, 'post', await request(app).post(`${U}/${sid}/descartar`).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
+      .set('Content-Type', 'text/plain').send('x')); // 415
+    verificar(DS, 'post', await descartar(opA!, sid)); // 200
+    verificar(DS, 'post', await descartar(opA!, sid)); // 409
+
+    // 503: el puerto hacia Operaciones falla. Se usa una app aparte con el servicio averiado para no
+    // alterar tablas compartidas mientras el procesador del arnes sigue entregando eventos.
+    const fallar = async (): Promise<never> => {
+      throw new Error('caida');
+    };
+    const averiado = new ServicioSugerencias({
+      repositorio: new Proxy({}, { get: () => fallar }) as AnalisisRepositorio,
+      operaciones: { estado: fallar, visibles: fallar },
+      envios: { ubicacion: fallar },
+      catalogos: { categorias: fallar, distritos: fallar },
+    });
+    const caida = express();
+    caida.use('/api/v1', crearRouterAnalisis({
+      identificar: arnes.modulo.identificarSolicitante,
+      origenWebPermitido: arnes.modulo.origenWebPermitido,
+      sugerencias: averiado,
+      logger: arnes.logger,
+    }));
+    verificar(PD, 'get', await request(caida).get(U).set('Cookie', opA!));
+    verificar(DS, 'post', await request(caida).post(`${U}/${sid}/descartar`).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
+      .set('Content-Type', 'application/json').send(JSON.stringify(motivo)));
   });
 
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {

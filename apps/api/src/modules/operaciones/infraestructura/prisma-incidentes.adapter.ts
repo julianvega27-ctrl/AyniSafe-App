@@ -9,6 +9,8 @@ interface Fila {
   readonly referencia: string;
   readonly estado: string;
   readonly registrado_en: Date;
+  /** Solo en `porIds` (consolidacion 5). */
+  readonly principal_id?: string | null;
 }
 
 const aIncidente = (f: Fila): Incidente => ({
@@ -16,6 +18,7 @@ const aIncidente = (f: Fila): Incidente => ({
   referencia: f.referencia,
   estado: f.estado as EstadoIncidente,
   registradoEn: f.registrado_en,
+  ...(f.principal_id !== undefined ? { principalId: f.principal_id } : {}),
 });
 
 export class PrismaIncidentesAdapter implements IncidentesRepositorio {
@@ -38,7 +41,7 @@ export class PrismaIncidentesAdapter implements IncidentesRepositorio {
 
   async porIds(ids: readonly string[]): Promise<readonly Incidente[]> {
     const filas = await this.prisma.$queryRaw<Fila[]>`
-      SELECT id, referencia, estado, registrado_en FROM incidentes WHERE id = ANY(${[...ids]}::uuid[])`;
+      SELECT id, referencia, estado, registrado_en, principal_id FROM incidentes WHERE id = ANY(${[...ids]}::uuid[])`;
     return filas.map(aIncidente);
   }
 }

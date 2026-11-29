@@ -13,6 +13,8 @@ export interface Incidente {
   readonly referencia: string;
   readonly estado: EstadoIncidente;
   readonly registradoEn: Date;
+  /** Consolidacion 5: principal si es un duplicado vinculado (solo en lecturas por identificador). */
+  readonly principalId?: string | null;
 }
 
 /** `INC-` y 10 simbolos Crockford en dos grupos: 50 bits aleatorios, sin secuencia. */

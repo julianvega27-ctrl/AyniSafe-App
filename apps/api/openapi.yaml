@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.12.0
+  version: 0.13.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -82,6 +82,7 @@ tags:
   - name: Enrutamiento
   - name: Bandeja
   - name: Atencion
+  - name: Analisis
   - name: Publicacion
   - name: Alertas
   - name: Panel
@@ -2250,6 +2251,99 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /operador/incidentes/{id}/posibles-duplicados:
+    get:
+      tags: [Analisis]
+      operationId: listarPosiblesDuplicados
+      summary: Posibles duplicados del incidente
+      description: |
+        Consolidacion 5 (RF13, modulo Analisis). Sugerencias pendientes del incidente, generadas en segundo plano
+        con la version vigente de parametros (misma categoria, 300 m y 120 min). Solo incluye las cuyo otro
+        incidente tambien ve la sede del operador y sigue abierto y no vinculado. Sin coordenadas, descripcion,
+        autor, telefono, fotos ni evaluacion. La sugerencia no vincula: se confirma con `vincularDuplicado`.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Sugerencias pendientes (lista vacia si no hay).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PosiblesDuplicados' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (no es operador) o SIN_AMBITO.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/IncidenteNoDisponible' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /operador/incidentes/{id}/posibles-duplicados/{sugerenciaId}/descartar:
+    post:
+      tags: [Analisis]
+      operationId: descartarPosibleDuplicado
+      summary: Descartar una sugerencia de posible duplicado
+      description: |
+        Solo el responsable activo de la institucion principal de un incidente abierto y no vinculado, con motivo.
+        Queda auditada (actor, instante y motivo) y no cambia el estado, el historial ni la vinculacion del
+        incidente. Un par descartado no vuelve a sugerirse. Sugerencia inexistente, de otro incidente o cuyo otro
+        incidente la sede no ve: el mismo 404.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+        - name: sugerenciaId
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DescarteSugerenciaSolicitud' }
+      responses:
+        '200':
+          description: Descartada.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoDescarteSugerencia' }
+        '400':
+          description: VALIDATION_ERROR con los campos invalidos.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN, FORBIDDEN_ORIGIN, SIN_AMBITO o NO_RESPONSABLE.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/IncidenteNoDisponible' }
+        '409':
+          description: SUGERENCIA_NO_PENDIENTE (ya descartada, confirmada u obsoleta).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /admin/asignaciones:
     get:
       tags: [Atencion]
@@ -4262,6 +4356,55 @@ components:
       required: [vinculado]
       properties:
         vinculado: { const: true }
+    PosiblesDuplicados:
+      type: object
+      additionalProperties: false
+      required: [sugerencias]
+      properties:
+        sugerencias:
+          type: array
+          items: { $ref: '#/components/schemas/SugerenciaDuplicado' }
+    SugerenciaDuplicado:
+      type: object
+      additionalProperties: false
+      required: [id, incidente, distanciaM, diferenciaMin]
+      properties:
+        id: { type: string, format: uuid }
+        incidente:
+          type: object
+          additionalProperties: false
+          description: El otro incidente del par, visible para la sede del operador. Sin coordenadas ni datos del informante.
+          required: [id, referencia, categoria, distrito, estado, registradoEn]
+          properties:
+            id: { type: string, format: uuid }
+            referencia: { type: string }
+            categoria: { $ref: '#/components/schemas/CategoriaVista' }
+            distrito:
+              oneOf:
+                - { $ref: '#/components/schemas/DistritoVista' }
+                - { type: 'null' }
+            estado: { type: string, enum: [REGISTRADO, EN_REVISION, EN_ATENCION] }
+            registradoEn: { type: string, format: date-time }
+        distanciaM:
+          type: integer
+          minimum: 0
+          description: Distancia entre ubicaciones, redondeada a la decena de metros.
+        diferenciaMin:
+          type: integer
+          minimum: 0
+          description: Diferencia entre ocurrencias, en minutos enteros.
+    DescarteSugerenciaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    ResultadoDescarteSugerencia:
+      type: object
+      additionalProperties: false
+      required: [descartada]
+      properties:
+        descartada: { const: true }
     ReasignacionSolicitud:
       type: object
       additionalProperties: false
@@ -4804,6 +4947,8 @@ components:
                 - CATEGORIA_SIN_CAMBIO
                 - ENRUTAMIENTO_EN_PROCESO
                 - MAPA_NO_DISPONIBLE
+                - NO_RESPONSABLE
+                - SUGERENCIA_NO_PENDIENTE
             message: { type: string }
             estadoActual:
               description: Solo en conflictos de atencion (P6). Estado vigente del incidente.

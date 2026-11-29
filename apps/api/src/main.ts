@@ -3,6 +3,7 @@ import { ProcesadorEntregas } from './compartido/eventos/procesador-entregas';
 import { LoggerConsola } from './compartido/logger';
 import {
   alertasDe,
+  analisisDe,
   atencionDe,
   dependenciasRegistro,
   enrutamientoDe,
@@ -68,7 +69,9 @@ async function main(): Promise<void> {
     { logger, despertarEntregas: despertar, ...(push ? { push } : {}), ...(Number.isInteger(radio) && radio >= 100 && radio <= 10000 ? { radioCercaniaM: radio } : {}) },
   );
   logger.registrar({ evento: 'arranque', resultado: push ? 'push_fcm' : 'push_deshabilitado' });
-  const procesador = new ProcesadorEntregas(prisma, [enrutamiento.consumidor(), ...alertas.consumidores()], logger);
+  // Consolidacion 5: posibles duplicados (Analisis). Al registrarse procesa tambien los eventos anteriores.
+  const analisis = analisisDe(prisma, { identidad, operaciones, enrutamiento, obtenerReportes: () => reportes! }, logger);
+  const procesador = new ProcesadorEntregas(prisma, [enrutamiento.consumidor(), ...alertas.consumidores(), analisis.consumidor()], logger);
   procesadorEntregas = procesador;
   reportes = crearModuloReportesConPrisma(prisma, {
     ...dependenciasRegistro(prisma, { identidad, consultas, operaciones, enrutamiento }, () => procesador.despertar(), logger),
@@ -85,6 +88,7 @@ async function main(): Promise<void> {
     reportes,
     operaciones: routerOperaciones(enrutamiento, identidad, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
     alertas: alertas.router,
+    analisis: analisis.router,
   });
 
   const servidor = app.listen(entorno.puerto, () => {

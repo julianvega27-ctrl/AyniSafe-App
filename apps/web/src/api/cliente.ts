@@ -227,6 +227,24 @@ export interface ResumenIncidente extends FilaBandeja {
   readonly atencion: AtencionOperador | null;
 }
 
+/**
+ * Sugerencia de posible duplicado (consolidacion 5, RF13): el otro incidente visible para la sede, sin
+ * coordenadas ni datos del informante. Distancia en decenas de metros y diferencia en minutos.
+ */
+export interface SugerenciaDuplicado {
+  readonly id: string;
+  readonly incidente: {
+    readonly id: string;
+    readonly referencia: string;
+    readonly categoria: { readonly id: string; readonly nombre: string | null };
+    readonly distrito: { readonly id: string; readonly nombre: string | null } | null;
+    readonly estado: EstadoIncidente;
+    readonly registradoEn: string;
+  };
+  readonly distanciaM: number;
+  readonly diferenciaMin: number;
+}
+
 /** Metadatos de una foto (P5.2), sin URL ni identificadores del proveedor. */
 export interface EvidenciaVista {
   readonly id: string;
@@ -680,6 +698,14 @@ export const api = {
     ),
   vincularDuplicado: (id: string, referenciaPrincipal: string, motivo: string) =>
     llamar<{ vinculado: true }>(`/api/v1/operador/incidentes/${enc(id)}/vinculo`, { metodo: 'POST', cuerpo: { referenciaPrincipal, motivo } }),
+  // Consolidacion 5 (RF13, modulo Analisis): sugerencias de posibles duplicados del incidente.
+  posiblesDuplicados: (id: string, senal?: AbortSignal) =>
+    llamar<{ sugerencias: readonly SugerenciaDuplicado[] }>(`/api/v1/operador/incidentes/${enc(id)}/posibles-duplicados`, { senal }),
+  descartarSugerencia: (id: string, sugerenciaId: string, motivo: string) =>
+    llamar<{ descartada: true }>(
+      `/api/v1/operador/incidentes/${enc(id)}/posibles-duplicados/${enc(sugerenciaId)}/descartar`,
+      { metodo: 'POST', cuerpo: { motivo } },
+    ),
   // Mapa operativo (P7 grupo B) y limites distritales.
   mapaOperativo: (f: { distrito?: string; categoria?: string; periodo: PeriodoOperativo }, senal?: AbortSignal) => {
     const q = new URLSearchParams({ ...(f.distrito ? { distrito: f.distrito } : {}), ...(f.categoria ? { categoria: f.categoria } : {}), periodo: f.periodo });

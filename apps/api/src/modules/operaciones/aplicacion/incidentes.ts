@@ -46,9 +46,12 @@ export class ServicioIncidentes {
   }
 
   /** Estado ciudadano por identificador. Los ausentes no aparecen en el mapa. */
-  async estados(ids: readonly string[]): Promise<ReadonlyMap<string, { readonly referencia: string; readonly estado: EstadoIncidente; readonly registradoEn: Date }>> {
+  async estados(
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, { readonly referencia: string; readonly estado: EstadoIncidente; readonly registradoEn: Date; readonly vinculado: boolean }>> {
     if (ids.length === 0) return new Map();
     const filas = await this.repositorio.porIds(ids);
-    return new Map(filas.map((f) => [f.id, { referencia: f.referencia, estado: f.estado, registradoEn: f.registradoEn }]));
+    // Consolidacion 5: `vinculado` indica un duplicado coordinado con otro (sin revelar cual).
+    return new Map(filas.map((f) => [f.id, { referencia: f.referencia, estado: f.estado, registradoEn: f.registradoEn, vinculado: Boolean(f.principalId) }]));
   }
 }

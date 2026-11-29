@@ -28,9 +28,9 @@ El estado inicial se basa en inspección de archivos, no en una nueva ejecución
 La columna anterior describe la situación inicial del 23/11/2026 y se conserva como registro. El estado actual de cada criterio, con su evidencia y lo que falta, está en [revisión de consolidación](revision-consolidacion.md), sección 7. Resumen:
 
 - **Cumplidos con evidencia:** 1, 2, 4 y 7. Son el monolito modular, la verificación de arquitectura en la CI, OpenAPI 3.1 con pruebas de contrato y Jest con cobertura en la CI.
-  - **Criterio 1:** falta el módulo Análisis de ADR-001.
+  - **Criterio 1:** el módulo Análisis de ADR-001 existe desde el 29/11/2026 (cambio `consolidacion-analisis`, [evidencia](validacion/consolidacion-analisis.md)).
   - **Criterio 2:** falta EQ-06.
-- **Criterio 3 (parcial):** faltan el índice de trazabilidad y cerrar RF11 y RF13.
+- **Criterio 3 (parcial):** falta el índice de trazabilidad. RF11 y RF13 quedaron implementados el 29/11/2026 (cambios 4 y 5).
 - **Criterio 5 (parcial):** faltan las mediciones de BD y caché de las consultas críticas.
 - **Criterio 6 (parcial):** falta la prueba de sustitución.
 - **Criterio 8 (pendiente):** faltan la carga progresiva y las medidas de EQ-02 y EQ-07.

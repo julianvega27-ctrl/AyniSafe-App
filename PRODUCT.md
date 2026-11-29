@@ -51,14 +51,12 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
   - reporte como invitado o con cuenta, con punto obligatorio, evaluación SAMU y hasta tres fotos;
   - enrutamiento;
   - bandeja FIFO con prioridad;
-  - atención, cierre y duplicados vinculados a mano;
+  - atención, cierre, corrección de categoría y duplicados vinculados por el operador, con sugerencia de posibles duplicados (módulo Análisis, 29/11/2026);
   - publicación y mapas en la app y en el panel;
   - avisos, alertas preventivas, Inicio e Historial del panel.
 
   Evidencia en `docs/validacion/`.
 - **Aún no existen:**
-  - corrección de categoría por el operador;
-  - sugerencia de duplicados (módulo Análisis);
   - indicadores;
   - administración de categorías, reglas, contenido y cuentas ciudadanas;
   - conservación por plazos;

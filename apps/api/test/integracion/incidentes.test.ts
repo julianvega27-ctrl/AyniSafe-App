@@ -34,6 +34,7 @@ describe('incidente unico (Operaciones)', () => {
       referencia: creado.referencia,
       estado: 'REGISTRADO',
       registradoEn: creado.registradoEn,
+      vinculado: false,
     });
   });
 

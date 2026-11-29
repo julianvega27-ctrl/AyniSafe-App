@@ -42,6 +42,7 @@ import {
 } from './modules/reportes';
 import type { PrismaClient } from './generated/prisma/client';
 import { crearModuloAlertasConPrisma, type ModuloAlertas, type ProveedorPush } from './modules/alertas';
+import { crearModuloAnalisisConPrisma, type ModuloAnalisis, type ParticipacionAnalisis } from './modules/analisis';
 
 /**
  * Raiz de composicion entre modulos (P4.1). Conecta las fachadas de Identidad, Consultas y Operaciones
@@ -539,6 +540,73 @@ export function alertasDe(
     ...(o.despertarEntregas ? { despertarEntregas: o.despertarEntregas } : {}),
     ...(o.radioCercaniaM ? { radioCercaniaM: o.radioCercaniaM } : {}),
     ...(o.ahora ? { ahora: o.ahora } : {}),
+  });
+}
+
+/**
+ * Analisis (consolidacion 5, ADR-001): estado y categoria vigente por la fachada de Operaciones,
+ * visibilidad por la participacion de la sede, ubicacion del envio por la de Reportes y nombres de
+ * catalogos. Analisis no lee tablas ajenas. Reportes se resuelve al usarse.
+ */
+export function analisisDe(
+  prisma: PrismaClient,
+  m: {
+    readonly identidad: ModuloIdentidad;
+    readonly operaciones: ModuloOperaciones;
+    readonly enrutamiento: ServicioEnrutamiento;
+    readonly obtenerReportes: () => ModuloReportes;
+  },
+  logger: Logger,
+): ModuloAnalisis {
+  const ambito = ambitoOperador(m.identidad);
+  const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
+  return crearModuloAnalisisConPrisma(prisma, {
+    operaciones: {
+      async estado(incidenteId) {
+        const [estados, vigentes] = await Promise.all([
+          m.operaciones.incidentes.estados([incidenteId]),
+          m.enrutamiento.categorias([incidenteId]),
+        ]);
+        const e = estados.get(incidenteId);
+        const categoriaId = vigentes.get(incidenteId);
+        return e && categoriaId ? { categoriaId, abierto: e.estado !== 'CERRADO', vinculado: e.vinculado } : null;
+      },
+      async visibles(operadorId, ids) {
+        const a = await ambito(operadorId);
+        if (!a) return 'sin_ambito';
+        const filas = await Promise.all(ids.map((id) => m.enrutamiento.participacionDe(a, id)));
+        const r = new Map<string, ParticipacionAnalisis>();
+        filas.forEach((p, i) => {
+          if (!p) return;
+          r.set(ids[i]!, {
+            referencia: p.referencia,
+            estado: p.estado,
+            categoriaId: p.categoriaId,
+            distritoId: p.distritoId,
+            registradoEn: p.registradoEn,
+            papel: p.papel,
+            responsableId: p.responsableId ?? null,
+            vinculado: p.vinculado ?? false,
+          });
+        });
+        return r;
+      },
+    },
+    envios: {
+      async ubicacion(incidenteId) {
+        const lectura = m.obtenerReportes().lectura;
+        if (!lectura) throw new Error('Reportes sin lectura de envios compuesta');
+        const u = (await lectura.ubicaciones([incidenteId])).get(incidenteId);
+        return u ? { latitud: u.latitud, longitud: u.longitud, ocurridoEn: u.ocurridoEn } : null;
+      },
+    },
+    catalogos: {
+      categorias: async () => new Map((await m.obtenerReportes().categorias.listar()).map((c) => [c.id, c.nombre])),
+      distritos: async () => distritos,
+    },
+    identificar: m.identidad.identificarSolicitante,
+    origenWebPermitido: m.identidad.origenWebPermitido,
+    logger,
   });
 }
 

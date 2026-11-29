@@ -619,3 +619,47 @@ model DispositivoPush {
   @@index([usuarioId], map: "dispositivos_usuario")
   @@map("dispositivos_push")
 }
+
+/// Consolidacion 5 (Analisis): version de los parametros de posibles duplicados (RF13). La vigente es la mas reciente.
+model ParametrosDuplicados {
+  version        String   @id
+  mismaCategoria Boolean  @map("misma_categoria")
+  distanciaM     Int      @map("distancia_m")
+  ventanaMin     Int      @map("ventana_min")
+  vigenteDesde   DateTime @unique @map("vigente_desde") @db.Timestamptz(3)
+  motivo         String
+  actorUsuarioId String?  @map("actor_usuario_id") @db.Uuid
+  sugerencias    SugerenciaDuplicado[]
+  @@map("parametros_duplicados")
+}
+
+/// Consolidacion 5 (Analisis): instantanea propia del incidente evaluado. Las coordenadas no salen del modulo.
+model HechoAnalisis {
+  incidenteId   String   @id @map("incidente_id") @db.Uuid
+  categoriaId   String   @map("categoria_id")
+  latitud       Float
+  longitud      Float
+  ocurridoEn    DateTime @map("ocurrido_en") @db.Timestamptz(3)
+  abierto       Boolean
+  vinculado     Boolean
+  actualizadoEn DateTime @default(dbgenerated("clock_timestamp()")) @map("actualizado_en") @db.Timestamptz(3)
+  @@map("hechos_analisis")
+}
+
+/// Consolidacion 5 (Analisis): una sugerencia por par canonico (CHECK y UNIQUE en la migracion).
+model SugerenciaDuplicado {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidenteMenor    String    @map("incidente_menor") @db.Uuid
+  incidenteMayor    String    @map("incidente_mayor") @db.Uuid
+  estado            String    @default("pendiente")
+  distanciaM        Int       @map("distancia_m")
+  diferenciaMin     Int       @map("diferencia_min")
+  versionParametros String    @map("version_parametros")
+  creadaEn          DateTime  @default(dbgenerated("clock_timestamp()")) @map("creada_en") @db.Timestamptz(3)
+  resueltaEn        DateTime? @map("resuelta_en") @db.Timestamptz(3)
+  descartadaPor     String?   @map("descartada_por") @db.Uuid
+  motivo            String?
+  parametros        ParametrosDuplicados @relation(fields: [versionParametros], references: [version], onDelete: Restrict)
+  @@unique([incidenteMenor, incidenteMayor], map: "sugerencias_par_unico")
+  @@map("sugerencias_duplicado")
+}
