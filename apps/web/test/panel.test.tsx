@@ -77,11 +77,12 @@ describe('shell por rol', () => {
       'Categorías',
       'Reglas',
       'Contenido y contactos',
+      'Indicadores',
       'Historial',
     ]);
-    // P3.2: organizacion; P4.2 y P8: Inicio con resumen y pendientes; P8: Historial. El resto sigue pendiente.
+    // P3.2: organizacion; P4.2 y P8: Inicio con resumen y pendientes; cambio 9: Indicadores; P8: Historial.
     items.forEach((item, n) => {
-      if ([0, 1, 2, 3, 7].includes(n)) expect(item).not.toHaveTextContent('Aún no disponible');
+      if ([0, 1, 2, 3, 7, 8].includes(n)) expect(item).not.toHaveTextContent('Aún no disponible');
       else expect(item).toHaveTextContent('Aún no disponible');
     });
     // Inicio: cifras de la API (aqui ceros calculados por el doble) y pendientes reales.
@@ -95,7 +96,7 @@ describe('shell por rol', () => {
     expect(document.body.textContent).not.toMatch(/DEMO/);
   });
 
-  it('operador: Inicio, Incidentes, Mapa, Indicadores e Historial; solo Indicadores pendiente', async () => {
+  it('operador: Inicio, Incidentes, Mapa, Indicadores e Historial, todas operativas', async () => {
     instalarApi(servidorFalso({ sesion: operador }).manejador);
     renderizarApp('/panel');
     await screen.findByRole('heading', { name: 'Centro de operaciones' });
@@ -107,22 +108,19 @@ describe('shell por rol', () => {
       'Indicadores',
       'Historial',
     ]);
-    within(nav).getAllByRole('listitem').forEach((item, n) => {
-      if (n !== 3) expect(item).not.toHaveTextContent('Aún no disponible');
-      else expect(item).toHaveTextContent('Aún no disponible');
-    });
+    within(nav).getAllByRole('listitem').forEach((item) => expect(item).not.toHaveTextContent('Aún no disponible'));
   });
 
-  it('seleccionar Indicadores abre su explicacion pendiente sin consultar servicios futuros', async () => {
-    const { llamadas } = instalarApi(servidorFalso({ sesion: operador }).manejador);
-    renderizarApp('/panel/operador/incidentes');
-    const nav = await screen.findByRole('navigation', { name: /secciones del panel del operador/i });
-    await userEvent.click(within(nav).getByRole('link', { name: /^Indicadores/ }));
-    expect(await screen.findByRole('heading', { name: 'Indicadores', level: 2 })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: /^Indicadores/ })).toHaveAttribute('aria-current', 'page');
+  it('seleccionar Categorias abre su explicacion pendiente sin consultar servicios futuros', async () => {
+    const { llamadas } = instalarApi(servidorFalso({ sesion: admin }).manejador);
+    renderizarApp('/panel/administrador/historial');
+    const nav = await screen.findByRole('navigation', { name: /secciones del panel del administrador/i });
+    await userEvent.click(within(nav).getByRole('link', { name: /^Categorías/ }));
+    expect(await screen.findByRole('heading', { name: 'Categorías', level: 2 })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: /^Categorías/ })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Aún no disponible', { selector: '.mensaje__titulo' })).toBeInTheDocument();
-    expect(document.title).toBe('Indicadores · Panel del operador · AyniSafe');
-    expect(llamadas.some((l) => /indicador|estadistic/i.test(l.ruta))).toBe(false);
+    expect(document.title).toBe('Categorías · Panel del administrador · AyniSafe');
+    expect(llamadas.some((l) => /\/(admin|administrador)\/categorias/i.test(l.ruta))).toBe(false);
   });
 
   it('Historial del operador: alcance declarado, filtros y entradas sin identificadores internos', async () => {

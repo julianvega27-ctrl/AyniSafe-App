@@ -7,6 +7,7 @@ import {
   type Consultor,
   type PanelInstitucional,
 } from '../aplicacion/panel.use-case';
+import { PeriodoIndicadoresInvalidoError, type ConsultarIndicadores } from '../aplicacion/indicadores.use-case';
 import type { IdentificarOperador } from './bandeja.routes';
 
 function requestId(res: Response): string {
@@ -24,9 +25,14 @@ function responderError(res: Response, estado: number, code: string, message: st
 
 /**
  * Inicio e Historial del panel (P8): solo lectura para operador y administrador por cookie
- * institucional. Cada consulta resuelve el ambito vigente.
+ * institucional. Cada consulta resuelve el ambito vigente. Cambio 9: Indicadores con la misma sesion.
  */
-export function crearRouterPanel(panel: PanelInstitucional, identificar: IdentificarOperador, logger: Logger) {
+export function crearRouterPanel(
+  panel: PanelInstitucional,
+  indicadores: ConsultarIndicadores,
+  identificar: IdentificarOperador,
+  logger: Logger,
+) {
   const router = express.Router();
 
   const institucional = async (req: Request, res: Response, next: NextFunction) => {
@@ -53,6 +59,9 @@ export function crearRouterPanel(panel: PanelInstitucional, identificar: Identif
     if (e instanceof FiltroHistorialInvalidoError) {
       return responderError(res, 422, 'VALIDATION_ERROR', 'Revisa los filtros del historial.', { campos: e.campos });
     }
+    if (e instanceof PeriodoIndicadoresInvalidoError) {
+      return responderError(res, 422, 'VALIDATION_ERROR', 'Elige un periodo de 7, 30 o 90 días.', { campos: e.campos });
+    }
     logger.registrar({ evento: 'error_interno', resultado: 'panel', error: e instanceof Error ? e.name : 'desconocido' });
     responderError(res, 503, 'SERVICE_UNAVAILABLE', 'El panel no está disponible por ahora. Inténtalo de nuevo.');
   };
@@ -69,6 +78,15 @@ export function crearRouterPanel(panel: PanelInstitucional, identificar: Identif
     try {
       const filtro = panel.filtro(req.query as Record<string, unknown>);
       res.status(200).json(await panel.historial(res.locals.consultor as Consultor, filtro));
+    } catch (e) {
+      fallo(res, e);
+    }
+  });
+
+  router.get('/panel/indicadores', institucional, async (req, res) => {
+    try {
+      const periodo = indicadores.periodo(req.query as Record<string, unknown>);
+      res.status(200).json(await indicadores.ejecutar(res.locals.consultor as Consultor, periodo));
     } catch (e) {
       fallo(res, e);
     }

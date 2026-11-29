@@ -647,6 +647,8 @@ export function opcionesPanel(
         }));
       },
       conteosArea: (desde) => lectura.conteosArea(desde),
+      // Sin limite superior: el reloj de la BD puede ir por delante del de la API (como el Historial).
+      indicadores: (a, desde) => lectura.indicadores(a ? ambitoBandeja(a) : null, a?.institucion ?? null, desde),
       reasignacionesPendientes: async () => (await atencion.listarAsignaciones()).filter((a) => a.requiereReasignacion).length,
       historial: (f, a) => lectura.historial({ ...f, hasta: f.hastaAbierto ? null : f.hasta }, a ? ambitoBandeja(a) : null),
     },

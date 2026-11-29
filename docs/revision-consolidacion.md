@@ -38,7 +38,7 @@ Lo que falta se reparte en tres frentes.
 1. **Huecos funcionales no declarados.** Algunas RF quedaron fuera sin que ninguna entrega lo dijera: la corrección de categoría por el operador (RF11), la sustitución de PNP por Serenazgo (RF57) y el apoyo local opcional (RF33).
 2. **Huecos declarados.** Son conocidos, pero la rúbrica los hará visibles:
    - el módulo Análisis (ADR-001) y la sugerencia de duplicados (RF13);
-   - Indicadores (RF21/RF27);
+   - Indicadores (RF21/RF27) (**implementados el 29/11/2026, cambio 9**, [evidencia](validacion/consolidacion-indicadores.md));
    - Categorías, Reglas y Contenido (RF23–RF25);
    - la conservación (RF53);
    - las mediciones de calidad y la carga hasta 2.000 VU.
@@ -97,13 +97,13 @@ Lo que falta se reparte en tres frentes.
 | RF18 | HU06/25 | I | alertas/alertas-preventivas | avisos.test.ts | Sin push real (doble de proveedor) |
 | RF19 | HU13 | I | alertas/avisos | avisos.test.ts | Ídem |
 | RF20 | HU05 | I | consultas/mapa-publico, movil/mapa-publico, web/mapa-operativo | publicacion.test.ts | Mapa público solo en la app, por decisión; Leaflet sustituido por un doble en las pruebas web |
-| **RF21** | HU12 | **Pe** (FA en P8) | — | sin prueba | `paneles.ts:22` declara Indicadores con `disponible: false` |
+| **RF21** | HU12 | **I** (cambio 9, 29/11/2026; antes Pe, FA en P8) | consultas/indicadores, web/panel-institucional | indicadores.test.ts (unidad, integración y web) | Antes: `paneles.ts:22` declaraba Indicadores con `disponible: false` |
 | RF22 | HU11 | P | aprovisionamiento-administrador, organizacion-institucional | aprovisionamiento, organizacion | Solo hay operadores. No existe gestión de cuentas ciudadanas ni de administradores; el administrador se crea solo por CLI |
 | **RF23** | HU11 | **Pe** | reportes/categorias (solo lectura) | categorias (unidad) | `paneles.ts:30` con `disponible: false`. Además, las 16 categorías están fijas en Operaciones (`prioridad.ts:15-31`, `matriz.ts`) |
 | **RF24** | HU11 | **Pe** (FA en P8) | — | sin prueba | `paneles.ts:31`; el radio solo se configura por variable de entorno (`main.ts:68`) |
 | **RF25** | HU22 | **Pe** | consultas/contenido-publico (solo lectura) | contenido-publico.test.ts | El contenido es un JSON versionado en el repositorio (`contenido-publico.json`) y no se administra; `paneles.ts:32` |
 | RF26 | HU07 | I | consultas/bandeja-institucional, web/bandeja-incidentes | bandeja.test.ts | — |
-| RF27 | HU12 | P | consultas/resumen-panel | panel.test.ts | Inicio muestra conteos de la sede o del área; no hay estadísticas por zona ni franja horaria |
+| RF27 | HU12 | **I** (cambio 9, 29/11/2026; antes P) | consultas/resumen-panel, consultas/indicadores | panel.test.ts, indicadores.test.ts | Se cumple con los indicadores de RF21 en el ámbito del operador |
 | RF28 | HU14 | I | identidad/organizacion-institucional | organizacion.test.ts | — |
 | RF29 | HU14 | I | ídem | organizacion.test.ts (EQ-12) | — |
 | RF30 | HU15 | I | ídem, web/administracion-organizacion | alcance.test.ts | — |
@@ -191,7 +191,7 @@ Tres de los huecos (RF11, RF33 apoyo local y RF57 sustitución) no figuran como 
 
 | Superficie | Elemento | Estado real | Evidencia |
 |---|---|---|---|
-| Web, operador | Indicadores | Pendiente (RF21/27) | `api/src/modules/identidad/dominio/paneles.ts:22` |
+| Web, operador y administrador | Indicadores | **Disponible desde el 29/11/2026 (cambio 9).** Antes: pendiente (RF21/27) | `api/src/modules/identidad/dominio/paneles.ts` |
 | Web, administrador | Categorías, Reglas, Contenido y contactos | Pendientes (RF23–25) | `paneles.ts:30-32`; el aviso se muestra en `web/src/paginas/Panel.tsx:237-240` |
 | Web, administrador | Gestión de cuentas (ciudadanos y administradores) | No existe ni se anuncia (RF22) | Las secciones de `paneles.ts:26-33` no la incluyen |
 | App | Contactos | Sin contactos aprobados (falta un dato) | `bloque_contactos.dart:11`; `contenido-publico.json:43-46` |
@@ -397,6 +397,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 - **Cambio 1 (`consolidacion-estado-real`):** aplicado; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-estado-real.md)).
 - **Cambio 2:** aplicado. Resuelve D2, D3, D4, D8, D9 y D10 en `PRODUCT.md`, los documentos 07, 08 y 11, la guía UI, la matriz de entrega y la comparación.
 - **Cambio 5 (`consolidacion-analisis`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-analisis.md)). Resuelve R2 y D6 e implementa RF13.
+- **Cambio 9 (`consolidacion-indicadores`):** aplicado el 29/11/2026, con la prueba manual aprobada por el responsable ([evidencia](validacion/consolidacion-indicadores.md)). Implementa RF21 y RF27 para el operador y el administrador.
 
 **EQ-14 sigue sin tiempo objetivo de recuperación.** La aprobación «tal como están» no fija un número que el documento no tenía. Se medirá y se informará sin umbral de aceptación hasta que el responsable lo defina.
 

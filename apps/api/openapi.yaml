@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.13.0
+  version: 0.14.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -3011,6 +3011,47 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/indicadores:
+    get:
+      tags: [Panel]
+      operationId: consultarIndicadoresPanel
+      summary: Indicadores agregados por rol y ambito (cambio 9, RF21/RF27)
+      description: |
+        Incidentes registrados en los ultimos 7, 30 o 90 dias (30 por defecto), sin los vinculados como
+        duplicado. Operador: los que ve su sede (mismo ambito de la bandeja) y la primera asignacion de su
+        institucion. Administrador: toda el area piloto y la primera asignacion de cualquier institucion. Dia de
+        la semana (ISO, 1 lunes) y franja de 6 h en hora de Lima. Toda cifra entre 1 y 4 se devuelve como
+        `{ oculto: true }`; si en una dimension queda un unico grupo oculto, tambien se oculta el visible de
+        menor valor. El tiempo hasta la asignacion es null con menos de cinco incidentes asignados. Solo cifras y
+        nombres de grupo: sin referencias, descripciones, telefonos, identidad, codigos, coordenadas ni datos
+        sanitarios.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: periodo, in: query, schema: { type: string, enum: ['7', '30', '90'], default: '30' } }
+      responses:
+        '200':
+          description: Indicadores del rol.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IndicadoresPanel' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta ciudadana) o SIN_AMBITO.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (periodo distinto de 7, 30 o 90, o parametro desconocido).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
 components:
   securitySchemes:
     bearerAuth:
@@ -4857,6 +4898,76 @@ components:
             porEstado: { $ref: '#/components/schemas/ConteoEstadosAbiertos' }
             cerrados7d: { $ref: '#/components/schemas/ConteoCerrados' }
             minutosHastaAsignacion: { type: [number, 'null'], minimum: 0 }
+    CeldaIndicador:
+      description: Cifra visible (0 o 5 o mas) u oculta por el umbral de cinco.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [valor]
+          properties:
+            valor: { type: integer, minimum: 0 }
+        - type: object
+          additionalProperties: false
+          required: [oculto]
+          properties:
+            oculto: { const: true }
+    GrupoIndicador:
+      description: Grupo de una dimension con su cifra visible u oculta. Solo se listan grupos con incidentes.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [id, nombre, valor]
+          properties:
+            id: { type: string }
+            nombre: { type: string }
+            valor: { type: integer, minimum: 5 }
+        - type: object
+          additionalProperties: false
+          required: [id, nombre, oculto]
+          properties:
+            id: { type: string }
+            nombre: { type: string }
+            oculto: { const: true }
+    IndicadoresPanel:
+      type: object
+      additionalProperties: false
+      required: [rol, ambito, periodo, total, cerrados, minutosHastaAsignacion, porDistrito, porCategoria, porDiaSemana, porFranja]
+      properties:
+        rol: { enum: [operador, administrador] }
+        ambito: { enum: [sede, area] }
+        periodo:
+          type: object
+          additionalProperties: false
+          required: [dias, desde, hasta]
+          properties:
+            dias: { enum: [7, 30, 90] }
+            desde: { type: string, format: date-time }
+            hasta: { type: string, format: date-time }
+        total: { $ref: '#/components/schemas/CeldaIndicador' }
+        cerrados:
+          description: Incidentes del periodo cerrados por resultado; un descarte no cuenta como atencion.
+          type: object
+          additionalProperties: false
+          required: [ATENDIDO, DESCARTADO]
+          properties:
+            ATENDIDO: { $ref: '#/components/schemas/CeldaIndicador' }
+            DESCARTADO: { $ref: '#/components/schemas/CeldaIndicador' }
+        minutosHastaAsignacion: { type: [number, 'null'], minimum: 0 }
+        porDistrito:
+          description: Por valor descendente; `sin-distrito` («Sin distrito resuelto») al final.
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porCategoria:
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porDiaSemana:
+          description: id 1 (lunes) a 7 (domingo), hora de Lima.
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porFranja:
+          description: id 0 (00-06), 1 (06-12), 2 (12-18), 3 (18-24), hora de Lima.
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
     HistorialPanel:
       type: object
       additionalProperties: false

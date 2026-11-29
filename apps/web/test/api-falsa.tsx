@@ -63,13 +63,14 @@ export const SECCIONES_ADMIN = [
   { id: 'categorias', titulo: 'Categorías', disponible: false },
   { id: 'reglas', titulo: 'Reglas', disponible: false },
   { id: 'contenido-contactos', titulo: 'Contenido y contactos', disponible: false },
+  { id: 'indicadores', titulo: 'Indicadores', disponible: true },
   { id: 'historial', titulo: 'Historial', disponible: true },
 ];
 export const SECCIONES_OPERADOR = [
   { id: 'inicio', titulo: 'Inicio', disponible: true },
   { id: 'incidentes', titulo: 'Incidentes', disponible: true },
   { id: 'mapa', titulo: 'Mapa', disponible: true },
-  { id: 'indicadores', titulo: 'Indicadores', disponible: false },
+  { id: 'indicadores', titulo: 'Indicadores', disponible: true },
   { id: 'historial', titulo: 'Historial', disponible: true },
 ];
 
@@ -83,6 +84,14 @@ export const resumenAdminVacio = {
   designacionesPendientes: 0, reasignacionesPendientes: 0, sedesOperativas: 0, operadoresActivos: 0,
   porEstado: { REGISTRADO: 0, EN_REVISION: 0, EN_ATENCION: 0 }, cerrados7d: { ATENDIDO: 0, DESCARTADO: 0 }, minutosHastaAsignacion: null,
 };
+
+/** Indicadores del doble (cambio 9): ceros calculados salvo que la prueba instale los suyos. */
+export const indicadoresVacios = (rol: 'operador' | 'administrador') => ({
+  rol, ambito: rol === 'operador' ? 'sede' : 'area',
+  periodo: { dias: 30, desde: '2026-10-29T15:00:00.000Z', hasta: '2026-11-28T15:00:00.000Z' },
+  total: { valor: 0 }, cerrados: { ATENDIDO: { valor: 0 }, DESCARTADO: { valor: 0 } }, minutosHastaAsignacion: null,
+  porDistrito: [], porCategoria: [], porDiaSemana: [], porFranja: [],
+});
 
 /** API de un servidor ficticio con estado de sesion: simula la cookie sin que la web la toque. */
 export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; contenido?: ContenidoPublico } = {}) {
@@ -121,6 +130,7 @@ export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; 
       if (ruta === '/api/v1/avisos/contador') return json(200, { noLeidos: 0 });
       if (ruta === '/api/v1/avisos/lectura') return json(200, { marcados: 0 });
       if (ruta === '/api/v1/panel/resumen') return json(200, estado.sesion.rol === 'operador' ? resumenOperadorVacio : resumenAdminVacio);
+      if (ruta.startsWith('/api/v1/panel/indicadores')) return json(200, indicadoresVacios(estado.sesion.rol));
       if (ruta.startsWith('/api/v1/panel/historial')) {
         return json(200, { periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', datos: [], siguiente: null });
       }

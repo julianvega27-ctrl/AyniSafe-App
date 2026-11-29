@@ -18,6 +18,7 @@ import { MapaPublico, type DependenciasMapaPublico } from './aplicacion/mapa.use
 import { crearRouterMapaPublico } from './presentacion/mapa.routes';
 import { PanelInstitucional, type DependenciasPanel } from './aplicacion/panel.use-case';
 import { crearRouterPanel } from './presentacion/panel.routes';
+import { ConsultarIndicadores, type DependenciasIndicadores } from './aplicacion/indicadores.use-case';
 
 export type { TerritorioRepositorio } from './aplicacion/territorio.use-case';
 export type { SnapshotTerritorial, ResultadoTerritorial, Distrito } from './dominio/territorio';
@@ -60,8 +61,15 @@ export {
   type RecientePanel,
 } from './aplicacion/panel.use-case';
 
-/** P8: Inicio e Historial del panel. */
+export {
+  ConsultarIndicadores,
+  type ConteosIndicadores,
+  type DependenciasIndicadores,
+} from './aplicacion/indicadores.use-case';
+
+/** P8: Inicio e Historial del panel; cambio 9: Indicadores con la misma sesion y ambito. */
 export interface OpcionesPanel extends DependenciasPanel {
+  readonly lectura: DependenciasPanel['lectura'] & DependenciasIndicadores['lectura'];
   readonly identificar: IdentificarOperador;
   readonly logger: Logger;
 }
@@ -151,7 +159,14 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
     );
   }
   if (opciones?.panel) {
-    router.use(crearRouterPanel(new PanelInstitucional(opciones.panel), opciones.panel.identificar, opciones.panel.logger));
+    router.use(
+      crearRouterPanel(
+        new PanelInstitucional(opciones.panel),
+        new ConsultarIndicadores(opciones.panel),
+        opciones.panel.identificar,
+        opciones.panel.logger,
+      ),
+    );
   }
   if (!opciones?.seguimiento) return { router, contenido, territorio };
   const seguimiento = new SeguimientoCiudadano(opciones.seguimiento);

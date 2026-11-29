@@ -11,15 +11,15 @@ export interface SeccionPanel {
  * Secciones de cada panel segun la guia de UI (2.3). Disponibles: organizacion del administrador
  * (P3.2: Instituciones y sedes, Operadores y Coberturas), Inicio del administrador limitado al bloque de
  * enrutamiento pendiente, la bandeja Incidentes del operador (P4.2) y su Mapa operativo (P7). P8: Inicio con
- * el resumen calculado de cada rol e Historial de acciones sobre incidentes. Indicadores sigue pendiente;
- * no hay tableros de metricas de ejemplo.
+ * el resumen calculado de cada rol e Historial de acciones sobre incidentes. Cambio 9: Indicadores de
+ * ambos roles, con cifras calculadas y umbral de cinco; no hay tableros de metricas de ejemplo.
  */
 const SECCIONES: Readonly<Record<RolInstitucional, readonly SeccionPanel[]>> = {
   operador: [
     { id: 'inicio', titulo: 'Inicio', disponible: true },
     { id: 'incidentes', titulo: 'Incidentes', disponible: true },
     { id: 'mapa', titulo: 'Mapa', disponible: true },
-    { id: 'indicadores', titulo: 'Indicadores', disponible: false },
+    { id: 'indicadores', titulo: 'Indicadores', disponible: true },
     { id: 'historial', titulo: 'Historial', disponible: true },
   ],
   administrador: [
@@ -30,6 +30,7 @@ const SECCIONES: Readonly<Record<RolInstitucional, readonly SeccionPanel[]>> = {
     { id: 'categorias', titulo: 'Categorías', disponible: false },
     { id: 'reglas', titulo: 'Reglas', disponible: false },
     { id: 'contenido-contactos', titulo: 'Contenido y contactos', disponible: false },
+    { id: 'indicadores', titulo: 'Indicadores', disponible: true },
     { id: 'historial', titulo: 'Historial', disponible: true },
   ],
 };
