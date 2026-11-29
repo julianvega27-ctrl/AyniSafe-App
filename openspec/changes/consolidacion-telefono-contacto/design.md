@@ -45,7 +45,13 @@ El motivo está en `proposal.md` y los requisitos, en las specs delta. Puntos de
    - **Cabeceras:** `no-store` y `nosniff`.
    - **Sin cuerpo en la petición:** es un GET.
    - **Errores:** el teléfono no entra en los mensajes de error ni en el logger.
-6. **Web: el componente `TelefonoContacto` solo consulta cuando se pulsa el botón.** La visibilidad del bloque se calcula a partir del resumen ya recibido: `papel === 'principal'`, `responsable.esUsted`, estado no cerrado y `!vinculado`. Así coincide con la autorización de la API, que es quien decide. El número se guarda solo en el estado del componente y desaparece al desmontarlo.
+6. **Web: fila «Teléfono del informante» en los datos principales del incidente.** Ajuste pedido por el responsable el 29/11/2026, que sustituye la tarjeta aparte prevista al principio.
+   - **Ubicación:** la fila va en la lista `.kv` de la tarjeta del resumen, junto a la referencia y la categoría.
+   - **Control:** el número aparece enmascarado, con un control solo de icono (ojo abierto o tachado), como el de una contraseña. Lo pidió el responsable el 29/11/2026. Es la variante central `boton--enlace`, sin borde ni fondo, con un área de 48 × 48, `aria-pressed`, nombre accesible y `title`; los iconos `ojo` y `ojo-tachado` se añadieron al componente central de iconos.
+   - **Consulta:** «Mostrar» consulta la API (auditada). «Ocultar» descarta el número del estado, así que volver a mostrarlo hace una consulta nueva.
+   - **Visibilidad:** se calcula a partir del resumen ya recibido: `papel === 'principal'`, `responsable.esUsted`, estado no cerrado y `!vinculado`. La API sigue siendo quien decide.
+   - **Posición fija:** el control va primero en la fila, con ancho mínimo fijo y anclado arriba, para que cambiar el valor (enmascarado, número o aviso) no lo desplace. Lo pidió el responsable y se midió con Chrome.
+   - **Estilos:** solo de disposición (`.kv-accion` en rejilla, el tamaño, el anclaje y el margen que alinea el icono con la columna de valores) y la anulación del fondo oscuro al pulsar con el token `--color-enlace`. Sin colores, radios ni tipografías nuevos.
 7. **Contenido v4.** «Tu teléfono» y «Quién ve tu reporte» pasan a decir que el responsable de la institución principal puede ver el teléfono del invitado y, con autorización, el de la cuenta, mientras el caso está abierto, y que cada consulta queda registrada.
 
 ## Risks / Trade-offs
