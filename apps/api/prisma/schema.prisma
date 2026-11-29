@@ -390,6 +390,9 @@ model ParticipacionIncidente {
   motivo       String?
   creadoEn     DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn DateTime @default(now()) @map("actualizado_en") @db.Timestamptz(3)
+  /// Consolidacion 4: perdida de competencia por correccion de categoria (sin borrar la fila).
+  retiradaEn   DateTime? @map("retirada_en") @db.Timestamptz(3)
+  causaRetiro  String?   @map("causa_retiro")
   enrutamiento EnrutamientoIncidente @relation(fields: [incidenteId], references: [incidenteId], onDelete: Restrict)
   @@unique([incidenteId, sedeId], map: "participaciones_una_por_sede")
   @@index([sedeId, incidenteId], map: "participaciones_sede_incidente")
@@ -433,11 +436,11 @@ model SolicitudEnvio {
   @@map("solicitudes_envio")
 }
 
-/// P5.1 (Operaciones): auditoria de cada recalculo del enrutamiento por la condicion medica, sin datos sanitarios.
+/// P5.1 (Operaciones): auditoria de cada recalculo del enrutamiento (condicion medica o correccion de categoria), sin datos sanitarios.
 model CambioEnrutamiento {
   id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   incidenteId       String   @map("incidente_id") @db.Uuid
-  versionEvaluacion Int      @map("version_evaluacion")
+  versionEvaluacion Int?     @map("version_evaluacion")
   origen            String
   actorTipo         String   @map("actor_tipo")
   actorUsuarioId    String?  @map("actor_usuario_id") @db.Uuid

@@ -114,6 +114,11 @@ export class PrismaPublicacionAdapter implements PublicacionRepositorio {
       UPDATE publicaciones_incidente SET reservada = ${reservada} WHERE incidente_id = ${incidenteId}::uuid`;
   }
 
+  async cambiarCategoria(tx: ContextoTransaccional, incidenteId: string, categoriaId: string): Promise<void> {
+    await clienteDe(tx).$executeRaw`
+      UPDATE publicaciones_incidente SET categoria_id = ${categoriaId} WHERE incidente_id = ${incidenteId}::uuid`;
+  }
+
   async incidente(incidenteId: string) {
     const filas = await this.prisma.$queryRaw<{ estado: string; verificacion: string; principal_id: string | null }[]>`
       SELECT estado, verificacion, principal_id::text FROM incidentes WHERE id = ${incidenteId}::uuid`;

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.11.0
+  version: 0.12.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -1970,6 +1970,64 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /operador/incidentes/{id}/categoria:
+    post:
+      tags: [Atencion]
+      operationId: corregirCategoriaIncidente
+      summary: Corregir la categoria con motivo (RF11, RF40)
+      description: |
+        Consolidacion 4. Solo el responsable activo de la principal de un incidente abierto y no vinculado. La
+        categoria debe pertenecer al catalogo activo. En una transaccion recalcula los destinatarios con la matriz
+        y la condicion medica vigentes: incorpora las sedes elegibles nuevas, retira la competencia (sin borrar) de
+        las que ya no corresponden y libera sus asignaciones, recalcula faltantes, la prioridad propuesta (una
+        revisada no cambia) y la categoria de la publicacion, registra historial y auditoria, y avisa solo a las
+        sedes incorporadas. El envio original conserva la categoria elegida por el ciudadano. `conservaAcceso` es
+        falso si la sede del operador perdio la competencia.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorreccionCategoriaSolicitud' }
+      responses:
+        '200':
+          description: Categoria corregida.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoCorreccionCategoria' }
+        '400':
+          description: VALIDATION_ERROR con los campos invalidos (incluida una categoria inexistente o inactiva).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN, FORBIDDEN_ORIGIN, SIN_AMBITO, ASIGNACION_REQUERIDA o NO_PRINCIPAL.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404': { $ref: '#/components/responses/IncidenteNoDisponible' }
+        '409':
+          description: INCIDENTE_CERRADO, INCIDENTE_VINCULADO, CATEGORIA_SIN_CAMBIO o ENRUTAMIENTO_EN_PROCESO.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /operador/incidentes/{id}/publicacion:
     post:
       tags: [Publicacion]
@@ -2831,7 +2889,7 @@ paths:
       parameters:
         - { name: desde, in: query, schema: { type: string, format: date-time } }
         - { name: hasta, in: query, schema: { type: string, format: date-time } }
-        - { name: accion, in: query, schema: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar] } }
+        - { name: accion, in: query, schema: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] } }
         - { name: institucion, in: query, schema: { enum: [pnp, bomberos, samu, serenazgo] } }
         - { name: distritoId, in: query, schema: { type: string, maxLength: 60 } }
         - { name: cursor, in: query, schema: { type: string, maxLength: 80 } }
@@ -3815,7 +3873,7 @@ components:
         accionesPermitidas:
           type: array
           description: Acciones que el operador puede ejecutar ahora; la API autoriza con la misma regla.
-          items: { enum: [asumir, iniciar_atencion, cerrar_atendido, descartar, verificar, vincular, priorizar] }
+          items: { enum: [asumir, iniciar_atencion, cerrar_atendido, descartar, verificar, vincular, priorizar, corregir_categoria] }
         historial:
           type: array
           description: Historial operativo sin actores; el motivo solo se muestra a la institucion que lo escribio.
@@ -3824,7 +3882,7 @@ components:
             additionalProperties: false
             required: [accion, institucion, actorTipo, valorAnterior, valorNuevo, motivo, instante]
             properties:
-              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar] }
+              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] }
               institucion: { $ref: '#/components/schemas/TipoInstitucionDestino' }
               actorTipo: { enum: [operador, administrador, sistema] }
               valorAnterior: { type: [string, 'null'] }
@@ -4182,6 +4240,22 @@ components:
       properties:
         prioridad: { enum: [NORMAL, ALTA, URGENTE] }
         origen: { const: revisada }
+    CorreccionCategoriaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [categoriaId, motivo]
+      properties:
+        categoriaId: { type: string, pattern: '^[a-z0-9-]{1,60}$' }
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    ResultadoCorreccionCategoria:
+      type: object
+      additionalProperties: false
+      required: [categoria, prioridad, prioridadOrigen, conservaAcceso]
+      properties:
+        categoria: { type: string }
+        prioridad: { enum: [SIN_EVALUAR, NORMAL, ALTA, URGENTE] }
+        prioridadOrigen: { enum: [propuesta, revisada, null] }
+        conservaAcceso: { type: boolean }
     ResultadoVinculo:
       type: object
       additionalProperties: false
@@ -4660,7 +4734,7 @@ components:
               incidenteId: { type: [string, 'null'], description: Solo para el operador (abre el caso). }
               referencia: { type: string }
               distrito: { type: [string, 'null'] }
-              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar] }
+              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] }
               institucion: { enum: [pnp, bomberos, samu, serenazgo] }
               actorTipo: { enum: [operador, administrador, sistema] }
               actorNombre: { type: [string, 'null'] }
@@ -4727,6 +4801,8 @@ components:
                 - FUERA_DE_VIGENCIA
                 - DISTRITO_PENDIENTE
                 - NO_PUBLICADA
+                - CATEGORIA_SIN_CAMBIO
+                - ENRUTAMIENTO_EN_PROCESO
                 - MAPA_NO_DISPONIBLE
             message: { type: string }
             estadoActual:

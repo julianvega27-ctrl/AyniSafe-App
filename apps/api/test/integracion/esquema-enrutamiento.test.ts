@@ -139,6 +139,31 @@ describe('participaciones_incidente', () => {
     expect(await codigoDeError(insertar('participaciones_incidente', participacion({ papel: 'simultanea' })))).toBe('23505');
     expect(await codigoDeError(insertar('participaciones_incidente', participacion({ sede_id: randomUUID() })))).toBe('23503');
   });
+
+  it('consolidacion 4: retiro coherente con su causa y origen reclasificacion (23514)', async () => {
+    await insertar('participaciones_incidente', participacion({ origen: 'reclasificacion', retirada_en: new Date(), causa_retiro: 'reclasificacion' }));
+    await bd.query('DELETE FROM participaciones_incidente');
+    expect(await codigoDeError(insertar('participaciones_incidente', participacion({ retirada_en: new Date() })))).toBe('23514');
+    expect(await codigoDeError(insertar('participaciones_incidente', participacion({ causa_retiro: 'reclasificacion' })))).toBe('23514');
+    expect(await codigoDeError(insertar('participaciones_incidente', participacion({ retirada_en: new Date(), causa_retiro: 'otra' })))).toBe('23514');
+  });
+});
+
+describe('cambios_enrutamiento (consolidacion 4)', () => {
+  beforeEach(async () => {
+    await insertar('enrutamientos_incidente', enrutamiento());
+  });
+  const cambio = (extra: Record<string, unknown>) => ({
+    incidente_id: incidente, actor_tipo: 'operador', antes: '{}', despues: '{}', ...extra,
+  });
+
+  it('reclasificacion sin version de evaluacion; condicion_medica la exige', async () => {
+    await insertar('cambios_enrutamiento', cambio({ origen: 'reclasificacion' }));
+    await insertar('cambios_enrutamiento', cambio({ origen: 'condicion_medica', version_evaluacion: 1 }));
+    expect(await codigoDeError(insertar('cambios_enrutamiento', cambio({ origen: 'condicion_medica' })))).toBe('23514');
+    expect(await codigoDeError(insertar('cambios_enrutamiento', cambio({ origen: 'reclasificacion', version_evaluacion: 1 })))).toBe('23514');
+    expect(await codigoDeError(insertar('cambios_enrutamiento', cambio({ origen: 'otra' })))).toBe('23514');
+  });
 });
 
 describe('migracion aditiva', () => {

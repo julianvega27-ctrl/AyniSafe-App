@@ -46,25 +46,31 @@ export class PrismaAtencionAdapter implements AtencionRepositorio {
   }
 
   async bloquear(tx: ContextoTransaccional, incidenteId: string): Promise<EstadoBloqueado | null> {
-    const filas = await clienteDe(tx).$queryRaw<{ estado: string; verificacion: string; principal_id: string | null; prioridad: string }[]>`
-      SELECT estado, verificacion, principal_id::text, prioridad FROM incidentes WHERE id = ${incidenteId}::uuid FOR UPDATE`;
+    const filas = await clienteDe(tx).$queryRaw<{ estado: string; verificacion: string; principal_id: string | null; prioridad: string; prioridad_origen: string | null }[]>`
+      SELECT estado, verificacion, principal_id::text, prioridad, prioridad_origen FROM incidentes WHERE id = ${incidenteId}::uuid FOR UPDATE`;
     const f = filas[0];
     return f
-      ? { estado: f.estado as EstadoIncidente, verificacion: f.verificacion as Verificacion, principalId: f.principal_id, prioridad: f.prioridad }
+      ? {
+          estado: f.estado as EstadoIncidente,
+          verificacion: f.verificacion as Verificacion,
+          principalId: f.principal_id,
+          prioridad: f.prioridad,
+          prioridadOrigen: f.prioridad_origen,
+        }
       : null;
   }
 
   async papel(tx: ContextoTransaccional, incidenteId: string, institucion: InstitucionDestino): Promise<Papel | null> {
     const filas = await clienteDe(tx).$queryRaw<{ papel: string }[]>`
       SELECT papel FROM participaciones_incidente
-       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion} LIMIT 1`;
+       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion} AND retirada_en IS NULL LIMIT 1`;
     return (filas[0]?.papel as Papel | undefined) ?? null;
   }
 
   async sedesParticipantes(tx: ContextoTransaccional | null, incidenteId: string, institucion: InstitucionDestino): Promise<readonly string[]> {
     const filas = await this.cliente(tx).$queryRaw<{ sede_id: string }[]>`
       SELECT sede_id::text FROM participaciones_incidente
-       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion} ORDER BY sede_id`;
+       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion} AND retirada_en IS NULL ORDER BY sede_id`;
     return filas.map((f) => f.sede_id);
   }
 
@@ -72,7 +78,7 @@ export class PrismaAtencionAdapter implements AtencionRepositorio {
     const filas = await clienteDe(tx).$queryRaw<{ institucion: string; sedes: string[] }[]>`
       SELECT institucion, array_agg(DISTINCT sede_id::text ORDER BY sede_id::text) AS sedes
         FROM participaciones_incidente
-       WHERE incidente_id = ${incidenteId}::uuid AND papel = 'principal'
+       WHERE incidente_id = ${incidenteId}::uuid AND papel = 'principal' AND retirada_en IS NULL
        GROUP BY institucion`;
     return filas.length === 1 ? { institucion: filas[0]!.institucion as InstitucionDestino, sedes: filas[0]!.sedes } : null;
   }
@@ -149,6 +155,22 @@ export class PrismaAtencionAdapter implements AtencionRepositorio {
   async revisarPrioridad(tx: ContextoTransaccional, incidenteId: string, valor: string): Promise<void> {
     await clienteDe(tx).$executeRaw`
       UPDATE incidentes SET prioridad = ${valor}, prioridad_origen = 'revisada' WHERE id = ${incidenteId}::uuid`;
+  }
+
+  async reproponerPrioridad(
+    tx: ContextoTransaccional,
+    incidenteId: string,
+    propuesta: { readonly valor: string; readonly version: string } | null,
+  ): Promise<{ readonly prioridad: string; readonly origen: string | null }> {
+    const filas = await clienteDe(tx).$queryRaw<{ prioridad: string; prioridad_origen: string | null }[]>`
+      UPDATE incidentes
+         SET prioridad = CASE WHEN prioridad_origen = 'revisada' THEN prioridad ELSE ${propuesta?.valor ?? 'SIN_EVALUAR'} END,
+             prioridad_version = CASE WHEN prioridad_origen = 'revisada' THEN prioridad_version ELSE ${propuesta?.version ?? null}::text END,
+             prioridad_origen = CASE WHEN prioridad_origen = 'revisada' THEN prioridad_origen
+                                     WHEN ${propuesta === null}::boolean THEN NULL ELSE 'propuesta' END
+       WHERE id = ${incidenteId}::uuid
+      RETURNING prioridad, prioridad_origen`;
+    return { prioridad: filas[0]?.prioridad ?? 'SIN_EVALUAR', origen: filas[0]?.prioridad_origen ?? null };
   }
 
   async registrar(tx: ContextoTransaccional, e: EntradaHistorial): Promise<void> {

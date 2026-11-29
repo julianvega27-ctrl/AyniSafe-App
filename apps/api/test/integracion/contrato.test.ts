@@ -1102,7 +1102,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     await new PrismaTerritorioAdapter(prisma).importar(paqueteSintetico().preparado, true);
     const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
     const cookieAdmin = await cookieInstitucional(app, admin.correo);
-    const pnp = await crearSedeDePrueba(prisma, { institucion: 'pnp', categorias: ['robo'], operadores: ['activo', 'activo'], creadoPor: admin.id });
+    const pnp = await crearSedeDePrueba(prisma, { institucion: 'pnp', categorias: ['robo', 'asalto'], operadores: ['activo', 'activo'], creadoPor: admin.id });
     const ajena = await crearSedeDePrueba(prisma, { institucion: 'pnp', distritos: ['DIS-02'], categorias: ['robo'], creadoPor: admin.id });
     const [opA, opB] = await Promise.all(pnp.operadores.map((o) => cookieInstitucional(app, o.correo)));
     const opAjeno = await cookieInstitucional(app, ajena.operadores[0]!.correo);
@@ -1193,6 +1193,16 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     verificar(LIB, 'post', await post(`${ASI}/${nueva}/liberar`, cookieAdmin, { motivo })); // 200
     // 409: asignacion activa de un incidente cerrado.
     await post(`/operador/incidentes/${otro.id}/asumir`, opA!);
+    // Correccion de categoria (consolidacion 4) sobre `otro`, antes de cerrarlo.
+    const CAT = '/operador/incidentes/{id}/categoria';
+    const cat = { categoriaId: 'asalto', motivo };
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opA!, { categoriaId: 'robo' })); // 400
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, null, cat)); // 401
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opB!, cat)); // 403
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opAjeno, cat)); // 404
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opA!, { categoriaId: 'robo', motivo })); // 409
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opA!, 'x', 'text/plain')); // 415
+    verificar(CAT, 'post', await post(`/operador/incidentes/${otro.id}/categoria`, opA!, cat)); // 200
     const deOtro = (await get(ASI, cookieAdmin)).body.elementos.find((e: { referencia: string }) => e.referencia === otro.referencia).id as string;
     await post(`/operador/incidentes/${otro.id}/transiciones`, opA!, { accion: 'cerrar', estadoEsperado: 'EN_REVISION', resultado: 'DESCARTADO', motivo, resumenCiudadano: 'El hecho no pudo confirmarse.' });
     verificar(LIB, 'post', await post(`${ASI}/${deOtro}/liberar`, cookieAdmin, { motivo })); // 409
@@ -1206,17 +1216,28 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     // 503: servicio de atencion averiado.
     const falla = () => Promise.reject(new Error('bd caida'));
     const roto = new Proxy({}, { get: () => falla }) as unknown as ServicioAtencion;
-    const caida = express();
-    caida.use('/api/v1', crearRouterAtencion(roto, arnes.enrutamiento, {
+    const opcionesCaida = {
       idPorReferencia: async () => inc.id,
       identificar: arnes.modulo.identificarSolicitante,
       origenWebPermitido: arnes.modulo.origenWebPermitido,
-      ambito: async (id) => {
+      ambito: async (id: string) => {
         const a = await arnes.modulo.consultarAmbitoOperador.ejecutar(id);
         return a ? { sedeId: a.sede.id, distritos: a.distritos, categorias: a.categorias } : null;
       },
       logger: arnes.logger,
-    }));
+    };
+    const caida = express();
+    caida.use('/api/v1', crearRouterAtencion(roto, arnes.enrutamiento, opcionesCaida));
+    // Consolidacion 4: la correccion de categoria vive en el enrutamiento; solo ella falla.
+    const enrutamientoRoto = new Proxy(arnes.enrutamiento, {
+      get: (t, k) => {
+        if (k === 'reclasificar') return falla;
+        const valor: unknown = Reflect.get(t, k);
+        return typeof valor === 'function' ? (valor as (...a: unknown[]) => unknown).bind(t) : valor;
+      },
+    });
+    const caidaCategoria = express();
+    caidaCategoria.use('/api/v1', crearRouterAtencion(roto, enrutamientoRoto, opcionesCaida));
     const casos = [
       [ASU, 'post', request(caida).post(U(`/operador/incidentes/${inc.id}/asumir`)).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)],
       [TRA, 'post', request(caida).post(U(`/operador/incidentes/${inc.id}/transiciones`)).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
@@ -1227,6 +1248,8 @@ describe('respuestas reales conforme a openapi.yaml', () => {
         .set('Content-Type', 'application/json').send(JSON.stringify(pri))],
       [VIN, 'post', request(caida).post(U(`/operador/incidentes/${otro.id}/vinculo`)).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
         .set('Content-Type', 'application/json').send(JSON.stringify(vin))],
+      [CAT, 'post', request(caidaCategoria).post(U(`/operador/incidentes/${inc.id}/categoria`)).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
+        .set('Content-Type', 'application/json').send(JSON.stringify(cat))],
       [ASI, 'get', request(caida).get(U(ASI)).set('Cookie', cookieAdmin)],
       [CAN, 'get', request(caida).get(U(`${ASI}/${nueva}/candidatos`)).set('Cookie', cookieAdmin)],
       [LIB, 'post', request(caida).post(U(`${ASI}/${nueva}/liberar`)).set('Cookie', cookieAdmin).set('Origin', ORIGEN_WEB_PRUEBA)

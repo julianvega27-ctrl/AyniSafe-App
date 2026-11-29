@@ -214,3 +214,58 @@ export function planificarCondicionMedica(
   }
   return { incorporar, cambiosPapel };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Correccion de categoria (consolidacion 4, RF11 y RF40, documento 09 paso 8)
+
+export interface ParticipacionVigente {
+  readonly sedeId: string;
+  readonly institucion: InstitucionDestino;
+  readonly papel: Papel;
+  /** Las designadas son una excepcion administrativa del caso y no dependen de la elegibilidad. */
+  readonly designada: boolean;
+}
+
+export interface PlanReclasificacion {
+  /** Sedes elegibles que aun no participan (o cuya participacion se reactiva). */
+  readonly incorporar: readonly SedeParticipante[];
+  /** Instituciones que siguen participando con otro papel. */
+  readonly cambiosPapel: readonly Destinatario[];
+  /** Sedes que pierden la competencia. */
+  readonly retirar: readonly string[];
+  readonly faltantes: readonly Faltante[];
+}
+
+/**
+ * Compara las participaciones vigentes con el objetivo de la matriz para la categoria corregida.
+ * Por institucion objetivo: conserva las sedes elegibles y las designadas, incorpora las elegibles
+ * que faltan y retira las demas; sin ninguna sede, la institucion es faltante. Las instituciones que
+ * salen del objetivo pierden la competencia en todas sus sedes. Funcion pura.
+ */
+export function planificarReclasificacion(
+  vigentes: readonly ParticipacionVigente[],
+  objetivo: ResolucionDestinatarios,
+  distritoId: string | null,
+  elegibles: ReadonlyMap<InstitucionDestino, readonly string[]>,
+): PlanReclasificacion {
+  const incorporar: SedeParticipante[] = [];
+  const cambiosPapel: Destinatario[] = [];
+  const retirar: string[] = [];
+  const faltantes: Faltante[] = [];
+  const objetivas = new Set(objetivo.destinatarios.map((d) => d.institucion));
+  for (const v of vigentes) if (!objetivas.has(v.institucion)) retirar.push(v.sedeId);
+  for (const d of objetivo.destinatarios) {
+    const sedes = new Set(distritoId === null ? [] : elegibles.get(d.institucion) ?? []);
+    const actuales = vigentes.filter((v) => v.institucion === d.institucion);
+    const conservadas = actuales.filter((v) => v.designada || sedes.has(v.sedeId));
+    for (const v of actuales) if (!conservadas.includes(v)) retirar.push(v.sedeId);
+    const presentes = new Set(actuales.map((v) => v.sedeId));
+    const nuevas = [...sedes].filter((s) => !presentes.has(s)).sort();
+    for (const sedeId of nuevas) incorporar.push({ sedeId, ...d });
+    if (conservadas.length > 0 && conservadas.some((v) => v.papel !== d.papel)) cambiosPapel.push(d);
+    if (conservadas.length === 0 && nuevas.length === 0) {
+      faltantes.push({ ...d, motivo: distritoId === null ? 'sin_distrito' : 'sin_sede_elegible' });
+    }
+  }
+  return { incorporar, cambiosPapel, retirar, faltantes };
+}

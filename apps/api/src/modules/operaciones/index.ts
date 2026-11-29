@@ -39,6 +39,7 @@ export {
   faltantesDesdeJson,
   planificar,
   planificarCondicionMedica,
+  planificarReclasificacion,
   resolverDestinatarios,
   resultadoDe,
   type Destinatario,
@@ -46,7 +47,9 @@ export {
   type InstitucionDestino,
   type Papel,
   type PlanCondicionMedica,
+  type ParticipacionVigente,
   type PlanEnrutamiento,
+  type PlanReclasificacion,
   type RespuestaMedica,
   type ResultadoEnrutamiento,
 } from './dominio/matriz';
@@ -138,10 +141,18 @@ export function crearPublicacionConPrisma(
   despertarEntregas?: () => void,
 ): { readonly servicio: ServicioPublicacion; readonly lectura: PrismaPublicacionAdapter } {
   const lectura = new PrismaPublicacionAdapter(prisma);
+  const enrutamientos = new PrismaEnrutamientosAdapter(prisma);
   const servicio = new ServicioPublicacion({
     repositorio: lectura,
     atencion: conEventosDeHecho(new PrismaAtencionAdapter(prisma), new PrismaPublicadorEventos()),
-    datos,
+    // Consolidacion 4: la instantanea usa la categoria vigente (corregida), no la del envio original.
+    datos: {
+      async de(incidenteId) {
+        const [d, vigentes] = await Promise.all([datos.de(incidenteId), enrutamientos.categorias([incidenteId])]);
+        const categoriaId = vigentes.get(incidenteId);
+        return d && categoriaId ? { ...d, categoriaId } : d;
+      },
+    },
     unidadDeTrabajo: unidadConDespertar(prisma, despertarEntregas),
     ...(ahora ? { ahora } : {}),
   });
@@ -195,6 +206,9 @@ export function crearEnrutamientoConPrisma(
     readonly sedes: SedesEnrutamientoPort;
     readonly despertarEntregas?: () => void;
     readonly alCambiarPrincipal?: DependenciasEnrutamiento['alCambiarPrincipal'];
+    /** Consolidacion 4: correccion de categoria. */
+    readonly atencion?: DependenciasEnrutamiento['atencion'];
+    readonly categorias?: DependenciasEnrutamiento['categorias'];
   },
 ): ServicioEnrutamiento {
   return new ServicioEnrutamiento({
@@ -204,6 +218,8 @@ export function crearEnrutamientoConPrisma(
     unidadDeTrabajo: new PrismaUnidadDeTrabajo(prisma),
     eventos: new PrismaPublicadorEventos(),
     ...(puertos.despertarEntregas ? { despertarEntregas: puertos.despertarEntregas } : {}),
+    ...(puertos.atencion ? { atencion: puertos.atencion } : {}),
+    ...(puertos.categorias ? { categorias: puertos.categorias } : {}),
     ...(puertos.alCambiarPrincipal ? { alCambiarPrincipal: puertos.alCambiarPrincipal } : {}),
   });
 }

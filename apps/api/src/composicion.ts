@@ -111,16 +111,33 @@ export function opcionesSeguimiento(
   logger: Logger,
 ): OpcionesSeguimiento {
   const { atencion } = modulos;
+  const categoriasVigentes = (ids: readonly string[]): Promise<ReadonlyMap<string, string>> =>
+    modulos.enrutamiento && ids.length ? modulos.enrutamiento.categorias(ids) : Promise.resolve(new Map());
   const lectura = () => {
     const l = obtenerReportes().lectura;
     if (!l) throw new Error('Reportes sin lectura de envios compuesta');
     return l;
   };
   return {
+    // Consolidacion 4: el seguimiento muestra la categoria vigente (corregida), no la del envio original.
     envios: {
-      listarDeAutor: (usuarioId, despuesDe, limite) => lectura().listarDeAutor(usuarioId, despuesDe, limite),
-      detalleDeAutor: (usuarioId, incidenteId) => lectura().detalleDeAutor(usuarioId, incidenteId),
-      verificarCodigo: (incidenteId, codigo) => lectura().verificarCodigo(incidenteId, codigo),
+      async listarDeAutor(usuarioId, despuesDe, limite) {
+        const filas = await lectura().listarDeAutor(usuarioId, despuesDe, limite);
+        const vigentes = await categoriasVigentes(filas.map((f) => f.incidenteId));
+        return filas.map((f) => ({ ...f, categoriaId: vigentes.get(f.incidenteId) ?? f.categoriaId }));
+      },
+      async detalleDeAutor(usuarioId, incidenteId) {
+        const d = await lectura().detalleDeAutor(usuarioId, incidenteId);
+        if (!d) return d;
+        const vigentes = await categoriasVigentes([incidenteId]);
+        return { ...d, categoriaId: vigentes.get(incidenteId) ?? d.categoriaId };
+      },
+      async verificarCodigo(incidenteId, codigo) {
+        const v = await lectura().verificarCodigo(incidenteId, codigo);
+        if (!v || !incidenteId) return v;
+        const vigentes = await categoriasVigentes([incidenteId]);
+        return { ...v, categoriaId: vigentes.get(incidenteId) ?? v.categoriaId };
+      },
     },
     incidentes: {
       normalizarReferencia: (texto) => normalizarReferencia(texto),
@@ -292,7 +309,14 @@ export function enrutamientoDe(
       designable: (sedeId, institucion) => identidad.sedesEnrutamiento.designable(sedeId, institucion),
     },
     despertarEntregas,
-    ...(atencion ? { alCambiarPrincipal: (tx, incidenteId) => atencion.autoAsignarPrincipal(tx, incidenteId) } : {}),
+    ...(atencion
+      ? {
+          alCambiarPrincipal: (tx, incidenteId) => atencion.autoAsignarPrincipal(tx, incidenteId),
+          // Consolidacion 4: la atencion autoriza y aplica sus efectos; el catalogo activo es de Reportes.
+          atencion,
+          categorias: { activa: async (id: string) => (await obtenerReportes().categorias.idsActivos()).has(id) },
+        }
+      : {}),
   });
 }
 
@@ -467,11 +491,17 @@ export function alertasDe(
       async datos(incidenteId) {
         const lectura = m.obtenerReportes().lectura;
         if (!lectura) throw new Error('Reportes sin lectura de envios compuesta');
-        const [estados, originales] = await Promise.all([m.operaciones.incidentes.estados([incidenteId]), lectura.datosAviso([incidenteId])]);
+        const [estados, originales, vigentes] = await Promise.all([
+          m.operaciones.incidentes.estados([incidenteId]),
+          lectura.datosAviso([incidenteId]),
+          m.enrutamiento.categorias([incidenteId]),
+        ]);
         const e = estados.get(incidenteId);
         const d = originales.get(incidenteId);
-        return e && d
-          ? { referencia: e.referencia, estado: e.estado, categoriaId: d.categoriaId, distritoId: d.distritoId, autorUsuarioId: d.autorUsuarioId }
+        // Consolidacion 4: categoria vigente (corregida) si el incidente ya se enruto.
+        const categoriaId = vigentes.get(incidenteId) ?? d?.categoriaId;
+        return e && d && categoriaId
+          ? { referencia: e.referencia, estado: e.estado, categoriaId, distritoId: d.distritoId, autorUsuarioId: d.autorUsuarioId }
           : null;
       },
       participantes: (incidenteId) => m.enrutamiento.participantes(incidenteId),

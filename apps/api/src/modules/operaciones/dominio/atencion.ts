@@ -17,7 +17,9 @@ export type Accion =
   | 'descartar'
   | 'verificar'
   | 'vincular'
-  | 'priorizar';
+  | 'priorizar'
+  // Consolidacion 4 (RF11).
+  | 'corregir_categoria';
 
 export interface ContextoAcciones {
   readonly estado: EstadoIncidente;
@@ -39,7 +41,7 @@ export function accionesPermitidas(c: ContextoAcciones): readonly Accion[] {
   if (c.estado === 'EN_REVISION') acciones.push('iniciar_atencion');
   if (c.estado === 'EN_ATENCION') acciones.push('cerrar_atendido');
   if (c.estado === 'REGISTRADO' || c.estado === 'EN_REVISION') acciones.push('descartar');
-  acciones.push('verificar', 'vincular', 'priorizar');
+  acciones.push('verificar', 'vincular', 'priorizar', 'corregir_categoria');
   return acciones;
 }
 
@@ -71,7 +73,10 @@ export type CodigoConflicto =
   | 'NO_VERIFICADO'
   | 'FUERA_DE_VIGENCIA'
   | 'DISTRITO_PENDIENTE'
-  | 'NO_PUBLICADA';
+  | 'NO_PUBLICADA'
+  // Consolidacion 4: correccion de categoria.
+  | 'CATEGORIA_SIN_CAMBIO'
+  | 'ENRUTAMIENTO_EN_PROCESO';
 
 export class ConflictoAtencionError extends Error {
   constructor(
@@ -187,6 +192,22 @@ export function validarPrioridad(entrada: unknown): { readonly valor: 'NORMAL' |
   if (!motivo) campos.motivo = MOTIVO;
   if (Object.keys(campos).length) throw new ValidacionAtencionError(campos);
   return { valor: e.valor as 'NORMAL' | 'ALTA' | 'URGENTE', motivo: motivo! };
+}
+
+const SLUG_CATEGORIA = /^[a-z0-9-]{1,60}$/;
+
+/**
+ * Correccion de categoria (RF11): exactamente `categoriaId` y `motivo` (10 a 500). La pertenencia al
+ * catalogo activo y la regla de enrutamiento se comprueban en el caso de uso.
+ */
+export function validarCorreccionCategoria(entrada: unknown): { readonly categoriaId: string; readonly motivo: string } {
+  const campos: Record<string, string> = {};
+  const e = objeto(entrada, ['categoriaId', 'motivo'], campos);
+  if (typeof e.categoriaId !== 'string' || !SLUG_CATEGORIA.test(e.categoriaId)) campos.categoriaId = 'Elige una categoría válida.';
+  const motivo = texto(e.motivo, 10, 500);
+  if (!motivo) campos.motivo = MOTIVO;
+  if (Object.keys(campos).length) throw new ValidacionAtencionError(campos);
+  return { categoriaId: e.categoriaId as string, motivo: motivo! };
 }
 
 export function validarMotivoAdmin(entrada: unknown, conOperador: boolean): { readonly motivo: string; readonly operadorId?: string } {
