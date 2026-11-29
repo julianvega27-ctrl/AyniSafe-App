@@ -290,7 +290,11 @@ export class SedesEnrutamientoUseCase {
  * operadores de sedes participantes. Sin correo ni telefono.
  */
 export class OperadoresAtencionUseCase {
-  constructor(private readonly organizacion: OrganizacionPort) {}
+  constructor(
+    private readonly organizacion: OrganizacionPort,
+    /** P8: reloj de Identidad para la vigencia de sesiones (la misma que usa al autenticar). */
+    private readonly ahora: () => Date = () => new Date(),
+  ) {}
 
   async describir(ids: readonly string[]): Promise<ReadonlyMap<string, OperadorAtencionVista>> {
     const validos = [...new Set(ids)].filter(esUuid);
@@ -299,6 +303,28 @@ export class OperadoresAtencionUseCase {
 
   deSedes(sedeIds: readonly string[]): Promise<OperadorAtencionVista[]> {
     return this.organizacion.operadoresDeSedes([...new Set(sedeIds)].filter(esUuid));
+  }
+
+  /** P8: administradores activos, destinatarios de los avisos de designacion pendiente. */
+  administradoresActivos(): Promise<string[]> {
+    return this.organizacion.administradoresActivos();
+  }
+
+  /** P8: de los ids dados, los ciudadanos activos (los suspendidos no reciben avisos). */
+  async ciudadanosActivos(ids: readonly string[]): Promise<ReadonlySet<string>> {
+    const validos = [...new Set(ids)].filter(esUuid);
+    return new Set(validos.length ? await this.organizacion.ciudadanosActivos(validos) : []);
+  }
+
+  /** P8: sedes operativas y operadores activos para el Inicio del administrador. */
+  conteoOperativo(): Promise<{ readonly sedesOperativas: number; readonly operadoresActivos: number }> {
+    return this.organizacion.conteoOperativo();
+  }
+
+  /** P8: sesiones vigentes de entre las dadas (los tokens push de las demas no se usan). */
+  async sesionesVigentes(ids: readonly string[]): Promise<ReadonlySet<string>> {
+    const validos = [...new Set(ids)].filter(esUuid);
+    return new Set(validos.length ? await this.organizacion.sesionesVigentes(validos, this.ahora()) : []);
   }
 }
 

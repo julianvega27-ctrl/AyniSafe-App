@@ -7,6 +7,8 @@ import type { TokenPort } from './puertos/token.port';
 export interface SesionActual {
   readonly usuario: UsuarioPublico;
   readonly expiresAt: Date;
+  /** P8: identificador de la sesion, para ligar a ella el token push del dispositivo. */
+  readonly sesionId: string;
 }
 
 /** Longitud maxima razonable de un token presentado (el emitido mide 43 caracteres). */
@@ -25,6 +27,6 @@ export class ConsultarSesionUseCase {
     const encontrada = await this.sesiones.buscarVigente(this.tokens.huella(token), this.reloj.ahora(), ['ciudadano']);
     // Cada peticion comprueba tambien el estado actual de la cuenta.
     if (!encontrada || !esCiudadanoActivo(encontrada.usuario)) throw new NoAutenticadoError();
-    return { usuario: aUsuarioPublico(encontrada.usuario), expiresAt: encontrada.sesion.expiresAt };
+    return { usuario: aUsuarioPublico(encontrada.usuario), expiresAt: encontrada.sesion.expiresAt, sesionId: encontrada.sesion.id };
   }
 }

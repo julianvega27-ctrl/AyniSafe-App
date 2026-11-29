@@ -61,6 +61,15 @@ export interface UbicacionEnvio {
   readonly ocurridoEn: Date;
 }
 
+/** P8: datos minimos para los avisos (sin descripcion, telefono, codigo ni coordenadas). */
+export interface DatosAvisoEnvio {
+  readonly incidenteId: string;
+  readonly categoriaId: string;
+  readonly distritoId: string | null;
+  /** Null en envios de invitado: no reciben avisos. */
+  readonly autorUsuarioId: string | null;
+}
+
 export interface CursorHistorial {
   readonly recibidoEn: Date;
   readonly incidenteId: string;
@@ -78,6 +87,7 @@ export interface EnviosLecturaRepositorio {
   datosEnrutamiento(incidenteId: string): Promise<DatosEnrutamientoEnvio | null>;
   resumenOperativo(ids: readonly string[]): Promise<readonly EnvioResumenOperativo[]>;
   ubicaciones(ids: readonly string[]): Promise<readonly UbicacionEnvio[]>;
+  datosAviso(ids: readonly string[]): Promise<readonly DatosAvisoEnvio[]>;
 }
 
 /** Identificador fijo para igualar el trabajo cuando la referencia no existe. */
@@ -106,6 +116,12 @@ export class LecturaEnvios {
   async ubicaciones(ids: readonly string[]): Promise<ReadonlyMap<string, UbicacionEnvio>> {
     if (ids.length === 0) return new Map();
     return new Map((await this.repositorio.ubicaciones(ids)).map((e) => [e.incidenteId, e]));
+  }
+
+  /** P8: categoria, distrito resuelto y autor con cuenta para los avisos de Alertas. */
+  async datosAviso(ids: readonly string[]): Promise<ReadonlyMap<string, DatosAvisoEnvio>> {
+    if (ids.length === 0) return new Map();
+    return new Map((await this.repositorio.datosAviso(ids)).map((e) => [e.incidenteId, e]));
   }
 
   /** Originales para el resumen operativo; el llamador ya comprobo el ambito del operador. */

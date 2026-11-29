@@ -98,6 +98,14 @@ export interface OrganizacionPort {
   describirOperadores(ids: readonly string[]): Promise<OperadorAtencionVista[]>;
   /** Operadores de las sedes indicadas (P6, candidatos a reasignacion). */
   operadoresDeSedes(sedeIds: readonly string[]): Promise<OperadorAtencionVista[]>;
+  /** P8: identificadores de administradores activos (destinatarios de avisos de designacion). */
+  administradoresActivos(): Promise<string[]>;
+  /** P8: subconjunto de `ids` que son ciudadanos activos (destinatarios de avisos ciudadanos). */
+  ciudadanosActivos(ids: readonly string[]): Promise<string[]>;
+  /** P8: subconjunto de sesiones vigentes (no revocadas ni vencidas), para tokens push. */
+  sesionesVigentes(ids: readonly string[], ahora: Date): Promise<string[]>;
+  /** P8: sedes operativas y operadores activos (Inicio del administrador). */
+  conteoOperativo(): Promise<{ readonly sedesOperativas: number; readonly operadoresActivos: number }>;
 }
 
 export interface OperadorAtencionVista {

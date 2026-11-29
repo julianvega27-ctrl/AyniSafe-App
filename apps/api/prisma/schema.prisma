@@ -547,3 +547,61 @@ model AccesoEvidencia {
   @@index([evidenciaId, accedidoEn], map: "accesos_evidencia_evidencia")
   @@map("accesos_evidencia")
 }
+
+/// P8 (Alertas): aviso por usuario y hecho, con clave de deduplicacion unica por usuario. Texto de
+/// plantilla sin datos privados; vence a los 90 dias (documento 11 §7). CHECK en la migracion.
+model Aviso {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId   String    @map("usuario_id") @db.Uuid
+  tipo        String
+  clave       String
+  incidenteId String?   @map("incidente_id") @db.Uuid
+  referencia  String?
+  distritoId  String?   @map("distrito_id")
+  titulo      String
+  mensaje     String
+  eventoId    String    @map("evento_id") @db.Uuid
+  creadoEn    DateTime  @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  venceEn     DateTime  @map("vence_en") @db.Timestamptz(3)
+  leidoEn     DateTime? @map("leido_en") @db.Timestamptz(3)
+  pushEstado  String    @default("pendiente") @map("push_estado")
+  @@unique([usuarioId, clave], map: "avisos_clave_unica")
+  @@index([usuarioId, creadoEn(sort: Desc), id(sort: Desc)], map: "avisos_usuario_recientes")
+  @@index([venceEn], map: "avisos_vencimiento")
+  @@map("avisos")
+}
+
+/// P8 (Alertas): preferencias de alertas preventivas y seguimiento. Sin fila: valores iniciales.
+model PreferenciasAlertas {
+  usuarioId          String   @id @map("usuario_id") @db.Uuid
+  preventivasActivas Boolean  @default(false) @map("preventivas_activas")
+  distritos          String[] @default([])
+  categorias         String[] @default([])
+  cercaniaActiva     Boolean  @default(false) @map("cercania_activa")
+  seguimientoActivo  Boolean  @default(true) @map("seguimiento_activo")
+  actualizadoEn      DateTime @default(dbgenerated("clock_timestamp()")) @map("actualizado_en") @db.Timestamptz(3)
+  @@map("preferencias_alertas")
+}
+
+/// P8 (Alertas): ultima ubicacion compartida voluntariamente, valida 24 h. No se devuelve al cliente.
+model UbicacionAlerta {
+  usuarioId    String   @id @map("usuario_id") @db.Uuid
+  latitud      Float
+  longitud     Float
+  compartidaEn DateTime @map("compartida_en") @db.Timestamptz(3)
+  venceEn      DateTime @map("vence_en") @db.Timestamptz(3)
+  @@index([venceEn], map: "ubicaciones_vencimiento")
+  @@map("ubicaciones_alerta")
+}
+
+/// P8 (Alertas): token push ligado a la sesion del dispositivo.
+model DispositivoPush {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId  String   @map("usuario_id") @db.Uuid
+  sesionId   String   @map("sesion_id") @db.Uuid
+  token      String   @unique
+  plataforma String
+  creadoEn   DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  @@index([usuarioId], map: "dispositivos_usuario")
+  @@map("dispositivos_push")
+}

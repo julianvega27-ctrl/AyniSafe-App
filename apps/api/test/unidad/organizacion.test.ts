@@ -175,7 +175,7 @@ function doble(opciones: { sedeExiste?: boolean; correoLibre?: boolean; instituc
     reemplazarCobertura: async (_id, ids) => ({ ...SEDE, distritos: [...ids] }),
     reemplazarCompetencias: async (_id, ids) => ({ ...SEDE, categorias: [...ids] }),
     habilitar: sinUso, deshabilitar: sinUso, listarOperadores: async () => null, cambiarEstadoOperador: sinUso, ambitoDeOperador: sinUso,
-    sedesElegibles: sinUso, estadoDesignacion: sinUso, describirOperadores: sinUso, operadoresDeSedes: sinUso,
+    sedesElegibles: sinUso, estadoDesignacion: sinUso, describirOperadores: sinUso, operadoresDeSedes: sinUso, administradoresActivos: sinUso, ciudadanosActivos: sinUso, sesionesVigentes: sinUso, conteoOperativo: sinUso,
   };
   return d;
 }

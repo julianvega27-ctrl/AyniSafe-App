@@ -11,6 +11,7 @@ import { jpegRuido } from '../fixtures/imagenes';
 import { crearApp } from '../../src/app';
 import { crearModuloConsultas } from '../../src/modules/consultas';
 import { crearModuloReportes } from '../../src/modules/reportes';
+import { crearRouterAlertas } from '../../src/modules/alertas/presentacion/alertas.routes';
 import express from 'express';
 import {
   crearRouterAtencion,
@@ -1359,6 +1360,144 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       [RES, 'post', enviar(ruta('/reserva'), res)],
       [MAP, 'get', request(caida).get(U(MAP))],
       ['/operador/mapa', 'get', request(caida).get(U('/operador/mapa')).set('Cookie', opA!)],
+    ] as const;
+    for (const [doc, metodo, pendiente] of casos) {
+      const r = await pendiente;
+      expect(r.status).toBe(503);
+      verificar(doc, metodo, r);
+    }
+  });
+
+  it('P8 alertas y panel: cada estado documentado coincide con la respuesta real', async () => {
+    const arnes = crearArnes({ prisma, enrutar: true, avisos: true });
+    const { app } = arnes;
+    await new PrismaTerritorioAdapter(prisma).importar(paqueteSintetico().preparado, true);
+    const correo = `p8-${randomUUID().slice(0, 6)}@ejemplo.com`;
+    await request(app).post(RUTA_REGISTRO).send({ nombre: 'Rosa', correo, contrasena: CLAVE });
+    const token = (await request(app).post(RUTA_LOGIN).send({ correo, contrasena: CLAVE })).body.token as string;
+    const B = { Authorization: `Bearer ${token}` };
+    const pnp = await crearSedeDePrueba(prisma, { institucion: 'pnp', categorias: ['robo'], operadores: ['activo'] });
+    await registrarIncidente(app, prisma);
+    await arnes.procesador.esperarReposo();
+    for (let i = 0; i < 5 && (await arnes.procesador.procesarPendientes()) > 0; i++);
+    const op = await cookieInstitucional(app, pnp.operadores[0]!.correo);
+    const U = (r: string) => `/api/v1${r}`;
+    const MALO = '{malo';
+    const json = (r: request.Test, cuerpo: unknown) =>
+      r.set('Content-Type', 'application/json').send(typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo));
+
+    const AV = '/avisos';
+    verificar(AV, 'get', await request(app).get(U(AV)).set('Cookie', op)); // 200
+    verificar(AV, 'get', await request(app).get(U('/avisos?limite=0')).set('Cookie', op)); // 400
+    verificar(AV, 'get', await request(app).get(U(AV))); // 401
+    const CON = '/avisos/contador';
+    verificar(CON, 'get', await request(app).get(U(CON)).set(B)); // 200
+    verificar(CON, 'get', await request(app).get(U(CON))); // 401
+    const aviso = (await request(app).get(U(AV)).set('Cookie', op)).body.datos[0].id as string;
+    const LEC = '/avisos/{id}/lectura';
+    const leer = U(`/avisos/${aviso}/lectura`);
+    verificar(LEC, 'post', await request(app).post(leer).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA)); // 204
+    verificar(LEC, 'post', await request(app).post(leer).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA).send({ x: 1 })); // 400
+    verificar(LEC, 'post', await request(app).post(leer)); // 401
+    verificar(LEC, 'post', await request(app).post(leer).set('Cookie', op)); // 403
+    verificar(LEC, 'post', await request(app).post(leer).set(B)); // 404
+    const TOD = '/avisos/lectura';
+    verificar(TOD, 'post', await request(app).post(U(TOD)).set(B)); // 200
+    verificar(TOD, 'post', await request(app).post(U(TOD)).set(B).send({ x: 1 })); // 400
+    verificar(TOD, 'post', await request(app).post(U(TOD))); // 401
+    verificar(TOD, 'post', await request(app).post(U(TOD)).set('Cookie', op)); // 403
+
+    const PRE = '/ciudadano/alertas/preferencias';
+    const prefs = { preventivasActivas: true, distritos: ['DIS-01'], categorias: ['robo'], cercaniaActiva: true, seguimientoActivo: true };
+    verificar(PRE, 'get', await request(app).get(U(PRE)).set(B)); // 200
+    verificar(PRE, 'get', await request(app).get(U(PRE))); // 401
+    verificar(PRE, 'get', await request(app).get(U(PRE)).set('Cookie', op)); // 403
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)).set(B), prefs)); // 200
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)).set(B), MALO)); // 400
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)), prefs)); // 401
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA), prefs)); // 403
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)).set(B), { ...prefs, relleno: 'x'.repeat(9000) })); // 413
+    verificar(PRE, 'put', await request(app).put(U(PRE)).set(B).set('Content-Type', 'text/plain').send('x')); // 415
+    verificar(PRE, 'put', await json(request(app).put(U(PRE)).set(B), { ...prefs, distritos: ['DIS-99'] })); // 422
+
+    const UBI = '/ciudadano/alertas/ubicacion';
+    const punto = { latitud: 1, longitud: 1 };
+    verificar(UBI, 'put', await json(request(app).put(U(UBI)).set(B), punto)); // 200
+    verificar(UBI, 'put', await json(request(app).put(U(UBI)).set(B), MALO)); // 400
+    verificar(UBI, 'put', await json(request(app).put(U(UBI)), punto)); // 401
+    verificar(UBI, 'put', await json(request(app).put(U(UBI)).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA), punto)); // 403
+    verificar(UBI, 'put', await request(app).put(U(UBI)).set(B).set('Content-Type', 'text/plain').send('x')); // 415
+    verificar(UBI, 'put', await json(request(app).put(U(UBI)).set(B), { latitud: 99, longitud: 1 })); // 422
+    verificar(UBI, 'delete', await request(app).delete(U(UBI)).set(B)); // 204
+    verificar(UBI, 'delete', await request(app).delete(U(UBI)).set(B).send({ x: 1 })); // 400
+    verificar(UBI, 'delete', await request(app).delete(U(UBI))); // 401
+    verificar(UBI, 'delete', await request(app).delete(U(UBI)).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA)); // 403
+
+    const DIS = '/dispositivos';
+    const disp = { token: `token-${'a'.repeat(30)}`, plataforma: 'android' };
+    verificar(DIS, 'post', await json(request(app).post(U(DIS)).set(B), disp)); // 204
+    verificar(DIS, 'post', await json(request(app).post(U(DIS)).set(B), MALO)); // 400
+    verificar(DIS, 'post', await json(request(app).post(U(DIS)), disp)); // 401
+    verificar(DIS, 'post', await json(request(app).post(U(DIS)).set('Cookie', op).set('Origin', ORIGEN_WEB_PRUEBA), disp)); // 403
+    verificar(DIS, 'post', await request(app).post(U(DIS)).set(B).set('Content-Type', 'text/plain').send('x')); // 415
+    verificar(DIS, 'post', await json(request(app).post(U(DIS)).set(B), { token: 'x', plataforma: 'web' })); // 422
+    verificar(DIS, 'delete', await json(request(app).delete(U(DIS)).set(B), { token: disp.token })); // 204
+    verificar(DIS, 'delete', await json(request(app).delete(U(DIS)), { token: disp.token })); // 401
+    verificar(DIS, 'delete', await request(app).delete(U(DIS)).set(B).set('Content-Type', 'text/plain').send('x')); // 415
+    verificar(DIS, 'delete', await json(request(app).delete(U(DIS)).set(B), {})); // 422
+
+    const RESU = '/panel/resumen';
+    const HIS = '/panel/historial';
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const adm = await cookieInstitucional(app, admin.correo);
+    verificar(RESU, 'get', await request(app).get(U(RESU)).set('Cookie', op)); // 200 operador
+    verificar(RESU, 'get', await request(app).get(U(RESU)).set('Cookie', adm)); // 200 administrador
+    verificar(RESU, 'get', await request(app).get(U(RESU))); // 401
+    verificar(RESU, 'get', await request(app).get(U(RESU)).set(B)); // 403
+    verificar(HIS, 'get', await request(app).get(U(HIS)).set('Cookie', op)); // 200
+    verificar(HIS, 'get', await request(app).get(U(HIS)).set('Cookie', adm)); // 200
+    verificar(HIS, 'get', await request(app).get(U(HIS))); // 401
+    verificar(HIS, 'get', await request(app).get(U(HIS)).set(B)); // 403
+    verificar(HIS, 'get', await request(app).get(U('/panel/historial?accion=borrar')).set('Cookie', op)); // 422
+
+    // 503: servicios caidos detras de las mismas rutas.
+    const falla = () => Promise.reject(new Error('bd'));
+    const caida = express();
+    const identificar = arnes.modulo.identificarSolicitante;
+    caida.use('/api/v1', crearRouterAlertas({
+      identificar,
+      origenWebPermitido: arnes.modulo.origenWebPermitido,
+      avisos: { listar: falla, contador: falla, marcarLeido: falla, marcarTodos: falla } as never,
+      preferencias: { consultar: falla, guardar: falla, compartirUbicacion: falla, borrarUbicacion: falla } as never,
+      dispositivos: { registrar: falla, retirar: falla } as never,
+      logger: arnes.logger,
+    }));
+    const panelCaido = crearModuloConsultas(undefined, {
+      repositorio: { leer: async () => null },
+      secretoLimitador: 'x'.repeat(32),
+      panel: {
+        ambito: { de: falla },
+        lectura: { conteosSede: falla, recientesSede: falla, conteosArea: falla, reasignacionesPendientes: falla, historial: falla },
+        organizacion: { conteoOperativo: falla },
+        nombres: { categorias: falla, distritos: () => new Map(), operadores: falla },
+        identificar,
+        logger: arnes.logger,
+      },
+    });
+    caida.use('/api/v1', panelCaido.router);
+    const casos = [
+      [AV, 'get', request(caida).get(U(AV)).set(B)],
+      [CON, 'get', request(caida).get(U(CON)).set(B)],
+      [TOD, 'post', request(caida).post(U(TOD)).set(B)],
+      [LEC, 'post', request(caida).post(leer).set(B)],
+      [PRE, 'get', request(caida).get(U(PRE)).set(B)],
+      [PRE, 'put', json(request(caida).put(U(PRE)).set(B), prefs)],
+      [UBI, 'put', json(request(caida).put(U(UBI)).set(B), punto)],
+      [UBI, 'delete', request(caida).delete(U(UBI)).set(B)],
+      [DIS, 'post', json(request(caida).post(U(DIS)).set(B), disp)],
+      [DIS, 'delete', json(request(caida).delete(U(DIS)).set(B), { token: disp.token })],
+      [RESU, 'get', request(caida).get(U(RESU)).set('Cookie', adm)],
+      [HIS, 'get', request(caida).get(U(HIS)).set('Cookie', adm)],
     ] as const;
     for (const [doc, metodo, pendiente] of casos) {
       const r = await pendiente;

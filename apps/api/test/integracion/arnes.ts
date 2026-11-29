@@ -5,8 +5,9 @@ import { crearApp } from '../../src/app';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto } from '../../src/modules/consultas';
 import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/modules/reportes';
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
-import { atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesMapaPublico, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
+import { alertasDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
 import type { ConsumidorEventos } from '../../src/compartido/eventos/eventos';
+import type { ModuloAlertas, ProveedorPush } from '../../src/modules/alertas';
 import { ProcesadorEntregas } from '../../src/compartido/eventos/procesador-entregas';
 import { PrismaOrganizacionAdapter } from '../../src/modules/identidad/infraestructura/prisma-organizacion.adapter';
 import type { EventoLog, Logger } from '../../src/compartido/logger';
@@ -103,6 +104,12 @@ export interface OpcionesArnes {
   readonly almacenEvidencias?: MemoriaEvidenciasAdapter | null;
   readonly cuotaEvidencias?: { readonly maxBytes: number; readonly maxObjetos: number };
   readonly limiteCargasInvitado?: { readonly maximo: number; readonly ventanaMs: number };
+  /** P8: registra los consumidores de Alertas (avisos y, con `push`, entrega push). Por defecto, no. */
+  readonly avisos?: boolean;
+  readonly push?: ProveedorPush;
+  /** P8: reloj de Alertas (caducidad, vencimientos y ubicacion). */
+  readonly ahoraAlertas?: () => Date;
+  readonly radioCercaniaM?: number;
 }
 
 export interface Arnes {
@@ -117,6 +124,7 @@ export interface Arnes {
   readonly enrutamiento: ServicioEnrutamiento;
   readonly atencion: ServicioAtencion;
   readonly publicacion: ServicioPublicacion;
+  readonly alertas: ModuloAlertas;
   readonly deps: DependenciasIdentidad;
   /** Adaptador de correo en memoria (salvo que se sobrescriba): no valida el proveedor real. */
   readonly correo: CorreoPruebaAdapter;
@@ -182,9 +190,10 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
   modulosCreados.add(modulo);
   clientesCreados.add(prisma);
   let procesadorCreado: ProcesadorEntregas | undefined;
-  const atencion = atencionDe(prisma, modulo);
+  const despertar = () => procesadorCreado?.despertar();
+  const atencion = atencionDe(prisma, modulo, despertar);
   const ahoraPublicacion = opciones.ahoraPublicacion;
-  const publicacion = publicacionDe(prisma, () => reportes!, ahoraPublicacion);
+  const publicacion = publicacionDe(prisma, () => reportes!, ahoraPublicacion, despertar);
   atencion.conPublicacion(publicacion.servicio);
   const enrutamiento = enrutamientoDe(prisma, modulo, () => reportes!, () => procesadorCreado?.despertar(), atencion);
   const consultas = crearModuloConsultasConPrisma(
@@ -196,10 +205,26 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     },
     opcionesBandeja(modulo, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger, ahoraPublicacion),
+    opcionesPanel(prisma, modulo, enrutamiento, atencion, () => reportes!, logger, opciones.ahoraAlertas),
+  );
+  const alertas = alertasDe(
+    prisma,
+    { identidad: modulo, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes! },
+    {
+      logger,
+      despertarEntregas: despertar,
+      ...(opciones.push ? { push: opciones.push } : {}),
+      ...(opciones.ahoraAlertas ? { ahora: opciones.ahoraAlertas } : {}),
+      ...(opciones.radioCercaniaM ? { radioCercaniaM: opciones.radioCercaniaM } : {}),
+    },
   );
   const procesador = new ProcesadorEntregas(
     prisma,
-    [...(opciones.consumidores ?? []), ...(opciones.enrutar ? [enrutamiento.consumidor()] : [])],
+    [
+      ...(opciones.consumidores ?? []),
+      ...(opciones.enrutar ? [enrutamiento.consumidor()] : []),
+      ...(opciones.avisos ? alertas.consumidores() : []),
+    ],
     logger,
   );
   procesadorCreado = procesador;
@@ -220,10 +245,11 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     consultas,
     reportes,
     operaciones: routerOperaciones(enrutamiento, modulo, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
+    alertas: alertas.router,
   });
   return {
     app, prisma, reloj, logger, modulo, reportes, operaciones, procesador, enrutamiento, atencion,
-    publicacion: publicacion.servicio, deps, correo, almacenEvidencias,
+    publicacion: publicacion.servicio, alertas, deps, correo, almacenEvidencias,
   };
 }
 

@@ -2,11 +2,13 @@ import { crearApp } from './app';
 import { ProcesadorEntregas } from './compartido/eventos/procesador-entregas';
 import { LoggerConsola } from './compartido/logger';
 import {
+  alertasDe,
   atencionDe,
   dependenciasRegistro,
   enrutamientoDe,
   opcionesBandeja,
   opcionesMapaPublico,
+  opcionesPanel,
   opcionesSeguimiento,
   publicacionDe,
   routerOperaciones,
@@ -17,6 +19,7 @@ import { crearModuloIdentidadConPrisma } from './modules/identidad';
 import { crearModuloOperacionesConPrisma } from './modules/operaciones';
 import { crearAlmacenEvidencias, crearModuloReportesConPrisma, programarLimpieza, type ModuloReportes } from './modules/reportes';
 import { crearPrismaClient } from './modules/identidad/infraestructura/prisma-cliente';
+import { crearProveedorFcm } from './modules/alertas';
 
 const INTERVALO_PURGA_MS = 60 * 60 * 1000;
 const INTERVALO_LIMPIEZA_EVIDENCIAS_MS = 5 * 60 * 1000;
@@ -37,10 +40,12 @@ async function main(): Promise<void> {
   });
   // Enrutamiento (P4.2): se compone antes que Consultas, que lo usa en la bandeja y el seguimiento.
   let procesadorEntregas: ProcesadorEntregas | undefined;
+  // P8: los hechos del caso publican `HechoIncidente`; el procesador despierta tras confirmar.
+  const despertar = () => procesadorEntregas?.despertar();
   // Atencion institucional (P6): asignaciones, transiciones e historial; asigna al operador unico al enrutar.
-  const atencion = atencionDe(prisma, identidad);
+  const atencion = atencionDe(prisma, identidad, despertar);
   // Publicacion controlada (P7): la atencion la retira al cerrar, corregir a NO_VERIFICADO o vincular.
-  const publicacion = publicacionDe(prisma, () => reportes!);
+  const publicacion = publicacionDe(prisma, () => reportes!, undefined, despertar);
   atencion.conPublicacion(publicacion.servicio);
   const enrutamiento = enrutamientoDe(prisma, identidad, () => reportes!, () => procesadorEntregas?.despertar(), atencion);
   // Si la fuente de contenido publico no cumple el esquema, el arranque falla aqui.
@@ -50,10 +55,20 @@ async function main(): Promise<void> {
     opcionesSeguimiento({ identidad, operaciones, enrutamiento, atencion }, () => reportes!, logger),
     opcionesBandeja(identidad, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger),
+    opcionesPanel(prisma, identidad, enrutamiento, atencion, () => reportes!, logger),
   );
   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
   // registro. Los avisos por usuario de P8 se registraran aqui sobre EnrutamientoResuelto.
-  const procesador = new ProcesadorEntregas(prisma, [enrutamiento.consumidor()], logger);
+  // P8: push solo con proveedor configurado (FCM_PROJECT_ID y GOOGLE_APPLICATION_CREDENTIALS).
+  const push = crearProveedorFcm(process.env) ?? undefined;
+  const radio = Number(process.env.ALERTAS_RADIO_M ?? '');
+  const alertas = alertasDe(
+    prisma,
+    { identidad, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes! },
+    { logger, despertarEntregas: despertar, ...(push ? { push } : {}), ...(Number.isInteger(radio) && radio >= 100 && radio <= 10000 ? { radioCercaniaM: radio } : {}) },
+  );
+  logger.registrar({ evento: 'arranque', resultado: push ? 'push_fcm' : 'push_deshabilitado' });
+  const procesador = new ProcesadorEntregas(prisma, [enrutamiento.consumidor(), ...alertas.consumidores()], logger);
   procesadorEntregas = procesador;
   reportes = crearModuloReportesConPrisma(prisma, {
     ...dependenciasRegistro(prisma, { identidad, consultas, operaciones, enrutamiento }, () => procesador.despertar(), logger),
@@ -69,6 +84,7 @@ async function main(): Promise<void> {
     consultas,
     reportes,
     operaciones: routerOperaciones(enrutamiento, identidad, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
+    alertas: alertas.router,
   });
 
   const servidor = app.listen(entorno.puerto, () => {
@@ -94,6 +110,8 @@ async function main(): Promise<void> {
   identidad.gestorEnvios.iniciar();
   // Retoma las entregas pendientes o interrumpidas antes de un reinicio (EQ-14).
   procesador.iniciar();
+  // P8: avisos, ubicaciones y tokens vencidos, al arrancar y cada 6 h.
+  const detenerLimpiezaAlertas = alertas.limpieza.programar();
   // Limpieza de evidencias huerfanas o fallidas: al arrancar y cada 5 min (P5.2).
   const detenerLimpieza = reportes.limpiezaEvidencias
     ? programarLimpieza(reportes.limpiezaEvidencias, INTERVALO_LIMPIEZA_EVIDENCIAS_MS, (e) =>
@@ -104,8 +122,9 @@ async function main(): Promise<void> {
   const cerrar = (): void => {
     clearInterval(temporizador);
     detenerLimpieza();
+    detenerLimpiezaAlertas();
     servidor.close(() => {
-      void Promise.all([identidad.gestorEnvios.detener(), procesador.detener()])
+      void Promise.all([identidad.gestorEnvios.detener(), procesador.detener(), push?.cerrar()])
         .then(() => prisma.$disconnect())
         .finally(() => process.exit(0));
     });

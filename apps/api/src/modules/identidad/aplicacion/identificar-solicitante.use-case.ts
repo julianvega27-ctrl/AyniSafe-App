@@ -11,7 +11,7 @@ import type { ConsultarSesionUseCase } from './consultar-sesion.use-case';
  */
 export type Solicitante =
   | { readonly tipo: 'anonimo' }
-  | { readonly tipo: 'ciudadano'; readonly usuarioId: string }
+  | { readonly tipo: 'ciudadano'; readonly usuarioId: string; readonly sesionId?: string }
   | { readonly tipo: 'institucional'; readonly usuarioId: string; readonly rol: 'operador' | 'administrador' }
   | { readonly tipo: 'invalido' };
 
@@ -34,7 +34,7 @@ export class IdentificarSolicitanteUseCase {
       const token = /^Bearer ([^\s]+)$/i.exec(credenciales.authorization)?.[1];
       try {
         const sesion = await this.ciudadano.ejecutar(token);
-        return { tipo: 'ciudadano', usuarioId: sesion.usuario.id };
+        return { tipo: 'ciudadano', usuarioId: sesion.usuario.id, sesionId: sesion.sesionId };
       } catch (e) {
         if (e instanceof NoAutenticadoError) return { tipo: 'invalido' };
         throw e;
