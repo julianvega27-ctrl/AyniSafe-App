@@ -7,7 +7,7 @@ Definir la navegación de la app ciudadana tras iniciar sesión, con perfil desd
 ## Requirements
 
 ### Requirement: Navegación principal autenticada
-Con sesión verificada, la app MUST mostrar Inicio, Reportar, Mapa y Contactos en barra inferior, perfil en cabecera y Drawer con Alertas, información y Mis reportes. MUST conservar estado al cambiar destinos, selección con texto e icono y objetivos de al menos 48. El retroceso desde otro destino MUST volver a Inicio. Sin sesión verificada MUST NOT mostrar datos privados ni la pila autenticada; la navegación pública usa su variante separada.
+Con sesión verificada, la app MUST mostrar Inicio, Reportar, Mapa y Contactos en barra inferior, perfil en cabecera y Drawer con Avisos (con el contador de no leídos), Alertas, información y Mis reportes. MUST conservar estado al cambiar destinos, selección con texto e icono y objetivos de al menos 48. El retroceso desde otro destino MUST volver a Inicio. Sin sesión verificada MUST NOT mostrar datos privados ni la pila autenticada; la navegación pública usa su variante separada.
 
 #### Scenario: Estructura tras iniciar sesión
 - **WHEN** un ciudadano inicia sesión o se restaura su sesión
@@ -23,7 +23,8 @@ Con sesión verificada, la app MUST mostrar Inicio, Reportar, Mapa y Contactos e
 
 #### Scenario: Destinos trasladados al Drawer
 - **WHEN** el ciudadano abre el menú de navegación con sesión válida
-- **THEN** encuentra Mis reportes y Alertas, además de los destinos públicos y la información, sin duplicar estados de selección ni perder acceso al perfil
+- **THEN** encuentra Avisos con su contador, Mis reportes y Alertas, además de los destinos públicos y la información, sin duplicar estados de selección ni perder acceso al perfil
+
 
 ### Requirement: Inicio con reporte operativo
 Inicio MUST presentar «Reportar un incidente» como acción principal operable que abre el formulario de reporte. Con sesión MUST mostrar hasta tres de los últimos reportes propios obtenidos del servidor, o su estado vacío o de error; sin sesión MUST ofrecer «Consultar con código». MUST mostrar los contactos de emergencia publicados, MUST NOT listar reportes ficticios ni números no aprobados y el saludo MUST usar el nombre del perfil.
@@ -41,11 +42,15 @@ Inicio MUST presentar «Reportar un incidente» como acción principal operable 
 - **THEN** ve un estado vacío o un error con reintento, sin datos de ejemplo
 
 ### Requirement: Destinos no construidos
-Alertas MUST indicar que aún no está disponible con texto e icono y explicación acorde al producto. MUST NOT mostrar reportes, avisos ni cifras de ejemplo en ese destino, ni solicitar ubicación o notificaciones desde él. La ubicación del destino en barra o Drawer MUST NOT interpretarse como capacidad implementada. Reportar, Mis reportes y Mapa son destinos operativos según sus capacidades; Mapa sigue `movil/mapa-publico`.
+Reportar, Mis reportes, Mapa, Avisos y Alertas son destinos operativos según sus capacidades; Mapa sigue `movil/mapa-publico` y Avisos y Alertas siguen `movil/avisos-alertas`. Un destino futuro MUST indicar que aún no está disponible con texto e icono, sin datos de ejemplo ni solicitudes de permiso.
 
 #### Scenario: Destino pendiente
-- **WHEN** el usuario abre Alertas
+- **WHEN** el usuario abre un destino futuro sin capacidad implementada
 - **THEN** ve un estado «aún no disponible» comprensible, sin datos simulados ni solicitudes de permiso
+
+#### Scenario: Alertas operativa
+- **WHEN** el ciudadano con sesión abre Alertas
+- **THEN** ve sus preferencias guardadas sin que se pida ningún permiso al abrir
 
 #### Scenario: Mapa operativo
 - **WHEN** el usuario abre Mapa desde la barra inferior
@@ -54,6 +59,7 @@ Alertas MUST indicar que aún no está disponible con texto e icono y explicaci�
 #### Scenario: Reportar desde la barra
 - **WHEN** el usuario abre Reportar desde la navegación inferior
 - **THEN** ve el formulario de reporte operativo, con o sin sesión, sin solicitar permisos hasta que pulse «Usar mi ubicación»
+
 
 ### Requirement: Perfil y páginas informativas
 Desde la cabecera, la app MUST abrir el perfil con datos personales (nombre editable, correo de solo lectura, teléfono y autorización de compartirlo), preferencias (marcadas como aún no disponibles), privacidad, «Acerca de AyniSafe», desarrolladores y «Cerrar sesión». Las páginas informativas MUST usar el contenido público y reflejar la aprobación de cada sección.

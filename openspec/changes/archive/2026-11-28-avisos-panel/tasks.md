@@ -85,6 +85,6 @@ Grupos verticales por prioridad.
 ## Z. Cierre
 - [x] Z1 API: `npm run test:cobertura`, `npm run contrato:validar`, `npm run arquitectura:verificar`, `npm run typecheck` y `npm run test:tipos`.
 - [x] Z2 Web: vitest, lint, build y `verificar:dist`. Flutter: `flutter test` y `flutter analyze`.
-- [ ] Z3 `npm run db:migrar` en `ayni_safe_dev` (hecho); comprobar `adb reverse tcp:3000 tcp:3000` en el teléfono (pendiente: no hay dispositivo conectado).
+- [x] Z3 `npm run db:migrar` en `ayni_safe_dev` (hecho). `adb reverse tcp:3000 tcp:3000`: el responsable lo dejó activo para su prueba manual en Android.
 - [x] Z4 Evidencia en `docs/validacion/p8-avisos.md`, con lo implementado, lo verificado, los EQ y los pendientes explícitos.
 - [x] Z5 Prueba manual en Android y en el panel, por el responsable.
