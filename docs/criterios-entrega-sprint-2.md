@@ -23,6 +23,18 @@ El estado inicial se basa en inspección de archivos, no en una nueva ejecución
 | 7. Pruebas automatizadas con Jest y CI/CD recomendado | Suite Jest de funcionalidades y reglas de negocio; reporte de cobertura; workflow que la ejecute y conserve los reportes | La API usa Vitest; el origen usa `node:test`. Ninguno cumple por equivalencia el nombre explícito Jest. Adaptar la suite pertinente de API a Jest conservando sus escenarios; Flutter conserva sus herramientas y no necesita migrarse a Jest. Hay workflow de GitHub Actions, pero debe comprobarse su ejecución y ampliarse con la evidencia requerida. |
 | 8. Validar atributos de calidad de Sprint 1 | Pruebas enlazadas a EQ, configuración reproducible, métricas y resultados; carga progresiva hasta 2.000 VU según la consigna, con límites y fallos informados | Existen escenarios EQ, varios con metas propuestas o pendientes. No se encontró en esta revisión un arnés de carga ni evidencia de 2.000 VU. Conciliar objetivos y ejecutar sobre un entorno de prueba controlado; no declarar capacidad por el número configurado en el generador. |
 
+## Estado al 29/11/2026
+
+La columna anterior describe la situación inicial del 23/11/2026 y se conserva como registro. El estado actual de cada criterio, con su evidencia y lo que falta, está en [revisión de consolidación](revision-consolidacion.md), sección 7. Resumen:
+
+- **Cumplidos con evidencia:** 1, 2, 4 y 7. Son el monolito modular, la verificación de arquitectura en la CI, OpenAPI 3.1 con pruebas de contrato y Jest con cobertura en la CI.
+  - **Criterio 1:** falta el módulo Análisis de ADR-001.
+  - **Criterio 2:** falta EQ-06.
+- **Criterio 3 (parcial):** faltan el índice de trazabilidad y cerrar RF11 y RF13.
+- **Criterio 5 (parcial):** faltan las mediciones de BD y caché de las consultas críticas.
+- **Criterio 6 (parcial):** falta la prueba de sustitución.
+- **Criterio 8 (pendiente):** faltan la carga progresiva y las medidas de EQ-02 y EQ-07.
+
 ## Cinco entregables a presentar
 
 1. **Código fuente organizado:** commit identificable, módulos/capas y procedimiento reproducible de arranque. Mostrar una funcionalidad atravesando clientes, API y persistencia.
@@ -48,6 +60,8 @@ Referente: [escenarios de atributos de calidad](01-analisis-del-sistema/08-escen
 ### Diferencia entre la carga académica y el MVP
 
 La consigna menciona simular progresivamente hasta 2.000 usuarios virtuales concurrentes. EQ-01 propone actualmente 100 a 200 usuarios y dos instancias como evolución; EQ-02 plantea 50 registros/minuto. Son cargas y objetivos distintos. Registrar un perfil de validación académica adicional, trazado a esos EQ, sin borrar las metas anteriores ni prometer 2.000 usuarios en el alojamiento gratuito.
+
+**Decisión del 29/11/2026.** El responsable fijó el techo del ensayo en **1.000 VU**, en su laptop, con API y PostgreSQL locales y aislados (documento 08, «Perfil de carga académico»). Es un límite declarado del entorno frente a las 2.000 VU de la consigna; no se presentará como cumplimiento de esa cifra.
 
 Propuesta inicial de etapas: 10, 50, 100, 200, 500, 1.000 y 2.000 VU, con calentamiento y recuperación. Duraciones, mezcla de solicitudes, datos, cuentas, pausas y criterios de parada se cerrarán al construir el arnés. Usuarios virtuales no equivalen a solicitudes por segundo ni a personas reales. Registrar usuarios alcanzados, iteraciones fallidas y limitaciones del generador.
 

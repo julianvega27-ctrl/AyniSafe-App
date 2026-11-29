@@ -10,6 +10,13 @@ El ciudadano puede enviar como invitado o con cuenta. La sesión identifica al a
 
 En esa categoría, el campo existente de descripción muestra «¿Qué otra emergencia está ocurriendo?». La API exige texto no vacío según su política de longitud; el operador verifica que explique el hecho. No usar un clasificador semántico ni bloquear automáticamente por palabras desconocidas. Una designación administrativa por territorio pendiente no inventa coordenadas ni permite acceso fuera del caso asignado.
 
+**Acceso al teléfono, decisión del 29/11/2026.** Concreta «personal competente del caso»:
+
+- **Quién lo ve:** solo el operador asignado como responsable de la institución principal, mientras tenga esa asignación. Las instituciones de apoyo, los demás operadores y el administrador no lo ven.
+- **Qué ve:** el teléfono de contacto del invitado y, si el autor tiene cuenta y autorizó compartirlo en su perfil, el teléfono de su perfil vigente. Sin autorización no se muestra el teléfono de la cuenta.
+- **Auditoría:** cada consulta registra caso, operador y momento, sin copiar el número en la auditoría.
+- **Se mantiene:** no se publica, no va en avisos ni en push, no acredita identidad y no permite consultar el seguimiento.
+
 ## 2. Reporte, incidente y participación institucional
 
 **Decisión del 23 de noviembre de 2026:** cada envío confirmado crea directamente un incidente, sin una entidad Reporte independiente que deba validarse antes de crear el caso. «Reportar» sigue siendo la acción ciudadana. Se conservan los datos originales del envío y todas sus correcciones con actor, fecha y motivo; la modalidad invitado no elimina esa trazabilidad. Las personas notificadas, la institución coordinadora y las actuaciones son relaciones del caso, no copias para cada entidad.
@@ -49,6 +56,15 @@ El responsable puede solicitar transferencia de turno. El administrador puede li
 
 Si nuevas observaciones activan SAMU como principal en un accidente ya asignado a PNP, actualizar principal y permisos de cierre de forma atómica y auditada. El responsable PNP conserva su participación de apoyo; SAMU debe asumir su participación. Hasta entonces el caso no se considera atendido por SAMU ni se pierde el responsable PNP. La principal vigente coordina cierre y reapertura; el cambio de principal no borra actuaciones anteriores.
 
+### Corrección de categoría, decisión del 29/11/2026
+
+Concreta RF11 y RF40:
+
+- **Quién corrige:** solo el responsable asignado de la institución principal, con motivo. El ciudadano no cambia la categoría después de enviar.
+- **Efecto:** se recalculan los destinatarios y los permisos según el documento 09 (distribución, paso 8). Una sede que pierde la competencia conserva su historial restringido, pero pierde el acceso operativo; se avisa a las nuevas sedes participantes. Si cambia la principal, se aplica la regla de cambio de principal de esta sección.
+- **Prioridad:** una prioridad ya revisada por una persona no se sobrescribe; una prioridad propuesta se recalcula con la tabla vigente (§4).
+- **Historial:** se registran la categoría anterior y la nueva, el actor, la fecha y el motivo; los datos originales del envío se conservan.
+
 ## 3. Seguimiento ciudadano
 
 **Invitado, decisión 23/11/2026:** puede consultar únicamente estado y resumen ciudadano mediante un código secreto, diferente de la referencia pública. El código no permite acceder a notas internas, evidencias, datos personales o evaluación sanitaria. No se incluye vinculación posterior con una cuenta. Su posesión autoriza solo esta vista limitada: no identifica civilmente al informante. No incluir el secreto en referencias públicas, logs ni enlaces del mapa. Generación, almacenamiento protegido, vigencia y límites de intentos se concretarán como controles técnicos antes de implementar.
@@ -61,13 +77,13 @@ La bandeja de pendientes usa **orden de llegada: más antiguos primero**, con de
 
 Decisión del 23/11/2026: la categoría **propone una prioridad inicial**, que el operador confirma o corrige con motivo y fecha. La etiqueta propuesta se distingue de la revisada por una persona. Conservar el valor inicial, origen, versión de configuración y cambios auditados. Las etiquetas son **Sin evaluar** (gris, icono reloj), **Normal** (azul, icono información), **Alta** (ámbar, icono alerta) y **Urgente** (rojo, icono alarma), siempre con texto e icono además de color. Si falta configuración válida, queda Sin evaluar; no asumir Normal. La tabla de prioridades por categoría debe cerrarse antes de activar esta función.
 
-La propuesta por categoría no es triaje clínico ni decide despacho; no interpreta respuestas sanitarias desconocidas como negativas. No reordena la bandeja FIFO ni bloquea registro o avisos. Análisis conserva correlación por categoría, distancia y tiempo; los parámetros de duplicados aún deben definirse. No se importa la tabla de prioridades del origen sin revisarla.
+La propuesta por categoría no es triaje clínico ni decide despacho; no interpreta respuestas sanitarias desconocidas como negativas. No reordena la bandeja FIFO ni bloquea registro o avisos. Análisis conserva correlación por categoría, distancia y tiempo. **Parámetros iniciales, decisión del 29/11/2026:** misma categoría, hasta 300 m entre puntos y hasta 2 horas entre ocurrencias. Son configurables y auditados (RF24). La sugerencia solo propone: el operador competente confirma la vinculación (RF15), y la sugerencia no revela datos de otros informantes. No se importa la tabla de prioridades del origen sin revisarla.
 
 **Configuración acordada, respuesta 16B confirmada el 23/11/2026:** mantener la tabla inicial aprobada de las 16 categorías como configuración versionada, con versión, fecha y trazabilidad. No se incorpora edición libre de esa tabla desde el panel. Al crear un incidente, su categoría propone el valor aprobado; el operador competente puede confirmarlo, elevarlo o reducirlo con motivo e historial. No interpretar la tabla como escala clínica. Si la configuración falta o es inválida, utilizar Sin evaluar. Cambiar categoría no sobrescribe silenciosamente una prioridad ya revisada por una persona: conservar decisiones y solicitar confirmación cuando corresponda.
 
 ### Tabla inicial de prioridades — aprobada el 23/11/2026
 
-Tabla revisada y aprobada explícitamente por el responsable el 23/11/2026, incluida la facultad del operador de elevar o reducir la prioridad. Sustituye la copia inicial del seed: iguala Agresión y Asalto en Alta e incorpora Urgente en Emergencia médica e Incendio. Es una configuración operativa de AyniSafe, no una escala clínica ni una clasificación institucional acreditada. La agrupación por etiqueta en este documento no cambia FIFO. Versión documental inicial: prioridad-categoria-v1; su implementación ejecutable sigue pendiente.
+Tabla revisada y aprobada explícitamente por el responsable el 23/11/2026, incluida la facultad del operador de elevar o reducir la prioridad. Sustituye la copia inicial del seed: iguala Agresión y Asalto en Alta e incorpora Urgente en Emergencia médica e Incendio. Es una configuración operativa de AyniSafe, no una escala clínica ni una clasificación institucional acreditada. La agrupación por etiqueta en este documento no cambia FIFO. Versión documental inicial: prioridad-categoria-v1; implementada como configuración versionada en P6 (28/11/2026).
 
 | Categoría | Prioridad inicial aprobada |
 |---|---|
@@ -177,6 +193,7 @@ Cada ciudadano puede activar ambas modalidades, elegir categorías y desactivar 
 - **Avisos del panel (RF34).**
   - **Operador:** caso nuevo enrutado a su sede; incorporación posterior de su institución; asignación automática o reasignación a su nombre; liberación o reasignación de su caso.
   - **Administrador:** designaciones pendientes y tareas de reasignación. **Cambia** el documento 09 (distribución, paso 4): ya no recibe un aviso por cada reporte del área piloto; su Inicio muestra los conteos del área.
+- **Parámetros editables, decisión del 29/11/2026 (RF24).** El administrador puede cambiar, con motivo, dentro de límites y con historial, el radio de cercanía (100 m a 10 km) y la antigüedad máxima para alertar (valor inicial 24 h). La matriz de enrutamiento y la tabla de prioridad se consultan, pero no se editan desde el panel.
 - **Push.** Se usa FCM (ADR-008) solo cuando el proveedor está validado. Sin validación, los avisos existen en la app y en el panel y el push queda pendiente. Los tokens se asocian a la sesión del dispositivo y se retiran al cerrarla o cuando FCM los declara inválidos (§7).
 
 ## 7. Fotografías, conservación y eliminación
@@ -208,6 +225,28 @@ No se asume que el plan gratuito incluya backups adecuados. La rotación, la exp
 
 ## 8. Pendientes concretos
 
+**Estado al 29/11/2026.** Ya están implementadas, con su evidencia en `docs/validacion/`:
+- la evaluación de una persona principal (P5);
+- el catálogo con geometrías distritales (P3);
+- la prioridad por categoría (P6);
+- la publicación (P7);
+- las alertas (P8).
+
+Los párrafos siguientes conservan su texto original.
+
 Evaluación sanitaria, decisión 23/11/2026: se simplifica a una persona principal, conservando cantidad total de heridos conocida/desconocida y preguntas con «No sé». Sin fichas múltiples ni extrapolación a otros afectados. Se mantienen versiones, acceso de SAMU competente y del autor autenticado, y exclusión de datos sanitarios del mapa, notificaciones y consulta del invitado. Pendiente de implementación.
 
 Se acordaron cinco nombres distritales, pero faltan geometrías/UBIGEO y coberturas de las sedes. Las sedes candidatas no acreditan operación. Siguen pendientes la verificación del proveedor de correo desde el entorno desplegado, backup (el almacenamiento privado de fotos se validó en Cloudinary el 27/11/2026 con el spike de P5.2; ver `docs/validacion/p5-evidencias.md`), parámetros de correlación y confirmación de disponibilidad real de operadores. La principal condicionada y aviso SAMU en accidentes, así como «Asumir caso», ya están definidos.
+
+## 9. Indicadores agregados
+
+**Decisión del 29/11/2026 (RF21, RF27, HU12).**
+
+- **Quién:** el operador consulta los incidentes en que participa su sede dentro de su ámbito; el administrador, los de toda el área del piloto.
+- **Métricas:**
+  - incidentes por distrito, por categoría, por día de la semana y por franja de 6 horas;
+  - cerrados como atendidos y como descartados, por separado (un descarte no cuenta como atención);
+  - tiempo hasta la asignación.
+- **Periodos:** 7, 30 y 90 días.
+- **Umbral:** se oculta todo grupo con menos de cinco incidentes, como en los conteos de casos reservados (§5).
+- **Exclusiones:** sin descripción, fotos, teléfonos, identidad, códigos, coordenadas ni datos sanitarios. Los indicadores no reordenan la bandeja ni deciden despacho.

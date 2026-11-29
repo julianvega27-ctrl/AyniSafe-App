@@ -1,6 +1,6 @@
 # 08. Escenarios de atributos de calidad
 
-## EQ-01. Escalabilidad: aumento de ciudadanos y solicitudes (evolución, fuera del MVP) (evolución, fuera del MVP)
+## EQ-01. Escalabilidad: aumento de ciudadanos y solicitudes (evolución, fuera del MVP)
 
 | Elemento | Descripción |
 |---|---|
@@ -22,11 +22,11 @@
 | **Estímulo** | Los ciudadanos envían múltiples solicitudes de registro. |
 | **Condición** | El backend y la base de datos están disponibles; las evidencias ya se cargaron y las tareas de análisis y notificación pueden quedar pendientes para procesamiento asíncrono. |
 | **Respuesta esperada** | El sistema permite el reporte, le asigna un identificador y un estado inicial, y confirma su registro sin esperar la correlación ni el envío de notificaciones. |
-| **Medida** | **Propuesta por validar:** con 50 solicitudes de registro por minuto durante 10 minutos y demoras simuladas de 30 segundos en los servicios externos, el 95 % de los registros se confirma en 2 segundos o menos, con menos del 1 % de errores técnicos. Todo registro confirmado debe existir en la base de datos y conservar sus tareas pendientes. |
+| **Medida** | **Aprobada el 29/11/2026:** con 50 solicitudes de registro por minuto durante 10 minutos y demoras simuladas de 30 segundos en los servicios externos, el 95 % de los registros se confirma en 2 segundos o menos, con menos del 1 % de errores técnicos. Todo registro confirmado debe existir en la base de datos y conservar sus tareas pendientes. |
 | **Verificación** | Simular las demoras externas, generar la carga y medir desde la recepción de la solicitud en la API hasta su respuesta; comprobar la persistencia de los reportes y la ejecución posterior de las tareas. |
-| **Estado** | Pendiente de aprobar la carga, el tiempo objetivo y el mecanismo de persistencia de tareas pendientes. |
+| **Estado** | Meta aprobada el 29/11/2026. Las tareas pendientes se persisten en el Outbox de PostgreSQL (P4). Hay una medición parcial en serie (`docs/validacion/p4-registro.md`), que no es aceptación. Falta la medición con la carga indicada. |
 
-## EQ-03. Disponibilidad: continuidad ante la falla de una instancia (evolución, fuera del MVP) (evolución, fuera del MVP)
+## EQ-03. Disponibilidad: continuidad ante la falla de una instancia (evolución, fuera del MVP)
 
 | Elemento | Descripción |
 |---|---|
@@ -50,7 +50,7 @@
 | **Respuesta esperada** | El sistema verifica los permisos sobre cada recurso, rechaza los accesos y cambios no autorizados, y publica únicamente los datos permitidos en el mapa y las alertas. Las evidencias privadas requieren autorización para su consulta. |
 | **Medida** | Rechazar el 100 % de los intentos no autorizados del conjunto de pruebas, sin modificaciones indebidas ni exposición de identidades, ubicaciones precisas restringidas o evidencias privadas en las respuestas públicas revisadas. |
 | **Verificación** | Ejecutar pruebas de acceso autorizado y no autorizado, revisar las respuestas y comprobar que no se expongan datos sensibles. |
-| **Estado** | Pendiente de definir los permisos por tipo de usuario y las operaciones protegidas.|
+| **Estado** | Permisos definidos en los documentos 09 y 11 y probados por casos en P3–P8 (ver `docs/validacion/`). Falta una matriz consolidada usuario × recurso con sus resultados. |
 
 ## EQ-05. Trazabilidad: seguimiento de revisiones y cambios de estado
 
@@ -63,7 +63,7 @@
 | **Respuesta esperada** | El sistema registra la actuación y permite relacionarla con el incidente, el actor autorizado y el momento en que ocurrió. Para los cambios de estado, conserva los estados anterior y posterior. |
 | **Medida** | El 100 % de las revisiones y cambios confirmados en las pruebas debe contar con un registro consultable que incluya identificador del incidente, identificador del actor, acción y fecha y hora; los cambios de estado deben incluir ambos estados. Ningún cambio confirmado debe quedar sin su registro de trazabilidad. |
 | **Verificación** | Ejecutar las acciones con distintos usuarios autorizados y comparar los cambios con el historial. |
-| **Estado** | La política del documento 11 define conservación y permisos; falta implementar/probar atomicidad de actuación y cambio. |
+| **Estado** | Atomicidad de actuación, cambio e historial implementada y probada con PostgreSQL en P6 (`docs/validacion/p6-atencion.md`). |
 
 ## EQ-06. Mantenibilidad: Cambio sin afectar otras funciones
 
@@ -76,7 +76,7 @@
 | **Respuesta esperada** | El cambio se concentra en el módulo responsable, en su adaptador y configuración, manteniendo el contrato de aplicación. Los módulos no relacionados conservan su comportamiento. |
 | **Medida** | Para los dos cambios de prueba, aprobar el 100 % de las pruebas acordadas del módulo afectado, de contrato y de regresión. La sustitución del proveedor de notificaciones no debe exigir cambios en el dominio ni en los clientes móvil y web; toda modificación fuera del módulo responsable debe justificarse en la revisión. |
 | **Verificación** | Realizar ambos cambios por separado, inspeccionar los archivos y dependencias modificados y ejecutar las pruebas acordadas. |
-| **Estado** | Pendiente de definir los contratos, las reglas de dependencia y las pruebas obligatorias. |
+| **Estado** | Las reglas de dependencia se verifican en la CI (`npm run arquitectura:verificar`). Falta ejecutar y documentar los dos cambios de prueba. |
 
 ## EQ-07. Recuperación y observabilidad: fallas del procesamiento asíncrono
 
@@ -87,9 +87,9 @@
 | **Estímulo** | Falla el análisis de reglas o el envío de notificaciones de un reporte ya registrado. |
 | **Condición** | Las tareas pendientes se conservan de forma persistente y existen registros, métricas y una política de reintentos y tratamiento de fallas definitivas. |
 | **Respuesta esperada** | El sistema conserva el reporte, identifica la tarea fallida y registra su causa y número de intentos. Reintenta según la política definida y permite recuperar las tareas que agotan sus intentos, evitando duplicar los efectos ya completados. |
-| **Medida** | **Propuesta por validar:** reflejar la falla en registros y métricas en un máximo de 60 segundos. En una prueba con 20 tareas afectadas, todas deben quedar identificadas como completadas o pendientes de recuperación; tras restablecer el servicio y recuperar las pendientes, completar las 20 en un máximo de 5 minutos, sin perder reportes ni duplicar registros persistentes de análisis o notificaciones. La entrega push externa puede repetirse ante respuestas inciertas; se deduplica por notificacionId en el cliente cuando sea posible. |
+| **Medida** | **Aprobada el 29/11/2026:** reflejar la falla en registros y métricas en un máximo de 60 segundos. En una prueba con 20 tareas afectadas, todas deben quedar identificadas como completadas o pendientes de recuperación; tras restablecer el servicio y recuperar las pendientes, completar las 20 en un máximo de 5 minutos, sin perder reportes ni duplicar registros persistentes de análisis o notificaciones. La entrega push externa puede repetirse ante respuestas inciertas; se deduplica por notificacionId en el cliente cuando sea posible. |
 | **Verificación** | Simular errores externos e interrumpir un proceso durante una tarea. Restablecer el servicio, ejecutar la recuperación y comprobar los resultados y el control de duplicados. |
-| **Estado** | Pendiente de aprobar los tiempos, la política de reintentos, el procedimiento de recuperación y los mecanismos de control de duplicados. |
+| **Estado** | Meta aprobada el 29/11/2026. Reintentos, recuperación de pendientes y deduplicación implementados y probados (P4 y P8, con proveedor push doble). Falta medir los 60 s y las 20 tareas en 5 minutos. |
 
 ## EQ-08. Usabilidad móvil: registro con permisos y errores de conexión
 
@@ -100,9 +100,9 @@
 | **Estímulo** | Intenta registrar un incidente, responde a la solicitud de permiso de ubicación y experimenta una interrupción de conexión al enviar. |
 | **Condición** | Probar modalidad con cuenta e invitado, dispositivos Android representativos, permiso GPS concedido/denegado y pérdida controlada de conectividad. Invitado requiere teléfono; ambos requieren punto por GPS autorizado o selección manual. |
 | **Respuesta esperada** | La aplicación explica los campos y permisos, informa cómo continuar si se deniega la ubicación y no la obtiene sin autorización. Ante una falla de conexión, conserva los datos introducidos durante el flujo, comunica el problema y permite reintentar. Confirma el éxito únicamente cuando el servidor confirma el registro. |
-| **Medida** | **Propuesta por validar:** al menos 8 de 10 participantes completan un reporte sin asistencia en 3 minutos o menos con conexión disponible. Al menos 8 de 10 identifican cómo continuar ante el permiso denegado y cómo reintentar tras la desconexión. En todos los casos probados, no se obtiene ubicación sin permiso ni se pierden los campos introducidos por la falla de conexión durante el flujo. |
+| **Medida** | **Aprobada el 29/11/2026:** al menos 8 de 10 participantes completan un reporte sin asistencia en 3 minutos o menos con conexión disponible. Al menos 8 de 10 identifican cómo continuar ante el permiso denegado y cómo reintentar tras la desconexión. En todos los casos probados, no se obtiene ubicación sin permiso ni se pierden los campos introducidos por la falla de conexión durante el flujo. |
 | **Verificación** | Realizar sesiones de usabilidad con ciudadanos representativos; medir tiempos, finalización y necesidad de ayuda, y observar la comprensión de mensajes. Simular denegación de permisos y desconexión, y comprobar la conservación de datos y la confirmación del registro tras el reintento. |
-| **Estado** | El flujo ante permisos denegados ya está definido en el alcance; falta probarlo, seleccionar participantes/dispositivos y aprobar las metas de usabilidad. |
+| **Estado** | Meta aprobada el 29/11/2026. El flujo está implementado (P4) y probado con pruebas de widget y un recorrido manual en Android. Faltan las sesiones con participantes y la selección de dispositivos. |
 
 ## Alcance del MVP y escenarios complementarios
 
@@ -115,9 +115,7 @@ EQ-01 y EQ-03 con varias instancias corresponden a evolución, no a compromisos 
 | EQ-11 · Clasificación territorial | Punto interior, frontera, fuera de cobertura y punto manual tras denegar GPS. | Coincidencia del backend con catálogo versionado; distrito ambiguo pendiente. Sin punto no crear incidente; conservar formulario. |
 | EQ-12 · Alta institucional atómica | Falla la creación del operador inicial durante el alta de sede. | No queda sede parcial ni cuenta huérfana; el reintento controlado no duplica datos. |
 | EQ-13 · Evaluación rápida SAMU | Incidente con varios heridos y observaciones parciales de una persona principal; otra institución o código de invitado intenta consultar el detalle sanitario. | Registrar/notificar con desconocidos y cantidad total independiente, sin exigir fichas adicionales ni extrapolar observaciones. Conservar versiones e idempotencia; excluir detalle de mapa, push y respuestas no autorizadas. Probar incorporación posterior de SAMU. |
-| EQ-14 · Recuperación del MVP | Se reinicia la única instancia tras confirmar un reporte y antes de procesar sus avisos. | Tras restablecer API y BD, el reporte y las entregas pendientes siguen presentes y se reanudan; no se promete continuidad durante suspensión. Definir tiempo objetivo de recuperación antes de la prueba. |
-
-EQ-04 incluye los permisos sanitarios de RF43; la existencia de tres roles no basta para autorizar el detalle SAMU. EQ-13 también verifica botones de un toque y cantidad sin teclado (RF44).
+| EQ-14 · Recuperación del MVP | Se reinicia la única instancia tras confirmar un reporte y antes de procesar sus avisos. | Tras restablecer API y BD, el reporte y las entregas pendientes siguen presentes y se reanudan; no se promete continuidad durante suspensión. Definir tiempo objetivo de recuperación antes de la prueba. Al 29/11/2026 sigue sin un tiempo objetivo: el mecanismo está probado (P4 y P8) y la medición se informa sin umbral de aceptación hasta que se defina. |
 
 EQ-04 incluye los permisos sanitarios de RF43; la existencia de tres roles no basta para autorizar el detalle SAMU. EQ-13 también verifica botones de un toque y cantidad sin teclado (RF44).
 
@@ -132,3 +130,15 @@ EQ-04 incluye los permisos sanitarios de RF43; la existencia de tres roles no ba
 | EQ-19 | Otra emergencia con descripción concreta llega a Serenazgo; sin distrito o sede, queda para designación del administrador sin acceso sanitario adicional. |
 | EQ-20 | Dos operadores de la misma institución asumen simultáneamente: solo uno obtiene asignación activa; repetir su solicitud no duplica. La participación de otra institución tiene su propio responsable. |
 | EQ-21 | Accidente con heridos/necesidad médica activa SAMU principal y PNP apoyo; sin condición médica no genera aviso SAMU; desconocido deja revisión pendiente. Una actualización positiva cambia principal/permisos de cierre sin borrar historial. |
+
+## Perfil de carga académico
+
+**Decisión del 29/11/2026.** La consigna del Sprint 2 pide simular una carga progresiva de hasta 2.000 usuarios virtuales (VU). El responsable fijó el techo en **1.000 VU**, sobre su laptop. Se registra como **límite declarado del entorno**, no como cumplimiento de las 2.000 VU de la consigna.
+
+- **Etapas:** 10, 50, 100, 200, 500 y 1.000 VU, con calentamiento y recuperación.
+- **Ambiente:**
+  - API y PostgreSQL locales y aislados, con datos sintéticos;
+  - sin correos, push ni fotos reales;
+  - sin pruebas de saturación contra Render ni Neon.
+- **Trazabilidad:** EQ-01 (perfil académico; no acredita escalado con dos instancias) y EQ-02.
+- **Resultado:** se informan las etapas alcanzadas, las latencias p50, p95 y p99, las solicitudes por segundo, los errores y el uso de CPU, memoria y conexiones. Si no se alcanza una etapa, se conserva la evidencia y se explica el cuello de botella.
