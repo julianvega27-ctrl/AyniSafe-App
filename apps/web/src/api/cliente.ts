@@ -389,6 +389,23 @@ export interface Aviso {
 interface ConteoAbiertos { readonly REGISTRADO: number; readonly EN_REVISION: number; readonly EN_ATENCION: number }
 interface ConteoCerrados { readonly ATENDIDO: number; readonly DESCARTADO: number }
 
+/** Cambio 9: cifra visible (0 o 5 o mas) u oculta por el umbral de cinco. */
+export type CeldaIndicador = { readonly valor: number } | { readonly oculto: true };
+export type GrupoIndicador = { readonly id: string; readonly nombre: string } & CeldaIndicador;
+export type PeriodoIndicadores = 7 | 30 | 90;
+export interface IndicadoresPanel {
+  readonly rol: Rol;
+  readonly ambito: 'sede' | 'area';
+  readonly periodo: { readonly dias: PeriodoIndicadores; readonly desde: string; readonly hasta: string };
+  readonly total: CeldaIndicador;
+  readonly cerrados: { readonly ATENDIDO: CeldaIndicador; readonly DESCARTADO: CeldaIndicador };
+  readonly minutosHastaAsignacion: number | null;
+  readonly porDistrito: readonly GrupoIndicador[];
+  readonly porCategoria: readonly GrupoIndicador[];
+  readonly porDiaSemana: readonly GrupoIndicador[];
+  readonly porFranja: readonly GrupoIndicador[];
+}
+
 export type ResumenPanel =
   | {
       readonly rol: 'operador';
@@ -587,6 +604,8 @@ export const api = {
   marcarAvisoLeido: (id: string) => llamar<undefined>(`/api/v1/avisos/${enc(id)}/lectura`, { metodo: 'POST' }),
   marcarAvisosLeidos: () => llamar<{ marcados: number }>('/api/v1/avisos/lectura', { metodo: 'POST' }),
   resumenPanel: (senal?: AbortSignal) => llamar<ResumenPanel>('/api/v1/panel/resumen', { senal }),
+  indicadoresPanel: (periodo: PeriodoIndicadores, senal?: AbortSignal) =>
+    llamar<IndicadoresPanel>(`/api/v1/panel/indicadores?periodo=${periodo}`, { senal }),
   historialPanel: (f: FiltroHistorialPanel, senal?: AbortSignal) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);

@@ -4,6 +4,7 @@ import { api, type ResumenPanel } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
+import { Metrica } from '../../componentes/Metrica';
 import { rutaSeccion } from '../../componentes/MarcoInstitucional';
 import { ESTADO, PRIORIDAD, fecha } from '../incidentes/etiquetas';
 
@@ -12,16 +13,6 @@ type Carga =
   | { readonly estado: 'listo'; readonly datos: ResumenPanel }
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' }
   | { readonly estado: 'sin-ambito' };
-
-function Metrica({ etiqueta, valor, nota }: { etiqueta: string; valor: string; nota: string }) {
-  return (
-    <div className="metric">
-      <span>{etiqueta}</span>
-      <strong>{valor}</strong>
-      <small>{nota}</small>
-    </div>
-  );
-}
 
 /**
  * Inicio del panel (P8): composicion del Dashboard del origen con las cifras de `GET /panel/resumen`,

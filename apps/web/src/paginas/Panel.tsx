@@ -14,6 +14,7 @@ import { ResponsablesActivos } from './incidentes/Responsables';
 import { MapaOperativo } from './incidentes/MapaOperativo';
 import { InicioPanel } from './inicio/InicioPanel';
 import { HistorialPanel } from './historial/HistorialPanel';
+import { IndicadoresPanel } from './indicadores/IndicadoresPanel';
 import { DESCRIPCION_SECCION, SeccionOrganizacion } from './organizacion/Organizacion';
 
 /**
@@ -64,7 +65,6 @@ const EXPLICACION: Record<string, string> = {
   inicio: 'El resumen se habilitará cuando existan incidentes registrados. Hoy no se muestran cifras ni indicadores de ejemplo.',
   historial: 'El historial autorizado se habilitará con las actuaciones sobre incidentes. Todavía no hay registros que consultar.',
   mapa: 'El mapa de incidentes se habilitará en una próxima entrega. No se muestran ubicaciones de ejemplo.',
-  indicadores: 'Los indicadores se calcularán con incidentes reales cuando la gestión esté disponible.',
 };
 const EXPLICACION_GENERAL = 'Esta sección se habilitará en una próxima entrega. Por ahora no se muestran datos, mapas ni cifras de ejemplo.';
 
@@ -100,6 +100,16 @@ const INTRO_P42: Record<string, { eyebrow: string; titulo: string; texto: string
     eyebrow: 'Trazabilidad',
     titulo: 'Historial',
     texto: 'Consulta quién realizó cada acción sobre los incidentes de tu sede.',
+  },
+  'operador:indicadores': {
+    eyebrow: 'Prevención',
+    titulo: 'Indicadores',
+    texto: 'Cifras agregadas de los incidentes de tu sede por distrito, categoría, día y franja horaria.',
+  },
+  'administrador:indicadores': {
+    eyebrow: 'Prevención',
+    titulo: 'Indicadores',
+    texto: 'Cifras agregadas de los incidentes del área piloto por distrito, categoría, día y franja horaria.',
   },
   'administrador:historial': {
     eyebrow: 'Trazabilidad',
@@ -225,6 +235,7 @@ export function PanelRol({ rol }: { rol: Rol }) {
       ) : null}
       {intro && seccion?.id === 'inicio' && rol === 'operador' ? <InicioPanel onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'historial' ? <HistorialPanel rol={rol} onSesionVencida={expirar} /> : null}
+      {intro && seccion?.id === 'indicadores' ? <IndicadoresPanel rol={rol} onSesionVencida={expirar} /> : null}
 
       {seccion && !operativa ? (
         <section className="panel" aria-labelledby="titulo-seccion">
