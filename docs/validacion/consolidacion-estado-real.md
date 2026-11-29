@@ -58,7 +58,7 @@ Las cifras coinciden con las de P8. El cambio solo sustituye la huella del conte
 
 ## No verificado o pendiente, sin presentarlo como hecho
 
-- **Prueba manual del responsable (tarea 5.4).** No se ha realizado: falta revisar la portada renderizada en escritorio y a 390 px, y recorrer Inicio y Perfil → Alertas en Android. No se abrieron la web ni la app en esta sesión.
+- **Prueba manual del responsable (tarea 5.4):** marcada como completada por el responsable antes de fusionar el PR #21 (portada en escritorio y a 390 px; Inicio y Perfil → Alertas en Android). Los detalles de dispositivo y de navegador no constan en este informe.
 - **E2E real de la web (`e2e/local.mjs`).** No se ejecutó. Su búsqueda confirma que no comprueba el bloque de estado.
 - **Textos con caducidad conocida.** «Tu teléfono» y «Quién ve tu reporte» cambian con el cambio 3 (teléfono visible al responsable), «Conservación» con el cambio 10 y la frase sobre push con el cambio 13. Cada uno debe subir la versión del contenido.
 - **Commit, PR y CI:** no realizados.

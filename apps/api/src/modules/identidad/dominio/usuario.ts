@@ -38,7 +38,7 @@ export interface PerfilCiudadano {
   /** Solo lectura: el correo es la clave de identidad y no se edita desde el perfil. */
   readonly correo: string;
   readonly telefono: string | null;
-  /** Autorizacion vigente para compartir el telefono (nada se comparte todavia). */
+  /** Autorizacion vigente: el responsable de la principal de sus casos abiertos puede ver el telefono. */
   readonly compartirTelefono: boolean;
 }
 

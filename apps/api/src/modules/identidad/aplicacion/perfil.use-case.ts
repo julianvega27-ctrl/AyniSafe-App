@@ -1,5 +1,5 @@
 import { NoAutenticadoError, ValidacionError } from '../dominio/errores';
-import type { PerfilCiudadano } from '../dominio/usuario';
+import { esCiudadanoActivo, type PerfilCiudadano } from '../dominio/usuario';
 import { validarCambiosPerfil } from '../dominio/validacion';
 import type { CuentasPort } from './puertos/cuentas.port';
 import type { RelojPort } from './puertos/reloj.port';
@@ -12,6 +12,23 @@ export class ConsultarPerfilUseCase {
     const perfil = await this.cuentas.obtenerPerfil(usuarioId);
     if (!perfil) throw new NoAutenticadoError();
     return perfil;
+  }
+}
+
+/**
+ * Contrato interno (consolidacion-telefono-contacto, documento 11 §1): telefono de una cuenta
+ * ciudadana activa solo si su titular autorizo compartirlo y la autorizacion sigue vigente. No
+ * distingue «sin telefono» de «sin autorizacion»: en ambos casos devuelve null. Se lee en cada
+ * llamada para que una revocacion surta efecto de inmediato.
+ */
+export class TelefonoAutorizadoUseCase {
+  constructor(private readonly cuentas: CuentasPort) {}
+
+  async ejecutar(usuarioId: string): Promise<string | null> {
+    const cuenta = await this.cuentas.buscarPorId(usuarioId);
+    if (!cuenta || !esCiudadanoActivo(cuenta)) return null;
+    const perfil = await this.cuentas.obtenerPerfil(usuarioId);
+    return perfil && perfil.compartirTelefono && perfil.telefono ? perfil.telefono : null;
   }
 }
 

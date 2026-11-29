@@ -26,6 +26,11 @@ import { AdjuntarEvidenciaUseCase } from './aplicacion/adjuntar-evidencia.use-ca
 import { crearRouterEvidencias } from './presentacion/evidencias.routes';
 import { LimpiezaEvidencias } from './aplicacion/limpieza-evidencias';
 import { LecturaEvidencias } from './aplicacion/lectura-evidencias';
+import { LecturaContacto } from './aplicacion/lectura-contacto';
+import type { ContactoRepositorio, TelefonoAutorizadoPort } from './aplicacion/puertos/contacto.port';
+import { PrismaContactoAdapter } from './infraestructura/prisma-contacto.adapter';
+export { LecturaContacto, type ContactoInformante } from './aplicacion/lectura-contacto';
+export type { ContactoRepositorio, DatosContactoEnvio, ModalidadContacto, TelefonoAutorizadoPort } from './aplicacion/puertos/contacto.port';
 export {
   EntregaEvidenciaNoDisponibleError,
   LecturaEvidencias,
@@ -100,6 +105,11 @@ export interface DependenciasRegistroIncidentes {
   /** Identificador del incidente por su referencia escrita (Operaciones, P5.1). */
   readonly idPorReferencia?: (texto: string) => Promise<string | null>;
   /** Evidencias fotograficas (P5.2). Sin esto no hay ruta de carga. `almacen` null = deshabilitado. */
+  /**
+   * Telefono autorizado de una cuenta (Identidad), para la entrega auditada del contacto
+   * (consolidacion-telefono-contacto). Sin el no se compone `lecturaContacto`.
+   */
+  readonly telefonoAutorizado?: TelefonoAutorizadoPort;
   readonly evidencias?: {
     readonly almacen: AlmacenEvidenciasPort | null;
     readonly cuota: CuotaLocal;
@@ -131,6 +141,8 @@ export interface ModuloReportes {
   readonly limpiezaEvidencias?: LimpiezaEvidencias;
   /** Lecturas de fotos para Consultas, que autoriza antes de llamar (P5.2). */
   readonly lecturaEvidencias?: LecturaEvidencias;
+  /** Telefono de contacto auditado para Consultas, que autoriza antes de llamar. */
+  readonly lecturaContacto?: LecturaContacto;
 }
 
 export function crearModuloReportes(
@@ -140,6 +152,7 @@ export function crearModuloReportes(
     readonly evaluaciones: EvaluacionesRepositorio;
     readonly secretos: SecretosPort;
     readonly permisos: EvidenciasRepositorio;
+    readonly contacto?: ContactoRepositorio;
   },
 ): ModuloReportes {
   const categorias = new ConsultarCategorias(repositorio);
@@ -220,6 +233,9 @@ export function crearModuloReportes(
     evaluacion: { aclarar, lectura: lecturaEvaluacion },
     ...(limpiezaEvidencias ? { limpiezaEvidencias } : {}),
     ...(lecturaEvidencias ? { lecturaEvidencias } : {}),
+    ...(registro.contacto && registro.telefonoAutorizado
+      ? { lecturaContacto: new LecturaContacto(registro.contacto, registro.telefonoAutorizado, registro.ahora ?? (() => new Date())) }
+      : {}),
   };
 }
 
@@ -239,5 +255,6 @@ export function crearModuloReportesConPrisma(
     evaluaciones: new PrismaEvaluacionesAdapter(prisma),
     secretos: new HmacSecretosAdapter(registro.secretoSeguimiento),
     permisos: new PrismaEvidenciasAdapter(prisma),
+    contacto: new PrismaContactoAdapter(prisma),
   });
 }

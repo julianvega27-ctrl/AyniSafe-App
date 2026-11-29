@@ -9,6 +9,7 @@ import { useSesion } from '../../sesion/SesionContexto';
 import { BloqueAtencion } from './Atencion';
 import { BloqueCondicionMedica, SeccionEvaluacionSamu } from './Evaluacion';
 import { Fotografias } from './Fotografias';
+import { FilaTelefonoInformante } from './FilaTelefonoInformante';
 import { ESTADO, fecha, INSTITUCION, PAPEL, PRIORIDAD, textoTerritorio } from './etiquetas';
 
 /**
@@ -365,6 +366,7 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
             </dd>
             <dt>Registro</dt>
             <dd>{fecha(r.registradoEn)}</dd>
+            <FilaTelefonoInformante key={r.id} resumen={r} />
             <dt>Otras instituciones</dt>
             <dd>{r.otrasInstituciones.length ? r.otrasInstituciones.map((i) => INSTITUCION[i] ?? i).join(', ') : 'Ninguna'}</dd>
           </dl>

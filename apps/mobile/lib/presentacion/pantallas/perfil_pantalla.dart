@@ -222,7 +222,7 @@ class _Datos extends StatelessWidget {
             fila(
               'Compartir teléfono',
               perfil.compartirTelefono ? 'Autorizado' : 'No autorizado',
-              nota: 'Por ahora no se comparte con ninguna institución.',
+              nota: 'Si lo autorizas, solo lo verá el responsable de la institución principal de tus reportes abiertos.',
             ),
             OutlinedButton(
               onPressed: alEditar,

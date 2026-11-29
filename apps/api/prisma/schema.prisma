@@ -550,6 +550,17 @@ model AccesoEvidencia {
 
 /// P8 (Alertas): aviso por usuario y hecho, con clave de deduplicacion unica por usuario. Texto de
 /// plantilla sin datos privados; vence a los 90 dias (documento 11 §7). CHECK en la migracion.
+/// Auditoria de entregas del telefono de contacto (consolidacion-telefono-contacto). Sin el numero.
+model AccesoContacto {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidenteId String   @map("incidente_id") @db.Uuid
+  usuarioId   String   @map("usuario_id") @db.Uuid
+  modalidad   String
+  accedidoEn  DateTime @default(now()) @map("accedido_en") @db.Timestamptz(3)
+  @@index([incidenteId, accedidoEn], map: "accesos_contacto_incidente")
+  @@map("accesos_contacto")
+}
+
 model Aviso {
   id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   usuarioId   String    @map("usuario_id") @db.Uuid

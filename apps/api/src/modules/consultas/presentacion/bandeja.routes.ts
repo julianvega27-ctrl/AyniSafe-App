@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler, type NextFunction, type Request, typ
 import type { Logger } from '../../../compartido/logger';
 import {
   ConsultaBandejaInvalidaError,
+  ContactoRestringidoError,
   IncidenteNoDisponibleError,
   SinAmbitoError,
   type BandejaInstitucional,
@@ -112,6 +113,15 @@ export function crearRouterBandeja(bandeja: BandejaInstitucional, identificar: I
     })
     .all(sinCache, soloLectura);
 
+  // consolidacion-telefono-contacto: telefono del informante para el responsable de la principal.
+  router
+    .route('/operador/incidentes/:id/contacto')
+    .get(sinCache, operador, async (req, res) => {
+      if (Object.keys(req.query).length) throw new ConsultaBandejaInvalidaError();
+      res.json(await bandeja.contacto(res.locals.operadorId as string, String(req.params.id)));
+    })
+    .all(sinCache, soloLectura);
+
   router
     .route('/operador/incidentes/:id')
     .get(sinCache, operador, async (req, res) => {
@@ -138,6 +148,17 @@ export function crearRouterBandeja(bandeja: BandejaInstitucional, identificar: I
     if (e instanceof ConsultaBandejaInvalidaError) return responderError(res, 400, 'VALIDATION_ERROR', 'Revisa los datos de la consulta.');
     if (e instanceof SinAmbitoError) return responderError(res, 403, 'FORBIDDEN', 'Tu sede no está habilitada para atención.');
     if (e instanceof IncidenteNoDisponibleError) return responderError(res, 404, 'NOT_FOUND', 'Incidente no disponible.');
+    if (e instanceof ContactoRestringidoError) {
+      res.status(403).json({
+        error: {
+          code: 'CONTACTO_RESTRINGIDO',
+          message: 'Solo el responsable de la institución principal ve el teléfono, mientras el caso está abierto.',
+          motivo: e.motivo,
+          requestId: requestId(res),
+        },
+      });
+      return;
+    }
     logger.registrar({
       evento: 'error_interno',
       requestId: requestId(res),

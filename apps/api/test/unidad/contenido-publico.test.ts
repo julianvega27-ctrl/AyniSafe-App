@@ -19,6 +19,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   2: '032d1987ca9fa2224557c66cded418b2',
   // Consolidacion (29/11/2026): funcionamiento y privacidad describen las capacidades de P4-P8.
   3: '424062f39efc269016beed6e23c87c27',
+  // consolidacion-telefono-contacto: el responsable de la principal ve el telefono, con auditoria.
+  4: 'c2728553eed62ff6f13d9a942244c598',
 };
 
 function huella(): string {

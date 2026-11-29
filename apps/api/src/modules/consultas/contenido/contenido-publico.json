@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "actualizadoAt": "2026-11-29",
   "app": {
     "estado": "aprobado",
@@ -31,11 +31,11 @@
       },
       {
         "titulo": "Quién ve tu reporte",
-        "texto": "Lo ven los operadores de las sedes que participan en el caso según la categoría y el distrito; cada vez que abren una foto queda registrado. No ven tu nombre, tu correo ni tu teléfono. La evaluación rápida para el SAMU solo la ven los operadores del SAMU que participan en el caso y tú. El administrador no ve el contenido de los reportes."
+        "texto": "Lo ven los operadores de las sedes que participan en el caso según la categoría y el distrito; cada vez que abren una foto queda registrado. No ven tu nombre ni tu correo. Tu teléfono solo lo ve el responsable de la institución principal mientras el caso está abierto: siempre si reportaste como invitado y, con cuenta, solo si lo autorizaste; cada consulta queda registrada. La evaluación rápida para el SAMU solo la ven los operadores del SAMU que participan en el caso y tú. El administrador no ve el contenido de los reportes."
       },
       {
         "titulo": "Tu teléfono",
-        "texto": "Es opcional. No se publica ni se incluye en notificaciones. Tú decides si autorizas compartirlo y puedes revocar la autorización o borrarlo cuando quieras. Por ahora no se comparte con ninguna institución: esta versión solo guarda tu preferencia."
+        "texto": "Con cuenta, es opcional. No se publica ni se incluye en notificaciones. Si autorizas compartirlo, solo lo verá el responsable de la institución principal de tus reportes mientras estén abiertos; puedes revocar la autorización o borrarlo cuando quieras. Como invitado, el teléfono de contacto es obligatorio y solo lo ve ese mismo responsable. Cada consulta queda registrada."
       },
       {
         "titulo": "Mapa público",
