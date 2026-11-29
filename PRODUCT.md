@@ -18,7 +18,7 @@ La plataforma registrada es `web` para las herramientas de diseño. El panel y l
 
 Solo existen tres roles: ciudadano, administrador y operador.
 
-Decisiones de integración del 23 de noviembre de 2026: se permite informar como invitado o con cuenta; invitado no es un cuarto rol y consulta estado y resumen ciudadano mediante código secreto, sin vinculación posterior a cuenta. El administrador sigue siendo global y no obtiene permisos de atención; el operador asume inicialmente el caso y el administrador puede reasignar con motivo. Cada envío crea un incidente y conserva originales; etapas Registrado, En revisión, En atención y Cerrado, con verificación separada y cierre distinguido como Atendido o Descartado. Los duplicados se vinculan a un principal preservando cada envío y su seguimiento. La categoría propone prioridad inicial que el operador confirma o corrige, manteniendo FIFO; la tabla por categoría fue aprobada en el documento 11. Son cambios acordados, todavía no implementados; reglas completas en el documento 11.
+Decisiones de integración del 23 de noviembre de 2026: se permite informar como invitado o con cuenta; invitado no es un cuarto rol y consulta estado y resumen ciudadano mediante código secreto, sin vinculación posterior a cuenta. El administrador sigue siendo global y no obtiene permisos de atención; el operador asume inicialmente el caso y el administrador puede reasignar con motivo. Cada envío crea un incidente y conserva originales; etapas Registrado, En revisión, En atención y Cerrado, con verificación separada y cierre distinguido como Atendido o Descartado. Los duplicados se vinculan a un principal preservando cada envío y su seguimiento. La categoría propone prioridad inicial que el operador confirma o corrige, manteniendo FIFO; la tabla por categoría fue aprobada en el documento 11. Estos acuerdos se implementaron entre P4 y P8 (26–28/11/2026); reglas completas en el documento 11 y estado por requisito en `docs/revision-consolidacion.md`.
 
 ## Product Purpose
 
@@ -26,7 +26,7 @@ AyniSafe fortalece la seguridad ciudadana y la atención de emergencias en el á
 
 ## Positioning
 
-La prioridad inicial usa la tabla de 16 categorías aprobada el 23/11/2026 en el documento 11, como configuración versionada, sin edición libre de esa tabla en panel. El operador competente puede confirmar, elevar o reducir la prioridad de cada caso con motivo e historial, manteniendo FIFO. La implementación sigue pendiente. La evaluación sanitaria describe una persona principal, conservando cantidad total de heridos como dato separado.
+La prioridad inicial usa la tabla de 16 categorías aprobada el 23/11/2026 en el documento 11, como configuración versionada, sin edición libre de esa tabla en panel. El operador competente puede confirmar, elevar o reducir la prioridad de cada caso con motivo e historial, manteniendo FIFO. Implementada en P6. La evaluación sanitaria describe una persona principal, conservando cantidad total de heridos como dato separado.
 
 AyniSafe no es una central de emergencias ni sustituye al 105 u otros servicios: es un canal ciudadano con **revisión humana y trazabilidad** (el ciudadano propone categoría, el operador confirma o corrige; la categoría propone prioridad y el operador la revisa; bandeja por llegada). Su catálogo de cuatro instituciones, enrutamiento distrital y regla de no prometer despacho delimitan el producto.
 
@@ -39,11 +39,32 @@ AyniSafe no es una central de emergencias ni sustituye al 105 u otros servicios:
 
 ## Capabilities and Constraints
 
-Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen por rol, historial de auditoría permitido y campana. Ingreso de incidentes solo desde la app, como invitado o con cuenta; sin recepción telefónica. Son capacidades pendientes de implementación y validación. Flutter conserva su propuesta cartográfica vigente.
+Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen por rol, historial de auditoría permitido y campana. Ingreso de incidentes solo desde la app, como invitado o con cuenta; sin recepción telefónica. Implementadas en P7 y P8. Flutter conserva su propuesta cartográfica vigente.
 
 - Flutter (Android primero; iPhone con validación y presupuesto aparte), React + TypeScript para la web, API REST (Express) y PostgreSQL.
-- Hoy existen y están probados: registro y acceso ciudadano, recuperación y activación por correo, perfil, contenido público versionado, navegación móvil (con destinos «Aún no disponible»), portada web, acceso institucional y panel mínimo por rol (secciones «Aún no disponible»).
-- Aún **no** existen: reportes, mapa, alertas, evaluación rápida SAMU, bandejas, alta de operadores y sedes. Las pantallas no deben simular que existen (sin datos, mapas ni cifras de ejemplo).
+- **Existen y están probados (al 29/11/2026):**
+  - cuenta, acceso, recuperación y activación;
+  - perfil y contenido público versionado;
+  - portada web y panel por rol;
+  - instituciones, sedes, coberturas y operadores;
+  - catálogo territorial;
+  - reporte como invitado o con cuenta, con punto obligatorio, evaluación SAMU y hasta tres fotos;
+  - enrutamiento;
+  - bandeja FIFO con prioridad;
+  - atención, cierre y duplicados vinculados a mano;
+  - publicación y mapas en la app y en el panel;
+  - avisos, alertas preventivas, Inicio e Historial del panel.
+
+  Evidencia en `docs/validacion/`.
+- **Aún no existen:**
+  - corrección de categoría por el operador;
+  - sugerencia de duplicados (módulo Análisis);
+  - indicadores;
+  - administración de categorías, reglas, contenido y cuentas ciudadanas;
+  - conservación por plazos;
+  - push validado.
+
+  El panel declara esas secciones «Aún no disponible». Las pantallas no deben simular que existen (sin datos, mapas ni cifras de ejemplo).
 - Términos vigentes: 16 categorías; prioridades Sin evaluar (gris/reloj), Normal (azul/información), Alta (ámbar/alerta) y Urgente (rojo/alarma), con texto + icono + color y origen propuesto/revisado distinguible. Incidente único con estados REGISTRADO, EN_REVISION, EN_ATENCION y CERRADO; verificación separada, según documento 11.
 - Reglas de producto con impacto visual: evaluación SAMU con botones y «No sé» visible, sin preselección; mapa público con zonas aproximadas, sin descripciones, fotos ni datos personales. Punto obligatorio para enviar, mediante GPS autorizado o selección manual; conservar formulario si no se puede elegirlo. Teléfono obligatorio para invitado y opcional en perfil con cuenta, con uso restringido y explicado. Se conserva PostgreSQL. Los contactos de emergencia solo se publican con fuente y fecha verificadas; hoy ninguno está aprobado.
 - Dirección visual elegida el 23/11/2026: reproducir íntegramente apariencia web/móvil del proyecto de origen, sin mejoras durante la integración; referencia y extracción en DESIGN.md. Web conserva DM Sans/Manrope y móvil su tema Material de origen. Recursos y adaptación del nombre AyniSafe se concretan al portar; fidelidad renderizada y accesibilidad aún no verificadas.

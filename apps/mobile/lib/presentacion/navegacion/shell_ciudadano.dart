@@ -206,8 +206,14 @@ class _ShellCiudadanoState extends State<ShellCiudadano>
   void _abrirPerfil() {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PerfilPantalla(controlador: _perfil!, sesion: widget.sesion),
+        builder: (contextoPerfil) => PerfilPantalla(
+          controlador: _perfil!,
+          sesion: widget.sesion,
+          alAbrirAlertas: () {
+            Navigator.of(contextoPerfil).pop();
+            _navegar(Destino.alertas);
+          },
+        ),
       ),
     );
   }

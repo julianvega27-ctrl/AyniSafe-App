@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { contenido, instalarApi, json, renderizarApp, servidorFalso } from './api-falsa';
+import { contenido, instalarApi, json, renderizarApp, servidorFalso, type Falsa } from './api-falsa';
 
 describe('portada publica', () => {
   it('sin sesion: muestra finalidad, funcionamiento, alcance del piloto y desarrolladores, sin pedir credenciales', async () => {
@@ -71,6 +71,62 @@ describe('portada publica', () => {
     const enlace = await screen.findByRole('link', { name: 'Ir a mi panel' });
     expect(enlace).toHaveAttribute('href', '/panel');
     expect(screen.queryByRole('link', { name: 'Acceso institucional' })).not.toBeInTheDocument();
+  });
+
+  describe('estado de la plataforma (consolidacion-estado-real)', () => {
+    const CAPACIDADES = [
+      'Cuenta y perfil ciudadano',
+      'Reporte de incidentes desde la app',
+      'Seguimiento de reportes',
+      'Mapa de incidentes en la app',
+      'Alertas y avisos en la app',
+      'Acceso institucional y panel',
+    ];
+    const filas = () =>
+      Array.from(screen.getByRole('complementary', { name: 'Estado de la plataforma' }).querySelectorAll('li')).map((li) => ({
+        texto: li.querySelector('.estado__texto')?.textContent,
+        marca: li.querySelector('.estado__marca')?.textContent,
+        icono: li.querySelector('svg[aria-hidden="true"]') !== null,
+      }));
+
+    it('lista exacta de capacidades implementadas como «En esta versión», con icono', async () => {
+      instalarApi(servidorFalso().manejador);
+      renderizarApp('/');
+      await screen.findByText('Finalidad de prueba de AyniSafe.');
+      const f = filas();
+      expect(f.slice(0, CAPACIDADES.length)).toEqual(CAPACIDADES.map((texto) => ({ texto, marca: 'En esta versión', icono: true })));
+    });
+
+    it('sin contactos publicados: «Contactos de emergencia» figura como «Aún no disponible»', async () => {
+      instalarApi(servidorFalso().manejador);
+      renderizarApp('/');
+      await screen.findByText('Finalidad de prueba de AyniSafe.');
+      expect(filas()).toHaveLength(CAPACIDADES.length + 1);
+      expect(filas().at(-1)).toEqual({ texto: 'Contactos de emergencia', marca: 'Aún no disponible', icono: true });
+      // Ninguna capacidad implementada se declara pendiente.
+      expect(filas().filter((x) => x.marca === 'Aún no disponible').map((x) => x.texto)).toEqual(['Contactos de emergencia']);
+    });
+
+    it('con un contacto publicado figura disponible, sin mostrar su numero en la portada', async () => {
+      const contacto = { institucion: 'Prueba', numero: '987654321', cobertura: 'Ayacucho', fuente: 'Fuente de prueba', verificadoEn: '2026-11-29' };
+      instalarApi(servidorFalso({ contenido: contenido({ contactos: { estado: 'aprobado', items: [contacto] } }) }).manejador);
+      const { container } = renderizarApp('/');
+      await screen.findByText('Finalidad de prueba de AyniSafe.');
+      expect(filas().at(-1)).toEqual({ texto: 'Contactos de emergencia', marca: 'En esta versión', icono: true });
+      expect(container.textContent).not.toContain('987654321');
+    });
+
+    it('mientras carga y tras un fallo se omiten los contactos y se mantienen las capacidades', async () => {
+      let liberar: (f: Falsa) => void = () => undefined;
+      const s = servidorFalso();
+      instalarApi((l) => (l.ruta === '/api/v1/publico/contenido' ? new Promise<Falsa>((r) => { liberar = r; }) : s.manejador(l)));
+      renderizarApp('/');
+      expect(await screen.findByText('Cargando información…')).toBeInTheDocument();
+      expect(filas().map((x) => x.texto)).toEqual(CAPACIDADES);
+      liberar('red');
+      expect(await screen.findByText('Sin conexión')).toBeInTheDocument();
+      expect(filas().map((x) => x.texto)).toEqual(CAPACIDADES);
+    });
   });
 
   it('error de red o de servicio: muestra el problema con «Reintentar» y, al reintentar, carga', async () => {

@@ -17,6 +17,8 @@ const copia = (): Record<string, any> => structuredClone(fuente);
 const HUELLAS_POR_VERSION: Record<number, string> = {
   1: '550c4caffe4ee3f77b7c0f56f811c849',
   2: '032d1987ca9fa2224557c66cded418b2',
+  // Consolidacion (29/11/2026): funcionamiento y privacidad describen las capacidades de P4-P8.
+  3: '424062f39efc269016beed6e23c87c27',
 };
 
 function huella(): string {

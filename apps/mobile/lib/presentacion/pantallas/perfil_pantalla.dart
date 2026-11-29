@@ -11,17 +11,21 @@ import 'contenido_publico_pantalla.dart';
 import 'editar_perfil_pantalla.dart';
 
 /// Perfil del ciudadano, abierto desde la cabecera. Agrupa datos personales (el correo es de solo
-/// lectura y no se presenta como verificado), preferencias (aún no disponibles), privacidad,
+/// lectura y no se presenta como verificado), preferencias (acceso a Alertas), privacidad,
 /// información sobre AyniSafe y cierre de sesión.
 class PerfilPantalla extends StatefulWidget {
   const PerfilPantalla({
     super.key,
     required this.controlador,
     required this.sesion,
+    required this.alAbrirAlertas,
   });
 
   final PerfilControlador controlador;
   final SesionControlador sesion;
+
+  /// Cierra el perfil y abre el destino Alertas del shell, que conserva su estado.
+  final VoidCallback alAbrirAlertas;
 
   @override
   State<PerfilPantalla> createState() => _PerfilPantallaState();
@@ -114,11 +118,10 @@ class _PerfilPantallaState extends State<PerfilPantalla> {
               child: Text('Preferencias', style: tema.titleMedium),
             ),
             const SizedBox(height: Espaciado.s1),
-            const MensajeAccesible(
-              aviso: Aviso(
-                TipoAviso.info,
-                'Aún no disponible: aquí podrás elegir qué alertas recibir.',
-              ),
+            _Enlace(
+              texto: 'Alertas',
+              icono: Icons.warning_amber_outlined,
+              alPulsar: widget.alAbrirAlertas,
             ),
             const SizedBox(height: Espaciado.s3),
             Semantics(

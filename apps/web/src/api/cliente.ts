@@ -330,6 +330,11 @@ export interface ContenidoPublico {
     readonly estado: EstadoAprobacion;
     readonly personas?: readonly { readonly nombre: string; readonly rol: string }[];
   };
+  /**
+   * Contactos de emergencia publicados. La portada solo usa cuantos hay para su estado; nunca muestra
+   * numeros. Opcional para tolerar una respuesta sin la seccion (se omite ese estado).
+   */
+  readonly contactos?: { readonly estado: EstadoAprobacion; readonly items?: readonly unknown[] };
 }
 
 // --- P8: avisos, Inicio e Historial del panel ---------------------------------------------------

@@ -4,7 +4,7 @@ Actualizado: 19 de noviembre de 2026. Estas reglas incorporan las precisiones de
 
 ## 1. Clientes y navegación
 
-Decisiones del 23/11/2026, pendientes de implementación: Leaflet en el mapa web, inicio/resumen por rol, historial de auditoría consultable y campana de avisos. El registro de incidentes se limita a la app, como invitado o con cuenta: no se incorpora recepción telefónica ni formulario de alta de incidentes por operadores. Los resúmenes contienen datos reales y permitidos, con estados vacíos o de error cuando corresponda.
+Decisiones del 23/11/2026, implementadas entre P2 y P8: Leaflet en el mapa web, inicio/resumen por rol, historial de auditoría consultable y campana de avisos. El registro de incidentes se limita a la app, como invitado o con cuenta: no se incorpora recepción telefónica ni formulario de alta de incidentes por operadores. Los resúmenes contienen datos reales y permitidos, con estados vacíos o de error cuando corresponda.
 
 La aplicación ciudadana se desarrollará en **Flutter y Dart**, con entrega inicial Android y diseño compatible con una versión para **iPhone (iOS)**. El panel web continúa con **React y TypeScript**. Ambos consumen la API REST de Node.js/Express/TypeScript; los contratos HTTP son independientes del lenguaje de los clientes.
 
@@ -44,7 +44,7 @@ Confirmado nuevamente el 23 de noviembre de 2026: ciudadano, administrador globa
 | Rol | Alta y alcance | Permisos principales |
 |---|---|---|
 | Ciudadano | Autorregistro desde la app. | Crear reportes, consultar su seguimiento, editar su perfil y consultar información pública y alertas propias. No accede a reportes privados ajenos. |
-| Administrador | Cuenta inicial aprovisionada mediante procedimiento de despliegue; sin autorregistro público. | Crear instituciones y sedes; al crear una sede, crear al menos una cuenta de operador asociada; administrar coberturas, categorías, reglas, cuentas, contactos y contenido. Consulta alertas de su ámbito de supervisión, inicialmente toda el área del piloto. |
+| Administrador | Cuenta inicial aprovisionada mediante procedimiento de despliegue; las siguientes, por invitación de un administrador activo (decisión 29/11/2026); sin autorregistro público. | Crear instituciones y sedes; al crear una sede, crear al menos una cuenta de operador asociada; administrar coberturas, categorías, reglas, cuentas, contactos y contenido. Consulta alertas de su ámbito de supervisión, inicialmente toda el área del piloto. |
 | Operador | Cuenta creada por el administrador dentro de una sede e institución. | Revisar, clasificar, validar, consolidar, descartar y atender reportes e incidentes autorizados; registrar actuaciones, derivaciones y recepción de alertas. Está limitado por institución, sede, cobertura y competencias. |
 
 **«Personal autorizado» significa operador**, no un cuarto rol. PNP, Bomberos, SAMU y Serenazgo son las únicas instituciones del alcance actual, no roles ni usuarios adicionales. Una sede puede tener varios operadores; cada operador pertenece inicialmente a una sede. Si se necesita movilidad entre sedes, debe reasignarse de manera auditada.
@@ -70,6 +70,8 @@ Los límites distritales pueden ser públicos. El mapa ciudadano muestra únicam
 Las **16 categorías** siguientes constituyen el catálogo inicial obligatorio. Conservar identificadores estables y desactivar en lugar de borrar categorías ya utilizadas. Los cambios posteriores requieren trazabilidad y actualización de las reglas. La tabla refleja las reglas del producto solicitadas, no una declaración legal de competencias institucionales.
 
 Las principales de la matriz han sido confirmadas por el usuario. En accidentes, SAMU es principal cuando hay heridos o necesidad médica informada; sin heridos ni necesidad médica, PNP es principal y no se avisa automáticamente a SAMU. «Otra emergencia» corresponde a Serenazgo. Notificar a entidades de apoyo no las convierte en principales. Solo habrá una principal vigente por incidente, con historial de sus cambios.
+
+**Alcance del Sprint 2 (decisión 29/11/2026):** el «apoyo local» de Serenazgo «si está habilitado» y la sustitución de PNP por Serenazgo cuando PNP declara que no puede atender quedan fuera de alcance (RF33, RF57). Las principales, las simultáneas obligatorias y los avisos condicionados por heridos siguen vigentes.
 
 | Categoría exacta | Principal inicial | Notificación simultánea obligatoria adicional | Derivación o aviso condicionado |
 |---|---|---|---|
@@ -135,7 +137,7 @@ Validar coherencia entre existencia y cantidad de heridos, sin transformar una r
 5. Cuando falten cobertura, categoría competente u operadores, conservar el reporte y registrar `ENRUTAMIENTO_PENDIENTE`; avisar al administrador para corregir configuración o asignar manualmente. No simular recepción institucional ni descartar avisos silenciosamente.
 6. La bandeja y el contador del panel se actualizan mediante consulta incremental autenticada de la API. Propuesta MVP: polling cada 30 segundos mientras la pestaña esté visible, pausa al ocultarse y reintentos con espera creciente ante errores. Objetivo de actualización en el próximo ciclo exitoso con servidor activo; no es garantía de tiempo real. No requiere proveedor de push para mostrar avisos dentro del panel.
 7. Recuperar avisos no leídos tras cerrar sesión o reconectar. Leer una notificación no significa aceptar ni atender un incidente. Registrar por separado recepción operativa, actuaciones y estado del caso; cada institución tiene su propio historial de participación.
-8. Al reclasificar, cambiar ámbito o consolidar, recalcular destinatarios y permisos, auditar cambios y avisar a los nuevos responsables. Conservar historial restringido, pero no conservar acceso operativo completo en una sede que perdió competencia. Guardar destinatarios ya notificados para no duplicar entregas.
+8. Al reclasificar, cambiar ámbito o consolidar, recalcular destinatarios y permisos, auditar cambios y avisar a los nuevos responsables. Conservar historial restringido, pero no conservar acceso operativo completo en una sede que perdió competencia. Guardar destinatarios ya notificados para no duplicar entregas. La reclasificación la realiza solo el responsable de la institución principal (decisión 29/11/2026, documento 11 §2).
 
 Un **reporte** es el envío original; un **incidente** es el caso de atención validado por Operaciones, que puede agrupar varios reportes. El enrutamiento provisional permite revisar el envío antes de crear o vincular el incidente. La validación conserva o corrige la asignación; consolidar no elimina autoría, evidencia ni trazabilidad. Las alertas preventivas a ciudadanos se evalúan después de la autorización de publicación y son distintas de los avisos internos del panel.
 
