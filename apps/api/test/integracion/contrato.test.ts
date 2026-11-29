@@ -1485,6 +1485,12 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     verificar(HIS, 'get', await request(app).get(U(HIS))); // 401
     verificar(HIS, 'get', await request(app).get(U(HIS)).set(B)); // 403
     verificar(HIS, 'get', await request(app).get(U('/panel/historial?accion=borrar')).set('Cookie', op)); // 422
+    const IND = '/panel/indicadores';
+    verificar(IND, 'get', await request(app).get(U(IND)).set('Cookie', op)); // 200 operador
+    verificar(IND, 'get', await request(app).get(U(`${IND}?periodo=90`)).set('Cookie', adm)); // 200 administrador
+    verificar(IND, 'get', await request(app).get(U(IND))); // 401
+    verificar(IND, 'get', await request(app).get(U(IND)).set(B)); // 403
+    verificar(IND, 'get', await request(app).get(U(`${IND}?periodo=15`)).set('Cookie', op)); // 422
 
     // 503: servicios caidos detras de las mismas rutas.
     const falla = () => Promise.reject(new Error('bd'));
@@ -1503,7 +1509,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       secretoLimitador: 'x'.repeat(32),
       panel: {
         ambito: { de: falla },
-        lectura: { conteosSede: falla, recientesSede: falla, conteosArea: falla, reasignacionesPendientes: falla, historial: falla },
+        lectura: { conteosSede: falla, recientesSede: falla, conteosArea: falla, reasignacionesPendientes: falla, historial: falla, indicadores: falla },
         organizacion: { conteoOperativo: falla },
         nombres: { categorias: falla, distritos: () => new Map(), operadores: falla },
         identificar,
@@ -1524,6 +1530,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       [DIS, 'delete', json(request(caida).delete(U(DIS)).set(B), { token: disp.token })],
       [RESU, 'get', request(caida).get(U(RESU)).set('Cookie', adm)],
       [HIS, 'get', request(caida).get(U(HIS)).set('Cookie', adm)],
+      [IND, 'get', request(caida).get(U(IND)).set('Cookie', adm)],
     ] as const;
     for (const [doc, metodo, pendiente] of casos) {
       const r = await pendiente;

@@ -402,6 +402,7 @@ describe('paneles minimos y permisos por rol', () => {
       'Categorías',
       'Reglas',
       'Contenido y contactos',
+      'Indicadores',
       'Historial',
     ]);
     // P3.2: organizacion; P4.2 y P8: Inicio (pendientes y resumen); P8: Historial. El resto sigue pendiente.
@@ -410,6 +411,7 @@ describe('paneles minimos y permisos por rol', () => {
       'instituciones-sedes',
       'operadores',
       'coberturas',
+      'indicadores',
       'historial',
     ]);
     const ajeno = await request(app).get(RUTA_PANEL_OPERADOR).set('Cookie', cookie);
@@ -424,7 +426,7 @@ describe('paneles minimos y permisos por rol', () => {
     expect(ok.status).toBe(200);
     expect(ok.body.secciones.map((s: { titulo: string }) => s.titulo)).toEqual(['Inicio', 'Incidentes', 'Mapa', 'Indicadores', 'Historial']);
     // P4.2 y P7: la bandeja Incidentes y el Mapa operativo; P8: Inicio e Historial. Indicadores sigue pendiente.
-    expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'historial']);
+    expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'indicadores', 'historial']);
     const ajeno = await request(app).get(RUTA_PANEL_ADMIN).set('Cookie', cookie);
     expect(ajeno.status).toBe(403);
     expect(ajeno.body.usuario).toBeUndefined();

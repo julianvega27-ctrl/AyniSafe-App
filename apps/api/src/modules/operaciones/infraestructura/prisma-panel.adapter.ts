@@ -55,6 +55,31 @@ const HISTORIAL_RETIRADO = `
    WHERE pr.incidente_id = h.incidente_id AND pr.sede_id = $1::uuid AND pr.retirada_en IS NOT NULL
      AND h.institucion = pr.institucion AND h.creado_en <= pr.retirada_en`;
 
+/** Conteos crudos de indicadores; Consultas los oculta antes de exponerlos. */
+export interface ConteosIndicadoresCrudos {
+  readonly total: number;
+  readonly porDistrito: readonly { readonly distritoId: string | null; readonly conteo: number }[];
+  readonly porCategoria: readonly { readonly categoriaId: string; readonly conteo: number }[];
+  readonly porDiaSemana: readonly { readonly dia: number; readonly conteo: number }[];
+  readonly porFranja: readonly { readonly franja: number; readonly conteo: number }[];
+  readonly atendidos: number;
+  readonly descartados: number;
+  readonly asignados: number;
+  readonly promedioMinutosAsignacion: number | null;
+}
+
+interface FilaIndicadores {
+  total: number;
+  por_distrito: { id: string | null; conteo: number }[];
+  por_categoria: { id: string; conteo: number }[];
+  por_dia: { id: number; conteo: number }[];
+  por_franja: { id: number; conteo: number }[];
+  atendidos: number;
+  descartados: number;
+  asignados: number | null;
+  minutos: number | null;
+}
+
 interface FilaConteo {
   sin_tomar: number;
   mios: number;
@@ -125,6 +150,64 @@ export class PrismaPanelAdapter {
           WHERE i.registrado_en >= ${desde}) AS minutos`;
     const c = aConteos(f);
     return { porEstado: c.porEstado, cerrados7d: c.cerrados7d, designacionesPendientes: f?.pendientes ?? 0, minutosHastaAsignacion: f?.minutos ?? null };
+  }
+
+  /**
+   * Conteos crudos de los indicadores (cambio 9, spec `consultas/indicadores`): incidentes registrados
+   * desde `desde`, sin duplicados vinculados, por distrito, categoria vigente, dia ISO y franja de 6 h en
+   * hora de Lima. Con `ambito`, solo los que ve la sede (mismo predicado de la bandeja) y la primera
+   * asignacion de `institucion`; sin `ambito`, toda el area y la primera de cualquier institucion.
+   * Solo agregados: Consultas aplica el umbral antes de exponerlos.
+   */
+  async indicadores(ambito: AmbitoBandeja | null, institucion: string | null, desde: Date): Promise<ConteosIndicadoresCrudos> {
+    const [f] = await this.prisma.$queryRawUnsafe<FilaIndicadores[]>(
+      `WITH base AS (
+         SELECT i.id, i.estado, i.resultado, e.distrito_id, e.categoria_id,
+                (i.registrado_en AT TIME ZONE 'America/Lima') AS local
+           FROM incidentes i
+           JOIN enrutamientos_incidente e ON e.incidente_id = i.id
+          WHERE i.principal_id IS NULL AND i.registrado_en >= $4
+            AND ($1::uuid IS NULL OR EXISTS (
+                  SELECT 1 FROM participaciones_incidente p WHERE p.incidente_id = i.id AND ${AMBITO}))),
+       asig AS (
+         SELECT count(*)::int AS n,
+                avg(extract(epoch FROM (a.primera - i.registrado_en)) / 60)::float8 AS minutos
+           FROM base b
+           JOIN incidentes i ON i.id = b.id
+           JOIN LATERAL (SELECT min(asignada_en) AS primera FROM asignaciones_incidente
+                          WHERE incidente_id = b.id AND ($5::text IS NULL OR institucion = $5)) a ON a.primera IS NOT NULL)
+       SELECT
+         (SELECT count(*) FROM base)::int AS total,
+         (SELECT coalesce(json_agg(json_build_object('id', distrito_id, 'conteo', n)), '[]'::json)
+            FROM (SELECT distrito_id, count(*)::int AS n FROM base GROUP BY distrito_id) x) AS por_distrito,
+         (SELECT coalesce(json_agg(json_build_object('id', categoria_id, 'conteo', n)), '[]'::json)
+            FROM (SELECT categoria_id, count(*)::int AS n FROM base GROUP BY categoria_id) x) AS por_categoria,
+         (SELECT coalesce(json_agg(json_build_object('id', d, 'conteo', n)), '[]'::json)
+            FROM (SELECT extract(isodow FROM local)::int AS d, count(*)::int AS n FROM base GROUP BY 1) x) AS por_dia,
+         (SELECT coalesce(json_agg(json_build_object('id', h, 'conteo', n)), '[]'::json)
+            FROM (SELECT (extract(hour FROM local)::int / 6) AS h, count(*)::int AS n FROM base GROUP BY 1) x) AS por_franja,
+         (SELECT count(*) FROM base WHERE estado = 'CERRADO' AND resultado = 'ATENDIDO')::int AS atendidos,
+         (SELECT count(*) FROM base WHERE estado = 'CERRADO' AND resultado = 'DESCARTADO')::int AS descartados,
+         (SELECT n FROM asig) AS asignados,
+         (SELECT minutos FROM asig) AS minutos`,
+      ambito?.sedeId ?? null,
+      [...(ambito?.distritos ?? [])],
+      [...(ambito?.categorias ?? [])],
+      desde,
+      institucion,
+    );
+    type Par<T> = { id: T; conteo: number };
+    return {
+      total: f?.total ?? 0,
+      porDistrito: (f?.por_distrito ?? []).map((x: Par<string | null>) => ({ distritoId: x.id, conteo: x.conteo })),
+      porCategoria: (f?.por_categoria ?? []).map((x: Par<string>) => ({ categoriaId: x.id, conteo: x.conteo })),
+      porDiaSemana: (f?.por_dia ?? []).map((x: Par<number>) => ({ dia: x.id, conteo: x.conteo })),
+      porFranja: (f?.por_franja ?? []).map((x: Par<number>) => ({ franja: x.id, conteo: x.conteo })),
+      atendidos: f?.atendidos ?? 0,
+      descartados: f?.descartados ?? 0,
+      asignados: f?.asignados ?? 0,
+      promedioMinutosAsignacion: f?.minutos ?? null,
+    };
   }
 
   /** Entradas del historial; con `ambito`, solo de incidentes en que participa la sede. */
