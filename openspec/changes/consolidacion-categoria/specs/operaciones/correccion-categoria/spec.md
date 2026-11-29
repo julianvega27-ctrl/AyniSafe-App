@@ -53,7 +53,7 @@ La corrección MUST resolver en la misma transacción los destinatarios con la m
 - **THEN** su participación se reactiva con el papel vigente, sin duplicarse
 
 ### Requirement: Pérdida de competencia
-Una sede que deja de corresponder tras la corrección MUST quedar sin competencia, sin borrarse su participación. MUST perder el acceso operativo (bandeja, resumen, atención, fotos, evaluación, teléfono, mapa operativo y panel) y dejar de recibir avisos del caso. Su historial y sus actuaciones MUST conservarse.
+Una sede que deja de corresponder tras la corrección MUST quedar sin competencia, sin borrarse su participación. MUST perder el acceso operativo (bandeja, resumen, atención, fotos, evaluación, teléfono, mapa operativo y panel) y dejar de recibir avisos del caso. Su historial y sus actuaciones MUST conservarse. En la sección Historial del panel, la sede MUST ver solo las entradas de su institución registradas hasta el retiro.
 
 #### Scenario: Sede de la institución retirada
 - **WHEN** Bomberos deja de ser destinatario tras una corrección

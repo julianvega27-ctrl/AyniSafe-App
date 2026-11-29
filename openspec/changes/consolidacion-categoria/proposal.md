@@ -36,7 +36,7 @@ Es el cambio 4 del plan de consolidación (prioridad A).
 - que el ciudadano cambie la categoría después de enviar;
 - corregir la categoría de un incidente cerrado o vinculado como duplicado;
 - abrir la evaluación rápida cuando la corrección pasa a una categoría con evaluación: la condición queda desconocida y la revisión médica pendiente, según la regla vigente;
-- una vista de solo lectura para la sede que perdió la competencia: su historial queda conservado y restringido, sin acceso desde el panel;
+- una vista del caso para la sede que perdió la competencia: solo conserva, en la sección Historial, sus propias entradas hasta el retiro;
 - administrar el catálogo de categorías (cambio 11).
 
 ## Capabilities

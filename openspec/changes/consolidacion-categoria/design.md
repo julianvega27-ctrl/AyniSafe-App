@@ -20,7 +20,7 @@ El motivo está en `proposal.md` y los requisitos, en las specs delta. Puntos de
 
 **Non-Goals:**
 - Cambiar la categoría de la evaluación rápida de Reportes.
-- Una vista restringida para la sede que perdió la competencia.
+- Una vista del caso para la sede que perdió la competencia (su historial restringido se resuelve en la decisión 12).
 - Volver a enviar alertas preventivas ciudadanas ya enviadas.
 
 ## Decisions
@@ -45,6 +45,7 @@ El motivo está en `proposal.md` y los requisitos, en las specs delta. Puntos de
 9. **Categoría vigente fuera de Operaciones.** `ServicioEnrutamiento.categorias(ids)` devuelve la categoría vigente por incidente. La composición la usa para sustituir la del original en los avisos y el seguimiento ciudadano. Consultas no consulta tablas de Operaciones.
 10. **Respuesta HTTP.** 200 con `{ categoria, prioridad, prioridadOrigen, conservaAcceso }`. `conservaAcceso` es falso si la sede del operador perdió la competencia; el panel entonces vuelve a la bandeja con un aviso. Errores: 400 de validación, 403 `NO_PRINCIPAL` o `ASIGNACION_REQUERIDA`, 404 si no participa, 409 `INCIDENTE_CERRADO`, `INCIDENTE_VINCULADO`, `CATEGORIA_SIN_CAMBIO` o `ENRUTAMIENTO_EN_PROCESO`.
 11. **Web.** Acción `corregir_categoria` en `accionesPermitidas` (responsable de la principal, abierto, no vinculado). Diálogo con el patrón de `DialogoPrioridad`: categoría vigente, selector de categorías activas (excluida la vigente), motivo y una sola solicitud. Sin estilos nuevos.
+12. **Historial restringido de la sede retirada.** La sección Historial del panel (`GET /panel/historial`) conserva para la sede retirada solo las entradas de su institución registradas hasta el retiro. No ve las acciones posteriores ni las de otras instituciones, y el resumen del caso responde 404. Es la lectura del documento 09, paso 8: «conservar historial restringido, pero no acceso operativo».
 
 ## Risks / Trade-offs
 
