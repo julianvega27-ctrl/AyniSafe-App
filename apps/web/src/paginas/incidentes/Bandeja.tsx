@@ -8,6 +8,7 @@ import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
 import { BloqueAtencion } from './Atencion';
 import { BloqueCondicionMedica, SeccionEvaluacionSamu } from './Evaluacion';
+import { BloquePosiblesDuplicados } from './PosiblesDuplicados';
 import { Fotografias } from './Fotografias';
 import { FilaTelefonoInformante } from './FilaTelefonoInformante';
 import { ESTADO, fecha, INSTITUCION, PAPEL, PRIORIDAD, textoTerritorio } from './etiquetas';
@@ -392,6 +393,7 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
             navegar(RUTA_BANDEJA, { state: { aviso: texto } });
           }}
         />
+        <BloquePosiblesDuplicados resumen={r} version={intento} onActualizado={actualizado} />
         <BloqueCondicionMedica resumen={r} onActualizado={actualizado} />
         {r.accesoSanitario ? <SeccionEvaluacionSamu resumen={r} version={intento} onActualizado={actualizado} /> : null}
         <Fotografias incidenteId={r.id} evidencias={r.evidencias ?? []} />

@@ -488,10 +488,16 @@ function DialogoVerificacion({ resumen, onCerrar, onResultado }: { resumen: Resu
   );
 }
 
-function DialogoVinculo({ resumen, onCerrar, onResultado }: { resumen: ResumenIncidente; onCerrar: () => void; onResultado: (aviso: string) => void }) {
+/** Vinculacion como duplicado (P6 grupo B). Consolidacion 5: la sugerencia la abre con la referencia completada. */
+export function DialogoVinculo({ resumen, referenciaInicial = '', onCerrar, onResultado }: {
+  resumen: ResumenIncidente;
+  referenciaInicial?: string;
+  onCerrar: () => void;
+  onResultado: (aviso: string) => void;
+}) {
   const { expirar } = useSesion();
   const idTitulo = useId();
-  const [referencia, setReferencia] = useState('');
+  const [referencia, setReferencia] = useState(referenciaInicial);
   const [motivo, setMotivo] = useState('');
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
