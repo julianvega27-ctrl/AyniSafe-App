@@ -14,6 +14,8 @@ En esa categoría, el campo existente de descripción muestra «¿Qué otra emer
 
 - **Quién lo ve:** solo el operador asignado como responsable de la institución principal, mientras tenga esa asignación. Las instituciones de apoyo, los demás operadores y el administrador no lo ven.
 - **Qué ve:** el teléfono de contacto del invitado y, si el autor tiene cuenta y autorizó compartirlo en su perfil, el teléfono de su perfil vigente. Sin autorización no se muestra el teléfono de la cuenta.
+- **Cuándo:** solo mientras el incidente está abierto (REGISTRADO, EN_REVISION o EN_ATENCION). Al cerrarse deja de mostrarse.
+- **Duplicados:** solo se ve el teléfono del propio incidente. El responsable de un incidente principal no ve el de los duplicados vinculados, y un duplicado vinculado no lo muestra.
 - **Auditoría:** cada consulta registra caso, operador y momento, sin copiar el número en la auditoría.
 - **Se mantiene:** no se publica, no va en avisos ni en push, no acredita identidad y no permite consultar el seguimiento.
 
