@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import 'aplicacion/sesion_controlador.dart';
 import 'datos/auth_repositorio.dart';
+import 'datos/alertas_repositorio.dart';
 import 'datos/cliente_http.dart';
 import 'datos/consultas_guardadas.dart';
 import 'datos/contenido_repositorio.dart';
 import 'datos/incidentes_repositorio.dart';
 import 'datos/ubicacion.dart';
 import 'datos/perfil_repositorio.dart';
+import 'datos/push.dart';
 import 'datos/enlaces_cuenta.dart';
 import 'presentacion/flujo_recuperacion.dart';
 import 'presentacion/pantallas/estados_sesion.dart';
@@ -34,7 +36,15 @@ class AyniSafeApp extends StatefulWidget {
     this.ubicacion = const UbicacionGeolocator(),
     this.consultasGuardadas,
     this.mostrarTeselas = true,
+    this.alertas,
+    this.push,
   });
+
+  /// Push (P8). null: compilación sin Firebase; los avisos se consultan en la app.
+  final PushPuerto? push;
+
+  /// Avisos y alertas (P8). Sin valor, se usa la API configurada al compilar.
+  final AlertasRepositorio? alertas;
 
   /// Registro y seguimiento (P4.1). Sin valor, se usa la API configurada al compilar.
   final IncidentesRepositorio? incidentes;
@@ -73,6 +83,8 @@ class _AyniSafeAppState extends State<AyniSafeApp> {
 
   late final IncidentesRepositorio _incidentes =
       widget.incidentes ?? IncidentesRepositorio(ClienteHttp());
+  late final AlertasRepositorio _alertas =
+      widget.alertas ?? AlertasRepositorio(ClienteHttp());
   late final ConsultasGuardadas _consultas =
       widget.consultasGuardadas ?? ConsultasGuardadasSeguras();
 
@@ -185,6 +197,8 @@ class _AyniSafeAppState extends State<AyniSafeApp> {
       incidentes: _incidentes,
       ubicacion: widget.ubicacion,
       consultasGuardadas: _consultas,
+      alertas: _alertas,
+      push: widget.push,
       mostrarTeselas: widget.mostrarTeselas,
       child: MaterialApp(
         title: 'AyniSafe',

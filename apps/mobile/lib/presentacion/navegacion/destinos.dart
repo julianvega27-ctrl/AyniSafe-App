@@ -8,6 +8,9 @@ enum Destino {
   mapa('Mapa', Icons.map_outlined),
   contactos('Contactos', Icons.call_outlined),
   alertas('Alertas', Icons.warning_amber_outlined),
+
+  /// P8: avisos de mis reportes y alertas preventivas; requiere sesión.
+  avisos('Avisos', Icons.notifications_outlined),
   informacion('Conoce AyniSafe', Icons.info_outline),
 
   /// Sin sesión: acceso y registro vigentes. Con sesión el perfil se abre como pantalla propia.

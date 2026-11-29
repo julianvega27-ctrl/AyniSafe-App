@@ -10,9 +10,12 @@ import 'datos/contenido_repositorio.dart';
 import 'datos/incidentes_repositorio.dart';
 import 'datos/perfil_repositorio.dart';
 import 'datos/enlaces_cuenta.dart';
+import 'datos/push.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // P8: push solo si la app se compiló con la configuración de Firebase; si no, null.
+  final push = await iniciarPush();
   final http = ClienteHttp();
   final repositorio = AuthRepositorio(http);
   final sesion = SesionControlador(
@@ -30,6 +33,7 @@ void main() {
       incidentes: IncidentesRepositorio(http),
       consultasGuardadas: ConsultasGuardadasSeguras(),
       enlaces: FuenteDeEnlacesAppLinks(),
+      push: push,
     ),
   );
 }
