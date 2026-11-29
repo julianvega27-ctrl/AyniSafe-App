@@ -13,7 +13,15 @@ import type {
   NuevaParticipacion,
   PendienteFila,
 } from '../aplicacion/enrutamiento';
-import { faltantesDesdeJson, type Faltante, type InstitucionDestino, type Papel, type ResultadoEnrutamiento } from '../dominio/matriz';
+import {
+  faltantesDesdeJson,
+  resultadoDe,
+  type Faltante,
+  type InstitucionDestino,
+  type Papel,
+  type ParticipacionVigente,
+  type ResultadoEnrutamiento,
+} from '../dominio/matriz';
 import type { CambioEnrutamiento, OrigenParticipacion, ParticipanteIncidente } from '../aplicacion/enrutamiento';
 
 interface FilaBandejaSql {
@@ -66,7 +74,7 @@ const SELECT_BANDEJA = `
     JOIN enrutamientos_incidente e ON e.incidente_id = p.incidente_id
     JOIN incidentes i ON i.id = p.incidente_id
     LEFT JOIN incidentes pr ON pr.id = i.principal_id
-   WHERE p.sede_id = $1::uuid
+   WHERE p.sede_id = $1::uuid AND p.retirada_en IS NULL
      AND (p.origen = 'designacion' OR (e.distrito_id = ANY($2::text[]) AND e.categoria_id = ANY($3::text[])))`;
 
 interface Fila {
@@ -133,7 +141,10 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
         INSERT INTO participaciones_incidente (incidente_id, sede_id, institucion, papel, origen, designado_por, motivo)
         VALUES (${incidenteId}::uuid, ${p.sedeId}::uuid, ${p.institucion}, ${p.papel}, ${p.origen},
                 ${p.designadoPor ?? null}::uuid, ${p.motivo ?? null})
-        ON CONFLICT (incidente_id, sede_id) DO NOTHING`;
+        ON CONFLICT (incidente_id, sede_id) DO UPDATE
+           SET papel = EXCLUDED.papel, origen = EXCLUDED.origen, retirada_en = NULL, causa_retiro = NULL,
+               actualizado_en = CURRENT_TIMESTAMP
+         WHERE participaciones_incidente.retirada_en IS NOT NULL`;
     }
     return total;
   }
@@ -226,21 +237,22 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
     if (!filas[0]) return null;
     const otras = await this.prisma.$queryRaw<{ institucion: string }[]>`
       SELECT DISTINCT institucion FROM participaciones_incidente
-       WHERE incidente_id = ${incidenteId}::uuid AND sede_id <> ${ambito.sedeId}::uuid
+       WHERE incidente_id = ${incidenteId}::uuid AND sede_id <> ${ambito.sedeId}::uuid AND retirada_en IS NULL
        ORDER BY institucion`;
     return { ...aFilaBandeja(filas[0]), otrasInstituciones: otras.map((o) => o.institucion as InstitucionDestino) };
   }
 
   async participaciones(tx: ContextoTransaccional, incidenteId: string) {
     const filas = await clienteDe(tx).$queryRaw<{ institucion: string; papel: string }[]>`
-      SELECT institucion, papel FROM participaciones_incidente WHERE incidente_id = ${incidenteId}::uuid ORDER BY creado_en, id`;
+      SELECT institucion, papel FROM participaciones_incidente
+       WHERE incidente_id = ${incidenteId}::uuid AND retirada_en IS NULL ORDER BY creado_en, id`;
     return filas.map((f) => ({ institucion: f.institucion as InstitucionDestino, papel: f.papel as Papel }));
   }
 
   async participantes(incidenteId: string): Promise<readonly ParticipanteIncidente[]> {
     const filas = await this.prisma.$queryRaw<{ sede_id: string; institucion: string; papel: string; origen: string }[]>`
       SELECT sede_id::text, institucion, papel, origen FROM participaciones_incidente
-       WHERE incidente_id = ${incidenteId}::uuid ORDER BY creado_en, id`;
+       WHERE incidente_id = ${incidenteId}::uuid AND retirada_en IS NULL ORDER BY creado_en, id`;
     return filas.map((f) => ({
       sedeId: f.sede_id,
       institucion: f.institucion as InstitucionDestino,
@@ -252,7 +264,7 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
   async actualizarPapel(tx: ContextoTransaccional, incidenteId: string, institucion: InstitucionDestino, papel: Papel): Promise<void> {
     await clienteDe(tx).$executeRaw`
       UPDATE participaciones_incidente SET papel = ${papel}, actualizado_en = CURRENT_TIMESTAMP
-       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion}`;
+       WHERE incidente_id = ${incidenteId}::uuid AND institucion = ${institucion} AND retirada_en IS NULL`;
   }
 
   async actualizarRevisionMedica(tx: ContextoTransaccional, incidenteId: string, pendiente: boolean): Promise<void> {
@@ -264,14 +276,53 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
   async registrarCambio(tx: ContextoTransaccional, c: CambioEnrutamiento): Promise<void> {
     await clienteDe(tx).$executeRaw`
       INSERT INTO cambios_enrutamiento (incidente_id, version_evaluacion, origen, actor_tipo, actor_usuario_id, antes, despues)
-      VALUES (${c.incidenteId}::uuid, ${c.versionEvaluacion}, 'condicion_medica', ${c.actorTipo}, ${c.actorUsuarioId}::uuid,
+      VALUES (${c.incidenteId}::uuid, ${c.versionEvaluacion}::int, ${c.origen ?? 'condicion_medica'}, ${c.actorTipo}, ${c.actorUsuarioId}::uuid,
               ${JSON.stringify(c.antes)}::jsonb, ${JSON.stringify(c.despues)}::jsonb)`;
+  }
+
+  async vigentes(tx: ContextoTransaccional, incidenteId: string): Promise<readonly ParticipacionVigente[]> {
+    const filas = await clienteDe(tx).$queryRaw<{ sede_id: string; institucion: string; papel: string; origen: string }[]>`
+      SELECT sede_id::text, institucion, papel, origen FROM participaciones_incidente
+       WHERE incidente_id = ${incidenteId}::uuid AND retirada_en IS NULL ORDER BY creado_en, id`;
+    return filas.map((f) => ({
+      sedeId: f.sede_id,
+      institucion: f.institucion as InstitucionDestino,
+      papel: f.papel as Papel,
+      designada: f.origen === 'designacion',
+    }));
+  }
+
+  async retirar(tx: ContextoTransaccional, incidenteId: string, sedes: readonly string[]): Promise<void> {
+    if (sedes.length === 0) return;
+    await clienteDe(tx).$executeRaw`
+      UPDATE participaciones_incidente
+         SET retirada_en = clock_timestamp(), causa_retiro = 'reclasificacion', actualizado_en = CURRENT_TIMESTAMP
+       WHERE incidente_id = ${incidenteId}::uuid AND sede_id = ANY(${[...sedes]}::uuid[]) AND retirada_en IS NULL`;
+  }
+
+  async corregirCategoria(
+    tx: ContextoTransaccional,
+    incidenteId: string,
+    c: { readonly categoriaId: string; readonly faltantes: readonly Faltante[]; readonly revisionMedicaPendiente: boolean },
+  ): Promise<void> {
+    await clienteDe(tx).$executeRaw`
+      UPDATE enrutamientos_incidente
+         SET categoria_id = ${c.categoriaId}, faltantes = ${JSON.stringify(c.faltantes)}::jsonb,
+             resultado = ${resultadoDe(c.faltantes)}, revision_medica_pendiente = ${c.revisionMedicaPendiente},
+             actualizado_en = CURRENT_TIMESTAMP
+       WHERE incidente_id = ${incidenteId}::uuid`;
+  }
+
+  async categorias(ids: readonly string[]): Promise<ReadonlyMap<string, string>> {
+    const filas = await this.prisma.$queryRaw<{ incidente_id: string; categoria_id: string }[]>`
+      SELECT incidente_id::text, categoria_id FROM enrutamientos_incidente WHERE incidente_id = ANY(${[...ids]}::uuid[])`;
+    return new Map(filas.map((f) => [f.incidente_id, f.categoria_id]));
   }
 
   async principales(ids: readonly string[]): Promise<ReadonlyMap<string, InstitucionDestino>> {
     const filas = await this.prisma.$queryRaw<{ incidente_id: string; institucion: string }[]>`
       SELECT DISTINCT incidente_id, institucion FROM participaciones_incidente
-       WHERE incidente_id = ANY(${[...ids]}::uuid[]) AND papel = 'principal'`;
+       WHERE incidente_id = ANY(${[...ids]}::uuid[]) AND papel = 'principal' AND retirada_en IS NULL`;
     return new Map(filas.map((f) => [f.incidente_id, f.institucion as InstitucionDestino]));
   }
 }

@@ -39,8 +39,9 @@ export interface EstadoBloqueado {
   readonly verificacion: Verificacion;
   /** Grupo B: incidente principal si esta vinculado como duplicado. */
   readonly principalId?: string | null;
-  /** Grupo C: prioridad vigente. */
+  /** Grupo C: prioridad vigente y su origen. */
   readonly prioridad?: string;
+  readonly prioridadOrigen?: string | null;
 }
 
 export type AccionHistorial =
@@ -54,7 +55,9 @@ export type AccionHistorial =
   // P7: publicacion, retiro (valor nuevo = causa) y reserva.
   | 'publicar'
   | 'retirar'
-  | 'reservar';
+  | 'reservar'
+  // Consolidacion 4: correccion de categoria (valores = identificadores de categoria).
+  | 'categoria';
 
 export interface EntradaHistorial {
   readonly incidenteId: string;
@@ -117,6 +120,15 @@ export interface AtencionRepositorio {
   vincular(tx: ContextoTransaccional, duplicadoId: string, principalId: string): Promise<void>;
   /** Grupo C: revision humana; el origen pasa a `revisada` sin tocar la version de la propuesta. */
   revisarPrioridad(tx: ContextoTransaccional, incidenteId: string, valor: string): Promise<void>;
+  /**
+   * Consolidacion 4: fija la propuesta de la categoria corregida (o SIN_EVALUAR) salvo que la prioridad
+   * haya sido revisada. Devuelve la prioridad vigente resultante.
+   */
+  reproponerPrioridad(
+    tx: ContextoTransaccional,
+    incidenteId: string,
+    propuesta: { readonly valor: string; readonly version: string } | null,
+  ): Promise<{ readonly prioridad: string; readonly origen: string | null }>;
   registrar(tx: ContextoTransaccional, entrada: EntradaHistorial): Promise<void>;
   asignacionesActivas(incidenteId: string): Promise<readonly Asignacion[]>;
   historial(incidenteId: string): Promise<readonly FilaHistorial[]>;
@@ -165,7 +177,24 @@ export interface PublicacionAtencionPort {
     tx: ContextoTransaccional,
     c: { readonly incidenteId: string; readonly estado: EstadoIncidente; readonly institucion: InstitucionDestino; readonly operadorId: string },
   ): Promise<boolean>;
+  /** Consolidacion 4: la publicacion vigente toma la categoria corregida. */
+  cambiarCategoria?(tx: ContextoTransaccional, incidenteId: string, categoriaId: string): Promise<void>;
 }
+
+/** Efectos de una correccion de categoria sobre la atencion (consolidacion 4). */
+export interface CorreccionCategoriaAtencion {
+  readonly incidenteId: string;
+  readonly operadorId: string;
+  readonly institucion: InstitucionDestino;
+  readonly anterior: string;
+  readonly nueva: string;
+  readonly motivo: string;
+  /** Sedes que pierden la competencia: sus asignaciones activas se liberan. */
+  readonly sedesRetiradas: readonly string[];
+  readonly propuesta: { readonly valor: string; readonly version: string } | null;
+}
+
+export const MOTIVO_PERDIDA_COMPETENCIA = 'Pérdida de competencia por corrección de categoría.';
 
 export interface DependenciasAtencion {
   readonly repositorio: AtencionRepositorio;
@@ -484,6 +513,51 @@ export class ServicioAtencion {
       });
       return { prioridad: valor, origen: 'revisada' as const };
     });
+  }
+
+  /**
+   * Consolidacion 4: exige ser el responsable activo de la principal de un incidente abierto y no
+   * vinculado, sin comparar un estado esperado. Corre en la transaccion del enrutamiento, despues de
+   * bloquear la evaluacion y el enrutamiento (orden de P5.1).
+   */
+  async autorizarResponsablePrincipal(tx: ContextoTransaccional, p: ParticipacionOperador, operadorId: string): Promise<EstadoBloqueado> {
+    const inc = await this.bloquear(tx, p.incidenteId);
+    return this.autorizarPrincipal(tx, p, operadorId, inc.estado);
+  }
+
+  /**
+   * Consolidacion 4: historial de la correccion, liberacion de las asignaciones de sedes que pierden la
+   * competencia, prioridad propuesta y publicacion vigente, en la transaccion del enrutamiento.
+   */
+  async aplicarCorreccionCategoria(tx: ContextoTransaccional, c: CorreccionCategoriaAtencion): Promise<{ readonly prioridad: string; readonly origen: string | null }> {
+    await this.d.repositorio.registrar(tx, {
+      incidenteId: c.incidenteId,
+      accion: 'categoria',
+      actorTipo: 'operador',
+      actorUsuarioId: c.operadorId,
+      institucion: c.institucion,
+      valorAnterior: c.anterior,
+      valorNuevo: c.nueva,
+      motivo: c.motivo,
+    });
+    if (c.sedesRetiradas.length) {
+      for (const a of await this.d.repositorio.asignacionesActivas(c.incidenteId)) {
+        if (!c.sedesRetiradas.includes(a.sedeId)) continue;
+        await this.d.repositorio.liberar(tx, a.id);
+        await this.d.repositorio.registrar(tx, {
+          incidenteId: c.incidenteId,
+          accion: 'liberar',
+          actorTipo: 'operador',
+          actorUsuarioId: c.operadorId,
+          institucion: a.institucion,
+          valorAnterior: a.operadorId,
+          motivo: MOTIVO_PERDIDA_COMPETENCIA,
+        });
+      }
+    }
+    const prioridad = await this.d.repositorio.reproponerPrioridad(tx, c.incidenteId, c.propuesta);
+    await this.publicacion?.cambiarCategoria?.(tx, c.incidenteId, c.nueva);
+    return prioridad;
   }
 
   /**

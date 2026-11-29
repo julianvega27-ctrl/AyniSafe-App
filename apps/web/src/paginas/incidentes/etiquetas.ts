@@ -73,6 +73,8 @@ export const CONFLICTO_ATENCION: Record<string, string> = {
   FUERA_DE_VIGENCIA: 'El incidente ocurrió hace más de 7 días y ya no se puede publicar.',
   DISTRITO_PENDIENTE: 'El distrito del incidente está pendiente; no se puede publicar.',
   NO_PUBLICADA: 'El incidente ya no tiene una publicación vigente.',
+  CATEGORIA_SIN_CAMBIO: 'El incidente ya tiene esa categoría.',
+  ENRUTAMIENTO_EN_PROCESO: 'El incidente aún se está enrutando. Inténtalo en unos segundos.',
 };
 
 /** Causa del retiro de una publicacion (P7). */
@@ -84,7 +86,14 @@ export const CAUSA_RETIRO: Record<string, string> = {
 };
 
 /** Texto del historial operativo, sin actores. */
-export function textoHistorial(h: { accion: string; institucion: TipoInstitucion; actorTipo?: string; valorAnterior: string | null; valorNuevo: string | null }): string {
+/**
+ * Texto de una entrada del historial. `categorias` traduce los identificadores de la correccion de
+ * categoria (consolidacion 4); sin el catalogo se muestra el identificador.
+ */
+export function textoHistorial(
+  h: { accion: string; institucion: TipoInstitucion; actorTipo?: string; valorAnterior: string | null; valorNuevo: string | null },
+  categorias?: ReadonlyMap<string, string>,
+): string {
   const inst = INSTITUCION[h.institucion];
   switch (h.accion) {
     case 'asumir':
@@ -99,7 +108,9 @@ export function textoHistorial(h: { accion: string; institucion: TipoInstitucion
     case 'verificacion':
       return `${inst}: verificación «${VERIFICACION[h.valorNuevo as Verificacion] ?? h.valorNuevo}»`;
     case 'liberar':
-      return `Administración liberó la asignación de ${inst}`;
+      return h.actorTipo === 'operador'
+        ? `${inst}: asignación liberada por pérdida de competencia`
+        : `Administración liberó la asignación de ${inst}`;
     case 'reasignar':
       return `Administración reasignó el caso dentro de ${inst}`;
     case 'prioridad':
@@ -112,6 +123,10 @@ export function textoHistorial(h: { accion: string; institucion: TipoInstitucion
       return `${inst}: publicación ${CAUSA_RETIRO[h.valorNuevo ?? ''] ?? 'retirada'}`;
     case 'reservar':
       return h.valorNuevo === 'true' ? `${inst}: caso marcado como reservado` : `${inst}: reserva quitada`;
+    case 'categoria': {
+      const nombre = (id: string | null) => (id ? (categorias?.get(id) ?? id) : '');
+      return `${inst}: categoría ${nombre(h.valorAnterior)} → ${nombre(h.valorNuevo)}`;
+    }
     default:
       return `${inst}: ${h.accion}`;
   }

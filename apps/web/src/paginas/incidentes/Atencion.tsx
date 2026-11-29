@@ -1,7 +1,16 @@
-import { useId, useState, type FormEvent } from 'react';
-import { api, type AccionAtencion, type EstadoIncidente, type Prioridad, type ResultadoCierre, type ResumenIncidente, type Verificacion } from '../../api/cliente';
+import { useEffect, useId, useState, type FormEvent } from 'react';
+import {
+  api,
+  type AccionAtencion,
+  type CategoriaCatalogo,
+  type EstadoIncidente,
+  type Prioridad,
+  type ResultadoCierre,
+  type ResumenIncidente,
+  type Verificacion,
+} from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
-import { Campo } from '../../componentes/Campo';
+import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { Dialogo } from '../../componentes/Dialogo';
 import { GrupoOpciones } from '../../componentes/GrupoOpciones';
 import { Icono } from '../../componentes/iconos';
@@ -15,7 +24,7 @@ import { BloquePublicacion } from './Publicacion';
  * `panel`/`kv`/`estados`/`linea-tiempo` y componentes compartidos, sin estilos locales.
  */
 
-type Dialogo = 'cerrar_atendido' | 'descartar' | 'verificar' | 'vincular' | 'priorizar' | null;
+type Dialogo = 'cerrar_atendido' | 'descartar' | 'verificar' | 'vincular' | 'priorizar' | 'corregir_categoria' | null;
 
 const largo = (t: string) => [...t.trim()].length;
 
@@ -40,6 +49,12 @@ function Recorrido({ estado }: { estado: EstadoIncidente }) {
 const CONTROLES: readonly { readonly accion: AccionAtencion; readonly dialogo: Exclude<Dialogo, null>; readonly etiqueta: string; readonly efecto: string }[] = [
   { accion: 'verificar', dialogo: 'verificar', etiqueta: 'Registrar verificación', efecto: 'Indica si se confirmó el hecho. Al marcarlo verificado se publica en el mapa ciudadano con su ubicación.' },
   { accion: 'priorizar', dialogo: 'priorizar', etiqueta: 'Revisar prioridad', efecto: 'Confirma, eleva o reduce la etiqueta. No cambia el orden de llegada.' },
+  {
+    accion: 'corregir_categoria',
+    dialogo: 'corregir_categoria',
+    etiqueta: 'Corregir categoría',
+    efecto: 'Si el ciudadano eligió una categoría equivocada, corrígela con motivo. Recalcula las instituciones que participan.',
+  },
   { accion: 'vincular', dialogo: 'vincular', etiqueta: 'Vincular como duplicado', efecto: 'Si otro reporte describe el mismo hecho, este se atenderá desde aquel.' },
 ];
 
@@ -49,9 +64,20 @@ const CONTROLES: readonly { readonly accion: AccionAtencion; readonly dialogo: E
  * accion secundaria y un «Control del caso» plegable (como el «Abrir control» de Incidents.jsx del
  * origen) para verificacion, prioridad y duplicados. Solo ofrece lo que la API permite.
  */
-export function BloqueAtencion({ resumen, onActualizado }: { resumen: ResumenIncidente; onActualizado: (aviso: string) => void }) {
+export function BloqueAtencion({
+  resumen,
+  onActualizado,
+  onSinAcceso,
+}: {
+  resumen: ResumenIncidente;
+  onActualizado: (aviso: string) => void;
+  /** Consolidacion 4: la sede del operador perdio la competencia tras corregir la categoria. */
+  onSinAcceso?: (aviso: string) => void;
+}) {
   const { expirar } = useSesion();
   const a = resumen.atencion;
+  const categorias = useCategorias(Boolean(a && (a.accionesPermitidas.includes('corregir_categoria') || a.historial.some((h) => h.accion === 'categoria'))));
+  const nombres = new Map(categorias.map((c) => [c.id, c.nombre]));
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<Dialogo>(null);
@@ -223,14 +249,14 @@ export function BloqueAtencion({ resumen, onActualizado }: { resumen: ResumenInc
           </button>
           {!historialAbierto ? (
             <p className="metadatos">
-              Último: <span>{textoHistorial(ultimo)}</span> · {fecha(ultimo.instante)}
+              Último: <span>{textoHistorial(ultimo, nombres)}</span> · {fecha(ultimo.instante)}
             </p>
           ) : null}
           {historialAbierto ? (
           <ol id={idHistorial} className="linea-tiempo" aria-label="Historial operativo, del más antiguo al más reciente">
             {a.historial.map((h, i) => (
               <li key={`${h.instante}-${i}`}>
-                <span className="linea-tiempo__titulo">{textoHistorial(h)}</span>
+                <span className="linea-tiempo__titulo">{textoHistorial(h, nombres)}</span>
                 <span className="metadatos">{fecha(h.instante)}</span>
                 {h.motivo ? <p className="linea-tiempo__motivo">Motivo: {h.motivo}</p> : null}
               </li>
@@ -257,6 +283,18 @@ export function BloqueAtencion({ resumen, onActualizado }: { resumen: ResumenInc
           onResultado={(aviso) => {
             setDialogo(null);
             onActualizado(aviso);
+          }}
+        />
+      ) : null}
+      {dialogo === 'corregir_categoria' ? (
+        <DialogoCategoria
+          resumen={resumen}
+          categorias={categorias}
+          onCerrar={() => setDialogo(null)}
+          onResultado={(aviso, conservaAcceso) => {
+            setDialogo(null);
+            if (!conservaAcceso && onSinAcceso) onSinAcceso(aviso);
+            else onActualizado(aviso);
           }}
         />
       ) : null}
@@ -590,6 +628,123 @@ function DialogoPrioridad({ resumen, onCerrar, onResultado }: { resumen: Resumen
         <div className="acciones-tarjeta form-grid__completo">
           <Boton type="submit" cargando={enviando}>
             Guardar prioridad
+          </Boton>
+          <Boton variante="secundario" onClick={onCerrar} disabled={enviando}>
+            Cancelar
+          </Boton>
+        </div>
+      </form>
+    </Dialogo>
+  );
+}
+
+/** Catalogo de categorias (solo cuando hace falta); un fallo deja la lista vacia y se muestran identificadores. */
+function useCategorias(necesario: boolean): readonly CategoriaCatalogo[] {
+  const [lista, setLista] = useState<readonly CategoriaCatalogo[]>([]);
+  useEffect(() => {
+    if (!necesario) return;
+    const control = new AbortController();
+    api
+      .categorias(control.signal)
+      .then((r) => {
+        if (r.tipo === 'ok') setLista(r.datos.categorias);
+      })
+      .catch(() => undefined);
+    return () => control.abort();
+  }, [necesario]);
+  return lista;
+}
+
+/**
+ * Correccion de categoria (consolidacion 4, RF11): categoria activa distinta de la vigente y motivo.
+ * Una sola solicitud; si la sede pierde la competencia, el resumen deja de mostrarse.
+ */
+function DialogoCategoria({ resumen, categorias, onCerrar, onResultado }: {
+  resumen: ResumenIncidente;
+  categorias: readonly CategoriaCatalogo[];
+  onCerrar: () => void;
+  onResultado: (aviso: string, conservaAcceso: boolean) => void;
+}) {
+  const { expirar } = useSesion();
+  const idTitulo = useId();
+  const [categoriaId, setCategoriaId] = useState('');
+  const [motivo, setMotivo] = useState('');
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [enviando, setEnviando] = useState(false);
+  const [fallo, setFallo] = useState<string | null>(null);
+  const opciones = categorias.filter((c) => c.activa && c.id !== resumen.categoria.id);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    if (enviando) return;
+    const locales: Record<string, string> = {};
+    if (!categoriaId) locales.categoriaId = 'Elige la categoría correcta.';
+    if (largo(motivo) < 10 || largo(motivo) > 500) locales.motivo = 'Escribe un motivo de 10 a 500 caracteres.';
+    setErrores(locales);
+    if (Object.keys(locales).length) return;
+    setEnviando(true);
+    setFallo(null);
+    const r = await api.corregirCategoria(resumen.id, categoriaId, motivo.trim());
+    setEnviando(false);
+    if (r.tipo === 'ok') {
+      const nombre = categorias.find((c) => c.id === r.datos.categoria)?.nombre ?? r.datos.categoria;
+      return onResultado(
+        r.datos.conservaAcceso
+          ? `Categoría corregida: ${nombre}. Se recalcularon las instituciones que participan.`
+          : `Categoría corregida: ${nombre}. Tu sede ya no es competente para este caso y dejó de verlo.`,
+        r.datos.conservaAcceso,
+      );
+    }
+    if (r.tipo === 'error' && r.estado === 401) return expirar();
+    if (r.tipo === 'error' && r.estado === 400) return setErrores(r.campos ?? { motivo: 'Revisa los datos.' });
+    if (r.tipo === 'error' && r.codigo && CONFLICTO_ATENCION[r.codigo]) return setFallo(CONFLICTO_ATENCION[r.codigo]!);
+    setFallo('No pudimos corregir la categoría. Inténtalo de nuevo.');
+  }
+
+  return (
+    <Dialogo tituloId={idTitulo} ocupado={enviando} onCerrar={onCerrar}>
+      <form className="form-grid compact" onSubmit={(e) => void enviar(e)} aria-labelledby={idTitulo} noValidate>
+        <h3 id={idTitulo} className="form-grid__completo">
+          Corregir categoría de {resumen.referencia}
+        </h3>
+        <p className="form-grid__completo nota-panel">
+          Vigente: {resumen.categoria.nombre ?? resumen.categoria.id}. Corregirla recalcula las instituciones que participan: una sede que
+          deja de ser competente pierde el acceso al caso. Una prioridad ya revisada no cambia. El reporte original se conserva.
+        </p>
+        {fallo ? (
+          <div className="form-grid__completo" role="status">
+            <Mensaje tipo="error" titulo="No se corrigió la categoría">{fallo}</Mensaje>
+          </div>
+        ) : null}
+        <div className="form-grid__completo">
+          <CampoSeleccion
+            etiqueta="Categoría correcta"
+            value={categoriaId}
+            onChange={(e) => setCategoriaId(e.target.value)}
+            error={errores.categoriaId}
+            disabled={enviando}
+            required
+          >
+            <option value="">Elige una categoría</option>
+            {opciones.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </CampoSeleccion>
+        </div>
+        <Campo
+          etiqueta="Motivo"
+          ayuda="Entre 10 y 500 caracteres. Queda registrado con tu cuenta."
+          value={motivo}
+          maxLength={500}
+          onChange={(e) => setMotivo(e.target.value)}
+          error={errores.motivo}
+          required
+        />
+        <div className="acciones-tarjeta form-grid__completo">
+          <Boton type="submit" cargando={enviando}>
+            Guardar categoría
           </Boton>
           <Boton variante="secundario" onClick={onCerrar} disabled={enviando}>
             Cancelar

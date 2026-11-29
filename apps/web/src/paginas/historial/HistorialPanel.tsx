@@ -27,6 +27,7 @@ const ACCIONES: Record<AccionHistorial, string> = {
   publicar: 'Publicar',
   retirar: 'Retirar publicación',
   reservar: 'Reserva',
+  categoria: 'Corrección de categoría',
 };
 
 const ACTOR: Record<EntradaHistorialPanel['actorTipo'], string> = {
@@ -68,6 +69,8 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' });
   const [intento, setIntento] = useState(0);
   const [distritos, setDistritos] = useState<readonly DistritoCatalogo[]>([]);
+  // Consolidacion 4: nombres de categorias para las correcciones (un fallo muestra identificadores).
+  const [categorias, setCategorias] = useState<ReadonlyMap<string, string>>(new Map());
   const cursor = cursores[cursores.length - 1] ?? null;
 
   useEffect(() => {
@@ -76,6 +79,12 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
       .distritos(control.signal)
       .then((r) => {
         if (r.tipo === 'ok') setDistritos(r.datos.distritos);
+      })
+      .catch(() => undefined);
+    api
+      .categorias(control.signal)
+      .then((r) => {
+        if (r.tipo === 'ok') setCategorias(new Map(r.datos.categorias.map((c) => [c.id, c.nombre])));
       })
       .catch(() => undefined);
     return () => control.abort();
@@ -184,7 +193,7 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
                     <strong>
                       {ACCIONES[h.accion]} · {h.referencia}
                     </strong>
-                    <span>{textoHistorial(h)}</span>
+                    <span>{textoHistorial(h, categorias)}</span>
                     <span>
                       {h.actorNombre ?? ACTOR[h.actorTipo]} · {fecha(h.instante)}
                     </span>

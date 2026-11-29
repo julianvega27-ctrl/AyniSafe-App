@@ -98,7 +98,7 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 export const PERIODO_MAXIMO_HISTORIAL_MS = 31 * DIA_MS;
 export const PAGINA_HISTORIAL = 25;
 export const ACCIONES_HISTORIAL = [
-  'asumir', 'transicion', 'verificacion', 'liberar', 'reasignar', 'vincular', 'prioridad', 'publicar', 'retirar', 'reservar',
+  'asumir', 'transicion', 'verificacion', 'liberar', 'reasignar', 'vincular', 'prioridad', 'publicar', 'retirar', 'reservar', 'categoria',
 ] as const;
 const INSTITUCIONES = ['pnp', 'bomberos', 'samu', 'serenazgo'];
 /** Acciones cuyo valor es un identificador interno (operador o incidente): no se muestra. */

@@ -42,6 +42,8 @@ const MENSAJES_CONFLICTO: Record<CodigoConflicto, string> = {
   FUERA_DE_VIGENCIA: 'El incidente ocurrió hace más de 7 días y ya no se puede publicar.',
   DISTRITO_PENDIENTE: 'El distrito del incidente está pendiente; no se puede publicar.',
   NO_PUBLICADA: 'El incidente no tiene una publicación vigente.',
+  CATEGORIA_SIN_CAMBIO: 'El incidente ya tiene esa categoría.',
+  ENRUTAMIENTO_EN_PROCESO: 'El incidente aún se está enrutando. Inténtalo en unos segundos.',
 };
 
 const MENSAJES_PERMISO = {
@@ -164,6 +166,18 @@ export function crearRouterAtencion(atencion: ServicioAtencion, enrutamiento: Se
     const r = await atencion.revisarPrioridad(res.locals.participacion, res.locals.usuarioId as string, req.body);
     registrar(res, 'prioridad_revisada', { prioridad: r.prioridad });
     res.json(r);
+  });
+
+  // Consolidacion 4 (RF11): correccion de categoria por el responsable de la principal.
+  router.post('/operador/incidentes/:id/categoria', sinCache, rol('operador', true), ...json, participacion, async (req, res) => {
+    const r = await enrutamiento.reclasificar(res.locals.participacion, res.locals.usuarioId as string, req.body);
+    registrar(res, 'categoria_corregida', { categoria: r.categoriaId });
+    res.json({
+      categoria: r.categoriaId,
+      prioridad: r.prioridad,
+      prioridadOrigen: r.prioridadOrigen,
+      conservaAcceso: r.conservaAcceso,
+    });
   });
 
   if (o.publicacion) {

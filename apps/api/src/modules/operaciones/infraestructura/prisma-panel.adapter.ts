@@ -43,8 +43,17 @@ export interface FilaHistorialPanel {
   readonly creadoEn: Date;
 }
 
-/** Filtro del ambito vigente de la sede (el mismo de la bandeja). */
-const AMBITO = `p.sede_id = $1::uuid AND (p.origen = 'designacion' OR (e.distrito_id = ANY($2::text[]) AND e.categoria_id = ANY($3::text[])))`;
+/** Filtro del ambito vigente de la sede (el mismo de la bandeja): solo participaciones con competencia. */
+const AMBITO = `p.sede_id = $1::uuid AND p.retirada_en IS NULL AND (p.origen = 'designacion' OR (e.distrito_id = ANY($2::text[]) AND e.categoria_id = ANY($3::text[])))`;
+
+/**
+ * Historial restringido de una sede que perdio la competencia (documento 09, paso 8): conserva solo
+ * las entradas de su institucion registradas hasta el retiro, sin acceso operativo al caso.
+ */
+const HISTORIAL_RETIRADO = `
+  SELECT 1 FROM participaciones_incidente pr
+   WHERE pr.incidente_id = h.incidente_id AND pr.sede_id = $1::uuid AND pr.retirada_en IS NOT NULL
+     AND h.institucion = pr.institucion AND h.creado_en <= pr.retirada_en`;
 
 interface FilaConteo {
   sin_tomar: number;
@@ -137,7 +146,8 @@ export class PrismaPanelAdapter {
           AND ($8::text IS NULL OR e.distrito_id = $8)
           AND ($9::timestamptz IS NULL OR (date_trunc('milliseconds', h.creado_en), h.id) < ($9::timestamptz, $10::uuid))
           AND ($1::uuid IS NULL OR EXISTS (
-                SELECT 1 FROM participaciones_incidente p WHERE p.incidente_id = h.incidente_id AND ${AMBITO}))
+                SELECT 1 FROM participaciones_incidente p WHERE p.incidente_id = h.incidente_id AND ${AMBITO})
+              OR EXISTS (${HISTORIAL_RETIRADO}))
         ORDER BY date_trunc('milliseconds', h.creado_en) DESC, h.id DESC
         LIMIT $11`,
       ambito?.sedeId ?? null,

@@ -57,6 +57,8 @@ export interface PublicacionRepositorio {
   guardar(tx: ContextoTransaccional, p: NuevaPublicacion): Promise<Publicacion>;
   retirar(tx: ContextoTransaccional, incidenteId: string, causa: CausaRetiro): Promise<void>;
   reservar(tx: ContextoTransaccional, incidenteId: string, reservada: boolean): Promise<void>;
+  /** Consolidacion 4: la instantanea (vigente o retirada) toma la categoria corregida. */
+  cambiarCategoria(tx: ContextoTransaccional, incidenteId: string, categoriaId: string): Promise<void>;
   /** Estado y verificacion actuales, sin bloquear (vista del operador). */
   incidente(incidenteId: string): Promise<{ readonly estado: EstadoIncidente; readonly verificacion: Verificacion; readonly principalId: string | null } | null>;
 }
@@ -268,6 +270,14 @@ export class ServicioPublicacion {
       valorNuevo: causa,
     });
     return true;
+  }
+
+  /**
+   * Consolidacion 4: tras una correccion de categoria, la instantanea guardada toma la categoria nueva
+   * en la transaccion del llamador. Tambien la retirada, para que una republicacion no recupere la anterior.
+   */
+  async cambiarCategoria(tx: ContextoTransaccional, incidenteId: string, categoriaId: string): Promise<void> {
+    await this.d.repositorio.cambiarCategoria(tx, incidenteId, categoriaId);
   }
 
   /** Estado de publicacion y acciones para el resumen del operador. */

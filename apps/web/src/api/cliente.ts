@@ -121,7 +121,15 @@ export type Prioridad = 'SIN_EVALUAR' | 'NORMAL' | 'ALTA' | 'URGENTE';
 /** Filtro de la bandeja por responsable (P6 grupo D); no cambia el orden FIFO. */
 export type FiltroResponsable = 'sin_tomar' | 'mios' | 'todos';
 export type ResultadoCierre = 'ATENDIDO' | 'DESCARTADO';
-export type AccionAtencion = 'asumir' | 'iniciar_atencion' | 'cerrar_atendido' | 'descartar' | 'verificar' | 'vincular' | 'priorizar';
+export type AccionAtencion =
+  | 'asumir'
+  | 'iniciar_atencion'
+  | 'cerrar_atendido'
+  | 'descartar'
+  | 'verificar'
+  | 'vincular'
+  | 'priorizar'
+  | 'corregir_categoria';
 
 export type AccionPublicacion = 'publicar' | 'retirar' | 'reservar' | 'quitar_reserva';
 export type CausaRetiro = 'DECISION' | 'CIERRE' | 'NO_VERIFICADO' | 'DUPLICADO';
@@ -393,7 +401,8 @@ export type ResumenPanel =
     };
 
 export type AccionHistorial =
-  | 'asumir' | 'transicion' | 'verificacion' | 'liberar' | 'reasignar' | 'vincular' | 'prioridad' | 'publicar' | 'retirar' | 'reservar';
+  | 'asumir' | 'transicion' | 'verificacion' | 'liberar' | 'reasignar' | 'vincular' | 'prioridad' | 'publicar' | 'retirar' | 'reservar'
+  | 'categoria';
 
 export interface EntradaHistorialPanel {
   readonly id: string;
@@ -663,6 +672,12 @@ export const api = {
     }),
   revisarPrioridad: (id: string, valor: Exclude<Prioridad, 'SIN_EVALUAR'>, motivo: string) =>
     llamar<{ prioridad: Prioridad; origen: 'revisada' }>(`/api/v1/operador/incidentes/${enc(id)}/prioridad`, { metodo: 'POST', cuerpo: { valor, motivo } }),
+  // Consolidacion 4 (RF11): correccion de categoria por el responsable de la principal.
+  corregirCategoria: (id: string, categoriaId: string, motivo: string) =>
+    llamar<{ categoria: string; prioridad: Prioridad; prioridadOrigen: 'propuesta' | 'revisada' | null; conservaAcceso: boolean }>(
+      `/api/v1/operador/incidentes/${enc(id)}/categoria`,
+      { metodo: 'POST', cuerpo: { categoriaId, motivo } },
+    ),
   vincularDuplicado: (id: string, referenciaPrincipal: string, motivo: string) =>
     llamar<{ vinculado: true }>(`/api/v1/operador/incidentes/${enc(id)}/vinculo`, { metodo: 'POST', cuerpo: { referenciaPrincipal, motivo } }),
   // Mapa operativo (P7 grupo B) y limites distritales.
