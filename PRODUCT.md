@@ -53,11 +53,10 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
   - bandeja FIFO con prioridad;
   - atención, cierre, corrección de categoría y duplicados vinculados por el operador, con sugerencia de posibles duplicados (módulo Análisis, 29/11/2026);
   - publicación y mapas en la app y en el panel;
-  - avisos, alertas preventivas, Inicio e Historial del panel.
+  - avisos, alertas preventivas, Inicio, Indicadores e Historial del panel.
 
   Evidencia en `docs/validacion/`.
 - **Aún no existen:**
-  - indicadores;
   - administración de categorías, reglas, contenido y cuentas ciudadanas;
   - conservación por plazos;
   - push validado.
