@@ -149,7 +149,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
   const despertarEnvios = (): void => gestorEnvios.despertar();
   const consultarAmbitoOperador = new ConsultarAmbitoOperadorUseCase(deps.organizacion);
   const sedesEnrutamiento = new SedesEnrutamientoUseCase(deps.organizacion);
-  const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion);
+  const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion, () => deps.reloj.ahora());
   const router = crearRutasAuth(
     {
       registrar: new RegistrarCiudadanoUseCase(deps.cuentas, deps.hash, deps.limitador, deps.reloj, deps.politicaLimites),

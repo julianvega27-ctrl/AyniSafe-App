@@ -1,17 +1,23 @@
 import '../../datos/evidencias.dart';
+import '../../datos/push.dart';
 import '../../datos/selector_fotos.dart';
+
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../aplicacion/avisos_controlador.dart';
 import '../../aplicacion/perfil_controlador.dart';
 import '../../aplicacion/reporte_controlador.dart';
 import '../../aplicacion/sesion_controlador.dart';
 import '../../datos/auth_repositorio.dart';
 import '../componentes/bloque_contactos.dart';
 import '../componentes/contenido_cargado.dart';
-import '../componentes/destino_pendiente.dart';
 import '../pantallas/mapa_pantalla.dart';
 import '../pantallas/acceso_pantalla.dart';
+import '../pantallas/alertas_pantalla.dart';
+import '../pantallas/avisos_pantalla.dart';
 import '../pantallas/contenido_publico_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
 import '../pantallas/perfil_pantalla.dart';
@@ -50,8 +56,20 @@ class ShellCiudadano extends StatefulWidget {
   State<ShellCiudadano> createState() => _ShellCiudadanoState();
 }
 
-class _ShellCiudadanoState extends State<ShellCiudadano> {
+class _ShellCiudadanoState extends State<ShellCiudadano>
+    with WidgetsBindingObserver {
   late Destino _actual;
+
+  /// P8: contador de avisos no leídos (solo con sesión) y visitas a Avisos (cada visita vuelve a leer).
+  AvisosControlador? _avisos;
+  int _visitasAvisos = 0;
+
+  /// P8: distrito con que se abre el mapa desde un aviso preventivo.
+  String? _distritoMapa;
+
+  /// P8 (push): suscripciones a mensajes y token registrado para esta sesión.
+  final List<StreamSubscription<String>> _push = [];
+  PushPuerto? _pushActivo;
 
   /// Destinos ya abiertos: se construyen al visitarlos (sin consultas anticipadas) y luego conservan
   /// su estado.
@@ -81,6 +99,13 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
         ? Destino.cuenta
         : Destino.inicio;
     _visitados.add(_actual);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Al volver a primer plano se actualiza el contador; no hay consultas en segundo plano.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState estado) {
+    if (estado == AppLifecycleState.resumed) _avisos?.refrescar();
   }
 
   @override
@@ -94,6 +119,16 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
         cuandoSesionInvalida: widget.sesion.alSesionInvalida,
         cuandoCambiaUsuario: widget.sesion.actualizarUsuario,
       );
+      if (_avisos == null) {
+        _avisos = AvisosControlador(
+          repositorio: Servicios.of(context).alertas,
+          obtenerToken: () => widget.sesion.token,
+          cuandoSesionInvalida: widget.sesion.alSesionInvalida,
+        );
+        // Al abrir la app con sesión.
+        _avisos!.refrescar();
+        _activarPush();
+      }
     }
   }
 
@@ -109,8 +144,37 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
     permisos: Servicios.of(context).permisosCarga ?? PermisosCargaSeguros(),
   );
 
+  /// Con push configurado: pide el permiso, registra el token ligado a la sesión y actualiza el contador
+  /// al recibir un aviso; tocar la notificación abre Avisos. Sin Firebase no hace nada.
+  Future<void> _activarPush() async {
+    final push = Servicios.of(context).push;
+    final alertas = Servicios.of(context).alertas;
+    if (push == null || _pushActivo != null) return;
+    _pushActivo = push;
+    _push
+      ..add(push.recibidos.listen((_) => _avisos?.refrescar()))
+      ..add(
+        push.abiertos.listen((_) {
+          if (mounted) _navegar(Destino.avisos);
+        }),
+      );
+    final tokenPush = await push.activar();
+    final sesion = widget.sesion.token;
+    if (tokenPush != null && sesion != null && mounted) {
+      await alertas.registrarDispositivo(sesion, tokenPush, 'android');
+    }
+  }
+
   @override
   void dispose() {
+    for (final s in _push) {
+      s.cancel();
+    }
+    // Al cerrar o cambiar de sesión se retira el token del dispositivo; el backend tampoco usa los de
+    // una sesión cerrada.
+    _pushActivo?.desactivar();
+    WidgetsBinding.instance.removeObserver(this);
+    _avisos?.dispose();
     _perfil?.dispose();
     _reporte?.dispose();
     super.dispose();
@@ -118,7 +182,8 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
 
   void _navegar(Destino destino) {
     // Mis reportes requiere sesión: sin ella se ofrece la cuenta (sin consultar historial).
-    if (destino == Destino.misReportes && _usuario == null) {
+    if ((destino == Destino.misReportes || destino == Destino.avisos) &&
+        _usuario == null) {
       destino = Destino.cuenta;
     }
     if (destino == Destino.cuenta && _usuario != null) {
@@ -127,7 +192,12 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
     }
     setState(() {
       // Volver a Inicio vuelve a leer los últimos reportes (p. ej., tras enviar uno).
-      if (destino == Destino.inicio && _actual != Destino.inicio) _visitasInicio += 1;
+      if (destino == Destino.inicio && _actual != Destino.inicio) {
+        _visitasInicio += 1;
+      }
+      if (destino == Destino.avisos && _actual != Destino.avisos) {
+        _visitasAvisos += 1;
+      }
       _actual = destino;
       _visitados.add(destino);
     });
@@ -148,6 +218,7 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
     Destino.reportar,
     Destino.mapa,
     Destino.contactos,
+    if (_usuario != null) Destino.avisos,
     Destino.alertas,
     Destino.informacion,
     Destino.cuenta,
@@ -179,15 +250,34 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
       alConsultarCodigo: () => _navegar(Destino.consultarCodigo),
     ),
     Destino.mapa => MapaPantalla(
+      key: ValueKey('mapa-${_distritoMapa ?? ''}'),
+      distritoInicial: _distritoMapa,
       incidentes: Servicios.of(context).incidentes,
       ubicacion: Servicios.of(context).ubicacion,
       mostrarTeselas: Servicios.of(context).mostrarTeselas,
     ),
     Destino.contactos => const _Contactos(),
-    Destino.alertas => const DestinoPendiente(
-      titulo: 'Alertas',
-      icono: Icons.warning_amber_outlined,
-      explicacion: 'Aquí verás tus avisos y podrás elegir cuáles recibir.',
+    Destino.alertas => AlertasPantalla(
+      repositorio: Servicios.of(context).alertas,
+      incidentes: Servicios.of(context).incidentes,
+      ubicacion: Servicios.of(context).ubicacion,
+      obtenerToken: () => _usuario == null ? null : widget.sesion.token,
+      cuandoSesionInvalida: widget.sesion.alSesionInvalida,
+      alIniciarSesion: () => _navegar(Destino.cuenta),
+      ahora: widget.ahora,
+    ),
+    Destino.avisos => AvisosPantalla(
+      key: ValueKey('avisos-$_visitasAvisos'),
+      repositorio: Servicios.of(context).alertas,
+      incidentes: Servicios.of(context).incidentes,
+      obtenerToken: () => widget.sesion.token,
+      cuandoSesionInvalida: widget.sesion.alSesionInvalida,
+      contador: _avisos!,
+      ahora: widget.ahora,
+      alAbrirMapa: (distrito) {
+        setState(() => _distritoMapa = distrito);
+        _navegar(Destino.mapa);
+      },
     ),
     Destino.informacion => const _Informacion(),
     Destino.cuenta => AccesoPantalla(
@@ -326,6 +416,9 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
                           ListTile(
                             leading: Icon(d.icono),
                             title: Text(_tituloMenu(d)),
+                            trailing: d == Destino.avisos
+                                ? _ContadorAvisos(controlador: _avisos)
+                                : null,
                             selected: _actual == d,
                             onTap: () {
                               Navigator.pop(context);
@@ -350,7 +443,8 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
                 if (!_visitados.contains(d) ||
                     (d == Destino.cuenta &&
                         (_actual != d || usuario != null)) ||
-                    (d == Destino.misReportes && usuario == null))
+                    ((d == Destino.misReportes || d == Destino.avisos) &&
+                        usuario == null))
                   const SizedBox.shrink()
                 else
                   _pagina(d),
@@ -368,6 +462,35 @@ class _ShellCiudadanoState extends State<ShellCiudadano> {
               )
             : null,
       ),
+    );
+  }
+}
+
+/// Número de avisos no leídos del Drawer, en texto (no solo color). Desconocido: no se muestra nada.
+class _ContadorAvisos extends StatelessWidget {
+  const _ContadorAvisos({required this.controlador});
+  final AvisosControlador? controlador;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controlador;
+    if (c == null) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        final n = c.noLeidos;
+        if (n == null || n == 0) return const SizedBox.shrink();
+        return Semantics(
+          label: n == 1 ? '1 aviso sin leer' : '$n avisos sin leer',
+          child: ExcludeSemantics(
+            child: Badge(
+              label: Text('$n'),
+              largeSize: 22,
+              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        );
+      },
     );
   }
 }

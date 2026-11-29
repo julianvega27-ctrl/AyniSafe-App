@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -83,6 +83,8 @@ tags:
   - name: Bandeja
   - name: Atencion
   - name: Publicacion
+  - name: Alertas
+  - name: Panel
 paths:
   /auth/ciudadanos/registro:
     post:
@@ -2431,6 +2433,392 @@ paths:
         '404': { $ref: '#/components/responses/EnrutamientoNoEncontrado' }
         '409': { $ref: '#/components/responses/ConflictoEnrutamiento' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /avisos:
+    get:
+      tags: [Alertas]
+      operationId: listarAvisos
+      summary: Avisos vigentes del titular de la sesion (P8)
+      description: |
+        Avisos por usuario y hecho, del mas reciente al mas antiguo, solo vigentes (menos de 90 dias). Admite la
+        sesion ciudadana (Bearer) o la del panel (cookie). Lista cerrada de campos: el preventivo lleva `distritoId`
+        y nunca el incidente; los de autor y operador llevan `incidenteId`. Nunca descripcion, motivo, telefono,
+        codigo, datos sanitarios ni coordenadas.
+      security: [{ bearerAuth: [] }, { cookieAuth: [] }]
+      parameters:
+        - name: noLeidos
+          in: query
+          schema: { enum: ['true', 'false'], default: 'false' }
+        - name: limite
+          in: query
+          description: De 1 a 99; se acota a 50.
+          schema: { type: string, pattern: '^[1-9][0-9]?$' }
+      responses:
+        '200':
+          description: Avisos del usuario.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaAvisos' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /avisos/contador:
+    get:
+      tags: [Alertas]
+      operationId: contarAvisosNoLeidos
+      summary: Avisos no leidos del titular (campana y Drawer, P8)
+      security: [{ bearerAuth: [] }, { cookieAuth: [] }]
+      responses:
+        '200':
+          description: Numero de avisos vigentes no leidos.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [noLeidos]
+                properties:
+                  noLeidos: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /avisos/lectura:
+    post:
+      tags: [Alertas]
+      operationId: marcarAvisosLeidos
+      summary: Marcar como leidos todos los avisos propios (P8)
+      description: No modifica la lectura de otros usuarios ni registra recepcion o atencion del caso (RF39).
+      security: [{ bearerAuth: [] }, { cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      responses:
+        '200':
+          description: Cantidad de avisos marcados.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [marcados]
+                properties:
+                  marcados: { type: integer, minimum: 0 }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN_ORIGIN (sesion del panel sin el origen web).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /avisos/{id}/lectura:
+    post:
+      tags: [Alertas]
+      operationId: marcarAvisoLeido
+      summary: Marcar como leido un aviso propio (P8)
+      description: Idempotente. Un aviso ajeno, vencido o inexistente es el mismo 404.
+      security: [{ bearerAuth: [] }, { cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '204':
+          description: Leido.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN_ORIGIN (sesion del panel sin el origen web).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: NOT_FOUND (ajeno, vencido o inexistente).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /ciudadano/alertas/preferencias:
+    get:
+      tags: [Alertas]
+      operationId: consultarPreferenciasAlertas
+      summary: Preferencias de alertas preventivas y seguimiento (P8)
+      description: |
+        Sin preferencias guardadas responde los valores iniciales (documento 11 §6): preventivas desactivadas, sin
+        distritos, todas las categorias, cercania desactivada y seguimiento activado. La ubicacion compartida se
+        informa solo con sus instantes; nunca se devuelven coordenadas. Solo ciudadanos.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Preferencias vigentes.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasAlertas' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta institucional).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    put:
+      tags: [Alertas]
+      operationId: guardarPreferenciasAlertas
+      summary: Reemplazar las preferencias de alertas (P8)
+      description: Reemplazo completo. De 0 a 5 distritos del piloto y categorias activas, sin repetir.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PreferenciasAlertasSolicitud' }
+      responses:
+        '200':
+          description: Preferencias guardadas.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasAlertas' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta institucional).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/CuerpoDemasiadoGrande' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (distrito o categoria fuera del catalogo, repetidos o campos de mas).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /ciudadano/alertas/ubicacion:
+    put:
+      tags: [Alertas]
+      operationId: compartirUbicacionAlertas
+      summary: Compartir una lectura de ubicacion para alertas por cercania, valida 24 h (P8)
+      description: |
+        Accion expresa del ciudadano. Sustituye la lectura anterior. Las coordenadas solo se usan en el backend
+        para la cercania (radio inicial 1 km) y no se devuelven. Al vencer deja de usarse y se borra.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [latitud, longitud]
+              properties:
+                latitud: { type: number, minimum: -90, maximum: 90 }
+                longitud: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        '200':
+          description: Lectura guardada; preferencias con los instantes de la ubicacion.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PreferenciasAlertas' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta institucional).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (fuera de rango, tipo invalido o campos de mas).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    delete:
+      tags: [Alertas]
+      operationId: borrarUbicacionAlertas
+      summary: Borrar de inmediato la ubicacion compartida (P8)
+      description: Idempotente. Las suscripciones por distrito siguen activas.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204':
+          description: Borrada (o no existia).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta institucional).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /dispositivos:
+    post:
+      tags: [Alertas]
+      operationId: registrarDispositivoPush
+      summary: Registrar el token push del dispositivo, ligado a la sesion (P8)
+      description: |
+        Idempotente por token; si el token ya pertenecia a otra sesion pasa a la actual. Al cerrar la sesion el
+        token deja de usarse. Solo se envia push si el proveedor FCM esta configurado y validado.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DispositivoPush' }
+      responses:
+        '204':
+          description: Registrado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta institucional).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '422':
+          description: VALIDATION_ERROR con `campos`.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    delete:
+      tags: [Alertas]
+      operationId: retirarDispositivoPush
+      summary: Retirar un token push propio (P8)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, minLength: 1, maxLength: 4096 }
+      responses:
+        '204':
+          description: Retirado (o no existia).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '422':
+          description: VALIDATION_ERROR con `campos`.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/resumen:
+    get:
+      tags: [Panel]
+      operationId: consultarResumenPanel
+      summary: Inicio del panel por rol y ambito (P8)
+      description: |
+        Operador: cifras de los incidentes en que participa su sede dentro de su ambito vigente y los 6 mas
+        recientes. Administrador: cifras del area piloto, tareas pendientes y tiempo promedio hasta la primera
+        asignacion de los ultimos 7 dias (null sin datos). Calculadas en cada consulta, sin datos de ejemplo,
+        descripciones, telefonos ni datos sanitarios.
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Resumen del rol.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenPanel' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta ciudadana) o SIN_AMBITO.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/historial:
+    get:
+      tags: [Panel]
+      operationId: consultarHistorialPanel
+      summary: Historial de acciones sobre incidentes por rol y ambito (P8)
+      description: |
+        Entradas de historial_incidente, de la mas reciente a la mas antigua, 25 por pagina con cursor. El
+        operador ve solo los casos en que participa su sede; el administrador, el area piloto. Los valores que son
+        identificadores internos se ocultan; el motivo solo lo ve la institucion que lo escribio (al
+        administrador, solo los de administradores). No cubre la auditoria de organizacion (pendiente).
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: desde, in: query, schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, schema: { type: string, format: date-time } }
+        - { name: accion, in: query, schema: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar] } }
+        - { name: institucion, in: query, schema: { enum: [pnp, bomberos, samu, serenazgo] } }
+        - { name: distritoId, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 80 } }
+      responses:
+        '200':
+          description: Pagina del historial.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistorialPanel' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta ciudadana) o SIN_AMBITO.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (periodo mayor a 31 dias, filtro o cursor invalido).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
 components:
   securitySchemes:
     bearerAuth:
@@ -4062,6 +4450,161 @@ components:
         coordinacion:
           description: Texto de coordinacion si el incidente es un duplicado vinculado; null en otro caso.
           type: [string, 'null']
+    TipoAviso:
+      type: string
+      enum: [AUTOR_ESTADO, AUTOR_VINCULO, PREVENTIVA, OPERADOR_CASO_NUEVO, OPERADOR_INCORPORACION, OPERADOR_ASIGNACION, OPERADOR_REASIGNACION, OPERADOR_LIBERACION, ADMIN_DESIGNACION, ADMIN_REASIGNACION]
+    Aviso:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, titulo, mensaje, creadoEn, leido]
+      description: Texto de plantilla con enumerados, nombres de catalogo y la referencia publica; sin datos privados.
+      properties:
+        id: { type: string, format: uuid }
+        tipo: { $ref: '#/components/schemas/TipoAviso' }
+        titulo: { type: string, maxLength: 80 }
+        mensaje: { type: string, maxLength: 200 }
+        creadoEn: { type: string, format: date-time }
+        leido: { type: boolean }
+        incidenteId: { type: string, format: uuid, description: Solo avisos de autor y de operador que abren un caso. }
+        referencia: { type: string, description: Solo avisos al autor. Referencia publica de su propio caso. }
+        distritoId: { type: string, description: Solo el preventivo; abre el mapa publico filtrado. }
+      example: { id: "8c5e2f0a-3a51-4a8e-9a8e-2c3d4f5a6b7c", tipo: AUTOR_ESTADO, titulo: "Tu reporte cambió de estado", mensaje: "INC-7K2QX-4MZ9T · Robo: En atención.", creadoEn: "2026-11-28T10:00:00.000Z", leido: false, incidenteId: "2b1c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d" }
+    ListaAvisos:
+      type: object
+      additionalProperties: false
+      required: [datos]
+      properties:
+        datos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Aviso' }
+    PreferenciasAlertasSolicitud:
+      type: object
+      additionalProperties: false
+      required: [preventivasActivas, distritos, categorias, cercaniaActiva, seguimientoActivo]
+      properties:
+        preventivasActivas: { type: boolean, description: Interruptor general de las alertas preventivas. }
+        distritos: { type: array, maxItems: 5, uniqueItems: true, items: { type: string } }
+        categorias: { type: array, uniqueItems: true, items: { type: string } }
+        cercaniaActiva: { type: boolean }
+        seguimientoActivo: { type: boolean, description: Avisos de los cambios de mis reportes. }
+    PreferenciasAlertas:
+      type: object
+      additionalProperties: false
+      required: [preventivasActivas, distritos, categorias, cercaniaActiva, seguimientoActivo, ubicacion]
+      properties:
+        preventivasActivas: { type: boolean }
+        distritos: { type: array, maxItems: 5, uniqueItems: true, items: { type: string } }
+        categorias: { type: array, uniqueItems: true, items: { type: string } }
+        cercaniaActiva: { type: boolean }
+        seguimientoActivo: { type: boolean }
+        ubicacion:
+          description: Ultima ubicacion compartida, sin coordenadas; null si no hay.
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [actualizadaEn, venceEn, vigente]
+              properties:
+                actualizadaEn: { type: string, format: date-time }
+                venceEn: { type: string, format: date-time }
+                vigente: { type: boolean }
+    DispositivoPush:
+      type: object
+      additionalProperties: false
+      required: [token, plataforma]
+      properties:
+        token: { type: string, minLength: 20, maxLength: 4096, pattern: '^[A-Za-z0-9_:.-]+$' }
+        plataforma: { enum: [android, ios] }
+    ConteoEstadosAbiertos:
+      type: object
+      additionalProperties: false
+      required: [REGISTRADO, EN_REVISION, EN_ATENCION]
+      properties:
+        REGISTRADO: { type: integer, minimum: 0 }
+        EN_REVISION: { type: integer, minimum: 0 }
+        EN_ATENCION: { type: integer, minimum: 0 }
+    ConteoCerrados:
+      type: object
+      additionalProperties: false
+      required: [ATENDIDO, DESCARTADO]
+      properties:
+        ATENDIDO: { type: integer, minimum: 0 }
+        DESCARTADO: { type: integer, minimum: 0 }
+    PeriodoPanel:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta]
+      properties:
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+    ResumenPanel:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [rol, periodo, sinTomar, mios, porEstado, cerrados7d, recientes]
+          properties:
+            rol: { const: operador }
+            periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+            sinTomar: { type: integer, minimum: 0 }
+            mios: { type: integer, minimum: 0 }
+            porEstado: { $ref: '#/components/schemas/ConteoEstadosAbiertos' }
+            cerrados7d: { $ref: '#/components/schemas/ConteoCerrados' }
+            recientes:
+              type: array
+              maxItems: 6
+              items:
+                type: object
+                additionalProperties: false
+                required: [id, referencia, estado, categoria, prioridad, registradoEn]
+                properties:
+                  id: { type: string, format: uuid }
+                  referencia: { type: string }
+                  estado: { enum: [REGISTRADO, EN_REVISION, EN_ATENCION, CERRADO] }
+                  categoria: { type: [string, 'null'] }
+                  prioridad: { enum: [SIN_EVALUAR, NORMAL, ALTA, URGENTE] }
+                  registradoEn: { type: string, format: date-time }
+        - type: object
+          additionalProperties: false
+          required: [rol, periodo, designacionesPendientes, reasignacionesPendientes, sedesOperativas, operadoresActivos, porEstado, cerrados7d, minutosHastaAsignacion]
+          properties:
+            rol: { const: administrador }
+            periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+            designacionesPendientes: { type: integer, minimum: 0 }
+            reasignacionesPendientes: { type: integer, minimum: 0 }
+            sedesOperativas: { type: integer, minimum: 0 }
+            operadoresActivos: { type: integer, minimum: 0 }
+            porEstado: { $ref: '#/components/schemas/ConteoEstadosAbiertos' }
+            cerrados7d: { $ref: '#/components/schemas/ConteoCerrados' }
+            minutosHastaAsignacion: { type: [number, 'null'], minimum: 0 }
+    HistorialPanel:
+      type: object
+      additionalProperties: false
+      required: [periodo, alcance, datos, siguiente]
+      properties:
+        periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+        alcance: { const: INCIDENTES, description: Solo acciones sobre incidentes; la auditoria de organizacion esta pendiente. }
+        siguiente: { type: [string, 'null'] }
+        datos:
+          type: array
+          maxItems: 25
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, incidenteId, referencia, distrito, accion, institucion, actorTipo, actorNombre, valorAnterior, valorNuevo, motivo, instante]
+            properties:
+              id: { type: string, format: uuid }
+              incidenteId: { type: [string, 'null'], description: Solo para el operador (abre el caso). }
+              referencia: { type: string }
+              distrito: { type: [string, 'null'] }
+              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar] }
+              institucion: { enum: [pnp, bomberos, samu, serenazgo] }
+              actorTipo: { enum: [operador, administrador, sistema] }
+              actorNombre: { type: [string, 'null'] }
+              valorAnterior: { type: [string, 'null'] }
+              valorNuevo: { type: [string, 'null'] }
+              motivo: { type: [string, 'null'] }
+              instante: { type: string, format: date-time }
     Error:
       type: object
       additionalProperties: false
@@ -4135,6 +4678,10 @@ components:
               type: array
               description: Solo en REQUISITOS_HABILITACION. Requisitos incumplidos, en orden estable.
               items: { type: string, enum: [institucion_activa, sede_activa, sede_verificada, cobertura, competencias, operador_activo] }
+            campos:
+              type: array
+              description: Solo P8 (alertas y panel). Nombres de campos o filtros invalidos, sin sus valores.
+              items: { type: string, maxLength: 60 }
             fields:
               type: object
               description: Mensaje por campo. Nunca contiene el valor enviado.

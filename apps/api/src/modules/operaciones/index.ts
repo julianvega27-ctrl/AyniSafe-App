@@ -17,6 +17,7 @@ import { ServicioAtencion, type OperadoresPort } from './aplicacion/atencion';
 import { PrismaAtencionAdapter } from './infraestructura/prisma-atencion.adapter';
 import { ServicioPublicacion, type DatosPublicacionPort } from './aplicacion/publicacion';
 import { PrismaPublicacionAdapter } from './infraestructura/prisma-publicacion.adapter';
+import { conDespertar, conEventosDeHecho } from './aplicacion/hechos';
 
 export { ServicioIncidentes, type IncidentesRepositorio, type FuenteAleatoria } from './aplicacion/incidentes';
 export {
@@ -65,6 +66,7 @@ export {
   type FilaBandeja,
   type FiltroMapaOperativo,
   type ParticipacionVisible,
+  type ParticipanteIncidente,
   type EnrutamientoGuardado,
   type EnrutamientosRepositorio,
   type PendienteFila,
@@ -115,6 +117,14 @@ export {
   type CausaRetiro,
 } from './dominio/publicacion';
 export { PrismaPublicacionAdapter } from './infraestructura/prisma-publicacion.adapter';
+export { EVENTO_HECHO_INCIDENTE, conEventosDeHecho } from './aplicacion/hechos';
+export {
+  PrismaPanelAdapter,
+  type ConteosArea,
+  type ConteosPanel,
+  type FiltroHistorial,
+  type FilaHistorialPanel,
+} from './infraestructura/prisma-panel.adapter';
 
 /**
  * Publicacion controlada sobre PostgreSQL (P7). La instantanea toma los originales por el puerto
@@ -124,16 +134,23 @@ export function crearPublicacionConPrisma(
   prisma: PrismaClient,
   datos: DatosPublicacionPort,
   ahora?: () => Date,
+  /** P8: despierta el procesador tras confirmar (los hechos publican `HechoIncidente`). */
+  despertarEntregas?: () => void,
 ): { readonly servicio: ServicioPublicacion; readonly lectura: PrismaPublicacionAdapter } {
   const lectura = new PrismaPublicacionAdapter(prisma);
   const servicio = new ServicioPublicacion({
     repositorio: lectura,
-    atencion: new PrismaAtencionAdapter(prisma),
+    atencion: conEventosDeHecho(new PrismaAtencionAdapter(prisma), new PrismaPublicadorEventos()),
     datos,
-    unidadDeTrabajo: new PrismaUnidadDeTrabajo(prisma),
+    unidadDeTrabajo: unidadConDespertar(prisma, despertarEntregas),
     ...(ahora ? { ahora } : {}),
   });
   return { servicio, lectura };
+}
+
+function unidadConDespertar(prisma: PrismaClient, despertar?: () => void) {
+  const unidad = new PrismaUnidadDeTrabajo(prisma);
+  return despertar ? conDespertar(unidad, despertar) : unidad;
 }
 export {
   CONFIGURACION_PRIORIDAD,
@@ -146,11 +163,12 @@ export {
 } from './dominio/prioridad';
 
 /** Atencion institucional sobre PostgreSQL (P6). Los operadores llegan por la fachada de Identidad. */
-export function crearAtencionConPrisma(prisma: PrismaClient, operadores: OperadoresPort): ServicioAtencion {
+export function crearAtencionConPrisma(prisma: PrismaClient, operadores: OperadoresPort, despertarEntregas?: () => void): ServicioAtencion {
   return new ServicioAtencion({
-    repositorio: new PrismaAtencionAdapter(prisma),
+    // P8: cada entrada del historial publica `HechoIncidente` en la misma transaccion.
+    repositorio: conEventosDeHecho(new PrismaAtencionAdapter(prisma), new PrismaPublicadorEventos()),
     operadores,
-    unidadDeTrabajo: new PrismaUnidadDeTrabajo(prisma),
+    unidadDeTrabajo: unidadConDespertar(prisma, despertarEntregas),
   });
 }
 

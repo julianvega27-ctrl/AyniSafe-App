@@ -28,7 +28,11 @@ class MapaPantalla extends StatefulWidget {
     required this.incidentes,
     required this.ubicacion,
     this.mostrarTeselas = true,
+    this.distritoInicial,
   });
+
+  /// P8: distrito con el que se abre el mapa desde un aviso preventivo.
+  final String? distritoInicial;
 
   final IncidentesRepositorio incidentes;
 
@@ -49,7 +53,7 @@ class _MapaPantallaState extends State<MapaPantalla> {
   bool _contornosFallidos = false;
   bool _teselasFallidas = false;
 
-  String? _distritoId;
+  late String? _distritoId = widget.distritoInicial;
   String? _categoriaId;
   PeriodoMapa _periodo = PeriodoMapa.semana;
 
@@ -295,23 +299,30 @@ class _MapaPantallaState extends State<MapaPantalla> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DropdownButtonFormField<String?>(
-          key: const Key('mapaDistrito'),
-          initialValue: _distritoId,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Distrito'),
-          items: [
-            const DropdownMenuItem(
-              value: null,
-              child: Text('Todos los distritos'),
-            ),
-            for (final d in _distritos)
-              DropdownMenuItem(value: d.id, child: Text(d.nombre)),
-          ],
-          onChanged: (v) {
-            _distritoId = v;
-            _consultar();
-          },
+        // P8: el mapa puede abrirse con un distrito (aviso preventivo) antes de cargar el catálogo; el
+        // campo se recrea al llegar las opciones y solo muestra un valor que exista en ellas.
+        KeyedSubtree(
+          key: ValueKey('distritos-${_distritos.length}'),
+          child: DropdownButtonFormField<String?>(
+            key: const Key('mapaDistrito'),
+            initialValue: _distritos.any((d) => d.id == _distritoId)
+                ? _distritoId
+                : null,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Distrito'),
+            items: [
+              const DropdownMenuItem(
+                value: null,
+                child: Text('Todos los distritos'),
+              ),
+              for (final d in _distritos)
+                DropdownMenuItem(value: d.id, child: Text(d.nombre)),
+            ],
+            onChanged: (v) {
+              _distritoId = v;
+              _consultar();
+            },
+          ),
         ),
         const SizedBox(height: Espaciado.s1),
         DropdownButtonFormField<String?>(

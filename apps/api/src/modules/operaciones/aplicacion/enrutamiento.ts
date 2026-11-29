@@ -48,6 +48,14 @@ export interface SedesEnrutamientoPort {
 
 export type OrigenParticipacion = 'regla' | 'designacion' | 'reevaluacion' | 'condicion_medica';
 
+/** P8: participacion de una sede para resolver destinatarios de avisos. */
+export interface ParticipanteIncidente {
+  readonly sedeId: string;
+  readonly institucion: InstitucionDestino;
+  readonly papel: Papel;
+  readonly origen: OrigenParticipacion;
+}
+
 export interface NuevaParticipacion {
   readonly sedeId: string;
   readonly institucion: InstitucionDestino;
@@ -157,6 +165,8 @@ export interface EnrutamientosRepositorio {
   principales(ids: readonly string[]): Promise<ReadonlyMap<string, InstitucionDestino>>;
   /** Institucion y papel de cada participacion (P5.1). */
   participaciones(tx: ContextoTransaccional, incidenteId: string): Promise<readonly { readonly institucion: InstitucionDestino; readonly papel: Papel }[]>;
+  /** P8: sedes participantes vigentes con su papel y origen (destinatarios de avisos). */
+  participantes(incidenteId: string): Promise<readonly ParticipanteIncidente[]>;
   /** Cambia el papel de todas las participaciones de una institucion en el incidente. */
   actualizarPapel(tx: ContextoTransaccional, incidenteId: string, institucion: InstitucionDestino, papel: Papel): Promise<void>;
   actualizarRevisionMedica(tx: ContextoTransaccional, incidenteId: string, pendiente: boolean): Promise<void>;
@@ -467,6 +477,12 @@ export class ServicioEnrutamiento {
   participacionDe(ambito: AmbitoBandeja, incidenteId: string): Promise<ParticipacionVisible | null> {
     if (!UUID.test(incidenteId)) return Promise.resolve(null);
     return this.d.repositorio.participacionDe(ambito, incidenteId);
+  }
+
+  /** P8: sedes participantes del incidente (avisos de Alertas). */
+  participantes(incidenteId: string): Promise<readonly ParticipanteIncidente[]> {
+    if (!UUID.test(incidenteId)) return Promise.resolve([]);
+    return this.d.repositorio.participantes(incidenteId);
   }
 
   /** Institucion responsable para el seguimiento ciudadano: la principal con participacion. */

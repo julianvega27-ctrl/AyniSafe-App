@@ -137,15 +137,15 @@ void main() {
       expect(find.byType(InicioPantalla), findsOneWidget);
     });
 
-    testWidgets('con sesión el Drawer agrega Mis reportes y Perfil; Mis reportes es operativo y Alertas sigue pendiente', (tester) async {
-      final m = await montar(tester);
+    testWidgets('con sesión el Drawer agrega Mis reportes, Avisos y Perfil; Mis reportes y Alertas son operativos', (tester) async {
+      await montar(tester);
       await desdeMenu(tester, 'Mis reportes');
       expect(find.text('Aún no tienes reportes registrados con tu cuenta.'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing); // destino del Drawer, como el origen
-      final antes = m.api.solicitudes.length;
+      // P8: Alertas es operativa; abrirla no pide permisos de ubicación ni de notificaciones.
       await desdeMenu(tester, 'Alertas');
-      expect(find.text('Aún no disponible'), findsOneWidget);
-      expect(m.api.solicitudes.length, antes, reason: 'Alertas no consulta servicios');
+      expect(find.text('Recibir alertas preventivas'), findsOneWidget);
+      expect(find.text('Aún no disponible'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byType(InicioPantalla), findsOneWidget);
@@ -207,17 +207,17 @@ void main() {
       expect(find.textContaining(RegExp(r'\d{3,}')), findsNothing);
     });
 
-    testWidgets('Alertas sigue sin estar disponible, sin permisos ni datos; Mapa es operativo (P7)', (tester) async {
+    testWidgets('Alertas (P8) carga preferencias sin pedir ubicación; Mapa es operativo (P7)', (tester) async {
       final m = await montar(tester);
       await tester.tap(enBarra('Mapa'));
       await tester.pumpAndSettle();
       expect(find.text('Aún no disponible'), findsNothing);
       expect(find.text('Mapa de incidentes'), findsOneWidget);
-      final antes = m.api.solicitudes.length;
       await desdeMenu(tester, 'Alertas');
-      expect(find.text('Aún no disponible'), findsOneWidget);
-      expect(find.textContaining('notificaciones'), findsNothing);
-      expect(m.api.solicitudes.length, antes, reason: 'estos destinos no piden nada al servidor');
+      expect(find.text('Aún no disponible'), findsNothing);
+      expect(find.text('Avisos de mis reportes'), findsOneWidget);
+      expect(m.api.contar('GET', '/ciudadano/alertas/preferencias'), 1);
+      expect(m.api.contar('PUT', '/ciudadano/alertas/ubicacion'), 0, reason: 'la ubicación solo se comparte al pulsar el botón');
     });
 
     testWidgets('con reportes propios: Inicio lista tres del servidor y lleva a Mis reportes', (tester) async {
@@ -615,7 +615,7 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('Reportar un incidente')), findsWidgets);
       expect(find.bySemanticsLabel(RegExp('Mis últimos reportes')), findsWidgets);
       await desdeMenu(tester, 'Alertas');
-      expect(find.bySemanticsLabel(RegExp('Aún no disponible')), findsWidgets);
+      expect(find.bySemanticsLabel(RegExp('Recibir alertas preventivas')), findsWidgets);
       semantica.dispose();
     });
   });

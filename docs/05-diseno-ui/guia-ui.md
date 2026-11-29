@@ -40,7 +40,7 @@ Se adopta la composición móvil del origen: AppBar con acceso a perfil, Drawer 
 | Mapa | Incidentes publicados y vigentes con su ubicación exacta, límites distritales, filtros por distrito, categoría y período (24 h, 3 días, 7 días) y lista accesible. Marcadores con el icono de la categoría (agrupados si comparten punto) y detalle breve al tocarlos: categoría, estado, distrito, fecha y distancia; sin descripción ni fotos. Botón «Mi ubicación»: pide permiso solo al pulsarlo, muestra la posición y la distancia a cada incidente (calculada en el teléfono, no se envía). Si fallan las teselas o el mapa, siguen la lista y los filtros (P7). |
 | Contactos | Directorio aprobado, sin números inventados. |
 
-En Drawer: Inicio, Reportar, Mapa, Contactos, Alertas, información, Perfil y Mis reportes según sesión, siguiendo la presentación del origen. La consulta mediante código secreto de invitado usa sus componentes sin acceso al historial privado de cuentas.
+En Drawer: Inicio, Reportar, Mapa, Contactos, Avisos (P8, solo con sesión, con el número de no leídos en texto), Alertas, información, Perfil y Mis reportes según sesión, siguiendo la presentación del origen. La consulta mediante código secreto de invitado usa sus componentes sin acceso al historial privado de cuentas.
 
 El perfil se abre desde la cabecera. Agrupa datos personales, preferencias, privacidad, información sobre AyniSafe y cierre de sesión. La acción «Reportar» es protagonista en Inicio; el mapa no será la pantalla principal de esta alternativa.
 
@@ -127,7 +127,7 @@ Implementa la navegación de la sección 2.2 con lo que existe hoy y declara con
 | Vista | Contenido y comportamiento |
 |---|---|
 | Inicio | Saludo con el nombre; «Reportar un incidente» **deshabilitado** con el texto «Disponible próximamente» (no abre ningún flujo); últimos reportes como «aún no disponible»; contactos de emergencia aprobados o el aviso de que aún no los hay. |
-| Mapa, Mis reportes, Alertas | Estado «Aún no disponible» con texto e icono. Sin mapas, reportes, avisos ni cifras de ejemplo y sin solicitar ubicación ni notificaciones. |
+| Mapa, Mis reportes, Alertas | Estado «Aún no disponible» con texto e icono. Sin mapas, reportes, avisos ni cifras de ejemplo y sin solicitar ubicación ni notificaciones. Sustituido para Mapa (P7) y Alertas (P8): ver 2.14. |
 | Perfil (cabecera) | Datos personales, preferencias (aún no disponibles), Privacidad, Acerca de AyniSafe, Desarrolladores, Contactos de emergencia y Cerrar sesión. El cierre de sesión vive aquí. |
 | Editar datos | Nombre y teléfono opcional, con la autorización «Autorizo compartir mi teléfono». El correo **no** se edita y no se presenta como verificado. |
 | Páginas informativas | Leen el contenido público versionado de la API. Una sección pendiente se declara «no disponible»; ante un fallo de red se ofrece «Reintentar». |
@@ -169,7 +169,7 @@ La evidencia de implementación y sus límites están en [P4.2](../validacion/p4
 
 Las consultas muestran carga, vacío y error con «Reintentar». Un 401 vuelve al acceso sin datos privados y un 403 explica la falta de permiso. El ámbito se valida en cada consulta del backend; las designaciones son excepciones limitadas al caso. El administrador no obtiene acceso a la descripción ni a datos sanitarios.
 
-Pendiente para P6: prioridad revisada, «Asumir caso», actuaciones, cambios de estado, reclasificación, sede coordinadora y sustitución de PNP por Serenazgo. La evaluación y la actualización positiva de la condición médica se describen en 2.12 (P5.1). Pendiente para P8: avisos por usuario, lectura, contador, campana, polling, resumen completo e historial. La administración de reglas y el apoyo local opcional de Serenazgo siguen sin activarse.
+Pendiente para P6: prioridad revisada, «Asumir caso», actuaciones, cambios de estado, reclasificación, sede coordinadora y sustitución de PNP por Serenazgo. La evaluación y la actualización positiva de la condición médica se describen en 2.12 (P5.1). P8 (2.14): avisos por usuario, lectura, contador, campana con polling, Inicio con resumen e Historial. La administración de reglas y el apoyo local opcional de Serenazgo siguen sin activarse.
 
 ### 2.12 Evaluación rápida para SAMU (P5.1)
 
@@ -222,3 +222,35 @@ Una versión ciudadana completa para navegador requeriría una decisión explíc
 ## 4. Estado del trabajo
 
 Esta guía registra las decisiones aceptadas y las cuestiones abiertas. La implementación de pantallas y componentes no forma parte de esta documentación.
+
+### 2.14 Avisos, alertas e Inicio/Historial del panel (P8)
+
+Implementado el 28/11/2026 (cambio `avisos-panel`); reglas en el documento 11 §6 («Precisiones de P8»).
+
+**App, con sesión:**
+- **Avisos** (Drawer, con contador en texto):
+  - lista de avisos con título, mensaje, antigüedad y «Sin leer»;
+  - abrir un aviso lo marca como leído: el aviso de autor abre el detalle de Mis reportes y el preventivo, el Mapa filtrado por su distrito;
+  - «Marcar todos como leídos»;
+  - estados de vacío y de error con reintento;
+  - el contador se consulta al abrir la app, al volver a primer plano y al entrar en Avisos, nunca en segundo plano.
+- **Alertas:**
+  - interruptores «Avisos de mis reportes» y «Recibir alertas preventivas»;
+  - chips de distritos y categorías, y «Alertas cerca de mí»;
+  - «Compartir mi ubicación para alertas» pide el permiso solo al pulsarlo y envía una lectura que dura 24 h; la pantalla muestra cuándo se actualizó y cuándo vence, y ofrece «Borrar ubicación»;
+  - si no hay una ubicación vigente, sugiere compartirla, sin hacerlo sola;
+  - «Guardar preferencias».
+
+**App, sin sesión:** Alertas explica que requiere cuenta y ofrece iniciar sesión, sin consultas ni permisos.
+
+**Push:** si la app se compila con la configuración de Firebase, tras iniciar sesión pide el permiso de notificaciones; al tocar una notificación se abre Avisos.
+
+**Panel:**
+- **Campana:** la del origen, con el número de no leídos, consulta cada 30 s con la pestaña visible y al recuperar el foco, «Marcar todos», «Actualizar», región de estado para avisos nuevos y error sin inventar un cero. Al abrir un aviso se va al caso (operador) o a Inicio (administrador).
+- **Inicio del operador:** composición del Dashboard del origen, con accesos rápidos, métricas de su sede y los incidentes recientes.
+- **Inicio del administrador:** métricas del área y tiempo hasta la asignación («Sin datos» si no hay), además de los bloques de enrutamiento pendiente y responsables.
+- **Historial:** composición de History del origen.
+  - filtros de periodo, acción, institución y distrito;
+  - línea de tiempo y paginación;
+  - el alcance se declara: solo acciones sobre incidentes; la auditoría de organización está pendiente.
+

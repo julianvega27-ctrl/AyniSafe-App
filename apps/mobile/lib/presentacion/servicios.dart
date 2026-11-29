@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../datos/alertas_repositorio.dart';
 import '../datos/consultas_guardadas.dart';
 import '../datos/selector_fotos.dart';
 import '../datos/contenido_repositorio.dart';
 import '../datos/incidentes_repositorio.dart';
 import '../datos/perfil_repositorio.dart';
+import '../datos/push.dart';
 import '../datos/ubicacion.dart';
 
 /// Abre el marcador del teléfono con un número. Nunca inicia la llamada por sí solo: solo deja
@@ -42,6 +44,8 @@ class Servicios extends InheritedWidget {
     required this.incidentes,
     required this.ubicacion,
     required this.consultasGuardadas,
+    required this.alertas,
+    this.push,
     this.selectorFotos,
     this.permisosCarga,
     this.mostrarTeselas = true,
@@ -58,6 +62,12 @@ class Servicios extends InheritedWidget {
 
   /// Consultas de invitado guardadas en este teléfono (independientes de la sesión).
   final ConsultasGuardadas consultasGuardadas;
+
+  /// Avisos y alertas preventivas (P8).
+  final AlertasRepositorio alertas;
+
+  /// Push (P8); null sin configuración de Firebase.
+  final PushPuerto? push;
 
   /// Cámara y galería (P5.2). null: el del sistema.
   final SelectorFotos? selectorFotos;
@@ -82,6 +92,8 @@ class Servicios extends InheritedWidget {
       incidentes != old.incidentes ||
       ubicacion != old.ubicacion ||
       consultasGuardadas != old.consultasGuardadas ||
+      alertas != old.alertas ||
+      push != old.push ||
       selectorFotos != old.selectorFotos ||
       permisosCarga != old.permisosCarga ||
       mostrarTeselas != old.mostrarTeselas;

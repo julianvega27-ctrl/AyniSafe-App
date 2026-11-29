@@ -445,6 +445,45 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
     return this.operadoresAtencion('p.sede_id = ANY($1::uuid[])', [...sedeIds]);
   }
 
+  administradoresActivos(): Promise<string[]> {
+    return this.ejecutar(async () => {
+      const filas = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id::text AS id FROM usuarios WHERE rol = 'administrador' AND estado = 'activo' ORDER BY id`;
+      return filas.map((f) => f.id);
+    });
+  }
+
+  ciudadanosActivos(ids: readonly string[]): Promise<string[]> {
+    return this.ejecutar(async () => {
+      const filas = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id::text AS id FROM usuarios
+         WHERE id = ANY(${[...ids]}::uuid[]) AND rol = 'ciudadano' AND estado = 'activo'`;
+      return filas.map((f) => f.id);
+    });
+  }
+
+  conteoOperativo(): Promise<{ readonly sedesOperativas: number; readonly operadoresActivos: number }> {
+    return this.ejecutar(async () => {
+      const [f] = await this.prisma.$queryRaw<{ sedes: number; operadores: number }[]>`
+        SELECT
+          (SELECT count(*) FROM sedes s JOIN instituciones i ON i.id = s.institucion_id
+            WHERE s.activa AND s.habilitada_atencion AND i.activa)::int AS sedes,
+          (SELECT count(*) FROM usuarios u JOIN pertenencias_operador p ON p.usuario_id = u.id
+             JOIN sedes s ON s.id = p.sede_id JOIN instituciones i ON i.id = s.institucion_id
+            WHERE u.rol = 'operador' AND u.estado = 'activo' AND s.activa AND s.habilitada_atencion AND i.activa)::int AS operadores`;
+      return { sedesOperativas: f?.sedes ?? 0, operadoresActivos: f?.operadores ?? 0 };
+    });
+  }
+
+  sesionesVigentes(ids: readonly string[], ahora: Date): Promise<string[]> {
+    return this.ejecutar(async () => {
+      const filas = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT id::text AS id FROM sesiones
+         WHERE id = ANY(${[...ids]}::uuid[]) AND revoked_at IS NULL AND expires_at > ${ahora}`;
+      return filas.map((f) => f.id);
+    });
+  }
+
   private operadoresAtencion(filtro: string, ids: string[]): Promise<OperadorAtencionVista[]> {
     if (ids.length === 0) return Promise.resolve([]);
     return this.ejecutar(async () => {

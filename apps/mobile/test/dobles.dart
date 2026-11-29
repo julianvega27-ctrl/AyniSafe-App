@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:ayni_safe/aplicacion/sesion_controlador.dart';
 import 'package:ayni_safe/app.dart';
+import 'package:ayni_safe/datos/alertas_repositorio.dart';
 import 'package:ayni_safe/datos/almacenamiento_sesion.dart';
 import 'package:ayni_safe/datos/auth_repositorio.dart';
 import 'package:ayni_safe/datos/enlaces_cuenta.dart';
@@ -12,6 +13,7 @@ import 'package:ayni_safe/datos/incidentes_repositorio.dart';
 import 'package:ayni_safe/datos/consultas_guardadas.dart';
 import 'package:ayni_safe/datos/ubicacion.dart';
 import 'package:ayni_safe/datos/perfil_repositorio.dart';
+import 'package:ayni_safe/datos/push.dart';
 import 'package:ayni_safe/presentacion/pantallas/acceso_pantalla.dart';
 import 'package:ayni_safe/presentacion/servicios.dart';
 import 'package:ayni_safe/presentacion/tema.dart';
@@ -101,6 +103,7 @@ class ApiFalsa {
     contenido = ContenidoRepositorio(cliente);
     perfil = PerfilRepositorio(cliente);
     incidentes = IncidentesRepositorio(cliente);
+    alertas = AlertasRepositorio(cliente);
   }
 
   final List<SolicitudRegistrada> solicitudes = [];
@@ -109,6 +112,7 @@ class ApiFalsa {
   late final ContenidoRepositorio contenido;
   late final PerfilRepositorio perfil;
   late final IncidentesRepositorio incidentes;
+  late final AlertasRepositorio alertas;
 
   Future<http.Response> Function(http.Request) manejador = (_) async =>
       respuestaJson(500, null);
@@ -191,6 +195,7 @@ Widget appDePrueba(
   FuenteDeEnlaces? enlaces,
   UbicacionPuerto? ubicacion,
   ConsultasGuardadas? consultas,
+  PushPuerto? push,
 }) => AyniSafeApp(
   repositorio: api.repositorio,
   sesion: sesion,
@@ -203,6 +208,8 @@ Widget appDePrueba(
   ubicacion: ubicacion ?? const UbicacionSinPermiso(),
   consultasGuardadas: consultas ?? ConsultasGuardadasEnMemoria(),
   mostrarTeselas: false,
+  alertas: api.alertas,
+  push: push,
 );
 
 /// Ubicación de pruebas: siempre denegada, sin tocar el sensor.
@@ -301,10 +308,47 @@ class ServidorPerfil {
   /// Historial propio que devuelve `/ciudadano/incidentes` (P4.1). Vacío por defecto.
   List<Map<String, Object?>> incidentes = [];
 
+  /// P8: avisos del ciudadano (vacíos por defecto) y preferencias guardadas.
+  List<Map<String, Object?>> avisos = [];
+  Map<String, Object?> preferencias = {
+    'preventivasActivas': false,
+    'distritos': <String>[],
+    'categorias': ['robo'],
+    'cercaniaActiva': false,
+    'seguimientoActivo': true,
+    'ubicacion': null,
+  };
+
   Future<http.Response> responder(http.Request req) async {
     final ruta = req.url.path;
     if (ruta.endsWith('/ciudadano/incidentes')) {
       return respuestaJson(200, {'elementos': incidentes, 'siguiente': null});
+    }
+    if (ruta.endsWith('/avisos/contador')) {
+      return respuestaJson(200, {'noLeidos': avisos.where((a) => a['leido'] != true).length});
+    }
+    if (ruta.endsWith('/avisos')) return respuestaJson(200, {'datos': avisos});
+    if (ruta.endsWith('/avisos/lectura')) {
+      avisos = [for (final a in avisos) {...a, 'leido': true}];
+      return respuestaJson(200, {'marcados': avisos.length});
+    }
+    final lectura = RegExp(r'/avisos/([^/]+)/lectura$').firstMatch(ruta);
+    if (lectura != null) {
+      avisos = [for (final a in avisos) a['id'] == lectura.group(1) ? {...a, 'leido': true} : a];
+      return respuestaJson(204, null);
+    }
+    if (ruta.endsWith('/ciudadano/alertas/preferencias')) {
+      if (req.method == 'PUT') {
+        preferencias = {...(jsonDecode(req.body) as Map<String, dynamic>), 'ubicacion': preferencias['ubicacion']};
+      }
+      return respuestaJson(200, preferencias);
+    }
+    if (ruta.endsWith('/publico/territorio/distritos')) {
+      return respuestaJson(200, {
+        'distritos': [
+          {'id': 'DIS-01', 'nombre': 'Ayacucho'},
+        ],
+      });
     }
     if (ruta.endsWith('/publico/categorias')) {
       return respuestaJson(200, {

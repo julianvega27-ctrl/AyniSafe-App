@@ -332,6 +332,90 @@ export interface ContenidoPublico {
   };
 }
 
+// --- P8: avisos, Inicio e Historial del panel ---------------------------------------------------
+
+export type TipoAviso =
+  | 'AUTOR_ESTADO' | 'AUTOR_VINCULO' | 'PREVENTIVA'
+  | 'OPERADOR_CASO_NUEVO' | 'OPERADOR_INCORPORACION' | 'OPERADOR_ASIGNACION' | 'OPERADOR_REASIGNACION' | 'OPERADOR_LIBERACION'
+  | 'ADMIN_DESIGNACION' | 'ADMIN_REASIGNACION';
+
+export interface Aviso {
+  readonly id: string;
+  readonly tipo: TipoAviso;
+  readonly titulo: string;
+  readonly mensaje: string;
+  readonly creadoEn: string;
+  readonly leido: boolean;
+  readonly incidenteId?: string;
+  readonly distritoId?: string;
+}
+
+interface ConteoAbiertos { readonly REGISTRADO: number; readonly EN_REVISION: number; readonly EN_ATENCION: number }
+interface ConteoCerrados { readonly ATENDIDO: number; readonly DESCARTADO: number }
+
+export type ResumenPanel =
+  | {
+      readonly rol: 'operador';
+      readonly periodo: { readonly desde: string; readonly hasta: string };
+      readonly sinTomar: number;
+      readonly mios: number;
+      readonly porEstado: ConteoAbiertos;
+      readonly cerrados7d: ConteoCerrados;
+      readonly recientes: readonly {
+        readonly id: string;
+        readonly referencia: string;
+        readonly estado: EstadoIncidente;
+        readonly categoria: string | null;
+        readonly prioridad: Prioridad;
+        readonly registradoEn: string;
+      }[];
+    }
+  | {
+      readonly rol: 'administrador';
+      readonly periodo: { readonly desde: string; readonly hasta: string };
+      readonly designacionesPendientes: number;
+      readonly reasignacionesPendientes: number;
+      readonly sedesOperativas: number;
+      readonly operadoresActivos: number;
+      readonly porEstado: ConteoAbiertos;
+      readonly cerrados7d: ConteoCerrados;
+      readonly minutosHastaAsignacion: number | null;
+    };
+
+export type AccionHistorial =
+  | 'asumir' | 'transicion' | 'verificacion' | 'liberar' | 'reasignar' | 'vincular' | 'prioridad' | 'publicar' | 'retirar' | 'reservar';
+
+export interface EntradaHistorialPanel {
+  readonly id: string;
+  readonly incidenteId: string | null;
+  readonly referencia: string;
+  readonly distrito: string | null;
+  readonly accion: AccionHistorial;
+  readonly institucion: TipoInstitucion;
+  readonly actorTipo: 'operador' | 'administrador' | 'sistema';
+  readonly actorNombre: string | null;
+  readonly valorAnterior: string | null;
+  readonly valorNuevo: string | null;
+  readonly motivo: string | null;
+  readonly instante: string;
+}
+
+export interface HistorialPanel {
+  readonly periodo: { readonly desde: string; readonly hasta: string };
+  readonly alcance: 'INCIDENTES';
+  readonly datos: readonly EntradaHistorialPanel[];
+  readonly siguiente: string | null;
+}
+
+export interface FiltroHistorialPanel {
+  readonly desde?: string;
+  readonly hasta?: string;
+  readonly accion?: AccionHistorial | '';
+  readonly institucion?: TipoInstitucion | '';
+  readonly distritoId?: string;
+  readonly cursor?: string | null;
+}
+
 /** Resultado tipado de una llamada: nunca lanza y nunca afirma un exito no confirmado. */
 export type Resultado<T> =
   | { readonly tipo: 'ok'; readonly datos: T }
@@ -454,6 +538,20 @@ async function obtenerImagen(ruta: string, senal?: AbortSignal): Promise<Resulta
 }
 
 export const api = {
+  // P8: avisos por usuario (campana), Inicio e Historial del panel.
+  avisos: (noLeidos: boolean, senal?: AbortSignal) =>
+    llamar<{ datos: readonly Aviso[] }>(`/api/v1/avisos?noLeidos=${noLeidos ? 'true' : 'false'}`, { senal }),
+  contadorAvisos: (senal?: AbortSignal) => llamar<{ noLeidos: number }>('/api/v1/avisos/contador', { senal }),
+  marcarAvisoLeido: (id: string) => llamar<undefined>(`/api/v1/avisos/${enc(id)}/lectura`, { metodo: 'POST' }),
+  marcarAvisosLeidos: () => llamar<{ marcados: number }>('/api/v1/avisos/lectura', { metodo: 'POST' }),
+  resumenPanel: (senal?: AbortSignal) => llamar<ResumenPanel>('/api/v1/panel/resumen', { senal }),
+  historialPanel: (f: FiltroHistorialPanel, senal?: AbortSignal) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
+    const texto = q.toString();
+    return llamar<HistorialPanel>(`/api/v1/panel/historial${texto ? `?${texto}` : ''}`, { senal });
+  },
+
   contenidoPublico: (senal?: AbortSignal) => llamar<ContenidoPublico>('/api/v1/publico/contenido', { senal }),
 
   iniciarSesion: (correo: string, contrasena: string) =>

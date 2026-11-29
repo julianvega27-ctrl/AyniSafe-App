@@ -11,6 +11,8 @@ export interface OpcionesApp {
   readonly reportes: ModuloReportes;
   /** Rutas de Operaciones (P4.2: enrutamientos pendientes del administrador). */
   readonly operaciones?: Router;
+  /** P8: avisos, preferencias de alertas y dispositivos push (modulo Alertas). */
+  readonly alertas?: Router;
 }
 
 /** Composicion general del backend. */
@@ -25,6 +27,7 @@ export function crearApp(opciones: OpcionesApp): Express {
   // Catalogo publico de categorias (Reportes).
   app.use('/api/v1', opciones.reportes.router);
   if (opciones.operaciones) app.use('/api/v1', opciones.operaciones);
+  if (opciones.alertas) app.use('/api/v1', opciones.alertas);
   // Paginas de respaldo del enlace del correo y assetlinks.json (fuera de /api/v1).
   app.use(opciones.identidad.routerPublico);
   return app;

@@ -12,6 +12,7 @@ import {
 import type {
   CursorHistorial,
   DatosEnrutamientoEnvio,
+  DatosAvisoEnvio,
   EnviosLecturaRepositorio,
   EnvioDetalleAutor,
   EnvioInvitadoVerificado,
@@ -177,6 +178,19 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       latitud: f.latitud,
       longitud: f.longitud,
       ocurridoEn: f.ocurridoEn,
+    }));
+  }
+
+  async datosAviso(ids: readonly string[]): Promise<readonly DatosAvisoEnvio[]> {
+    const filas = await this.prisma.envioIncidente.findMany({
+      where: { incidenteId: { in: [...ids] } },
+      select: { incidenteId: true, categoriaId: true, distritoId: true, estadoTerritorial: true, autorUsuarioId: true },
+    });
+    return filas.map((f) => ({
+      incidenteId: f.incidenteId,
+      categoriaId: f.categoriaId,
+      distritoId: f.estadoTerritorial === 'resuelto' ? f.distritoId : null,
+      autorUsuarioId: f.autorUsuarioId,
     }));
   }
 

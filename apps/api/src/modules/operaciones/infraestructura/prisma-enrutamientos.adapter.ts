@@ -14,7 +14,7 @@ import type {
   PendienteFila,
 } from '../aplicacion/enrutamiento';
 import { faltantesDesdeJson, type Faltante, type InstitucionDestino, type Papel, type ResultadoEnrutamiento } from '../dominio/matriz';
-import type { CambioEnrutamiento, OrigenParticipacion } from '../aplicacion/enrutamiento';
+import type { CambioEnrutamiento, OrigenParticipacion, ParticipanteIncidente } from '../aplicacion/enrutamiento';
 
 interface FilaBandejaSql {
   readonly incidente_id: string;
@@ -235,6 +235,18 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
     const filas = await clienteDe(tx).$queryRaw<{ institucion: string; papel: string }[]>`
       SELECT institucion, papel FROM participaciones_incidente WHERE incidente_id = ${incidenteId}::uuid ORDER BY creado_en, id`;
     return filas.map((f) => ({ institucion: f.institucion as InstitucionDestino, papel: f.papel as Papel }));
+  }
+
+  async participantes(incidenteId: string): Promise<readonly ParticipanteIncidente[]> {
+    const filas = await this.prisma.$queryRaw<{ sede_id: string; institucion: string; papel: string; origen: string }[]>`
+      SELECT sede_id::text, institucion, papel, origen FROM participaciones_incidente
+       WHERE incidente_id = ${incidenteId}::uuid ORDER BY creado_en, id`;
+    return filas.map((f) => ({
+      sedeId: f.sede_id,
+      institucion: f.institucion as InstitucionDestino,
+      papel: f.papel as Papel,
+      origen: f.origen as OrigenParticipacion,
+    }));
   }
 
   async actualizarPapel(tx: ContextoTransaccional, incidenteId: string, institucion: InstitucionDestino, papel: Papel): Promise<void> {

@@ -96,10 +96,10 @@ describe('bandeja del operador', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
     await waitFor(() => expect(nombresFilas()).toEqual(['RoboINC-AAAA2-BBBBB']));
     expect(llamadas.filter((l) => l.ruta === '/api/v1/operador/incidentes')).toHaveLength(2);
-    // Ninguna consulta programada: solo las esperas de hasta 1 s de las utilidades de prueba y el tiempo
-    // maximo de 45 s de cada solicitud del cliente.
+    // La bandeja no se consulta periodicamente: solo las esperas de hasta 1 s de las utilidades de prueba, el
+    // tiempo maximo de 45 s de cada solicitud y el sondeo de 30 s de la campana de avisos (P8, ADR-011).
     const programados = [...intervalo.mock.calls, ...espera.mock.calls].map((c) => Number(c[1] ?? 0));
-    expect(programados.filter((ms) => ms > 1000 && ms !== 45_000)).toEqual([]);
+    expect(programados.filter((ms) => ms > 1000 && ms !== 45_000 && ms !== 30_000)).toEqual([]);
   });
 
   it('red caida: informa y «Reintentar» recupera, sin mostrar filas anteriores como actuales', async () => {

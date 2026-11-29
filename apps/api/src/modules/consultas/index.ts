@@ -16,6 +16,8 @@ import { crearRouterBandeja, type IdentificarOperador } from './presentacion/ban
 import type { Logger } from '../../compartido/logger';
 import { MapaPublico, type DependenciasMapaPublico } from './aplicacion/mapa.use-case';
 import { crearRouterMapaPublico } from './presentacion/mapa.routes';
+import { PanelInstitucional, type DependenciasPanel } from './aplicacion/panel.use-case';
+import { crearRouterPanel } from './presentacion/panel.routes';
 
 export type { TerritorioRepositorio } from './aplicacion/territorio.use-case';
 export type { SnapshotTerritorial, ResultadoTerritorial, Distrito } from './dominio/territorio';
@@ -49,6 +51,21 @@ export {
 } from './aplicacion/mapa.use-case';
 
 /** Mapa publico (P7): instantaneas de Operaciones por un puerto. */
+export {
+  ACCIONES_HISTORIAL,
+  PanelInstitucional,
+  type AmbitoPanel,
+  type DependenciasPanel,
+  type FilaHistorialLectura,
+  type RecientePanel,
+} from './aplicacion/panel.use-case';
+
+/** P8: Inicio e Historial del panel. */
+export interface OpcionesPanel extends DependenciasPanel {
+  readonly identificar: IdentificarOperador;
+  readonly logger: Logger;
+}
+
 export interface OpcionesMapaPublico extends DependenciasMapaPublico {
   readonly logger: Logger;
 }
@@ -82,6 +99,7 @@ export interface OpcionesTerritorio {
   readonly seguimiento?: OpcionesSeguimiento;
   readonly bandeja?: OpcionesBandeja;
   readonly mapaPublico?: OpcionesMapaPublico;
+  readonly panel?: OpcionesPanel;
 }
 
 export type { ContenidoPublico } from './dominio/contenido';
@@ -132,6 +150,9 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
       ),
     );
   }
+  if (opciones?.panel) {
+    router.use(crearRouterPanel(new PanelInstitucional(opciones.panel), opciones.panel.identificar, opciones.panel.logger));
+  }
   if (!opciones?.seguimiento) return { router, contenido, territorio };
   const seguimiento = new SeguimientoCiudadano(opciones.seguimiento);
   router.use(crearRouterSeguimiento(seguimiento, opciones.seguimiento.identificar, opciones.seguimiento.logger));
@@ -144,6 +165,7 @@ export function crearModuloConsultasConPrisma(
   seguimiento?: OpcionesSeguimiento,
   bandeja?: OpcionesBandeja,
   mapaPublico?: OpcionesMapaPublico,
+  panel?: OpcionesPanel,
 ): ModuloConsultas {
   return crearModuloConsultas(fuente, {
     repositorio: new PrismaTerritorioAdapter(prisma),
@@ -151,5 +173,6 @@ export function crearModuloConsultasConPrisma(
     ...(seguimiento ? { seguimiento } : {}),
     ...(bandeja ? { bandeja } : {}),
     ...(mapaPublico ? { mapaPublico } : {}),
+    ...(panel ? { panel } : {}),
   });
 }

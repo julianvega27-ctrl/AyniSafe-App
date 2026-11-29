@@ -1,12 +1,21 @@
 import { PrismaPublicadorEventos } from './compartido/eventos/prisma-eventos';
 import type { Logger } from './compartido/logger';
 import { PrismaUnidadDeTrabajo } from './compartido/prisma-transaccion';
-import { distritosPiloto, type ModuloConsultas, type OpcionesBandeja, type OpcionesMapaPublico, type OpcionesSeguimiento } from './modules/consultas';
+import {
+  distritosPiloto,
+  type AmbitoPanel,
+  type ModuloConsultas,
+  type OpcionesBandeja,
+  type OpcionesMapaPublico,
+  type OpcionesPanel,
+  type OpcionesSeguimiento,
+} from './modules/consultas';
 import type { ModuloIdentidad } from './modules/identidad';
 import { Router } from 'express';
 import {
   crearAtencionConPrisma,
   crearPublicacionConPrisma,
+  PrismaPanelAdapter,
   type PrismaPublicacionAdapter,
   type ServicioPublicacion,
   crearEnrutamientoConPrisma,
@@ -32,6 +41,7 @@ import {
   type TerritorioPort,
 } from './modules/reportes';
 import type { PrismaClient } from './generated/prisma/client';
+import { crearModuloAlertasConPrisma, type ModuloAlertas, type ProveedorPush } from './modules/alertas';
 
 /**
  * Raiz de composicion entre modulos (P4.1). Conecta las fachadas de Identidad, Consultas y Operaciones
@@ -324,7 +334,7 @@ function aclararComoOperador(obtenerReportes: () => ModuloReportes) {
  * Publicacion controlada (P7): la instantanea toma categoria, distrito, punto y ocurrencia por la
  * fachada de Reportes; Operaciones guarda solo el centro de la celda. Reportes se resuelve al usarse.
  */
-export function publicacionDe(prisma: PrismaClient, obtenerReportes: () => ModuloReportes, ahora?: () => Date) {
+export function publicacionDe(prisma: PrismaClient, obtenerReportes: () => ModuloReportes, ahora?: () => Date, despertarEntregas?: () => void) {
   return crearPublicacionConPrisma(
     prisma,
     {
@@ -335,6 +345,7 @@ export function publicacionDe(prisma: PrismaClient, obtenerReportes: () => Modul
       },
     },
     ahora,
+    despertarEntregas,
   );
 }
 
@@ -359,11 +370,15 @@ export function opcionesMapaPublico(
 }
 
 /** Atencion institucional (P6) con los operadores de la fachada de Identidad. */
-export function atencionDe(prisma: PrismaClient, identidad: ModuloIdentidad): ServicioAtencion {
-  return crearAtencionConPrisma(prisma, {
-    describir: (ids) => identidad.operadoresAtencion.describir(ids),
-    deSedes: (sedeIds) => identidad.operadoresAtencion.deSedes(sedeIds),
-  });
+export function atencionDe(prisma: PrismaClient, identidad: ModuloIdentidad, despertarEntregas?: () => void): ServicioAtencion {
+  return crearAtencionConPrisma(
+    prisma,
+    {
+      describir: (ids) => identidad.operadoresAtencion.describir(ids),
+      deSedes: (sedeIds) => identidad.operadoresAtencion.deSedes(sedeIds),
+    },
+    despertarEntregas,
+  );
 }
 
 /**
@@ -417,4 +432,132 @@ export function routerOperaciones(
     logger,
   }));
   return router;
+}
+
+/**
+ * Alertas (P8): datos del incidente por las fachadas de Operaciones y Reportes, destinatarios por la de
+ * Identidad y catalogos con nombres. Reportes se resuelve al usarse.
+ */
+export function alertasDe(
+  prisma: PrismaClient,
+  m: {
+    readonly identidad: ModuloIdentidad;
+    readonly operaciones: ModuloOperaciones;
+    readonly enrutamiento: ServicioEnrutamiento;
+    readonly publicaciones: PrismaPublicacionAdapter;
+    readonly obtenerReportes: () => ModuloReportes;
+  },
+  o: {
+    readonly logger: Logger;
+    readonly despertarEntregas?: () => void;
+    readonly push?: ProveedorPush;
+    readonly radioCercaniaM?: number;
+    readonly ahora?: () => Date;
+  },
+): ModuloAlertas {
+  const ahora = o.ahora ?? (() => new Date());
+  const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
+  return crearModuloAlertasConPrisma(prisma, {
+    incidentes: {
+      async datos(incidenteId) {
+        const lectura = m.obtenerReportes().lectura;
+        if (!lectura) throw new Error('Reportes sin lectura de envios compuesta');
+        const [estados, originales] = await Promise.all([m.operaciones.incidentes.estados([incidenteId]), lectura.datosAviso([incidenteId])]);
+        const e = estados.get(incidenteId);
+        const d = originales.get(incidenteId);
+        return e && d
+          ? { referencia: e.referencia, estado: e.estado, categoriaId: d.categoriaId, distritoId: d.distritoId, autorUsuarioId: d.autorUsuarioId }
+          : null;
+      },
+      participantes: (incidenteId) => m.enrutamiento.participantes(incidenteId),
+      async publicacion(incidenteId) {
+        const p = await m.publicaciones.deIncidente(null, incidenteId);
+        if (!p) return null;
+        return {
+          vigente: p.estado === 'VIGENTE' && p.venceEn.getTime() > ahora().getTime(),
+          reservada: p.reservada,
+          categoriaId: p.categoriaId,
+          distritoId: p.distritoId,
+          latitud: p.latitud,
+          longitud: p.longitud,
+          ocurridoEn: p.ocurridoEn,
+        };
+      },
+    },
+    usuarios: {
+      async operadoresDeSedes(sedeIds) {
+        const ops = await m.identidad.operadoresAtencion.deSedes(sedeIds);
+        return ops.filter((x) => x.cuentaActiva && x.sedeOperativa).map((x) => ({ usuarioId: x.usuarioId, sedeId: x.sedeId }));
+      },
+      administradoresActivos: () => m.identidad.operadoresAtencion.administradoresActivos(),
+      ciudadanosActivos: (ids) => m.identidad.operadoresAtencion.ciudadanosActivos(ids),
+      sesionesVigentes: (ids) => m.identidad.operadoresAtencion.sesionesVigentes(ids),
+    },
+    catalogos: {
+      distritos: async () => distritos,
+      categorias: async () => new Map((await m.obtenerReportes().categorias.listar()).filter((c) => c.activa).map((c) => [c.id, c.nombre])),
+    },
+    identificar: m.identidad.identificarSolicitante,
+    origenWebPermitido: m.identidad.origenWebPermitido,
+    logger: o.logger,
+    ...(o.push ? { push: o.push } : {}),
+    ...(o.despertarEntregas ? { despertarEntregas: o.despertarEntregas } : {}),
+    ...(o.radioCercaniaM ? { radioCercaniaM: o.radioCercaniaM } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
+  });
+}
+
+/**
+ * Inicio e Historial del panel (P8): lecturas de Operaciones, ambito y conteos de Identidad y nombres
+ * de categorias de Reportes. Reportes se resuelve al usarse.
+ */
+export function opcionesPanel(
+  prisma: PrismaClient,
+  identidad: ModuloIdentidad,
+  enrutamiento: ServicioEnrutamiento,
+  atencion: ServicioAtencion,
+  obtenerReportes: () => ModuloReportes,
+  logger: Logger,
+  ahora?: () => Date,
+): OpcionesPanel {
+  const lectura = new PrismaPanelAdapter(prisma);
+  const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
+  const ambitoBandeja = (a: AmbitoPanel) => ({ sedeId: a.sedeId, distritos: a.distritos, categorias: a.categorias });
+  return {
+    ambito: {
+      async de(usuarioId) {
+        const a = await identidad.consultarAmbitoOperador.ejecutar(usuarioId);
+        return a ? { sedeId: a.sede.id, institucion: a.institucion.id, distritos: a.distritos, categorias: a.categorias } : null;
+      },
+    },
+    lectura: {
+      conteosSede: (a, operadorId, desde) => lectura.conteosSede(ambitoBandeja(a), operadorId, desde),
+      async recientesSede(a, limite) {
+        const filas = await enrutamiento.mapa(ambitoBandeja(a), { desde: new Date(0), distritoId: null, categoriaId: null }, limite);
+        return filas.map((f) => ({
+          incidenteId: f.incidenteId,
+          referencia: f.referencia,
+          estado: f.estado,
+          categoriaId: f.categoriaId,
+          prioridad: f.prioridad ?? null,
+          registradoEn: f.registradoEn,
+        }));
+      },
+      conteosArea: (desde) => lectura.conteosArea(desde),
+      reasignacionesPendientes: async () => (await atencion.listarAsignaciones()).filter((a) => a.requiereReasignacion).length,
+      historial: (f, a) => lectura.historial({ ...f, hasta: f.hastaAbierto ? null : f.hasta }, a ? ambitoBandeja(a) : null),
+    },
+    organizacion: { conteoOperativo: () => identidad.operadoresAtencion.conteoOperativo() },
+    nombres: {
+      categorias: async () => new Map((await obtenerReportes().categorias.listar()).map((c) => [c.id, c.nombre])),
+      distritos: () => distritos,
+      async operadores(ids) {
+        const ops = await identidad.operadoresAtencion.describir(ids);
+        return new Map([...ops].map(([id, o]) => [id, { nombre: o.nombre, institucion: o.institucion }]));
+      },
+    },
+    identificar: identidad.identificarSolicitante,
+    logger,
+    ...(ahora ? { ahora } : {}),
+  };
 }
