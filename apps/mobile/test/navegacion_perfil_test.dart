@@ -97,6 +97,25 @@ void main() {
       expect(tester.element(find.byType(InicioPantalla, skipOffstage: false)), same(inicio));
     });
 
+    for (final conSesion in [true, false]) {
+      testWidgets('accesos rápidos de Inicio ${conSesion ? 'con' : 'sin'} sesión: sin «Aún no disponible» y abren su destino', (tester) async {
+        await montar(tester, conSesion: conSesion);
+        final inicio = find.byType(InicioPantalla);
+        expect(find.descendant(of: inicio, matching: find.textContaining('Aún no disponible')), findsNothing);
+        expect(find.descendant(of: inicio, matching: find.text('Incidentes publicados')), findsOneWidget);
+        expect(find.descendant(of: inicio, matching: find.text('Elige qué alertas recibir')), findsOneWidget);
+        await tocar(tester, find.text('Ver el mapa'));
+        expect(find.text('Mapa de incidentes'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        await tocar(tester, find.text('Ver alertas'));
+        expect(
+          find.textContaining(conSesion ? 'Recibir alertas preventivas' : 'requieren una cuenta'),
+          findsOneWidget,
+        );
+      });
+    }
+
     testWidgets('el retroceso del sistema desde Mapa vuelve a Inicio y no sale de la app', (tester) async {
       await montar(tester);
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Mapa')));
@@ -294,7 +313,7 @@ void main() {
   });
 
   group('perfil (6.3)', () {
-    testWidgets('muestra datos, correo de solo lectura, preferencias pendientes y accesos informativos', (tester) async {
+    testWidgets('muestra datos, correo de solo lectura, acceso a Alertas y accesos informativos', (tester) async {
       await montar(tester, perfil: perfilJson(telefono: '987654321', compartir: true));
       await abrirPerfil(tester);
       expect(find.text('Rosa Quispe'), findsOneWidget);
@@ -305,11 +324,28 @@ void main() {
       expect(find.text('Autorizado'), findsOneWidget);
       expect(find.textContaining('Por ahora no se comparte con ninguna institución'), findsOneWidget);
       expect(find.byType(TextField), findsNothing, reason: 'el correo no tiene control de edición');
-      expect(find.textContaining('aquí podrás elegir qué alertas recibir'), findsOneWidget);
+      // Consolidación: Preferencias ofrece el acceso a Alertas, sin declararlas no disponibles.
+      expect(find.textContaining('Aún no disponible'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Alertas'), findsOneWidget);
       for (final enlace in ['Privacidad', 'Acerca de AyniSafe', 'Desarrolladores']) {
         expect(find.widgetWithText(ListTile, enlace), findsOneWidget);
       }
       expect(find.text('Cerrar sesión'), findsOneWidget);
+    });
+
+    testWidgets('Preferencias → Alertas: cierra el perfil y abre Alertas sin pedir permisos', (tester) async {
+      final m = await montar(tester);
+      await abrirPerfil(tester);
+      await tocar(tester, find.widgetWithText(ListTile, 'Alertas'));
+      expect(find.text('Mi perfil'), findsNothing, reason: 'el perfil se cierra');
+      expect(find.text('Recibir alertas preventivas'), findsOneWidget);
+      expect(m.api.contar('GET', '/ciudadano/alertas/preferencias'), 1);
+      expect(m.api.contar('PUT', '/ciudadano/alertas/ubicacion'), 0, reason: 'la ubicación solo se comparte al pulsar el botón');
+      // Alertas es un destino del shell: el retroceso vuelve a Inicio, no al perfil.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(InicioPantalla), findsOneWidget);
+      expect(find.text('Mi perfil'), findsNothing);
     });
 
     testWidgets('sin teléfono: «No registrado» y autorización «No autorizado»', (tester) async {

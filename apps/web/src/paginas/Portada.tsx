@@ -22,25 +22,41 @@ function NoDisponible() {
 }
 
 /**
- * Estado de la plataforma en esta version (PRODUCT.md, «Capabilities and Constraints»). Es estado de
- * producto, no contenido publico: hay que actualizarlo cuando se incorpore cada funcion.
+ * Capacidades de codigo implementadas en esta version (spec web/portada-publica, «Estado de la
+ * plataforma fiel a las capacidades implementadas»). Solo cambian con un despliegue: cada cambio que
+ * incorpore o retire una capacidad ciudadana MUST revisar esta lista y su prueba.
  */
-const ESTADO_ACTUAL: readonly { readonly texto: string; readonly disponible: boolean }[] = [
-  { texto: 'Cuenta y perfil ciudadano', disponible: true },
-  { texto: 'Acceso institucional y panel', disponible: true },
-  { texto: 'Reporte de incidentes', disponible: false },
-  { texto: 'Mapa y alertas', disponible: false },
-  { texto: 'Seguimiento de reportes', disponible: false },
+const CAPACIDADES: readonly string[] = [
+  'Cuenta y perfil ciudadano',
+  'Reporte de incidentes desde la app',
+  'Seguimiento de reportes',
+  'Mapa de incidentes en la app',
+  'Alertas y avisos en la app',
+  'Acceso institucional y panel',
 ];
 
-function EstadoActual() {
+type FilaEstado = { readonly texto: string; readonly disponible: boolean };
+
+/**
+ * Los contactos dependen de un dato publicable, no de codigo: se derivan del contenido cargado. Sin
+ * contenido (cargando o fallo) se omiten, para no afirmar un estado que no se conoce.
+ */
+function filasEstado(contenido: ContenidoPublico | null): readonly FilaEstado[] {
+  const filas: FilaEstado[] = CAPACIDADES.map((texto) => ({ texto, disponible: true }));
+  if (contenido?.contactos) {
+    filas.push({ texto: 'Contactos de emergencia', disponible: (contenido.contactos.items?.length ?? 0) > 0 });
+  }
+  return filas;
+}
+
+function EstadoActual({ contenido }: { readonly contenido: ContenidoPublico | null }) {
   return (
     <aside className="estado" aria-labelledby="titulo-estado">
       <p id="titulo-estado" className="estado__titulo">
         Estado de la plataforma
       </p>
       <ul className="estado__lista">
-        {ESTADO_ACTUAL.map((e) => (
+        {filasEstado(contenido).map((e) => (
           <li key={e.texto} className="estado__fila">
             <Icono nombre={e.disponible ? 'exito' : 'reloj'} />
             <span className="estado__texto">{e.texto}</span>
@@ -167,7 +183,7 @@ export function Portada() {
           </section>
         </>
       ) : null}
-      <EstadoActual />
+      <EstadoActual contenido={carga.estado === 'listo' ? carga.contenido : null} />
       <section className="welcome-access" aria-labelledby="titulo-institucional">
         <div><h2 id="titulo-institucional">Acceso institucional</h2><p>Para administradores y operadores. Las cuentas se crean por invitación.</p></div>
         <BotonEnlace to={autenticado ? '/panel' : '/acceso'}>{autenticado ? 'Continuar a mi panel' : 'Iniciar sesión'} <span aria-hidden="true">→</span></BotonEnlace>

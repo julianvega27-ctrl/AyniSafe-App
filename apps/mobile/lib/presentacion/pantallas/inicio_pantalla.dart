@@ -184,12 +184,13 @@ typedef _Acceso = ({
   Destino destino,
 });
 
-/// Accesos rápidos del origen con su estado real en AyniSafe.
+/// Accesos rápidos del origen con su estado real en AyniSafe. Un destino operativo describe su función:
+/// nunca se declara «Aún no disponible» (consolidacion-estado-real).
 const List<_Acceso> _accesos = [
   (
     icono: Icons.map_rounded,
     titulo: 'Ver el mapa',
-    detalle: 'Aún no disponible',
+    detalle: 'Incidentes publicados',
     color: Colores.acentoMapa,
     destino: Destino.mapa,
   ),
@@ -203,7 +204,7 @@ const List<_Acceso> _accesos = [
   (
     icono: Icons.notifications_active_rounded,
     titulo: 'Ver alertas',
-    detalle: 'Aún no disponible',
+    detalle: 'Elige qué alertas recibir',
     color: Colores.acentoAlertas,
     destino: Destino.alertas,
   ),

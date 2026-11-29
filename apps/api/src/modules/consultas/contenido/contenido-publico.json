@@ -1,10 +1,10 @@
 {
-  "version": 2,
-  "actualizadoAt": "2026-11-21",
+  "version": 3,
+  "actualizadoAt": "2026-11-29",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
-    "funcionamiento": "AyniSafe está en desarrollo. En esta versión puedes crear tu cuenta, iniciar sesión, editar tu perfil y consultar esta información. El reporte de incidentes, el mapa, el seguimiento de tus reportes y las alertas se incorporarán en próximas entregas. AyniSafe no despacha emergencias: en una situación urgente comunícate con los servicios de emergencia de tu localidad."
+    "funcionamiento": "AyniSafe es un proyecto académico en desarrollo. Desde la app puedes reportar un incidente con tu cuenta o como invitado: eliges la categoría, describes lo que pasa, marcas el punto en el mapa y, si quieres, adjuntas hasta tres fotos. El reporte se dirige a la institución que corresponde según la categoría y el distrito (PNP, Bomberos, SAMU o Serenazgo), y un operador lo revisa. Puedes seguir su estado en «Mis reportes» o, como invitado, con tu código. Los incidentes verificados se muestran en el mapa de la app y, con cuenta, puedes recibir alertas de tu zona dentro de la app. Durante el piloto no está confirmada la participación de las instituciones: registrar un reporte no garantiza que una institución lo atienda. AyniSafe no despacha emergencias: en una situación urgente comunícate con los servicios de emergencia de tu localidad."
   },
   "piloto": {
     "estado": "pendiente"
@@ -12,7 +12,10 @@
   "desarrolladores": {
     "estado": "aprobado",
     "personas": [
-      { "nombre": "Julián Anthony Vega Salvatierra", "rol": "Desarrollador" }
+      {
+        "nombre": "Julián Anthony Vega Salvatierra",
+        "rol": "Desarrollador"
+      }
     ]
   },
   "privacidad": {
@@ -23,8 +26,24 @@
         "texto": "Guardamos tu nombre, tu correo, tu contraseña protegida (nunca en texto legible), la sesión de tu dispositivo y, solo si lo registras, tu teléfono."
       },
       {
+        "titulo": "Lo que guardamos de un reporte",
+        "texto": "Guardamos la categoría, la descripción, la fecha y la hora, el punto que marcaste, tus respuestas sobre heridos y, si las adjuntas, hasta tres fotos, a las que quitamos los datos de ubicación y del dispositivo. Si reportas como invitado, también guardamos el teléfono de contacto y una versión protegida de tu código secreto, que solo sirve para consultar el estado de tu caso."
+      },
+      {
+        "titulo": "Quién ve tu reporte",
+        "texto": "Lo ven los operadores de las sedes que participan en el caso según la categoría y el distrito; cada vez que abren una foto queda registrado. No ven tu nombre, tu correo ni tu teléfono. La evaluación rápida para el SAMU solo la ven los operadores del SAMU que participan en el caso y tú. El administrador no ve el contenido de los reportes."
+      },
+      {
         "titulo": "Tu teléfono",
         "texto": "Es opcional. No se publica ni se incluye en notificaciones. Tú decides si autorizas compartirlo y puedes revocar la autorización o borrarlo cuando quieras. Por ahora no se comparte con ninguna institución: esta versión solo guarda tu preferencia."
+      },
+      {
+        "titulo": "Mapa público",
+        "texto": "Cuando un operador verifica un incidente, puede mostrarse en el mapa de la app durante un máximo de siete días o hasta su cierre, con su categoría, distrito, punto exacto, estado y antigüedad. Nunca se muestran la descripción, las fotos, tu identidad, tu teléfono, tu código ni datos de salud. El punto exacto puede señalar un lugar como un domicilio; el operador puede reservar un caso para que no aparezca como punto."
+      },
+      {
+        "titulo": "Alertas y ubicación",
+        "texto": "Las alertas requieren una cuenta y empiezan desactivadas. Si compartes tu ubicación para alertas de cercanía, guardamos una sola lectura durante 24 horas y puedes borrarla cuando quieras. Las alertas muestran categoría, distrito y antigüedad, sin coordenadas. «Mi ubicación» en el mapa calcula distancias solo en tu teléfono y no la envía. Las notificaciones push aún no están activas: los avisos se consultan dentro de la app."
       },
       {
         "titulo": "Tu correo",
@@ -32,7 +51,7 @@
       },
       {
         "titulo": "Lo que no pedimos",
-        "texto": "No pedimos DNI. Al crear tu cuenta no solicitamos ubicación ni notificaciones: cada permiso se explicará cuando se use."
+        "texto": "No pedimos DNI. Solo pedimos tu ubicación cuando pulsas «Usar mi ubicación» al reportar, «Mi ubicación» en el mapa o «Compartir mi ubicación para alertas»."
       },
       {
         "titulo": "Conservación y eliminación",

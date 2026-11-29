@@ -51,6 +51,7 @@ export const contenido = (extra: Partial<ContenidoPublico> = {}): ContenidoPubli
   app: { estado: 'aprobado', finalidad: 'Finalidad de prueba de AyniSafe.', funcionamiento: 'Funcionamiento de prueba de AyniSafe.' },
   piloto: { estado: 'pendiente' },
   desarrolladores: { estado: 'aprobado', personas: [{ nombre: 'Dev de Prueba', rol: 'Desarrollador' }] },
+  contactos: { estado: 'pendiente', items: [] },
   ...extra,
 });
 
