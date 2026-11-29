@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { api, type FilaBandeja, type FiltroResponsable, type ResumenIncidente } from '../../api/cliente';
 import { Boton, BotonEnlace } from '../../componentes/Boton';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
@@ -87,6 +87,9 @@ function Etiquetas({ fila }: { fila: FilaBandeja }) {
 
 export function Bandeja() {
   const { sesion, expirar } = useSesion();
+  // Consolidacion 4: aviso al volver de un caso que la sede dejo de ver por una correccion de categoria.
+  const avisoNavegacion = (useLocation().state as { aviso?: unknown } | null)?.aviso;
+  const aviso = typeof avisoNavegacion === 'string' ? avisoNavegacion : null;
   const [filtro, setFiltro] = useState<FiltroResponsable>('todos');
   const usuarioId = sesion.estado === 'autenticado' ? sesion.usuario.id : '';
   const clave = `${usuarioId}:${filtro}`;
@@ -174,6 +177,13 @@ export function Bandeja() {
         </Boton>
       </div>
       <p>En orden de llegada, del más antiguo al más reciente. La lista no se actualiza sola: usa «Actualizar».</p>
+      {aviso ? (
+        <div role="status">
+          <Mensaje tipo="exito" titulo={aviso}>
+            El caso queda en el historial de tu sede, pero ya no aparece en la bandeja.
+          </Mensaje>
+        </div>
+      ) : null}
       <div className="segmented" role="group" aria-label="Filtrar por responsable">
         {FILTROS.map(([valor, texto]) => (
           <button key={valor} type="button" aria-pressed={filtro === valor} onClick={() => elegirFiltro(valor)}>
@@ -268,6 +278,7 @@ type EstadoResumen =
  */
 export function ResumenIncidenteVista({ id }: { id: string }) {
   const { expirar } = useSesion();
+  const navegar = useNavigate();
   const [datos, setDatos] = useState<EstadoResumen>({ estado: 'cargando' });
   const [intento, setIntento] = useState(0);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -372,7 +383,15 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
           </dl>
           <p className="description">{r.descripcion}</p>
         </section>
-        <BloqueAtencion resumen={r} onActualizado={actualizado} />
+        <BloqueAtencion
+          resumen={r}
+          onActualizado={actualizado}
+          onSinAcceso={(texto) => {
+            // Consolidacion 4: la sede perdio la competencia; la bandeja se vuelve a pedir y explica el motivo.
+            olvidarBandeja();
+            navegar(RUTA_BANDEJA, { state: { aviso: texto } });
+          }}
+        />
         <BloqueCondicionMedica resumen={r} onActualizado={actualizado} />
         {r.accesoSanitario ? <SeccionEvaluacionSamu resumen={r} version={intento} onActualizado={actualizado} /> : null}
         <Fotografias incidenteId={r.id} evidencias={r.evidencias ?? []} />
