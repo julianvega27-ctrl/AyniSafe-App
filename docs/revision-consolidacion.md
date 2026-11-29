@@ -49,7 +49,7 @@ Lo que falta se reparte en tres frentes.
 | # | Riesgo | Criterio afectado | Evidencia |
 |---|---|---|---|
 | R1 | **No hay arnés de carga ni medidas EQ de rendimiento.** No hay k6 ni otra herramienta, ni perfil de 2.000 VU. EQ-02 y EQ-07 tienen solo evidencia parcial y las metas siguen como «propuesta por validar». | 5, 8 | Búsqueda en `git ls-files` sin resultados; doc 08 líneas 12, 25, 90 y 103 |
-| R2 | **Falta el módulo Análisis de ADR-001.** El backend tiene cinco módulos y la arquitectura documentada declara seis. | 1, 2 | `apps/api/src/modules/` (alertas, consultas, identidad, operaciones, reportes); ADR-001 en doc 07, línea 5 |
+| R2 | **Resuelto el 29/11/2026 (cambio 5, [evidencia](validacion/consolidacion-analisis.md)).** Antes faltaba el módulo Análisis de ADR-001: el backend tenía cinco módulos y la arquitectura documentada declara seis. | 1, 2 | `apps/api/src/modules/` (alertas, consultas, identidad, operaciones, reportes); ADR-001 en doc 07, línea 5 |
 | R3 | **La demo contradice al producto.** La portada web dice «Reporte de incidentes / Mapa y alertas / Seguimiento: Aún no disponible». El contenido público dice que el reporte y el mapa «se incorporarán en próximas entregas». | Entregable 2 | `apps/web/src/paginas/Portada.tsx:31-33`; `contenido-publico.json:7` |
 | R4 | **RF11 no está implementado ni especificado.** El operador no puede corregir la categoría. P6 no lo declaró fuera de alcance y la guía UI lo sigue listando como «Pendiente para P6». | 3 | Sin ruta en `openapi.yaml`; sin spec; `guia-ui.md:172` |
 | R5 | **El teléfono de contacto del invitado es contradictorio.** La app exige el teléfono y explica que lo usa el personal competente, pero las specs prohíben exponerlo y ninguna vista lo muestra. | 3, privacidad | `specs/movil/reporte-incidente/spec.md:18` frente a `specs/consultas/bandeja-institucional/spec.md:29,59` |
@@ -89,7 +89,7 @@ Lo que falta se reparte en tres frentes.
 | RF10 | HU04 | I | consultas/seguimiento-ciudadano, movil/seguimiento-incidentes | seguimiento.test.ts | — |
 | **RF11** | HU08 | **Pe** (no declarado) | — | sin prueba | No existe ruta para corregir la categoría (`openapi.yaml`, 75 operaciones). `guia-ui.md:172` lo asignaba a P6, pero P6 no lo incluye ni lo excluye (`p6-atencion.md:111-118`) |
 | RF12 | HU08/26 | I | operaciones/prioridad | prioridad.test.ts | `operaciones/dominio/prioridad.ts:12-31`, tabla v1 |
-| **RF13** | HU09 | **Pe** (FA en P6) | — (duplicados es manual) | sin prueba | No hay sugerencias: la búsqueda de «sugerenc/correlaci» en `apps/` no encuentra nada. Solo existe `POST /operador/incidentes/{id}/vinculo` (`atencion.routes.ts:151`) |
+| **RF13** | HU09 | **I** (cambio 5, 29/11/2026; antes Pe, FA en P6) | — (duplicados es manual) | sin prueba | No hay sugerencias: la búsqueda de «sugerenc/correlaci» en `apps/` no encuentra nada. Solo existe `POST /operador/incidentes/{id}/vinculo` (`atencion.routes.ts:151`) |
 | RF14 | HU07 | I | operaciones/atencion-institucional | atencion.test.ts | Verificación separada |
 | RF15 | HU09 | I | operaciones/duplicados | duplicados.test.ts | Desvincular está fuera de alcance (`p6-atencion.md:115`) |
 | RF16 | HU07 | I | atencion-institucional | atencion.test.ts | Cierre DESCARTADO |
@@ -154,7 +154,7 @@ Tres de los huecos (RF11, RF33 apoyo local y RF57 sustitución) no figuran como 
 |---|---|---|
 | Identidad | `modules/identidad`: cuentas, sesiones, correo y organización (ADR-010) | Conforme. Tiene `aplicacion/puertos/` explícitos. |
 | Reportes | `modules/reportes`: envío, categorías, evaluación y evidencias | Conforme. Los puertos están en `aplicacion/puertos/`. |
-| **Análisis** | **No existe** | **Desviación.** El doc 07, `estilo-arquitectonico.md:33` y `diseño-interno-de-modulos.md:78` lo declaran responsable de «correlación por categoría, distancia y tiempo». Hoy esa función no existe en ningún módulo. |
+| **Análisis** | `modules/analisis` desde el 29/11/2026 (cambio 5) | **Resuelta.** Antes: **desviación.** El doc 07, `estilo-arquitectonico.md:33` y `diseño-interno-de-modulos.md:78` lo declaran responsable de «correlación por categoría, distancia y tiempo». Hoy esa función no existe en ningún módulo. |
 | Operaciones | `modules/operaciones`: incidente, enrutamiento, atención, prioridad, publicación y lectura del panel | Conforme, aunque concentra mucha responsabilidad: la publicación vive aquí y la consume Consultas. |
 | Alertas | `modules/alertas` | Conforme (ADR-010). |
 | Consultas | `modules/consultas`: territorio, bandeja, mapa, seguimiento, panel y contenido | Conforme. |
@@ -226,7 +226,7 @@ Tres de los huecos (RF11, RF33 apoyo local y RF57 sustitución) no figuran como 
 | D3 | «Pendiente de implementación» en documentos de negocio | Doc 03, línea 3; doc 07, línea 28; doc 11, líneas 70, 97 y 211-213 («faltan geometrías/UBIGEO»), aunque el territorio y la evaluación están implementados (P3, P5). | Añadir una nota fechada de estado, sin reescribir las reglas. |
 | D4 | Guía UI | Contradicen el código: `guia-ui.md:129` («Reportar deshabilitado»), `:130-131` (Mapa, Alertas y preferencias «no disponibles»), `:135` (teléfono), `:167` (Inicio del administrador «solo el bloque…», ampliado en `:251`) y `:172` («Pendiente para P6: reclasificación…»). | Actualizar las filas superadas y mover las capacidades no entregadas a «Aspectos pendientes». |
 | D5 | Avisos del administrador | Resuelto el 28/11: el doc 11 §6 registra el cambio frente al doc 09 (paso 4). | Sin acción. Se cita para no reabrirlo. |
-| D6 | Módulo Análisis | ADR-001, doc 09, línea 153, `estilo-arquitectonico.md:33` y `comparacion-proyecto-incidencias.md:86` lo definen. P6 excluyó RF13 «(Análisis)». No hay ADR que lo retire. | Implementarlo con RF13 (y, si se decide, con RF21), o tramitar un cambio de ADR-001. **No** se recomienda retirarlo sin ADR. |
+| D6 | Módulo Análisis (**resuelto el 29/11/2026, cambio 5**) | ADR-001, doc 09, línea 153, `estilo-arquitectonico.md:33` y `comparacion-proyecto-incidencias.md:86` lo definen. P6 excluyó RF13 «(Análisis)». No hay ADR que lo retire. | Implementarlo con RF13 (y, si se decide, con RF21), o tramitar un cambio de ADR-001. **No** se recomienda retirarlo sin ADR. |
 | D7 | Parámetros de duplicados | Doc 11 §4 (línea 64): «los parámetros de duplicados aún deben definirse». RF13 pide parámetros configurables. | **Decisión de negocio:** distancia, ventana y categorías. Registrarla en el doc 11 §4. |
 | D8 | Documento 08 | EQ-04 se repite (líneas 120 y 122). Los títulos de EQ-01 y EQ-03 duplican «(evolución, fuera del MVP)» (líneas 3 y 29). El «Estado» de EQ-04 dice «Pendiente de definir los permisos» (línea 53), aunque hay pruebas aprobadas. EQ-02, EQ-07 y EQ-08 siguen como «Propuesta por validar». | Borrar el duplicado, corregir los títulos y actualizar los estados con enlaces a la evidencia. **Aprobar las metas antes de medir** (doc 08 y matriz de entrega, sección «Validación de calidad»). |
 | D9 | Matriz de entrega | `criterios-entrega-sprint-2.md:222,228` dice «Identidad y Consultas existen» y «La API usa Vitest». | Actualizar la columna «situación» con la evidencia de P1–P8. |
@@ -275,7 +275,7 @@ Ningún escenario tiene una medida de aceptación con una meta aprobada.
 
 | # | Criterio | Evidencia actual | Qué falta |
 |---|---|---|---|
-| 1 | Estilo arquitectónico (monolito modular) | Cinco módulos, raíz de composición y recorrido real cliente → API → BD (P4–P8) | El módulo **Análisis** (R2). Un documento breve con el recorrido de una petición real, citado por archivo. |
+| 1 | Estilo arquitectónico (monolito modular) | Seis módulos desde el 29/11/2026 (Análisis, cambio 5), raíz de composición y recorrido real cliente → API → BD (P4–P8) | Un documento breve con el recorrido de una petición real, citado por archivo. |
 | 2 | Enfoque arquitectónico (Clean Architecture) | `arquitectura:verificar` en la CI, con 0 infracciones | Una regla o prueba de **tablas ajenas**; los puertos de Operaciones en lugar de clases Prisma en la fachada; la evidencia de EQ-06. |
 | 3 | SDD: specs, aceptación, tareas | 15 cambios archivados y 44 specs, con tareas y validación por fase | Un **índice de trazabilidad** RF/HU → spec → tarea → prueba → commit (R6). Cerrar los huecos no declarados (RF11, RF33, RF57) o declararlos. |
 | 4 | REST y OpenAPI | `openapi.yaml` 0.10.0, 75 operaciones, validado, y `contrato.test.ts` por estado | Exponer Swagger UI o un visor para la demostración: **sin verificar** que exista. Actualizar el contrato con cada consolidación. |
@@ -396,6 +396,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 **Avance del plan:**
 - **Cambio 1 (`consolidacion-estado-real`):** aplicado; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-estado-real.md)).
 - **Cambio 2:** aplicado. Resuelve D2, D3, D4, D8, D9 y D10 en `PRODUCT.md`, los documentos 07, 08 y 11, la guía UI, la matriz de entrega y la comparación.
+- **Cambio 5 (`consolidacion-analisis`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-analisis.md)). Resuelve R2 y D6 e implementa RF13.
 
 **EQ-14 sigue sin tiempo objetivo de recuperación.** La aprobación «tal como están» no fija un número que el documento no tenía. Se medirá y se informará sin umbral de aceptación hasta que el responsable lo defina.
 
