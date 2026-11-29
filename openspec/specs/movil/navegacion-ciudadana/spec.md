@@ -25,7 +25,6 @@ Con sesión verificada, la app MUST mostrar Inicio, Reportar, Mapa y Contactos e
 - **WHEN** el ciudadano abre el menú de navegación con sesión válida
 - **THEN** encuentra Avisos con su contador, Mis reportes y Alertas, además de los destinos públicos y la información, sin duplicar estados de selección ni perder acceso al perfil
 
-
 ### Requirement: Inicio con reporte operativo
 Inicio MUST presentar «Reportar un incidente» como acción principal operable que abre el formulario de reporte. Con sesión MUST mostrar hasta tres de los últimos reportes propios obtenidos del servidor, o su estado vacío o de error; sin sesión MUST ofrecer «Consultar con código». MUST mostrar los contactos de emergencia publicados, MUST NOT listar reportes ficticios ni números no aprobados y el saludo MUST usar el nombre del perfil.
 
@@ -60,13 +59,16 @@ Reportar, Mis reportes, Mapa, Avisos y Alertas son destinos operativos según su
 - **WHEN** el usuario abre Reportar desde la navegación inferior
 - **THEN** ve el formulario de reporte operativo, con o sin sesión, sin solicitar permisos hasta que pulse «Usar mi ubicación»
 
-
 ### Requirement: Perfil y páginas informativas
-Desde la cabecera, la app MUST abrir el perfil con datos personales (nombre editable, correo de solo lectura, teléfono y autorización de compartirlo), preferencias (marcadas como aún no disponibles), privacidad, «Acerca de AyniSafe», desarrolladores y «Cerrar sesión». Las páginas informativas MUST usar el contenido público y reflejar la aprobación de cada sección.
+Desde la cabecera, la app MUST abrir el perfil con datos personales (nombre editable, correo de solo lectura, teléfono y autorización de compartirlo), preferencias con un acceso a Alertas, privacidad, «Acerca de AyniSafe», desarrolladores y «Cerrar sesión». Las páginas informativas MUST usar el contenido público y reflejar la aprobación de cada sección.
 
 #### Scenario: Contenido del perfil
 - **WHEN** el ciudadano abre el perfil
-- **THEN** ve sus datos, el correo sin control de edición, las preferencias como no disponibles y los accesos a las páginas informativas y al cierre de sesión
+- **THEN** ve sus datos, el correo sin control de edición, el acceso a Alertas en Preferencias sin el aviso «Aún no disponible» y los accesos a las páginas informativas y al cierre de sesión
+
+#### Scenario: Preferencias desde el perfil
+- **WHEN** el ciudadano activa el acceso a Alertas desde Preferencias
+- **THEN** se cierra el perfil y se abre el destino Alertas con sus preferencias guardadas, sin solicitar permisos
 
 #### Scenario: Desarrolladores y acerca de
 - **WHEN** abre «Desarrolladores» o «Acerca de AyniSafe»
@@ -103,7 +105,7 @@ Sin cuenta, la app MUST ofrecer Inicio público, barra Inicio/Reportar/Mapa/Cont
 
 #### Scenario: Primera apertura sin sesión guardada
 - **WHEN** se abre la app sin sesión
-- **THEN** muestra Inicio público con acceso a cuenta, Reportar y Consultar con código operativos, contenido público aprobado, Mapa operativo y Alertas identificado como pendiente
+- **THEN** muestra Inicio público con acceso a cuenta, Reportar y Consultar con código operativos, contenido público aprobado, Mapa operativo y Alertas con el aviso de que requiere una cuenta, sin declararla pendiente
 
 #### Scenario: Acceso a cuenta desde la navegación pública
 - **WHEN** una persona sin cuenta abre el control de cuenta o solicita un destino privado
@@ -127,3 +129,10 @@ Las consultas de invitado guardadas (referencia y código) MUST permanecer en el
 #### Scenario: Cierre de sesión con consultas guardadas
 - **WHEN** un ciudadano con consultas de invitado guardadas inicia y luego cierra sesión
 - **THEN** las consultas siguen disponibles en «Consultar con código» y no aparecen en Mis reportes
+
+### Requirement: Accesos rápidos de Inicio fieles al estado
+Los accesos rápidos de Inicio MUST describir la función de su destino y MUST NOT declarar «Aún no disponible» un destino operativo.
+
+#### Scenario: Accesos rápidos a destinos operativos
+- **WHEN** se abre Inicio con o sin sesión
+- **THEN** los accesos a Mapa y Alertas describen su función sin «Aún no disponible» y, al activarlos, abren su destino

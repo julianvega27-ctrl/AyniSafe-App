@@ -60,7 +60,7 @@ El sistema MUST mostrar el correo en el perfil sin permitir editarlo y MUST NOT 
 - **THEN** el correo aparece como dato de solo lectura, sin control de edición y sin afirmar que esté verificado
 
 ### Requirement: Autorización revocable para compartir el teléfono
-La cuenta MUST registrar si el ciudadano autoriza compartir su teléfono, con la fecha de la autorización. La autorización MUST ser falsa por defecto, MUST requerir un teléfono registrado, MUST poder revocarse sin borrar el número, MUST revocarse al borrar el teléfono y MUST revocarse al cambiar el número salvo que la misma solicitud la otorgue de nuevo. Esta entrega MUST NOT compartir el teléfono con instituciones, publicarlo ni incluirlo en notificaciones; solo conserva la preferencia.
+La cuenta MUST registrar si el ciudadano autoriza compartir su teléfono, con la fecha de la autorización. La autorización MUST ser falsa por defecto, MUST requerir un teléfono registrado, MUST poder revocarse sin borrar el número, MUST revocarse al borrar el teléfono y MUST revocarse al cambiar el número salvo que la misma solicitud la otorgue de nuevo. Con autorización vigente, solo MUST verlo el responsable de la principal de sus incidentes abiertos; MUST NOT publicarse ni notificarse.
 
 #### Scenario: Otorgar y revocar
 - **WHEN** el ciudadano con teléfono registrado activa y luego desactiva la autorización
@@ -74,9 +74,13 @@ La cuenta MUST registrar si el ciudadano autoriza compartir su teléfono, con la
 - **WHEN** el ciudadano borra su teléfono, o lo cambia por otro número sin otorgar la autorización en la misma solicitud
 - **THEN** la autorización queda revocada
 
+#### Scenario: Revocación inmediata
+- **WHEN** el ciudadano revoca la autorización después de reportar
+- **THEN** la siguiente consulta del responsable a su contacto ya no recibe el número
+
 #### Scenario: Aviso honesto
-- **WHEN** la app muestra la autorización
-- **THEN** informa que aún no se comparte con nadie y que solo se usará, con su consentimiento, para instituciones del caso que reporte
+- **WHEN** la app muestra la autorización o el teléfono en el perfil
+- **THEN** informa que, si autoriza, solo lo verá el responsable de la institución principal de sus reportes abiertos, que no se publica y que puede revocarlo
 
 ### Requirement: Protección del dato personal y concurrencia
 El teléfono MUST excluirse de logs, telemetría, respuestas ajenas al perfil y mensajes de error. Ediciones simultáneas del mismo perfil MUST producir un estado consistente (última escritura) sin violar las reglas de autorización. Un fallo de almacenamiento MUST responder 503 sin cambios parciales. La app MUST emitir una única solicitud de edición en curso y conservar lo escrito en el formulario ante errores de conexión.
