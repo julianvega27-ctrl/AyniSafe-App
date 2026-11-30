@@ -18,10 +18,10 @@ La API MUST exponer `GET /publico/contenido` sin exigir sesión, con una versió
 - **THEN** el cuerpo es el mismo y no contiene datos de cuentas ni credenciales
 
 ### Requirement: Aprobación explícita por sección
-Cada sección de texto MUST declarar su estado de aprobación (`aprobado` o `pendiente`) y MUST publicar su texto solo cuando esté aprobado. El sistema MUST NOT publicar números de emergencia, instituciones ni textos no aprobados. Un contacto MUST incluir institución, número, cobertura, fuente y fecha de verificación para publicarse. En esta entrega la lista de contactos (`contactos.items`) MUST estar vacía porque ninguno está aprobado.
+Cada sección de texto MUST declarar su estado de aprobación (`aprobado` o `pendiente`) y MUST publicar su texto solo cuando esté aprobado. El sistema MUST NOT publicar números de emergencia, instituciones ni textos no aprobados. Los contactos MUST ser los activos que gestiona el administrador, cada uno con institución, nombre, número, cobertura, fuente y fecha de verificación. Sin contactos activos, `contactos` MUST figurar como pendiente con la lista vacía; con alguno, como aprobado.
 
 #### Scenario: Contactos sin aprobar
-- **WHEN** se consulta el contenido con la fuente actual
+- **WHEN** el administrador no ha creado ningún contacto activo
 - **THEN** `contactos.items` es una lista vacía con estado pendiente y ninguna sección contiene números inventados
 
 #### Scenario: Sección pendiente
@@ -29,8 +29,12 @@ Cada sección de texto MUST declarar su estado de aprobación (`aprobado` o `pen
 - **THEN** se entrega su estado sin texto y los clientes muestran que aún no está disponible
 
 #### Scenario: Contacto incompleto
-- **WHEN** la fuente contiene un contacto sin fuente o fecha de verificación
-- **THEN** la validación de la fuente falla y el contacto no se publica
+- **WHEN** se intenta guardar un contacto sin fuente o fecha de verificación
+- **THEN** la validación falla y el contacto no se publica
+
+#### Scenario: Contactos publicados
+- **WHEN** el administrador crea un contacto activo completo
+- **THEN** `contactos` figura como aprobado y `items` lo incluye con su nombre, institución, número, cobertura, `distritoId`, fuente y fecha de verificación
 
 ### Requirement: Fuente versionada y reutilizable
 El contenido MUST provenir de una fuente única versionada en el repositorio, validada contra su esquema al arrancar y en pruebas. Un cambio de contenido MUST incrementar la versión. La respuesta MUST permitir caché pública breve y MUST NOT usar `no-store`. La estructura MUST ser independiente del cliente para que la web la reutilice.
@@ -44,7 +48,7 @@ El contenido MUST provenir de una fuente única versionada en el repositorio, va
 - **THEN** obtiene la misma estructura que la app sin transformaciones específicas de Flutter
 
 ### Requirement: Contenido público disponible en la app sin sesión
-La app MUST mostrar privacidad y contactos de emergencia desde el acceso sin sesión usando esa fuente. MUST distinguir carga, error de conexión o servicio con acción «Reintentar», contenido vacío y sección pendiente, sin afirmar que existen contactos. Una acción de llamada MUST abrir el marcador con el número sin iniciar la llamada ni solicitar permisos de llamada.
+La app MUST mostrar privacidad y contactos de emergencia desde el acceso sin sesión usando esa fuente. MUST distinguir carga, error de conexión o servicio con acción «Reintentar», contenido vacío y sección pendiente, sin afirmar que existen contactos. Los contactos MUST mostrarse agrupados: primero los de todo el piloto y luego cada distrito. Cada contacto MUST mostrar nombre, institución y número, y un botón «Llamar al <número>» que abra el marcador con el número sin iniciar la llamada ni solicitar permisos de llamada.
 
 #### Scenario: Acceso sin sesión
 - **WHEN** una persona sin sesión abre Privacidad o Contactos desde el acceso
@@ -55,8 +59,12 @@ La app MUST mostrar privacidad y contactos de emergencia desde el acceso sin ses
 - **THEN** la app muestra el problema con texto e icono y «Reintentar», sin mostrar contenido supuesto
 
 #### Scenario: Llamada al marcador
-- **WHEN** existe un contacto de prueba con número y el usuario pulsa «Llamar»
+- **WHEN** existe un contacto de prueba con número y el usuario pulsa «Llamar al <número>»
 - **THEN** se abre el marcador con el número cargado y no se inicia ninguna llamada ni se pide permiso de llamada
+
+#### Scenario: Contactos agrupados
+- **WHEN** hay un contacto de todo el piloto y otro de Carmen Alto
+- **THEN** la app muestra primero el grupo «Todo el piloto» y después el grupo «Carmen Alto», cada uno con su contacto
 
 ### Requirement: Alcance del piloto con aprobación explícita
 La fuente MUST incluir una sección `piloto` con el mismo mecanismo de aprobación que las demás. Mientras no esté aprobada MUST figurar como pendiente y sin texto, y la versión del contenido MUST incrementarse al incorporarla.

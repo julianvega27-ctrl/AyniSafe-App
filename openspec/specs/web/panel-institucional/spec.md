@@ -60,7 +60,7 @@ Al cargar o refrescar el navegador, la web MUST consultar la sesión al servidor
 - **THEN** no se asume sesión válida ni inválida y se ofrece «Reintentar»
 
 ### Requirement: Shell por rol
-El panel MUST mostrar las secciones de su rol recibidas de la API según la guía UI: operador con Inicio, Incidentes, Mapa, Indicadores e Historial; administrador con Inicio, Instituciones y sedes, Operadores, Coberturas, Categorías, Reglas, Contenido/contactos, Indicadores e Historial. MUST mostrar cuenta y cierre de sesión en cabecera. Un destino no disponible según la API MUST indicar «Aún no disponible» con texto e icono, sin datos de ejemplo.
+El panel MUST mostrar las secciones de su rol recibidas de la API según la guía UI: operador con Inicio, Incidentes, Mapa, Indicadores e Historial; administrador con Inicio, Instituciones y sedes, Operadores, Coberturas, Categorías, Reglas, Contactos, Cuentas, Indicadores e Historial. MUST mostrar cuenta y cierre de sesión en cabecera. Un destino no disponible según la API MUST indicar «Aún no disponible» con texto e icono, sin datos de ejemplo.
 
 #### Scenario: Sección disponible
 - **WHEN** la API marca disponible una sección del administrador o del operador
@@ -68,7 +68,7 @@ El panel MUST mostrar las secciones de su rol recibidas de la API según la guí
 
 #### Scenario: Panel del administrador
 - **WHEN** un administrador entra a su panel
-- **THEN** ve «Inicio» con el resumen del área y el bloque de enrutamiento pendiente; «Instituciones y sedes», «Operadores», «Coberturas», «Indicadores» e «Historial» operativas; el resto de secciones marcadas como no disponibles; y su nombre y rol en la cabecera
+- **THEN** ve «Inicio» con el resumen del área y el bloque de enrutamiento pendiente; «Instituciones y sedes», «Operadores», «Coberturas», «Categorías», «Reglas», «Contactos», «Cuentas», «Indicadores» e «Historial» operativas; y su nombre y rol en la cabecera
 
 #### Scenario: Panel del operador
 - **WHEN** un operador entra a su panel
@@ -83,9 +83,8 @@ El panel MUST mostrar las secciones de su rol recibidas de la API según la guí
 - **THEN** la sesión se revoca, la web vuelve a la portada o a `/acceso` y el botón Atrás no reabre contenido privado
 
 #### Scenario: Sección no operativa
-- **WHEN** se selecciona Categorías u otro destino sin implementación operativa
+- **WHEN** la API marca una sección como no disponible
 - **THEN** se abre su explicación pendiente sin consultar servicios futuros ni presentar ceros como métricas reales
-
 
 ### Requirement: Rutas protegidas como experiencia, no como control
 Los guards de ruta de la web MUST usarse solo para guiar la navegación. La autorización MUST depender exclusivamente de las respuestas de la API, de modo que manipular el estado del navegador no conceda acceso a datos.
