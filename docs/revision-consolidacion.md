@@ -39,7 +39,7 @@ Lo que falta se reparte en tres frentes.
 2. **Huecos declarados.** Son conocidos, pero la rúbrica los hará visibles:
    - el módulo Análisis (ADR-001) y la sugerencia de duplicados (RF13);
    - Indicadores (RF21/RF27) (**implementados el 29/11/2026, cambio 9**, [evidencia](validacion/consolidacion-indicadores.md));
-   - Categorías, Reglas y Contenido (RF23–RF25);
+   - Categorías, Reglas y Contenido (RF23–RF25) (**implementados el 29/11/2026, cambio 11**, [evidencia](validacion/consolidacion-panel-admin.md));
    - la conservación (RF53);
    - las mediciones de calidad y la carga hasta 2.000 VU.
 3. **Textos y documentos que contradicen el sistema.** Varias fuentes siguen diciendo que reportes, mapa, alertas o seguimiento no existen: `PRODUCT.md`, la guía UI, la portada web, el Inicio y el Perfil de la app y el contenido público versionado. Varios documentos de negocio también dicen «pendiente de implementación» sobre lo que ya está implementado.
@@ -98,10 +98,10 @@ Lo que falta se reparte en tres frentes.
 | RF19 | HU13 | I | alertas/avisos | avisos.test.ts | Ídem |
 | RF20 | HU05 | I | consultas/mapa-publico, movil/mapa-publico, web/mapa-operativo | publicacion.test.ts | Mapa público solo en la app, por decisión; Leaflet sustituido por un doble en las pruebas web |
 | **RF21** | HU12 | **I** (cambio 9, 29/11/2026; antes Pe, FA en P8) | consultas/indicadores, web/panel-institucional | indicadores.test.ts (unidad, integración y web) | Antes: `paneles.ts:22` declaraba Indicadores con `disponible: false` |
-| RF22 | HU11 | P | aprovisionamiento-administrador, organizacion-institucional | aprovisionamiento, organizacion | Solo hay operadores. No existe gestión de cuentas ciudadanas ni de administradores; el administrador se crea solo por CLI |
-| **RF23** | HU11 | **Pe** | reportes/categorias (solo lectura) | categorias (unidad) | `paneles.ts:30` con `disponible: false`. Además, las 16 categorías están fijas en Operaciones (`prioridad.ts:15-31`, `matriz.ts`) |
-| **RF24** | HU11 | **Pe** (FA en P8) | — | sin prueba | `paneles.ts:31`; el radio solo se configura por variable de entorno (`main.ts:68`) |
-| **RF25** | HU22 | **Pe** | consultas/contenido-publico (solo lectura) | contenido-publico.test.ts | El contenido es un JSON versionado en el repositorio (`contenido-publico.json`) y no se administra; `paneles.ts:32` |
+| RF22 | HU11 | **I** (cambio 11, 29/11/2026; antes P) | identidad/administracion-cuentas, web/administracion-configuracion | administracion-cuentas.test.ts (unidad e integración), administracion.test.tsx | Antes: solo operadores y administrador por CLI. Ahora: búsqueda por correo exacto, suspensión y reactivación con motivo, e invitación de administradores |
+| **RF23** | HU11 | **I** (cambio 11, 29/11/2026; antes Pe) | reportes/categorias, web/administracion-configuracion | administracion-categorias.test.ts (unidad e integración), administracion.test.tsx | Activar y desactivar con motivo e historial; no se crean, renombran ni borran (decisión 6). Antes: `paneles.ts:30` con `disponible: false` |
+| **RF24** | HU11 | **I** (cambio 11, 29/11/2026; antes Pe) | alertas/parametros-alertas, analisis/sugerencia-duplicados, operaciones/consulta-reglas | reglas-administrador.test.ts (unidad e integración), avisos.test.ts | Matriz y prioridad de solo consulta; radio, antigüedad y duplicados versionados con límites y motivo. Se retira `ALERTAS_RADIO_M` |
+| **RF25** | HU22 | **I** (cambio 11, 29/11/2026; antes Pe) | consultas/contactos-emergencia, consultas/contenido-publico | contactos-emergencia.test.ts (unidad e integración), contenido-publico.test.ts | El administrador gestiona los contactos (sin motivo, con historial); los textos siguen en el JSON y cambian con cada versión del software (precisión del 29/11/2026) |
 | RF26 | HU07 | I | consultas/bandeja-institucional, web/bandeja-incidentes | bandeja.test.ts | — |
 | RF27 | HU12 | **I** (cambio 9, 29/11/2026; antes P) | consultas/resumen-panel, consultas/indicadores | panel.test.ts, indicadores.test.ts | Se cumple con los indicadores de RF21 en el ámbito del operador |
 | RF28 | HU14 | I | identidad/organizacion-institucional | organizacion.test.ts | — |
@@ -112,7 +112,7 @@ Lo que falta se reparte en tres frentes.
 | RF33 | HU20 | P (no declarado) | operaciones/enrutamiento | enrutamiento.test.ts | El «apoyo local de Serenazgo, si está habilitado» (doc 09, líneas 77-91) no tiene código: la búsqueda de «apoyoLocal» en Operaciones no encuentra nada |
 | RF34 | HU16/21 | P | alertas/avisos, consultas/resumen-panel | avisos.test.ts, panel.test.ts | C5 sin aviso al administrador por reasignación (`p8-avisos.md:109`) |
 | RF35 | HU21 | I | operaciones/enrutamiento | pendientes-admin.test.ts | — |
-| RF36 | HU17/22 | P | consultas/contenido-publico | contenido-publico.test.ts | El código existe, pero no hay contactos aprobados (`contenido-publico.json:43-46`). Falta un dato, no una función |
+| RF36 | HU17/22 | **I** (cambio 11, 29/11/2026; antes P) | consultas/contactos-emergencia, consultas/contenido-publico | contactos-emergencia.test.ts, navegacion_perfil_test.dart | La app muestra los contactos que crea el administrador, agrupados, con «Llamar al <número>» que abre el marcador. Falta cargar los números verificados (un dato, no una función) |
 | RF37 | HU18 | C | movil/navegacion-ciudadana | Flutter `navegacion_perfil_test.dart` | El Perfil declara las preferencias «no disponibles» aunque la pantalla Alertas ya existe (sección 4) |
 | RF38 | HU19 | C | web/portada-publica | pruebas web de la portada | La portada existe, pero su estado declarado es falso (`Portada.tsx:31-33`) |
 | RF39 | HU10/20 | P | operaciones/atencion-institucional, alertas/avisos | atencion.test.ts | La recepción equivale a «asumir». Las actuaciones propias de cada institución están fuera de alcance |
@@ -192,8 +192,8 @@ Tres de los huecos (RF11, RF33 apoyo local y RF57 sustitución) no figuran como 
 | Superficie | Elemento | Estado real | Evidencia |
 |---|---|---|---|
 | Web, operador y administrador | Indicadores | **Disponible desde el 29/11/2026 (cambio 9).** Antes: pendiente (RF21/27) | `api/src/modules/identidad/dominio/paneles.ts` |
-| Web, administrador | Categorías, Reglas, Contenido y contactos | Pendientes (RF23–25) | `paneles.ts:30-32`; el aviso se muestra en `web/src/paginas/Panel.tsx:237-240` |
-| Web, administrador | Gestión de cuentas (ciudadanos y administradores) | No existe ni se anuncia (RF22) | Las secciones de `paneles.ts:26-33` no la incluyen |
+| Web, administrador | Categorías, Reglas y Contactos (antes «Contenido y contactos») | **Disponibles desde el 29/11/2026 (cambio 11).** Antes: pendientes (RF23–25) | `paneles.ts:30-32`; el aviso se muestra en `web/src/paginas/Panel.tsx:237-240` |
+| Web, administrador | Gestión de cuentas (ciudadanos y administradores) | **Sección «Cuentas» desde el 29/11/2026 (cambio 11).** Antes: no existía (RF22) | Las secciones de `paneles.ts:26-33` no la incluyen |
 | App | Contactos | Sin contactos aprobados (falta un dato) | `bloque_contactos.dart:11`; `contenido-publico.json:43-46` |
 
 ### 4.2 Textos que contradicen capacidades existentes
@@ -397,6 +397,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 - **Cambio 1 (`consolidacion-estado-real`):** aplicado; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-estado-real.md)).
 - **Cambio 2:** aplicado. Resuelve D2, D3, D4, D8, D9 y D10 en `PRODUCT.md`, los documentos 07, 08 y 11, la guía UI, la matriz de entrega y la comparación.
 - **Cambio 5 (`consolidacion-analisis`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-analisis.md)). Resuelve R2 y D6 e implementa RF13.
+- **Cambio 11 (`consolidacion-panel-admin`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-panel-admin.md)). Implementa RF22–RF25 y RF36, según la decisión 6 y su precisión del mismo día (el panel solo gestiona contactos, sin motivo).
 - **Cambio 9 (`consolidacion-indicadores`):** aplicado el 29/11/2026, con la prueba manual aprobada por el responsable ([evidencia](validacion/consolidacion-indicadores.md)). Implementa RF21 y RF27 para el operador y el administrador.
 
 **EQ-14 sigue sin tiempo objetivo de recuperación.** La aprobación «tal como están» no fija un número que el documento no tenía. Se medirá y se informará sin umbral de aceptación hasta que el responsable lo defina.
@@ -408,7 +409,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 | 3 | Posibles duplicados: misma categoría, 300 m o menos y 2 h o menos de diferencia. Son parámetros configurables y el operador confirma la vinculación. | Doc 11 §4, RF13 |
 | 4 | Solo el responsable de la principal corrige la categoría, con motivo. Se aplica el paso 8 del doc 09: se recalculan los destinatarios; la sede que pierde la competencia conserva el historial restringido, pero pierde el acceso operativo, y se avisa a las nuevas sedes participantes. | Doc 11 §2, RF11, RF40 |
 | 5 | Indicadores para el operador (su ámbito) y para el administrador (el área), ocultando los grupos de menos de 5 casos. Métricas: incidentes por distrito, categoría, día de la semana y franja de 6 h; atendidos y descartados por separado; tiempo hasta la asignación; periodos de 7, 30 y 90 días. | Doc 11 (sección nueva), RF21, RF27 |
-| 6 | Panel del administrador. **Categorías:** activar y desactivar con motivo, sin crear, renombrar ni borrar. **Reglas:** consulta de la matriz y de la tabla de prioridad, y edición auditada de los parámetros numéricos (radio, antigüedad para alertar, parámetros de duplicados). **Contenido y contactos:** edición con borrador, publicación y versión; un contacto solo se publica con fuente y fecha de verificación. **Cuentas:** suspender o reactivar ciudadanos con motivo e invitar a otro administrador. La supervisión de la conservación no entra. | RF01, RF22–RF25, RF36 |
+| 6 | Panel del administrador. **Categorías:** activar y desactivar con motivo, sin crear, renombrar ni borrar. **Reglas:** consulta de la matriz y de la tabla de prioridad, y edición auditada de los parámetros numéricos (radio, antigüedad para alertar, parámetros de duplicados). **Contenido y contactos:** edición con borrador, publicación y versión; un contacto solo se publica con fuente y fecha de verificación (precisado el mismo día: el panel solo gestiona contactos, sin motivo; los textos cambian con cada versión del software). **Cuentas:** suspender o reactivar ciudadanos con motivo e invitar a otro administrador. La supervisión de la conservación no entra. | RF01, RF22–RF25, RF36 |
 | 7 | RF33 (apoyo local de Serenazgo) y RF57 (sustitución de PNP) quedan fuera del alcance del Sprint 2. | RF33, RF57, doc 09 |
 | 8 | Se redactan nuevos textos de «funcionamiento» y privacidad para la revisión del responsable. | Contenido público |
 | 9 | Se aprueban las metas de EQ-02, EQ-07, EQ-08 y EQ-14 tal como están. La carga académica llega **hasta 1.000 VU** en la laptop del responsable. Es un límite declarado frente a las 2.000 VU de la consigna, no su cumplimiento. | Doc 08, matriz de entrega |
