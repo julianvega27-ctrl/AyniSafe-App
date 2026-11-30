@@ -287,7 +287,7 @@ void main() {
       expect(m.sesion.estado, isA<SesionAnonima>());
     });
 
-    testWidgets('con contactos aprobados: se muestran y «Llamar» abre el marcador sin llamar ni pedir permisos', (tester) async {
+    testWidgets('con contactos aprobados: se muestran y «Llamar al <número>» abre el marcador sin llamar ni pedir permisos', (tester) async {
       final m = await montar(
         tester,
         contenido: contenidoJson(
@@ -300,15 +300,41 @@ void main() {
       await tocar(tester, enBarra('Contactos'));
       expect(find.text('Institución de prueba'), findsOneWidget);
       expect(find.textContaining('aún no están disponibles'), findsNothing);
-      await tocar(tester, find.widgetWithText(OutlinedButton, 'Llamar'));
+      await tocar(tester, find.widgetWithText(OutlinedButton, 'Llamar al 123'));
       expect(m.marcador.abiertos, ['123']);
       expect(m.api.solicitudes.where((s) => s.metodo == 'POST'), isEmpty);
+    });
+
+    testWidgets('consolidación 11: agrupa por cobertura (todo el piloto primero) y muestra el nombre visible', (tester) async {
+      final m = await montar(
+        tester,
+        contenido: contenidoJson(
+          contactosAprobados: true,
+          contactos: [
+            {'institucion': 'PNP', 'nombre': 'Central PNP', 'numero': '105', 'cobertura': 'Todo el piloto', 'distritoId': null, 'fuente': 'Directorio de prueba', 'verificadoAt': '2026-11-28'},
+            {'institucion': 'Serenazgo', 'nombre': 'Serenazgo de Carmen Alto', 'numero': '066312345', 'cobertura': 'Carmen Alto', 'distritoId': 'DIS-03', 'fuente': 'Municipalidad de prueba', 'verificadoAt': '2026-11-27'},
+          ],
+        ),
+      );
+      await tocar(tester, enBarra('Contactos'));
+      final general = tester.getTopLeft(find.text('Todo el piloto')).dy;
+      final central = tester.getTopLeft(find.text('Central PNP')).dy;
+      final distrito = tester.getTopLeft(find.text('Carmen Alto')).dy;
+      final serenazgo = tester.getTopLeft(find.text('Serenazgo de Carmen Alto')).dy;
+      expect(general < central && central < distrito && distrito < serenazgo, isTrue);
+      expect(find.text('PNP'), findsOneWidget);
+      // La fuente y la fecha de verificación se registran en el panel, pero la app no las muestra.
+      expect(find.textContaining('Directorio de prueba'), findsNothing);
+      expect(find.textContaining('2026-11-28'), findsNothing);
+      await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Llamar al 066312345'));
+      await tocar(tester, find.widgetWithText(OutlinedButton, 'Llamar al 066312345'));
+      expect(m.marcador.abiertos, ['066312345']);
     });
 
     testWidgets('el contenido de prueba no forma parte de la fuente real (ver pruebas de la API)', (tester) async {
       // Sin contactos aprobados no existe ninguna acción de llamada.
       await montar(tester);
-      expect(find.widgetWithText(OutlinedButton, 'Llamar'), findsNothing);
+      expect(find.textContaining('Llamar al'), findsNothing);
     });
   });
 
