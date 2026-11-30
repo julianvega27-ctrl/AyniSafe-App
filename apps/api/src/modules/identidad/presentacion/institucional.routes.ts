@@ -16,12 +16,15 @@ import {
   leerJson,
 } from './middlewares';
 import { registrarRutasOrganizacion, type CasosDeUsoOrganizacion } from './organizacion.routes';
+import { registrarRutasCuentas } from './administracion-cuentas.routes';
+import type { AdministrarCuentasUseCase } from '../aplicacion/administracion-cuentas.use-case';
 
 export interface CasosDeUsoInstitucionales {
   readonly iniciarSesion: IniciarSesionInstitucionalUseCase;
   readonly consultarSesion: ConsultarSesionInstitucionalUseCase;
   readonly cerrarSesion: CerrarSesionUseCase;
   readonly organizacion: CasosDeUsoOrganizacion;
+  readonly cuentas: AdministrarCuentasUseCase;
 }
 
 export interface ConfigInstitucional {
@@ -72,4 +75,5 @@ export function registrarRutasInstitucionales(
   router.get('/operador/panel', autenticar, exigirRol('operador'), panel('operador'));
 
   registrarRutasOrganizacion(router, casos.organizacion, autenticar, origen);
+  registrarRutasCuentas(router, casos.cuentas, autenticar, origen);
 }

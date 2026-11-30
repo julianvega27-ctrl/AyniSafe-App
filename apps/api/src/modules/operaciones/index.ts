@@ -107,6 +107,8 @@ export {
   type Verificacion,
 } from './dominio/atencion';
 export { crearRouterAtencion, type OpcionesRutasAtencion } from './presentacion/atencion.routes';
+export { ConsultarReglas, type NombresReglas } from './aplicacion/consulta-reglas';
+export { crearRouterReglas } from './presentacion/reglas.routes';
 export {
   ServicioPublicacion,
   type DatosPublicacionPort,

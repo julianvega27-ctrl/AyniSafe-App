@@ -1,11 +1,13 @@
 import { PrismaPublicadorEventos } from './compartido/eventos/prisma-eventos';
 import type { Logger } from './compartido/logger';
+import type { AccesoAdministrador } from './compartido/http/administrador';
 import { PrismaUnidadDeTrabajo } from './compartido/prisma-transaccion';
 import {
   distritosPiloto,
   type AmbitoPanel,
   type ModuloConsultas,
   type OpcionesBandeja,
+  type OpcionesContactos,
   type OpcionesMapaPublico,
   type OpcionesPanel,
   type OpcionesSeguimiento,
@@ -21,6 +23,8 @@ import {
   crearEnrutamientoConPrisma,
   crearRouterAtencion,
   crearRouterEnrutamiento,
+  ConsultarReglas,
+  crearRouterReglas,
   type ServicioAtencion,
   type EstadoIncidente,
   type InstitucionDestino,
@@ -88,6 +92,7 @@ export function dependenciasRegistro(
     telefonoAutorizado: modulos.identidad.telefonoAutorizado,
     limitador: modulos.identidad.limitador,
     identificarSolicitante: modulos.identidad.identificarSolicitante,
+    administracion: { acceso: accesoAdministrador(modulos.identidad), nombres: modulos.identidad.cuentasInstitucionales.nombres },
     eventos: new PrismaPublicadorEventos(),
     unidadDeTrabajo: new PrismaUnidadDeTrabajo(prisma),
     despertarEntregas,
@@ -426,6 +431,12 @@ export function routerOperaciones(
 ) {
   const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
   const router = Router();
+  // Consolidacion 11: matriz y tabla de prioridad vigentes, de solo lectura para el administrador.
+  const reglas = new ConsultarReglas({
+    categorias: async () => new Map((await obtenerReportes().categorias.listar()).map((c) => [c.id, c.nombre])),
+    instituciones: () => identidad.sedesEnrutamiento.nombresInstituciones(),
+  });
+  router.use(crearRouterReglas(reglas, accesoAdministrador(identidad), logger));
   if (atencion) {
     router.use(crearRouterAtencion(atencion, enrutamiento, {
       identificar: identidad.identificarSolicitante,
@@ -481,7 +492,6 @@ export function alertasDe(
     readonly logger: Logger;
     readonly despertarEntregas?: () => void;
     readonly push?: ProveedorPush;
-    readonly radioCercaniaM?: number;
     readonly ahora?: () => Date;
   },
 ): ModuloAlertas {
@@ -538,7 +548,7 @@ export function alertasDe(
     logger: o.logger,
     ...(o.push ? { push: o.push } : {}),
     ...(o.despertarEntregas ? { despertarEntregas: o.despertarEntregas } : {}),
-    ...(o.radioCercaniaM ? { radioCercaniaM: o.radioCercaniaM } : {}),
+    nombres: m.identidad.cuentasInstitucionales.nombres,
     ...(o.ahora ? { ahora: o.ahora } : {}),
   });
 }
@@ -606,6 +616,7 @@ export function analisisDe(
     },
     identificar: m.identidad.identificarSolicitante,
     origenWebPermitido: m.identidad.origenWebPermitido,
+    nombres: m.identidad.cuentasInstitucionales.nombres,
     logger,
   });
 }
@@ -665,4 +676,17 @@ export function opcionesPanel(
     logger,
     ...(ahora ? { ahora } : {}),
   };
+}
+
+/**
+ * Consolidacion 11: acceso de administrador para las rutas `/administrador/...` de cada modulo. La
+ * sesion y la proteccion CSRF son de Identidad; los modulos solo reciben estas dos funciones.
+ */
+export function accesoAdministrador(identidad: ModuloIdentidad): AccesoAdministrador {
+  return { identificar: identidad.identificarSolicitante, origenWebPermitido: identidad.origenWebPermitido };
+}
+
+/** Consolidacion 11: contactos de emergencia (Consultas) con los nombres de actores de Identidad. */
+export function opcionesContactos(identidad: ModuloIdentidad, logger: Logger): OpcionesContactos {
+  return { acceso: accesoAdministrador(identidad), nombres: identidad.cuentasInstitucionales.nombres, logger };
 }

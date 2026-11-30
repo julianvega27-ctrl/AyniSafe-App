@@ -8,6 +8,8 @@ import { ServicioSugerencias } from './aplicacion/sugerencias';
 import type { CatalogosAnalisisPort, EnviosAnalisisPort, OperacionesAnalisisPort } from './aplicacion/puertos';
 import { PrismaAnalisisAdapter } from './infraestructura/prisma-analisis.adapter';
 import { crearRouterAnalisis, type OpcionesRutasAnalisis } from './presentacion/analisis.routes';
+import { AdministrarParametrosDuplicados, type NombresActores } from './aplicacion/parametros-duplicados';
+import { crearRouterParametrosDuplicados } from './presentacion/parametros-duplicados.routes';
 
 export { CONSUMIDOR_DUPLICADOS, ServicioSugerencias, type VistaSugerencia } from './aplicacion/sugerencias';
 export type {
@@ -32,6 +34,9 @@ export interface DependenciasModuloAnalisis {
   readonly identificar: OpcionesRutasAnalisis['identificar'];
   readonly origenWebPermitido: OpcionesRutasAnalisis['origenWebPermitido'];
   readonly logger: Logger;
+  /** Consolidacion 11: nombres de actores (Identidad) para el historial de parametros. */
+  readonly nombres?: NombresActores;
+  readonly ahora?: () => Date;
 }
 
 export interface ModuloAnalisis {
@@ -42,14 +47,18 @@ export interface ModuloAnalisis {
 }
 
 export function crearModuloAnalisisConPrisma(prisma: PrismaClient, d: DependenciasModuloAnalisis): ModuloAnalisis {
+  const repositorio = new PrismaAnalisisAdapter(prisma);
   const sugerencias = new ServicioSugerencias({
-    repositorio: new PrismaAnalisisAdapter(prisma),
+    repositorio,
     operaciones: d.operaciones,
     envios: d.envios,
     catalogos: d.catalogos,
   });
+  const router = crearRouterAnalisis({ identificar: d.identificar, origenWebPermitido: d.origenWebPermitido, sugerencias, logger: d.logger });
+  const parametros = new AdministrarParametrosDuplicados(repositorio, d.nombres ?? (async () => new Map()), d.ahora ?? (() => new Date()));
+  router.use(crearRouterParametrosDuplicados(parametros, { identificar: d.identificar, origenWebPermitido: d.origenWebPermitido }, d.logger));
   return {
-    router: crearRouterAnalisis({ identificar: d.identificar, origenWebPermitido: d.origenWebPermitido, sugerencias, logger: d.logger }),
+    router,
     sugerencias,
     consumidor: () => sugerencias.consumidor(),
   };

@@ -1,5 +1,6 @@
 import type { ConsumidorEventos, EventoPersistido } from '../../../compartido/eventos/eventos';
-import { EDAD_MAXIMA_PUSH_MS, preventivaVigente } from '../dominio/avisos';
+import { EDAD_MAXIMA_PUSH_MS, HORA_MS, preventivaVigente, VENTANA_PREVENTIVA_MS } from '../dominio/avisos';
+import type { ParametrosAlertasPort } from './parametros-alertas';
 import { EVENTO_AVISO_CREADO } from './generador-avisos';
 import type { AvisosRepositorio, IncidentesAvisoPort, ProveedorPush, UsuariosAvisoPort } from './puertos';
 
@@ -25,6 +26,8 @@ export class EntregaPush {
       readonly incidentes: IncidentesAvisoPort;
       readonly usuarios: UsuariosAvisoPort;
       readonly proveedor: ProveedorPush;
+      /** Consolidacion 11: la caducidad del preventivo usa la antiguedad vigente tambien al entregar. */
+      readonly parametros?: ParametrosAlertasPort;
       readonly ahora?: () => Date;
     },
   ) {}
@@ -43,7 +46,8 @@ export class EntregaPush {
     }
     if (aviso.tipo === 'PREVENTIVA' && aviso.incidenteId) {
       const [pub, datos] = await Promise.all([this.d.incidentes.publicacion(aviso.incidenteId), this.d.incidentes.datos(aviso.incidenteId)]);
-      if (!preventivaVigente(pub, datos?.estado ?? null, ahora)) return this.d.repositorio.marcarPush(aviso.id, 'omitido');
+      const antiguedadH = (await this.d.parametros?.vigentes())?.antiguedadH ?? VENTANA_PREVENTIVA_MS / HORA_MS;
+      if (!preventivaVigente(pub, datos?.estado ?? null, ahora, antiguedadH * HORA_MS)) return this.d.repositorio.marcarPush(aviso.id, 'omitido');
     }
     const todos = await this.d.repositorio.tokens(aviso.usuarioId);
     const vigentes = await this.d.usuarios.sesionesVigentes([...new Set(todos.map((t) => t.sesionId))]);

@@ -65,6 +65,28 @@ const MATRIZ_V1: Readonly<Record<string, ReglaCategoria>> = {
 
 export const CATEGORIAS_CON_REGLA: readonly string[] = Object.keys(MATRIZ_V1);
 
+/** Consolidacion 11 (RF24): una regla de la matriz vigente, para consultarla sin editarla. */
+export interface ReglaVisible {
+  readonly categoriaId: string;
+  readonly principal: InstitucionDestino;
+  readonly simultaneas: readonly InstitucionDestino[];
+  /** SAMU se añade condicionado a heridos «si». */
+  readonly samuSiHeridos: boolean;
+  /** Regla de accidentes: con heridos o atencion medica «si», SAMU pasa a principal y PNP a simultanea. */
+  readonly accidente: boolean;
+}
+
+/** Las reglas de `MATRIZ_V1` como datos de solo lectura: la misma tabla que usa `resolverDestinatarios`. */
+export function reglasMatriz(): readonly ReglaVisible[] {
+  return Object.entries(MATRIZ_V1).map(([categoriaId, r]) => ({
+    categoriaId,
+    principal: r.principal,
+    simultaneas: [...(r.simultaneas ?? [])],
+    samuSiHeridos: r.samuSiHeridos === true,
+    accidente: r.accidente === true,
+  }));
+}
+
 const RANGO: Readonly<Record<Papel, number>> = { principal: 0, simultanea: 1, condicionada: 2 };
 
 const desconocida = (r: RespuestaMedica): boolean => r === null || r === 'no_se';

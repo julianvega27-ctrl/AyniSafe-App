@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.14.0
+  version: 0.15.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -86,6 +86,8 @@ tags:
   - name: Publicacion
   - name: Alertas
   - name: Panel
+  - name: Administracion
+    description: Consolidacion 11 (RF22-RF25, RF36). Categorias, reglas, contactos de emergencia y cuentas del panel del administrador.
 paths:
   /auth/ciudadanos/registro:
     post:
@@ -432,9 +434,8 @@ paths:
       summary: Panel minimo del administrador
       description: |
         Solo administradores activos. Devuelve la identidad y las secciones del panel segun la guia de UI
-        (Inicio, Instituciones y sedes, Operadores, Coberturas, Categorias, Reglas, Contenido y contactos,
-        Historial). Solo Instituciones y sedes, Operadores y Coberturas son `disponible: true` (P3.2); las demas
-        siguen en false mientras no existan. Sin datos operativos ni metricas.
+        (Inicio, Instituciones y sedes, Operadores, Coberturas, Categorias, Reglas, Contactos, Cuentas,
+        Indicadores e Historial). Desde la consolidacion 11 todas son `disponible: true`. Sin datos operativos ni metricas.
       security:
         - cookieAuth: []
       responses:
@@ -894,7 +895,9 @@ paths:
       description: |
         Finalidad y funcionamiento, desarrolladores, privacidad y contactos de emergencia. Es el mismo
         contenido para todos. Una seccion `pendiente` no lleva texto. No incluye datos de cuentas. Los
-        metodos distintos de GET responden 405 con `Allow`.
+        metodos distintos de GET responden 405 con `Allow`. Consolidacion 11: los textos son los del
+        repositorio y cambian con cada version del software. `contactos` son los activos que gestiona el administrador
+        (`/administrador/contactos`); un cambio se refleja como maximo 5 minutos despues (cache publica).
       security: []
       responses:
         '200':
@@ -906,6 +909,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ContenidoPublico' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /operador/mapa:
     get:
       tags: [Publicacion]
@@ -3052,6 +3056,321 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/contactos:
+    get:
+      tags: [Administracion]
+      operationId: listarContactosEmergencia
+      summary: Contactos de emergencia, activos e inactivos, e historial (consolidacion 11, RF25)
+      description: |
+        Todos los contactos en el orden de la app (todo el piloto primero y luego cada distrito) y el historial de
+        cambios del mas reciente al mas antiguo, con el nombre del actor. Solo administradores.
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Contactos e historial.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactosAdministracion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    post:
+      tags: [Administracion]
+      operationId: crearContactoEmergencia
+      summary: Crear un contacto de emergencia
+      description: |
+        Se publica al guardar, sin motivo ni borrador; el historial registra quien y cuando. Exige fuente y fecha
+        de verificacion (no futura). Como maximo 50 contactos activos (409 `LIMITE_CONTACTOS`).
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContactoSolicitud' }
+      responses:
+        '201':
+          description: Contacto creado y activo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactoRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '409': { $ref: '#/components/responses/ConflictoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/contactos/{id}:
+    patch:
+      tags: [Administracion]
+      operationId: cambiarContactoEmergencia
+      summary: Editar, desactivar o reactivar un contacto
+      description: |
+        Cambia uno o varios datos, o solo `activo`, pero no ambos a la vez. Sin motivo. Los contactos no se borran:
+        se desactivan. 409 `SIN_CAMBIOS` si los valores ya eran esos y `LIMITE_CONTACTOS` si una reactivacion
+        superaria el tope.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: UUID del contacto., schema: { type: string } }
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioContactoSolicitud' }
+      responses:
+        '200':
+          description: Contacto tras el cambio.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactoRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '404': { $ref: '#/components/responses/NoEncontradoAdministracion' }
+        '409': { $ref: '#/components/responses/ConflictoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/categorias:
+    get:
+      tags: [Administracion]
+      operationId: consultarCategoriasAdministrador
+      summary: Categorias con su estado e historial de cambios (RF23)
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Las 16 categorias y el historial, del cambio mas reciente al mas antiguo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoriasAdministracion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/categorias/{id}:
+    patch:
+      tags: [Administracion]
+      operationId: cambiarEstadoCategoria
+      summary: Activar o desactivar una categoria con motivo
+      description: |
+        Nunca crea, renombra ni borra. 409 `SIN_CAMBIOS` si ya tiene ese estado y `ULTIMA_CATEGORIA_ACTIVA` si se
+        desactivaria la unica activa. Una categoria inactiva no se acepta en reportes nuevos ni en la correccion;
+        lo ya registrado no cambia.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: Identificador estable de la categoria., schema: { type: string } }
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioCategoriaSolicitud' }
+      responses:
+        '200':
+          description: Categoria con su estado nuevo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CategoriaRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '404': { $ref: '#/components/responses/NoEncontradoAdministracion' }
+        '409': { $ref: '#/components/responses/ConflictoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/reglas/alertas:
+    get:
+      tags: [Administracion]
+      operationId: consultarParametrosAlertas
+      summary: Radio de cercania y antiguedad maxima para alertar (RF24)
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Version vigente, limites e historial.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParametrosAlertasRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    put:
+      tags: [Administracion]
+      operationId: cambiarParametrosAlertas
+      summary: Registrar una version nueva de los parametros de alertas
+      description: Radio entero de 100 a 10.000 m y antiguedad entera de 1 a 24 h, con motivo. Valores iguales a los vigentes responden 422.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParametrosAlertasSolicitud' }
+      responses:
+        '200':
+          description: Parametros tras el cambio.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParametrosAlertasRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/reglas/duplicados:
+    get:
+      tags: [Administracion]
+      operationId: consultarParametrosDuplicados
+      summary: Parametros de posibles duplicados (RF24, RF13)
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Version vigente, limites e historial.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParametrosDuplicadosRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    put:
+      tags: [Administracion]
+      operationId: cambiarParametrosDuplicados
+      summary: Registrar una version nueva de los parametros de duplicados
+      description: Distancia entera de 100 a 1.000 m y ventana entera de 30 a 360 min, con motivo. «Misma categoria» queda fija y no se admite en el cuerpo.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParametrosDuplicadosSolicitud' }
+      responses:
+        '200':
+          description: Parametros tras el cambio.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParametrosDuplicadosRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/reglas/enrutamiento:
+    get:
+      tags: [Administracion]
+      operationId: consultarReglasEnrutamiento
+      summary: Matriz de enrutamiento y tabla de prioridad vigentes (solo lectura)
+      description: Las mismas reglas que aplica el enrutamiento. No se editan desde el panel; otros metodos reciben 405 con `Allow`.
+      security: [{ cookieAuth: [] }]
+      responses:
+        '200':
+          description: Matriz y tabla de prioridad con sus versiones.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReglasEnrutamiento' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/cuentas:
+    get:
+      tags: [Administracion]
+      operationId: buscarCuentaCiudadana
+      summary: Buscar una cuenta ciudadana por correo exacto (RF22)
+      description: |
+        Correo completo; se compara recortado y en minusculas. No hay listado de cuentas. 404 identico para un
+        correo inexistente y para el de una cuenta institucional. Sin telefono, autorizacion, reportes ni sesiones.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: correo, in: query, required: true, schema: { type: string, maxLength: 254 } }
+      responses:
+        '200':
+          description: Cuenta ciudadana y su historial de estado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaCiudadanaRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoOrganizacion' }
+        '404': { $ref: '#/components/responses/RecursoNoEncontrado' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/cuentas/{id}:
+    patch:
+      tags: [Administracion]
+      operationId: cambiarEstadoCuentaCiudadana
+      summary: Suspender o reactivar una cuenta ciudadana con motivo
+      description: |
+        Suspender revoca todas sus sesiones en la misma transaccion. Cada cambio queda en el historial con motivo
+        y actor. 409 `SIN_CAMBIOS` si ya tiene ese estado. Los reportes de la cuenta no cambian.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, description: 'UUID de la cuenta. Una cuenta institucional responde 404.', schema: { type: string } }
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioEstadoCuentaSolicitud' }
+      responses:
+        '200':
+          description: Cuenta con su estado nuevo e historial.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaCiudadanaRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoOrganizacion' }
+        '404': { $ref: '#/components/responses/RecursoNoEncontrado' }
+        '409': { $ref: '#/components/responses/ConflictoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/administradores:
+    post:
+      tags: [Administracion]
+      operationId: invitarAdministrador
+      summary: Invitar a otro administrador (RF01)
+      description: |
+        Crea la cuenta de administrador pendiente de activacion y encola el correo de activacion en la misma
+        transaccion. Un correo ya registrado responde 409 `CORREO_NO_DISPONIBLE` sin revelar ni modificar esa cuenta.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OperadorNuevo' }
+      responses:
+        '202':
+          description: Invitacion encolada.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitacionRespuesta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoOrganizacion' }
+        '409': { $ref: '#/components/responses/ConflictoAdministracion' }
+        '422': { $ref: '#/components/responses/ValidacionAdministracion' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
 components:
   securitySchemes:
     bearerAuth:
@@ -3722,15 +4041,19 @@ components:
             estado: { $ref: '#/components/schemas/EstadoAprobacion' }
             items:
               type: array
-              description: Vacia mientras no haya contactos aprobados.
+              description: |
+                Contactos activos que gestiona el administrador (consolidacion 11), en el orden de la app: todo el
+                piloto primero y luego cada distrito. Vacia y con estado pendiente si no hay ninguno.
               items:
                 type: object
                 additionalProperties: false
-                required: [institucion, numero, cobertura, fuente, verificadoAt]
+                required: [institucion, nombre, numero, cobertura, distritoId, fuente, verificadoAt]
                 properties:
-                  institucion: { type: string }
+                  institucion: { type: string, description: Nombre visible de la institucion. }
+                  nombre: { type: string, description: Nombre visible del contacto (p. ej. «Central PNP»). }
                   numero: { type: string }
-                  cobertura: { type: string }
+                  cobertura: { type: string, description: Nombre del distrito o «Todo el piloto». }
+                  distritoId: { type: [string, 'null'] }
                   fuente: { type: string }
                   verificadoAt: { type: string, format: date }
     EnvioIncidente:
@@ -4996,6 +5319,262 @@ components:
               valorNuevo: { type: [string, 'null'] }
               motivo: { type: [string, 'null'] }
               instante: { type: string, format: date-time }
+    ActorHistorial:
+      description: Nombre del administrador que hizo el cambio; null en valores iniciales o si la cuenta ya no existe.
+      type: [string, 'null']
+    InstitucionContacto:
+      type: string
+      enum: [pnp, bomberos, samu, serenazgo, otra]
+    ContactoAdministracion:
+      type: object
+      additionalProperties: false
+      required: [id, institucion, nombre, numero, distritoId, cobertura, fuente, verificadoEn, activo, actualizadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        institucion: { $ref: '#/components/schemas/InstitucionContacto' }
+        nombre: { type: string }
+        numero: { type: string, pattern: '^\+?[0-9]{3,15}$' }
+        distritoId: { type: [string, 'null'], description: null = todo el piloto. }
+        cobertura: { type: string, description: Nombre del distrito o «Todo el piloto». }
+        fuente: { type: string }
+        verificadoEn: { type: string, format: date }
+        activo: { type: boolean }
+        actualizadoEn: { type: string, format: date-time }
+    ContactosAdministracion:
+      type: object
+      additionalProperties: false
+      required: [contactos, historial]
+      properties:
+        contactos: { type: array, items: { $ref: '#/components/schemas/ContactoAdministracion' } }
+        historial:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [contactoId, contacto, accion, actorNombre, creadoEn]
+            properties:
+              contactoId: { type: string, format: uuid }
+              contacto: { type: string }
+              accion: { type: string, enum: [crear, editar, desactivar, reactivar] }
+              actorNombre: { $ref: '#/components/schemas/ActorHistorial' }
+              creadoEn: { type: string, format: date-time }
+    ContactoSolicitud:
+      type: object
+      additionalProperties: false
+      required: [institucion, nombre, numero, distritoId, fuente, verificadoEn]
+      properties:
+        institucion: { $ref: '#/components/schemas/InstitucionContacto' }
+        nombre: { type: string, minLength: 3, maxLength: 80 }
+        numero: { type: string, description: 'De 3 a 15 digitos, con + inicial opcional; se ignoran espacios y guiones.' }
+        distritoId: { type: [string, 'null'], description: Distrito del piloto o null para todo el piloto. }
+        fuente: { type: string, minLength: 3, maxLength: 200 }
+        verificadoEn: { type: string, format: date, description: No posterior a hoy (hora de Lima). }
+    CambioContactoSolicitud:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Uno o varios datos del contacto, o solo `activo`.
+      properties:
+        institucion: { $ref: '#/components/schemas/InstitucionContacto' }
+        nombre: { type: string, minLength: 3, maxLength: 80 }
+        numero: { type: string }
+        distritoId: { type: [string, 'null'] }
+        fuente: { type: string, minLength: 3, maxLength: 200 }
+        verificadoEn: { type: string, format: date }
+        activo: { type: boolean }
+    ContactoRespuesta:
+      type: object
+      additionalProperties: false
+      required: [contacto]
+      properties:
+        contacto: { $ref: '#/components/schemas/ContactoAdministracion' }
+    CategoriasAdministracion:
+      type: object
+      additionalProperties: false
+      required: [categorias, historial]
+      properties:
+        categorias: { type: array, items: { $ref: '#/components/schemas/Categoria' } }
+        historial:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [categoriaId, categoria, activa, motivo, actorNombre, creadoEn]
+            properties:
+              categoriaId: { type: string }
+              categoria: { type: string }
+              activa: { type: boolean }
+              motivo: { type: string }
+              actorNombre: { $ref: '#/components/schemas/ActorHistorial' }
+              creadoEn: { type: string, format: date-time }
+    CambioCategoriaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [activa, motivo]
+      properties:
+        activa: { type: boolean }
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    CategoriaRespuesta:
+      type: object
+      additionalProperties: false
+      required: [categoria]
+      properties:
+        categoria: { $ref: '#/components/schemas/Categoria' }
+    Rango:
+      type: object
+      additionalProperties: false
+      required: [min, max]
+      properties:
+        min: { type: integer }
+        max: { type: integer }
+    VersionParametrosAlertas:
+      type: object
+      additionalProperties: false
+      required: [version, radioM, antiguedadH, vigenteDesde, motivo, actorNombre]
+      properties:
+        version: { type: string }
+        radioM: { type: integer, minimum: 100, maximum: 10000 }
+        antiguedadH: { type: integer, minimum: 1, maximum: 24 }
+        vigenteDesde: { type: string, format: date-time }
+        motivo: { type: string }
+        actorNombre: { $ref: '#/components/schemas/ActorHistorial' }
+    ParametrosAlertasRespuesta:
+      type: object
+      additionalProperties: false
+      required: [vigente, limites, historial]
+      properties:
+        vigente: { $ref: '#/components/schemas/VersionParametrosAlertas' }
+        limites:
+          type: object
+          additionalProperties: false
+          required: [radioM, antiguedadH]
+          properties:
+            radioM: { $ref: '#/components/schemas/Rango' }
+            antiguedadH: { $ref: '#/components/schemas/Rango' }
+        historial: { type: array, items: { $ref: '#/components/schemas/VersionParametrosAlertas' } }
+    ParametrosAlertasSolicitud:
+      type: object
+      additionalProperties: false
+      required: [radioM, antiguedadH, motivo]
+      properties:
+        radioM: { type: integer, minimum: 100, maximum: 10000 }
+        antiguedadH: { type: integer, minimum: 1, maximum: 24 }
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    VersionParametrosDuplicados:
+      type: object
+      additionalProperties: false
+      required: [version, mismaCategoria, distanciaM, ventanaMin, vigenteDesde, motivo, actorNombre]
+      properties:
+        version: { type: string }
+        mismaCategoria: { const: true }
+        distanciaM: { type: integer, minimum: 50 }
+        ventanaMin: { type: integer, minimum: 15 }
+        vigenteDesde: { type: string, format: date-time }
+        motivo: { type: string }
+        actorNombre: { $ref: '#/components/schemas/ActorHistorial' }
+    ParametrosDuplicadosRespuesta:
+      type: object
+      additionalProperties: false
+      required: [vigente, limites, historial]
+      properties:
+        vigente: { $ref: '#/components/schemas/VersionParametrosDuplicados' }
+        limites:
+          type: object
+          additionalProperties: false
+          required: [distanciaM, ventanaMin]
+          properties:
+            distanciaM: { $ref: '#/components/schemas/Rango' }
+            ventanaMin: { $ref: '#/components/schemas/Rango' }
+        historial: { type: array, items: { $ref: '#/components/schemas/VersionParametrosDuplicados' } }
+    ParametrosDuplicadosSolicitud:
+      type: object
+      additionalProperties: false
+      required: [distanciaM, ventanaMin, motivo]
+      properties:
+        distanciaM: { type: integer, minimum: 100, maximum: 1000 }
+        ventanaMin: { type: integer, minimum: 30, maximum: 360 }
+        motivo: { type: string, minLength: 10, maxLength: 500 }
+    InstitucionNombrada:
+      type: object
+      additionalProperties: false
+      required: [id, nombre]
+      properties:
+        id: { $ref: '#/components/schemas/TipoInstitucionDestino' }
+        nombre: { type: string }
+    ReglasEnrutamiento:
+      type: object
+      additionalProperties: false
+      required: [matriz, prioridad]
+      properties:
+        matriz:
+          type: object
+          additionalProperties: false
+          required: [version, reglas]
+          properties:
+            version: { type: string }
+            reglas:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [categoriaId, categoria, principal, simultaneas, samuSiHeridos, accidente]
+                properties:
+                  categoriaId: { type: string }
+                  categoria: { type: string }
+                  principal: { $ref: '#/components/schemas/InstitucionNombrada' }
+                  simultaneas: { type: array, items: { $ref: '#/components/schemas/InstitucionNombrada' } }
+                  samuSiHeridos: { type: boolean }
+                  accidente: { type: boolean, description: 'Con heridos o atencion medica «si», SAMU pasa a principal y PNP a simultanea.' }
+        prioridad:
+          type: object
+          additionalProperties: false
+          required: [version, tabla]
+          properties:
+            version: { type: string }
+            tabla:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [categoriaId, categoria, prioridad]
+                properties:
+                  categoriaId: { type: string }
+                  categoria: { type: string }
+                  prioridad: { type: string, enum: [NORMAL, ALTA, URGENTE] }
+    CuentaCiudadanaRespuesta:
+      type: object
+      additionalProperties: false
+      required: [cuenta]
+      properties:
+        cuenta:
+          type: object
+          additionalProperties: false
+          required: [id, nombre, correo, estado, creadaEn, historial]
+          properties:
+            id: { type: string, format: uuid }
+            nombre: { type: string }
+            correo: { type: string }
+            estado: { type: string, enum: [activo, suspendido] }
+            creadaEn: { type: string, format: date-time }
+            historial:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [estadoAnterior, estadoNuevo, motivo, actorNombre, creadoEn]
+                properties:
+                  estadoAnterior: { type: string, enum: [activo, suspendido] }
+                  estadoNuevo: { type: string, enum: [activo, suspendido] }
+                  motivo: { type: string }
+                  actorNombre: { $ref: '#/components/schemas/ActorHistorial' }
+                  creadoEn: { type: string, format: date-time }
+    CambioEstadoCuentaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [estado, motivo]
+      properties:
+        estado: { type: string, enum: [activo, suspendido] }
+        motivo: { type: string, minLength: 10, maxLength: 500 }
     Error:
       type: object
       additionalProperties: false
@@ -5060,6 +5639,10 @@ components:
                 - MAPA_NO_DISPONIBLE
                 - NO_RESPONSABLE
                 - SUGERENCIA_NO_PENDIENTE
+                - SIN_CAMBIOS
+                - ULTIMA_CATEGORIA_ACTIVA
+                - LIMITE_CONTACTOS
+                - CORREO_NO_DISPONIBLE
             message: { type: string }
             estadoActual:
               description: Solo en conflictos de atencion (P6). Estado vigente del incidente.
@@ -5085,6 +5668,34 @@ components:
               type: string
               description: Identificador aleatorio de la solicitud; no contiene datos de cuenta.
   responses:
+    ProhibidoAdministracion:
+      description: '`FORBIDDEN` si la sesion no es de administrador; `FORBIDDEN_ORIGIN` si una mutacion no llega desde el origen web del panel.'
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidacionAdministracion:
+      description: '`VALIDATION_ERROR` con `fields` por campo (limites, motivo de 10 a 500 caracteres, campos no admitidos o valores iguales a los vigentes).'
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ConflictoAdministracion:
+      description: 'Conflicto con el estado actual: `SIN_CAMBIOS`, `ULTIMA_CATEGORIA_ACTIVA`, `LIMITE_CONTACTOS` o `CORREO_NO_DISPONIBLE`.'
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NoEncontradoAdministracion:
+      description: '`NOT_FOUND`: el recurso no existe.'
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ConsultaBandejaInvalida:
       description: Cursor manipulado, parametros no admitidos o cuerpo invalido (con `fields` por campo).
       headers:

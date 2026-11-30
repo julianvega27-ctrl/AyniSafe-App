@@ -32,7 +32,7 @@ function rutasDe(router: Router): string[] {
 }
 
 describe('11.4 alcance de la entrega', () => {
-  it('las rutas de /api/v1 son exactamente las del contrato y ninguna crea cuentas privilegiadas', () => {
+  it('las rutas de /api/v1 son exactamente las del contrato y solo la invitacion del administrador crea cuentas privilegiadas', () => {
     const ORG = '/administrador/organizacion';
     expect(rutasDe(modulo.router)).toEqual(
       [
@@ -63,18 +63,24 @@ describe('11.4 alcance de la entrega', () => {
         `PATCH ${ORG}/operadores/:id`, `_ALL ${ORG}/operadores/:id`,
         `POST ${ORG}/operadores/:id/invitacion`, `_ALL ${ORG}/operadores/:id/invitacion`,
         'GET /operador/ambito', '_ALL /operador/ambito',
+        // Consolidacion 11 (RF22, RF01): cuentas ciudadanas por correo exacto e invitacion de administradores.
+        'GET /administrador/cuentas', '_ALL /administrador/cuentas',
+        'PATCH /administrador/cuentas/:id', '_ALL /administrador/cuentas/:id',
+        'POST /administrador/administradores', '_ALL /administrador/administradores',
       ].sort(),
     );
+    const CUENTAS = /^(GET|PATCH|POST|_ALL) \/administrador\/(cuentas(\/:id)?|administradores)$/;
     for (const ruta of rutasDe(modulo.router)) {
-      // Ninguna ruta crea administradores.
-      expect(ruta).not.toMatch(/administradores/i);
+      // Solo la invitacion de un administrador activo crea administradores (decision del 29/11/2026, RF01);
+      // su sesion y su origen se comprueban por HTTP en administracion-cuentas.test.ts y contrato.test.ts.
+      if (/administradores/i.test(ruta)) expect(ruta).toMatch(/^(POST|_ALL) \/administrador\/administradores$/);
       // Las unicas escrituras sobre sedes y operadores son las de organizacion (sesion de administrador,
       // comprobada por HTTP en organizacion.test.ts y contrato.test.ts).
       if (!/^(GET|_ALL) /.test(ruta) && /operador|sede|invit/i.test(ruta)) {
         expect(ruta.split(' ')[1]!.startsWith(`${ORG}/`)).toBe(true);
       }
       // Fuera de organizacion, las rutas de operador/administrador siguen siendo de solo lectura.
-      if (/operador|administrador/i.test(ruta) && !ruta.split(' ')[1]!.startsWith(`${ORG}/`)) {
+      if (/operador|administrador/i.test(ruta) && !ruta.split(' ')[1]!.startsWith(`${ORG}/`) && !CUENTAS.test(ruta)) {
         expect(ruta).toMatch(/^(GET|_ALL) \/(operador\/(panel|ambito)|administrador\/panel)$/);
       }
     }

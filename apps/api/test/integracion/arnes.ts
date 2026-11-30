@@ -1,16 +1,18 @@
 import 'dotenv/config';
 import { afterAll } from '@jest/globals';
 import type { Express } from 'express';
+import request from 'supertest';
 import { crearApp } from '../../src/app';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto } from '../../src/modules/consultas';
 import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/modules/reportes';
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
-import { alertasDe, analisisDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
+import { alertasDe, analisisDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesContactos, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
 import type { ConsumidorEventos } from '../../src/compartido/eventos/eventos';
 import type { ModuloAlertas, ProveedorPush } from '../../src/modules/alertas';
 import type { ModuloAnalisis } from '../../src/modules/analisis';
 import { ProcesadorEntregas } from '../../src/compartido/eventos/procesador-entregas';
 import { PrismaOrganizacionAdapter } from '../../src/modules/identidad/infraestructura/prisma-organizacion.adapter';
+import { PrismaAdministracionCuentasAdapter } from '../../src/modules/identidad/infraestructura/prisma-administracion-cuentas.adapter';
 import type { EventoLog, Logger } from '../../src/compartido/logger';
 import type { PoliticaLimites } from '../../src/modules/identidad/aplicacion/politica-limites';
 import type { HashContrasenaPort } from '../../src/modules/identidad/aplicacion/puertos/hash-contrasena.port';
@@ -110,7 +112,6 @@ export interface OpcionesArnes {
   readonly push?: ProveedorPush;
   /** P8: reloj de Alertas (caducidad, vencimientos y ubicacion). */
   readonly ahoraAlertas?: () => Date;
-  readonly radioCercaniaM?: number;
   /** Consolidacion 5: registra el consumidor de posibles duplicados (Analisis). Por defecto, no. */
   readonly analizar?: boolean;
 }
@@ -185,6 +186,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     web: { origen: ORIGEN_WEB_PRUEBA },
     logger,
     organizacion: new PrismaOrganizacionAdapter(prisma),
+    administracionCuentas: new PrismaAdministracionCuentasAdapter(prisma),
     catalogoDistritos: { idsValidos: async () => idsDistritosPiloto() },
     catalogoCategorias: { idsValidos: () => reportes!.categorias.idsActivos() },
     ...opciones.sobrescribir,
@@ -210,6 +212,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     opcionesBandeja(modulo, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger, ahoraPublicacion),
     opcionesPanel(prisma, modulo, enrutamiento, atencion, () => reportes!, logger, opciones.ahoraAlertas),
+    opcionesContactos(modulo, logger),
   );
   const alertas = alertasDe(
     prisma,
@@ -219,7 +222,6 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
       despertarEntregas: despertar,
       ...(opciones.push ? { push: opciones.push } : {}),
       ...(opciones.ahoraAlertas ? { ahora: opciones.ahoraAlertas } : {}),
-      ...(opciones.radioCercaniaM ? { radioCercaniaM: opciones.radioCercaniaM } : {}),
     },
   );
   const analisis = analisisDe(prisma, { identidad: modulo, operaciones, enrutamiento, obtenerReportes: () => reportes! }, logger);
@@ -265,6 +267,11 @@ export async function limpiarBd(prisma: PrismaClient): Promise<void> {
   // (40P01). Se espera a que todos queden en reposo antes de limpiar.
   await Promise.all([...procesadoresCreados].map((p) => p.esperarReposo()));
   await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis');
+  // Consolidacion 11: configuracion del panel del administrador a sus valores iniciales.
+  await prisma.$executeRawUnsafe("DELETE FROM parametros_duplicados WHERE version <> 'dup-2026-11-29'");
+  await prisma.$executeRawUnsafe("DELETE FROM parametros_alertas WHERE version <> 'alertas-v1'");
+  await prisma.$executeRawUnsafe('TRUNCATE historial_categorias, historial_contactos, contactos_emergencia');
+  await prisma.$executeRawUnsafe('UPDATE categorias SET activa = TRUE WHERE NOT activa');
   await prisma.$executeRawUnsafe('TRUNCATE participaciones_incidente, enrutamientos_incidente, entregas_evento, eventos, solicitudes_envio, envios_incidente, incidentes CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE envios_correo, tokens_cuenta, sesiones, usuarios, ventanas_intentos CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE estado_territorial, geometrias_distritales, versiones_territoriales CASCADE');
@@ -317,4 +324,30 @@ export function cookieDe(res: { headers: Record<string, unknown> }, nombre = '__
   const lista = Array.isArray(crudo) ? (crudo as string[]) : typeof crudo === 'string' ? [crudo] : [];
   const linea = lista.find((c) => c.startsWith(`${nombre}=`));
   return linea?.split(';')[0]?.slice(nombre.length + 1);
+}
+
+/** Consolidacion 11: sesion institucional de prueba (cuenta creada por fixture) y su cookie. */
+export async function ingresarInstitucional(
+  app: Express,
+  prisma: PrismaClient,
+  rol: 'administrador' | 'operador',
+  nombre?: string,
+): Promise<{ readonly id: string; readonly cookie: string }> {
+  const cuenta = await crearCuentaDePrueba(prisma, { rol });
+  if (nombre) await prisma.usuario.update({ where: { id: cuenta.id }, data: { nombre } });
+  const r = await request(app).post(RUTA_INST_SESIONES).set('Origin', ORIGEN_WEB_PRUEBA).send({ correo: cuenta.correo, contrasena: CLAVE });
+  if (r.status !== 200) throw new Error(`No se pudo iniciar sesion institucional (${r.status})`);
+  return { id: cuenta.id, cookie: `__Host-ayni_inst=${cookieDe(r) as string}` };
+}
+
+/** Peticiones con la cookie institucional y el origen web permitido. */
+export function pedirComo(app: Express, cookie: string) {
+  const h = { Cookie: cookie, Origin: ORIGEN_WEB_PRUEBA };
+  return {
+    get: (ruta: string) => request(app).get(ruta).set(h),
+    post: (ruta: string, cuerpo?: object) => (cuerpo ? request(app).post(ruta).set(h).send(cuerpo) : request(app).post(ruta).set(h)),
+    put: (ruta: string, cuerpo: object) => request(app).put(ruta).set(h).send(cuerpo),
+    patch: (ruta: string, cuerpo: object) => request(app).patch(ruta).set(h).send(cuerpo),
+    delete: (ruta: string) => request(app).delete(ruta).set(h),
+  };
 }

@@ -402,3 +402,53 @@ describe('cercania con ubicacion voluntaria (grupo C, EQ-18)', () => {
     expect(await prisma.ubicacionAlerta.count()).toBe(0);
   });
 });
+
+describe('parametros vigentes de alertas (consolidacion 11, RF24)', () => {
+  const ubicacion = (token: string, cuerpo: unknown) =>
+    request(app).put('/api/v1/ciudadano/alertas/ubicacion').set(bearer(token)).set('Content-Type', 'application/json').send(JSON.stringify(cuerpo));
+  const nuevaVersion = (radioM: number, antiguedadH: number) =>
+    prisma.parametrosAlertas.create({
+      data: { version: `alertas-prueba-${radioM}-${antiguedadH}`, radioM, antiguedadH, vigenteDesde: new Date(), motivo: 'Cambio de prueba del administrador' },
+    });
+
+  it('valor inicial: un incidente ocurrido hace 23 h avisa', async () => {
+    const vecino = await ciudadano();
+    await preferencias(vecino.token, prefs());
+    const caso = await publicarIncidente({ ocurrencia: { modo: 'antes', instante: new Date(Date.now() - 23 * 3600_000).toISOString() } });
+    await caso.verificar();
+    await procesarTodo();
+    expect(await avisosDe(vecino.id)).toHaveLength(1);
+  });
+
+  it('antiguedad configurada de 6 h: un incidente ocurrido hace 8 h no avisa, sin reiniciar la API', async () => {
+    await nuevaVersion(1000, 6);
+    const vecino = await ciudadano();
+    await preferencias(vecino.token, prefs());
+    const caso = await publicarIncidente({ ocurrencia: { modo: 'antes', instante: new Date(Date.now() - 8 * 3600_000).toISOString() } });
+    await caso.verificar();
+    await procesarTodo();
+    expect(await avisosDe(vecino.id)).toHaveLength(0);
+  });
+
+  it('radio cambiado a 2.000 m: una ubicacion a unos 1,5 km recibe el aviso por cercania', async () => {
+    const cerca = await ciudadano();
+    await preferencias(cerca.token, prefs({ distritos: [], cercaniaActiva: true }));
+    // 0,0135 grados de latitud son unos 1,5 km.
+    await ubicacion(cerca.token, { latitud: 1.0135, longitud: 1 });
+    await nuevaVersion(2000, 24);
+    const { verificar } = await publicarIncidente();
+    await verificar();
+    await procesarTodo();
+    expect(await avisosDe(cerca.id)).toHaveLength(1);
+  });
+
+  it('con el radio inicial la misma ubicacion a 1,5 km no recibe aviso', async () => {
+    const cerca = await ciudadano();
+    await preferencias(cerca.token, prefs({ distritos: [], cercaniaActiva: true }));
+    await ubicacion(cerca.token, { latitud: 1.0135, longitud: 1 });
+    const { verificar } = await publicarIncidente();
+    await verificar();
+    await procesarTodo();
+    expect(await avisosDe(cerca.id)).toHaveLength(0);
+  });
+});

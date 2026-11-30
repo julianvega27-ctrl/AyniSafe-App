@@ -46,7 +46,8 @@ describe('dominio institucional', () => {
       'Coberturas',
       'Categorías',
       'Reglas',
-      'Contenido y contactos',
+      'Contactos',
+      'Cuentas',
       'Indicadores',
       'Historial',
     ]);
@@ -57,6 +58,10 @@ describe('dominio institucional', () => {
       'instituciones-sedes',
       'operadores',
       'coberturas',
+      'categorias',
+      'reglas',
+      'contactos',
+      'cuentas',
       'indicadores',
       'historial',
     ]);
