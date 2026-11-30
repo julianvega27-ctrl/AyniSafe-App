@@ -343,6 +343,131 @@ export interface Pagina<T> {
   readonly siguiente: string | null;
 }
 
+// --- Consolidacion 11: panel del administrador (categorias, reglas, contenido y cuentas) ----------
+
+export interface CambioCategoriaVista {
+  readonly categoriaId: string;
+  readonly categoria: string;
+  readonly activa: boolean;
+  readonly motivo: string;
+  readonly actorNombre: string | null;
+  readonly creadoEn: string;
+}
+
+export interface CategoriasAdministracion {
+  readonly categorias: readonly CategoriaCatalogo[];
+  readonly historial: readonly CambioCategoriaVista[];
+}
+
+export interface Rango {
+  readonly min: number;
+  readonly max: number;
+}
+
+export interface VersionParametrosAlertas {
+  readonly version: string;
+  readonly radioM: number;
+  readonly antiguedadH: number;
+  readonly vigenteDesde: string;
+  readonly motivo: string;
+  readonly actorNombre: string | null;
+}
+
+export interface ParametrosAlertas {
+  readonly vigente: VersionParametrosAlertas;
+  readonly limites: { readonly radioM: Rango; readonly antiguedadH: Rango };
+  readonly historial: readonly VersionParametrosAlertas[];
+}
+
+export interface VersionParametrosDuplicados {
+  readonly version: string;
+  readonly mismaCategoria: boolean;
+  readonly distanciaM: number;
+  readonly ventanaMin: number;
+  readonly vigenteDesde: string;
+  readonly motivo: string;
+  readonly actorNombre: string | null;
+}
+
+export interface ParametrosDuplicados {
+  readonly vigente: VersionParametrosDuplicados;
+  readonly limites: { readonly distanciaM: Rango; readonly ventanaMin: Rango };
+  readonly historial: readonly VersionParametrosDuplicados[];
+}
+
+export interface InstitucionNombrada {
+  readonly id: TipoInstitucion;
+  readonly nombre: string;
+}
+
+export interface ReglaMatriz {
+  readonly categoriaId: string;
+  readonly categoria: string;
+  readonly principal: InstitucionNombrada;
+  readonly simultaneas: readonly InstitucionNombrada[];
+  readonly samuSiHeridos: boolean;
+  readonly accidente: boolean;
+}
+
+export interface ReglasEnrutamiento {
+  readonly matriz: { readonly version: string; readonly reglas: readonly ReglaMatriz[] };
+  readonly prioridad: {
+    readonly version: string;
+    readonly tabla: readonly { readonly categoriaId: string; readonly categoria: string; readonly prioridad: Exclude<Prioridad, 'SIN_EVALUAR'> }[];
+  };
+}
+
+export type InstitucionContacto = 'pnp' | 'bomberos' | 'samu' | 'serenazgo' | 'otra';
+
+/** Datos que el administrador escribe para un contacto de emergencia (sin motivo). */
+export interface DatosContacto {
+  readonly institucion: InstitucionContacto;
+  readonly nombre: string;
+  readonly numero: string;
+  /** null = todo el piloto. */
+  readonly distritoId: string | null;
+  readonly fuente: string;
+  /** AAAA-MM-DD */
+  readonly verificadoEn: string;
+}
+
+export interface ContactoAdministracion extends DatosContacto {
+  readonly id: string;
+  readonly cobertura: string;
+  readonly activo: boolean;
+  readonly actualizadoEn: string;
+}
+
+export interface ContactosAdministracion {
+  readonly contactos: readonly ContactoAdministracion[];
+  readonly historial: readonly {
+    readonly contactoId: string;
+    readonly contacto: string;
+    readonly accion: 'crear' | 'editar' | 'desactivar' | 'reactivar';
+    readonly actorNombre: string | null;
+    readonly creadoEn: string;
+  }[];
+}
+
+export interface CambioEstadoCuentaVista {
+  readonly estadoAnterior: 'activo' | 'suspendido';
+  readonly estadoNuevo: 'activo' | 'suspendido';
+  readonly motivo: string;
+  readonly actorNombre: string | null;
+  readonly creadoEn: string;
+}
+
+export interface CuentaCiudadana {
+  readonly id: string;
+  readonly nombre: string;
+  readonly correo: string;
+  readonly estado: 'activo' | 'suspendido';
+  readonly creadaEn: string;
+  readonly historial: readonly CambioEstadoCuentaVista[];
+}
+
+const ADM = '/api/v1/administrador';
+
 const ORG = '/api/v1/administrador/organizacion';
 const PEN = '/api/v1/admin/enrutamientos-pendientes';
 const ASI = '/api/v1/admin/asignaciones';
@@ -750,4 +875,26 @@ export const api = {
     llamar<{ asignacion: { id: string } }>(`${ASI}/${enc(id)}/reasignar`, { metodo: 'POST', cuerpo: { operadorId, motivo } }),
   reevaluarEnrutamiento: (incidenteId: string) =>
     llamar<ResultadoEnrutamiento>(`${PEN}/${enc(incidenteId)}/reevaluar`, { metodo: 'POST' }),
+  // Consolidacion 11: panel del administrador.
+  categoriasAdministrador: (senal?: AbortSignal) => llamar<CategoriasAdministracion>(`${ADM}/categorias`, { senal }),
+  cambiarCategoria: (id: string, activa: boolean, motivo: string) =>
+    llamar<{ categoria: CategoriaCatalogo }>(`${ADM}/categorias/${enc(id)}`, { metodo: 'PATCH', cuerpo: { activa, motivo } }),
+  parametrosAlertas: (senal?: AbortSignal) => llamar<ParametrosAlertas>(`${ADM}/reglas/alertas`, { senal }),
+  cambiarParametrosAlertas: (radioM: number, antiguedadH: number, motivo: string) =>
+    llamar<ParametrosAlertas>(`${ADM}/reglas/alertas`, { metodo: 'PUT', cuerpo: { radioM, antiguedadH, motivo } }),
+  parametrosDuplicados: (senal?: AbortSignal) => llamar<ParametrosDuplicados>(`${ADM}/reglas/duplicados`, { senal }),
+  cambiarParametrosDuplicados: (distanciaM: number, ventanaMin: number, motivo: string) =>
+    llamar<ParametrosDuplicados>(`${ADM}/reglas/duplicados`, { metodo: 'PUT', cuerpo: { distanciaM, ventanaMin, motivo } }),
+  reglasEnrutamiento: (senal?: AbortSignal) => llamar<ReglasEnrutamiento>(`${ADM}/reglas/enrutamiento`, { senal }),
+  contactosAdministrador: (senal?: AbortSignal) => llamar<ContactosAdministracion>(`${ADM}/contactos`, { senal }),
+  crearContacto: (datos: DatosContacto) =>
+    llamar<{ contacto: ContactoAdministracion }>(`${ADM}/contactos`, { metodo: 'POST', cuerpo: datos }),
+  cambiarContacto: (id: string, cambios: Partial<DatosContacto> | { readonly activo: boolean }) =>
+    llamar<{ contacto: ContactoAdministracion }>(`${ADM}/contactos/${enc(id)}`, { metodo: 'PATCH', cuerpo: cambios }),
+  buscarCuenta: (correo: string, senal?: AbortSignal) =>
+    llamar<{ cuenta: CuentaCiudadana }>(`${ADM}/cuentas?correo=${enc(correo)}`, { senal }),
+  cambiarEstadoCuenta: (id: string, estado: 'activo' | 'suspendido', motivo: string) =>
+    llamar<{ cuenta: CuentaCiudadana }>(`${ADM}/cuentas/${enc(id)}`, { metodo: 'PATCH', cuerpo: { estado, motivo } }),
+  invitarAdministrador: (nombre: string, correo: string) =>
+    llamar<{ estado: 'invitacion_encolada' }>(`${ADM}/administradores`, { metodo: 'POST', cuerpo: { nombre, correo } }),
 };

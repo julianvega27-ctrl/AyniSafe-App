@@ -16,6 +16,16 @@ import { crearRouterAnalisis } from '../../src/modules/analisis/presentacion/ana
 import { ServicioSugerencias } from '../../src/modules/analisis';
 import type { AnalisisRepositorio } from '../../src/modules/analisis/aplicacion/puertos';
 import express from 'express';
+import { accesoAdministrador } from '../../src/composicion';
+import type { ContactosRepositorio } from '../../src/modules/consultas/aplicacion/contactos.use-case';
+import { AdministrarCategorias, type AdministracionCategoriasRepositorio } from '../../src/modules/reportes/aplicacion/administrar-categorias.use-case';
+import { crearRouterAdministracionCategorias } from '../../src/modules/reportes/presentacion/administracion-categorias.routes';
+import { AdministrarParametrosAlertas, type ParametrosAlertasRepositorio } from '../../src/modules/alertas/aplicacion/parametros-alertas';
+import { crearRouterParametrosAlertas } from '../../src/modules/alertas/presentacion/parametros-alertas.routes';
+import { AdministrarParametrosDuplicados, type ParametrosDuplicadosRepositorio } from '../../src/modules/analisis/aplicacion/parametros-duplicados';
+import { crearRouterParametrosDuplicados } from '../../src/modules/analisis/presentacion/parametros-duplicados.routes';
+import { ConsultarReglas, crearRouterReglas } from '../../src/modules/operaciones';
+import type { AdministracionCuentasPort } from '../../src/modules/identidad/aplicacion/puertos/administracion-cuentas.port';
 import {
   crearRouterAtencion,
   crearRouterEnrutamiento,
@@ -34,7 +44,9 @@ import {
   cookieDe,
   crearArnes,
   crearCuentaDePrueba,
+  ingresarInstitucional,
   limpiarBd,
+  pedirComo,
   ORIGEN_WEB_PRUEBA,
   RelojControlable,
   RUTA_LOGIN,
@@ -1642,6 +1654,132 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     verificar(PD, 'get', await request(caida).get(U).set('Cookie', opA!));
     verificar(DS, 'post', await request(caida).post(`${U}/${sid}/descartar`).set('Cookie', opA!).set('Origin', ORIGEN_WEB_PRUEBA)
       .set('Content-Type', 'application/json').send(JSON.stringify(motivo)));
+  });
+
+  it('panel del administrador (consolidacion 11): cada estado documentado coincide con la respuesta real', async () => {
+    const arnes = crearArnes({ prisma });
+    const { app } = arnes;
+    const ad = await ingresarInstitucional(app, prisma, 'administrador');
+    const op = await ingresarInstitucional(app, prisma, 'operador');
+    const A = pedirComo(app, ad.cookie);
+    const O = pedirComo(app, op.cookie);
+    const V = (r: string) => `/api/v1${r}`;
+    const MOT = 'Motivo suficiente del cambio';
+
+    // Contactos de emergencia (sin motivo)
+    const CT = '/administrador/contactos';
+    const CTI = '/administrador/contactos/{id}';
+    const contacto = { institucion: 'pnp', nombre: 'Central PNP', numero: '105', distritoId: null, fuente: 'Directorio oficial de la PNP', verificadoEn: '2026-11-28' };
+    verificar(CT, 'get', await A.get(V(CT))); // 200
+    verificar(CT, 'get', await request(app).get(V(CT))); // 401
+    verificar(CT, 'get', await O.get(V(CT))); // 403
+    const creado = await A.post(V(CT), contacto);
+    verificar(CT, 'post', creado); // 201
+    verificar(CT, 'post', await A.post(V(CT), { ...contacto, numero: 'abc' })); // 422
+    await prisma.contactoEmergencia.createMany({
+      data: Array.from({ length: 49 }, (_, i) => ({ institucion: 'pnp', nombre: `Contacto ${i}`, numero: '105', fuente: 'Fuente', verificadoEn: new Date('2026-11-28'), actorUsuarioId: ad.id })),
+    });
+    verificar(CT, 'post', await A.post(V(CT), contacto)); // 409 LIMITE_CONTACTOS
+    await prisma.contactoEmergencia.deleteMany({ where: { nombre: { startsWith: 'Contacto ' } } });
+    verificar(CT, 'post', await request(app).post(V(CT)).send(contacto)); // 401
+    verificar(CT, 'post', await O.post(V(CT), contacto)); // 403
+    verificar('/publico/contenido', 'get', await request(app).get(V('/publico/contenido'))); // 200 con contactos
+    const idContacto = creado.body.contacto.id as string;
+    verificar(CTI, 'patch', await A.patch(V(`${CT}/${idContacto}`), { activo: false })); // 200
+    verificar(CTI, 'patch', await A.patch(V(`${CT}/${idContacto}`), { activo: false })); // 409
+    verificar(CTI, 'patch', await A.patch(V(`${CT}/00000000-0000-4000-8000-000000000000`), { activo: true })); // 404
+    verificar(CTI, 'patch', await A.patch(V(`${CT}/${idContacto}`), { numero: 'x' })); // 422
+    verificar(CTI, 'patch', await request(app).patch(V(`${CT}/${idContacto}`)).send({ activo: true })); // 401
+    verificar(CTI, 'patch', await O.patch(V(`${CT}/${idContacto}`), { activo: true })); // 403
+
+    // Categorias
+    const K = '/administrador/categorias';
+    const KI = '/administrador/categorias/{id}';
+    verificar(K, 'get', await A.get(V(K))); // 200
+    verificar(K, 'get', await request(app).get(V(K))); // 401
+    verificar(K, 'get', await O.get(V(K))); // 403
+    verificar(KI, 'patch', await A.patch(V(`${K}/vandalismo`), { activa: false, motivo: MOT })); // 200
+    verificar(KI, 'patch', await A.patch(V(`${K}/vandalismo`), { activa: false, motivo: MOT })); // 409
+    verificar(KI, 'patch', await A.patch(V(`${K}/no-existe`), { activa: false, motivo: MOT })); // 404
+    verificar(KI, 'patch', await A.patch(V(`${K}/robo`), { activa: false })); // 422
+    verificar(KI, 'patch', await request(app).patch(V(`${K}/robo`)).send({ activa: false, motivo: MOT })); // 401
+    verificar(KI, 'patch', await O.patch(V(`${K}/robo`), { activa: false, motivo: MOT })); // 403
+
+    // Reglas
+    const RA = '/administrador/reglas/alertas';
+    const RD = '/administrador/reglas/duplicados';
+    const RE = '/administrador/reglas/enrutamiento';
+    for (const ruta of [RA, RD, RE]) {
+      verificar(ruta, 'get', await A.get(V(ruta))); // 200
+      verificar(ruta, 'get', await request(app).get(V(ruta))); // 401
+      verificar(ruta, 'get', await O.get(V(ruta))); // 403
+    }
+    verificar(RA, 'put', await A.put(V(RA), { radioM: 1500, antiguedadH: 12, motivo: MOT })); // 200
+    verificar(RA, 'put', await A.put(V(RA), { radioM: 50, antiguedadH: 12, motivo: MOT })); // 422
+    verificar(RA, 'put', await request(app).put(V(RA)).send({})); // 401
+    verificar(RA, 'put', await O.put(V(RA), { radioM: 1500, antiguedadH: 12, motivo: MOT })); // 403
+    verificar(RD, 'put', await A.put(V(RD), { distanciaM: 500, ventanaMin: 90, motivo: MOT })); // 200
+    verificar(RD, 'put', await A.put(V(RD), { distanciaM: 5000, ventanaMin: 90, motivo: MOT })); // 422
+    verificar(RD, 'put', await request(app).put(V(RD)).send({})); // 401
+    verificar(RD, 'put', await O.put(V(RD), { distanciaM: 500, ventanaMin: 90, motivo: MOT })); // 403
+
+    // Cuentas
+    const CU = '/administrador/cuentas';
+    const CUI = '/administrador/cuentas/{id}';
+    const AD = '/administrador/administradores';
+    const ciu = await crearCuentaDePrueba(prisma, { rol: 'ciudadano', correo: 'contrato-ciu@ejemplo.com' });
+    verificar(CU, 'get', await A.get(V(`${CU}?correo=contrato-ciu@ejemplo.com`))); // 200
+    verificar(CU, 'get', await A.get(V(`${CU}?correo=nadie@ejemplo.com`))); // 404
+    verificar(CU, 'get', await A.get(V(`${CU}?correo=contrato`))); // 422
+    verificar(CU, 'get', await request(app).get(V(`${CU}?correo=contrato-ciu@ejemplo.com`))); // 401
+    verificar(CU, 'get', await O.get(V(`${CU}?correo=contrato-ciu@ejemplo.com`))); // 403
+    verificar(CUI, 'patch', await A.patch(V(`${CU}/${ciu.id}`), { estado: 'suspendido', motivo: MOT })); // 200
+    verificar(CUI, 'patch', await A.patch(V(`${CU}/${ciu.id}`), { estado: 'suspendido', motivo: MOT })); // 409
+    verificar(CUI, 'patch', await A.patch(V(`${CU}/${op.id}`), { estado: 'suspendido', motivo: MOT })); // 404
+    verificar(CUI, 'patch', await A.patch(V(`${CU}/${ciu.id}`), { estado: 'activo' })); // 422
+    verificar(CUI, 'patch', await request(app).patch(V(`${CU}/${ciu.id}`)).send({ estado: 'activo', motivo: MOT })); // 401
+    verificar(CUI, 'patch', await O.patch(V(`${CU}/${ciu.id}`), { estado: 'activo', motivo: MOT })); // 403
+    verificar(AD, 'post', await A.post(V(AD), { nombre: 'Nueva Administradora', correo: 'nueva-admin@ejemplo.com' })); // 202
+    verificar(AD, 'post', await A.post(V(AD), { nombre: 'Otra', correo: 'contrato-ciu@ejemplo.com' })); // 409
+    verificar(AD, 'post', await A.post(V(AD), { nombre: 'Sin correo' })); // 422
+    verificar(AD, 'post', await request(app).post(V(AD)).send({ nombre: 'X', correo: 'x@ejemplo.com' })); // 401
+    verificar(AD, 'post', await O.post(V(AD), { nombre: 'X', correo: 'x@ejemplo.com' })); // 403
+    await arnes.modulo.gestorEnvios.esperarReposo();
+
+    // 503: almacenamiento caido en cada modulo, con la misma sesion de administrador.
+    const caer = async (): Promise<never> => {
+      throw new Error('caida');
+    };
+    const averiado = <T>() => new Proxy({}, { get: () => caer }) as T;
+    const acceso = accesoAdministrador(arnes.modulo);
+    const sinNombres = async () => new Map<string, string>();
+    const consultasCaidas = crearModuloConsultas(undefined, {
+      repositorio: { leer: async () => null },
+      secretoLimitador: 'solo-pruebas',
+      contactos: { repositorio: averiado<ContactosRepositorio>(), acceso, nombres: sinNombres, logger: arnes.logger },
+    });
+    const caida = express();
+    caida.use('/api/v1', consultasCaidas.router);
+    caida.use('/api/v1', crearRouterAdministracionCategorias(new AdministrarCategorias(averiado<AdministracionCategoriasRepositorio>(), sinNombres), acceso, arnes.logger));
+    caida.use('/api/v1', crearRouterParametrosAlertas(new AdministrarParametrosAlertas(averiado<ParametrosAlertasRepositorio>(), sinNombres, () => new Date()), acceso, arnes.logger));
+    caida.use('/api/v1', crearRouterParametrosDuplicados(new AdministrarParametrosDuplicados(averiado<ParametrosDuplicadosRepositorio>(), sinNombres, () => new Date()), acceso, arnes.logger));
+    caida.use('/api/v1', crearRouterReglas(new ConsultarReglas({ categorias: caer, instituciones: caer }), acceso, arnes.logger));
+    const Ac = pedirComo(caida, ad.cookie);
+    verificar('/publico/contenido', 'get', await request(caida).get(V('/publico/contenido'))); // 503
+    verificar(CT, 'get', await Ac.get(V(CT))); // 503
+    verificar(CT, 'post', await Ac.post(V(CT), contacto)); // 503
+    verificar(CTI, 'patch', await Ac.patch(V(`${CT}/${idContacto}`), { activo: true })); // 503
+    verificar(K, 'get', await Ac.get(V(K))); // 503
+    verificar(KI, 'patch', await Ac.patch(V(`${K}/robo`), { activa: false, motivo: MOT })); // 503
+    for (const ruta of [RA, RD, RE]) verificar(ruta, 'get', await Ac.get(V(ruta))); // 503
+    verificar(RA, 'put', await Ac.put(V(RA), { radioM: 1500, antiguedadH: 12, motivo: MOT })); // 503
+    verificar(RD, 'put', await Ac.put(V(RD), { distanciaM: 500, ventanaMin: 90, motivo: MOT })); // 503
+    const noDisponibleCuentas = new Proxy({}, { get: () => noDisponible }) as AdministracionCuentasPort;
+    const cuentasCaidas = crearArnes({ prisma, sobrescribir: { administracionCuentas: noDisponibleCuentas } });
+    const Cc = pedirComo(cuentasCaidas.app, ad.cookie);
+    verificar(CU, 'get', await Cc.get(V(`${CU}?correo=contrato-ciu@ejemplo.com`))); // 503
+    verificar(CUI, 'patch', await Cc.patch(V(`${CU}/${ciu.id}`), { estado: 'activo', motivo: MOT })); // 503
+    verificar(AD, 'post', await Cc.post(V(AD), { nombre: 'Otra', correo: 'otra-admin@ejemplo.com' })); // 503
   });
 
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {

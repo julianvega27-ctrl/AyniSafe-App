@@ -13,6 +13,7 @@ export interface SeccionPanel {
  * enrutamiento pendiente, la bandeja Incidentes del operador (P4.2) y su Mapa operativo (P7). P8: Inicio con
  * el resumen calculado de cada rol e Historial de acciones sobre incidentes. Cambio 9: Indicadores de
  * ambos roles, con cifras calculadas y umbral de cinco; no hay tableros de metricas de ejemplo.
+ * Consolidacion 11: Categorias, Reglas, Contactos (sustituye a Contenido y contactos) y la seccion nueva Cuentas (RF22-RF25, RF36).
  */
 const SECCIONES: Readonly<Record<RolInstitucional, readonly SeccionPanel[]>> = {
   operador: [
@@ -27,9 +28,10 @@ const SECCIONES: Readonly<Record<RolInstitucional, readonly SeccionPanel[]>> = {
     { id: 'instituciones-sedes', titulo: 'Instituciones y sedes', disponible: true },
     { id: 'operadores', titulo: 'Operadores', disponible: true },
     { id: 'coberturas', titulo: 'Coberturas', disponible: true },
-    { id: 'categorias', titulo: 'Categorías', disponible: false },
-    { id: 'reglas', titulo: 'Reglas', disponible: false },
-    { id: 'contenido-contactos', titulo: 'Contenido y contactos', disponible: false },
+    { id: 'categorias', titulo: 'Categorías', disponible: true },
+    { id: 'reglas', titulo: 'Reglas', disponible: true },
+    { id: 'contactos', titulo: 'Contactos', disponible: true },
+    { id: 'cuentas', titulo: 'Cuentas', disponible: true },
     { id: 'indicadores', titulo: 'Indicadores', disponible: true },
     { id: 'historial', titulo: 'Historial', disponible: true },
   ],

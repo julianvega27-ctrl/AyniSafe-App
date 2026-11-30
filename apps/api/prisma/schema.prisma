@@ -97,6 +97,7 @@ model Usuario {
   enviosCorreo      EnvioCorreo[]
   sedesCreadas      Sede[]
   pertenencia       PertenenciaOperador?
+  historialEstado   HistorialEstadoCuenta[]
 
   @@map("usuarios")
 }
@@ -177,6 +178,7 @@ model Categoria {
   orden        Int    @unique @db.SmallInt
   activa       Boolean @default(true)
   competencias CompetenciaSede[]
+  historial    HistorialCategoria[]
   @@map("categorias")
 }
 
@@ -662,4 +664,69 @@ model SugerenciaDuplicado {
   parametros        ParametrosDuplicados @relation(fields: [versionParametros], references: [version], onDelete: Restrict)
   @@unique([incidenteMenor, incidenteMayor], map: "sugerencias_par_unico")
   @@map("sugerencias_duplicado")
+}
+
+/// Consolidacion 11 (Reportes): historial de activacion de categorias (RF23). Sin edicion ni borrado.
+model HistorialCategoria {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoriaId    String   @map("categoria_id")
+  activa         Boolean
+  motivo         String
+  actorUsuarioId String   @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  categoria      Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  @@map("historial_categorias")
+}
+
+/// Consolidacion 11 (Alertas): radio de cercania y antiguedad maxima para alertar (RF24). La vigente es la mas reciente.
+model ParametrosAlertas {
+  version        String   @id
+  radioM         Int      @map("radio_m")
+  antiguedadH    Int      @map("antiguedad_h")
+  vigenteDesde   DateTime @unique @map("vigente_desde") @db.Timestamptz(3)
+  motivo         String
+  actorUsuarioId String?  @map("actor_usuario_id") @db.Uuid
+  @@map("parametros_alertas")
+}
+
+/// Consolidacion 11 (Consultas): contactos de emergencia del administrador (RF25, RF36). Distrito nulo = todo el piloto.
+model ContactoEmergencia {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  institucion    String
+  nombre         String
+  numero         String
+  distritoId     String?  @map("distrito_id")
+  fuente         String
+  verificadoEn   DateTime @map("verificado_en") @db.Date
+  activo         Boolean  @default(true)
+  actorUsuarioId String   @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn  DateTime @default(dbgenerated("clock_timestamp()")) @map("actualizado_en") @db.Timestamptz(3)
+  historial      HistorialContacto[]
+  @@map("contactos_emergencia")
+}
+
+/// Consolidacion 11 (Consultas): quien y cuando cambio cada contacto, sin motivo.
+model HistorialContacto {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contactoId     String   @map("contacto_id") @db.Uuid
+  accion         String
+  actorUsuarioId String   @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  contacto       ContactoEmergencia @relation(fields: [contactoId], references: [id], onDelete: Restrict)
+  @@map("historial_contactos")
+}
+
+/// Consolidacion 11 (Identidad): suspension y reactivacion de cuentas ciudadanas (RF22).
+model HistorialEstadoCuenta {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId      String        @map("usuario_id") @db.Uuid
+  estadoAnterior EstadoUsuario @map("estado_anterior")
+  estadoNuevo    EstadoUsuario @map("estado_nuevo")
+  motivo         String
+  actorUsuarioId String        @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime      @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  usuario        Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  @@index([usuarioId, creadoEn(sort: Desc)], map: "historial_estado_cuentas_usuario")
+  @@map("historial_estado_cuentas")
 }

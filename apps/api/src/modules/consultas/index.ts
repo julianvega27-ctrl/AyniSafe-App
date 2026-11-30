@@ -19,6 +19,10 @@ import { crearRouterMapaPublico } from './presentacion/mapa.routes';
 import { PanelInstitucional, type DependenciasPanel } from './aplicacion/panel.use-case';
 import { crearRouterPanel } from './presentacion/panel.routes';
 import { ConsultarIndicadores, type DependenciasIndicadores } from './aplicacion/indicadores.use-case';
+import { AdministrarContactos, contactosPublicos, type CatalogoDistritos, type ContactosRepositorio, type NombresActores } from './aplicacion/contactos.use-case';
+import { PrismaContactosAdapter } from './infraestructura/prisma-contactos.adapter';
+import { crearRouterContactos } from './presentacion/contactos.routes';
+import type { AccesoAdministrador } from '../../compartido/http/administrador';
 
 export type { TerritorioRepositorio } from './aplicacion/territorio.use-case';
 export type { SnapshotTerritorial, ResultadoTerritorial, Distrito } from './dominio/territorio';
@@ -108,6 +112,22 @@ export interface OpcionesTerritorio {
   readonly bandeja?: OpcionesBandeja;
   readonly mapaPublico?: OpcionesMapaPublico;
   readonly panel?: OpcionesPanel;
+  readonly contactos?: OpcionesContactosConRepositorio;
+}
+
+/**
+ * Consolidacion 11: contactos de emergencia que gestiona el administrador, compuestos en el contenido
+ * publico. Sin estas opciones se sirve la fuente del repositorio validada al arrancar (pruebas sin BD).
+ */
+export interface OpcionesContactosConRepositorio extends OpcionesContactos {
+  readonly repositorio: ContactosRepositorio;
+}
+
+export interface OpcionesContactos {
+  readonly acceso: AccesoAdministrador;
+  readonly nombres: NombresActores;
+  readonly logger: Logger;
+  readonly ahora?: () => Date;
 }
 
 export type { ContenidoPublico } from './dominio/contenido';
@@ -129,10 +149,29 @@ const CACHE_CONTENIDO = 'public, max-age=300';
 export function crearModuloConsultas(entrada: unknown = fuente, opciones?: OpcionesTerritorio): ModuloConsultas {
   const contenido = exigirContenidoValido(entrada);
   const router = Router();
+  const catalogo: CatalogoDistritos = {
+    ids: DISTRITOS_PILOTO.map((d) => d.id),
+    nombre: (id) => DISTRITOS_PILOTO.find((d) => d.id === id)?.nombre,
+  };
+  const contactos = opciones?.contactos;
   router
     .route('/publico/contenido')
-    .get((_req, res) => {
-      res.status(200).set({ 'Cache-Control': CACHE_CONTENIDO, 'X-Content-Type-Options': 'nosniff' }).json(contenido);
+    .get(async (_req, res) => {
+      let vigente: ContenidoPublico;
+      try {
+        if (contactos) {
+          // Los textos son los del repositorio; los contactos, los activos que gestiona el administrador.
+          const items = await contactosPublicos(contactos.repositorio, catalogo);
+          vigente = { ...contenido, contactos: items.length ? { estado: 'aprobado', items } : { estado: 'pendiente', items: [] } };
+        } else vigente = contenido;
+      } catch (e) {
+        contactos?.logger.registrar({ evento: 'error_interno', resultado: 'contenido_publico', error: e instanceof Error ? e.name : 'desconocido' });
+        res.status(503).set({ 'Cache-Control': 'no-store' }).json({
+          error: { code: 'SERVICE_UNAVAILABLE', message: 'El contenido no está disponible por ahora.', requestId: randomUUID() },
+        });
+        return;
+      }
+      res.status(200).set({ 'Cache-Control': CACHE_CONTENIDO, 'X-Content-Type-Options': 'nosniff' }).json(vigente);
     })
     .all((_req, res) => {
       res
@@ -142,6 +181,10 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
           error: { code: 'METHOD_NOT_ALLOWED', message: 'Este recurso solo admite lectura.', requestId: randomUUID() },
         });
     });
+  if (contactos) {
+    const admin = new AdministrarContactos(contactos.repositorio, catalogo, contactos.nombres, contactos.ahora ?? (() => new Date()));
+    router.use(crearRouterContactos(admin, contactos.acceso, contactos.logger));
+  }
   const territorio = new ConsultarTerritorio(opciones?.repositorio ?? { leer: async () => null });
   router.use('/publico/territorio', crearRouterTerritorial(territorio,
     new LimitadorTerritorial(opciones?.secretoLimitador ?? randomBytes(32).toString('hex'), opciones?.ahora)));
@@ -181,8 +224,10 @@ export function crearModuloConsultasConPrisma(
   bandeja?: OpcionesBandeja,
   mapaPublico?: OpcionesMapaPublico,
   panel?: OpcionesPanel,
+  gestionContactos?: OpcionesContactos,
 ): ModuloConsultas {
   return crearModuloConsultas(fuente, {
+    ...(gestionContactos ? { contactos: { ...gestionContactos, repositorio: new PrismaContactosAdapter(prisma) } } : {}),
     repositorio: new PrismaTerritorioAdapter(prisma),
     secretoLimitador,
     ...(seguimiento ? { seguimiento } : {}),

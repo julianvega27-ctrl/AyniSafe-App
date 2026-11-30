@@ -9,6 +9,9 @@ import { ConsultarTokenUseCase } from './aplicacion/consultar-token.use-case';
 import { ConsumirTokenCuentaUseCase } from './aplicacion/consumir-token.use-case';
 import { EmitirTokenCuentaUseCase } from './aplicacion/emitir-token-cuenta.use-case';
 import { InvitarCuentaUseCase } from './aplicacion/invitar-cuenta.use-case';
+import { AdministrarCuentasUseCase } from './aplicacion/administracion-cuentas.use-case';
+import type { AdministracionCuentasPort } from './aplicacion/puertos/administracion-cuentas.port';
+import { PrismaAdministracionCuentasAdapter } from './infraestructura/prisma-administracion-cuentas.adapter';
 import {
   AdministrarOrganizacionUseCase,
   AgregarOperadorUseCase,
@@ -81,6 +84,8 @@ export interface DependenciasIdentidad {
   readonly catalogoDistritos: CatalogoIdsPort;
   /** Categorias activas (modulo Reportes), inyectadas por la composicion. */
   readonly catalogoCategorias: CatalogoIdsPort;
+  /** Consolidacion 11: cuentas ciudadanas e invitacion de administradores desde el panel. */
+  readonly administracionCuentas: AdministracionCuentasPort;
 }
 
 /** Catalogos de otros modulos que Identidad consume por puerto; los aporta la composicion. */
@@ -128,6 +133,11 @@ export interface ModuloIdentidad {
    * Solo lo consume la entrega auditada del contacto al responsable de la principal.
    */
   readonly telefonoAutorizado: (usuarioId: string) => Promise<string | null>;
+  /**
+   * Consolidacion 11: nombres de operadores y administradores por id (sin correo), para los
+   * historiales del panel del administrador en otros modulos.
+   */
+  readonly cuentasInstitucionales: { readonly nombres: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>> };
 }
 
 /**
@@ -156,6 +166,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
   const sedesEnrutamiento = new SedesEnrutamientoUseCase(deps.organizacion);
   const telefonoAutorizado = new TelefonoAutorizadoUseCase(deps.cuentas);
   const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion, () => deps.reloj.ahora());
+  const cuentas = new AdministrarCuentasUseCase(deps.administracionCuentas, invitarCuenta, despertarEnvios, deps.reloj);
   const router = crearRutasAuth(
     {
       registrar: new RegistrarCiudadanoUseCase(deps.cuentas, deps.hash, deps.limitador, deps.reloj, deps.politicaLimites),
@@ -214,6 +225,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
           reenviarInvitacion: new ReenviarInvitacionUseCase(deps.organizacion, invitarCuenta, despertarEnvios),
           consultarAmbito: consultarAmbitoOperador,
         },
+        cuentas,
       },
     },
     deps.logger,
@@ -250,6 +262,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
     telefonoAutorizado: (usuarioId) => telefonoAutorizado.ejecutar(usuarioId),
     identificarSolicitante,
     limitador: deps.limitador,
+    cuentasInstitucionales: { nombres: (ids) => cuentas.nombres(ids) },
   };
 }
 
@@ -282,6 +295,7 @@ export function crearModuloIdentidadConPrisma(
     web: { origen: entorno.origenWeb },
     android: { paquete: entorno.androidPaquete, huellasSha256: entorno.androidHuellasSha256 },
     organizacion: new PrismaOrganizacionAdapter(prisma),
+    administracionCuentas: new PrismaAdministracionCuentasAdapter(prisma),
     catalogoDistritos: catalogos.distritos,
     catalogoCategorias: catalogos.categorias,
   });

@@ -22,7 +22,8 @@ const SIMBOLO: Record<string, string> = {
   coberturas: '◌',
   categorias: '▦',
   reglas: '≡',
-  'contenido-contactos': '☎',
+  contactos: '☎',
+  cuentas: '◍',
 };
 
 /** Ruta de un destino del panel. Inicio es la raiz del rol. */

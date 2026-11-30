@@ -11,6 +11,9 @@ import { EntregaPush } from './aplicacion/entrega-push';
 import { LimpiezaAlertas, ServicioAvisos, ServicioDispositivos, ServicioPreferencias } from './aplicacion/servicios';
 import type { CatalogosAvisoPort, IncidentesAvisoPort, ProveedorPush, UsuariosAvisoPort } from './aplicacion/puertos';
 import { PrismaAvisosAdapter } from './infraestructura/prisma-avisos.adapter';
+import { PrismaParametrosAlertasAdapter } from './infraestructura/prisma-parametros-alertas.adapter';
+import { AdministrarParametrosAlertas, type NombresActores } from './aplicacion/parametros-alertas';
+import { crearRouterParametrosAlertas } from './presentacion/parametros-alertas.routes';
 import { crearRouterAlertas, type OpcionesRutasAlertas } from './presentacion/alertas.routes';
 
 export { CONSUMIDOR_AVISOS, EVENTO_AVISO_CREADO, GeneradorAvisos } from './aplicacion/generador-avisos';
@@ -39,8 +42,9 @@ export interface DependenciasAlertas {
   /** Sin proveedor no se registra el consumidor push ni se publican `AvisoCreado`. */
   readonly push?: ProveedorPush;
   readonly despertarEntregas?: () => void;
-  readonly radioCercaniaM?: number;
   readonly ahora?: () => Date;
+  /** Consolidacion 11: nombres de actores (Identidad) para el historial de parametros del administrador. */
+  readonly nombres?: NombresActores;
 }
 
 export interface ModuloAlertas {
@@ -54,6 +58,7 @@ export interface ModuloAlertas {
 
 export function crearModuloAlertasConPrisma(prisma: PrismaClient, d: DependenciasAlertas): ModuloAlertas {
   const repositorio = new PrismaAvisosAdapter(prisma);
+  const parametros = new PrismaParametrosAlertasAdapter(prisma);
   const ahora = d.ahora;
   const generador = new GeneradorAvisos({
     repositorio,
@@ -65,24 +70,27 @@ export function crearModuloAlertasConPrisma(prisma: PrismaClient, d: Dependencia
     logger: d.logger,
     conPush: d.push !== undefined,
     ...(d.despertarEntregas ? { despertarEntregas: d.despertarEntregas } : {}),
-    ...(d.radioCercaniaM ? { radioCercaniaM: d.radioCercaniaM } : {}),
+    parametros,
     ...(ahora ? { ahora } : {}),
   });
   const avisos = new ServicioAvisos(repositorio, ahora);
   const preferencias = new ServicioPreferencias(repositorio, d.catalogos, ahora);
   const dispositivos = new ServicioDispositivos(repositorio);
   const entrega = d.push
-    ? new EntregaPush({ repositorio, incidentes: d.incidentes, usuarios: d.usuarios, proveedor: d.push, ...(ahora ? { ahora } : {}) })
+    ? new EntregaPush({ repositorio, incidentes: d.incidentes, usuarios: d.usuarios, proveedor: d.push, parametros, ...(ahora ? { ahora } : {}) })
     : null;
+  const router = crearRouterAlertas({
+    identificar: d.identificar,
+    origenWebPermitido: d.origenWebPermitido,
+    avisos,
+    preferencias,
+    dispositivos,
+    logger: d.logger,
+  });
+  const admin = new AdministrarParametrosAlertas(parametros, d.nombres ?? (async () => new Map()), ahora ?? (() => new Date()));
+  router.use(crearRouterParametrosAlertas(admin, { identificar: d.identificar, origenWebPermitido: d.origenWebPermitido }, d.logger));
   return {
-    router: crearRouterAlertas({
-      identificar: d.identificar,
-      origenWebPermitido: d.origenWebPermitido,
-      avisos,
-      preferencias,
-      dispositivos,
-      logger: d.logger,
-    }),
+    router,
     generador,
     avisos,
     limpieza: new LimpiezaAlertas(repositorio, d.usuarios, d.logger, ahora),

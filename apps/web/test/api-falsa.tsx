@@ -60,9 +60,10 @@ export const SECCIONES_ADMIN = [
   { id: 'instituciones-sedes', titulo: 'Instituciones y sedes', disponible: true },
   { id: 'operadores', titulo: 'Operadores', disponible: true },
   { id: 'coberturas', titulo: 'Coberturas', disponible: true },
-  { id: 'categorias', titulo: 'Categorías', disponible: false },
-  { id: 'reglas', titulo: 'Reglas', disponible: false },
-  { id: 'contenido-contactos', titulo: 'Contenido y contactos', disponible: false },
+  { id: 'categorias', titulo: 'Categorías', disponible: true },
+  { id: 'reglas', titulo: 'Reglas', disponible: true },
+  { id: 'contactos', titulo: 'Contactos', disponible: true },
+  { id: 'cuentas', titulo: 'Cuentas', disponible: true },
   { id: 'indicadores', titulo: 'Indicadores', disponible: true },
   { id: 'historial', titulo: 'Historial', disponible: true },
 ];

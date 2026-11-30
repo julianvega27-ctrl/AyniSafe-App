@@ -111,13 +111,21 @@ class ContactoEmergencia {
     required this.cobertura,
     required this.fuente,
     required this.verificadoAt,
-  });
+    String? nombre,
+    this.distritoId,
+  }) : nombre = nombre ?? institucion;
 
   final String institucion;
   final String numero;
   final String cobertura;
   final String fuente;
   final String verificadoAt;
+
+  /// Nombre visible del contacto (consolidación 11), p. ej. «Central PNP». Sin él, la institución.
+  final String nombre;
+
+  /// Distrito de cobertura; null = todo el piloto.
+  final String? distritoId;
 
   static ContactoEmergencia? desdeJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -135,6 +143,8 @@ class ContactoEmergencia {
       cobertura: campos[2]! as String,
       fuente: campos[3]! as String,
       verificadoAt: campos[4]! as String,
+      nombre: json['nombre'] is String ? json['nombre'] as String : null,
+      distritoId: json['distritoId'] is String ? json['distritoId'] as String : null,
     );
   }
 }

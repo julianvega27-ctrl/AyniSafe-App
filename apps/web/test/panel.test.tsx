@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { admin, instalarApi, json, operador, renderizarApp, servidorFalso } from './api-falsa';
+import { admin, instalarApi, json, operador, renderizarApp, SECCIONES_ADMIN, servidorFalso } from './api-falsa';
 
 describe('restauracion de la sesion (refrescar el navegador)', () => {
   it('con sesion vigente restaura el panel del rol tras consultar al servidor', async () => {
@@ -76,15 +76,13 @@ describe('shell por rol', () => {
       'Coberturas',
       'Categorías',
       'Reglas',
-      'Contenido y contactos',
+      'Contactos',
+      'Cuentas',
       'Indicadores',
       'Historial',
     ]);
-    // P3.2: organizacion; P4.2 y P8: Inicio con resumen y pendientes; cambio 9: Indicadores; P8: Historial.
-    items.forEach((item, n) => {
-      if ([0, 1, 2, 3, 7, 8].includes(n)) expect(item).not.toHaveTextContent('Aún no disponible');
-      else expect(item).toHaveTextContent('Aún no disponible');
-    });
+    // Consolidacion 11: todas las secciones del administrador son operativas.
+    items.forEach((item) => expect(item).not.toHaveTextContent('Aún no disponible'));
     // Inicio: cifras de la API (aqui ceros calculados por el doble) y pendientes reales.
     expect(within(nav).getByRole('link', { name: /^Inicio/ })).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
@@ -111,8 +109,13 @@ describe('shell por rol', () => {
     within(nav).getAllByRole('listitem').forEach((item) => expect(item).not.toHaveTextContent('Aún no disponible'));
   });
 
-  it('seleccionar Categorias abre su explicacion pendiente sin consultar servicios futuros', async () => {
-    const { llamadas } = instalarApi(servidorFalso({ sesion: admin }).manejador);
+  it('una seccion que la API marca no disponible abre su explicacion pendiente sin consultar servicios futuros', async () => {
+    const base = servidorFalso({ sesion: admin }).manejador;
+    const { llamadas } = instalarApi((l) =>
+      l.ruta === '/api/v1/administrador/panel'
+        ? json(200, { usuario: admin, secciones: SECCIONES_ADMIN.map((x) => (x.id === 'categorias' ? { ...x, disponible: false } : x)) })
+        : base(l),
+    );
     renderizarApp('/panel/administrador/historial');
     const nav = await screen.findByRole('navigation', { name: /secciones del panel del administrador/i });
     await userEvent.click(within(nav).getByRole('link', { name: /^Categorías/ }));

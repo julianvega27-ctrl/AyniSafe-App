@@ -1,6 +1,7 @@
 import type { PrismaClient } from '../../../generated/prisma/client';
 import { cajaDelimitadora, type Coincidencia, type EstadoSugerencia, type HechoComparable, type ParametrosDuplicados } from '../dominio/duplicados';
 import type { AnalisisRepositorio, Candidato, HechoAnalisis, SugerenciaGuardada, SugerenciaPendiente } from '../aplicacion/puertos';
+import type { ParametrosDuplicadosRepositorio, VersionParametrosDuplicados } from '../aplicacion/parametros-duplicados';
 
 /** Haversine en SQL con el punto en $11 (latitud) y $12 (longitud): la formula de `distanciaMetros`. */
 const DISTANCIA_SQL = `
@@ -10,8 +11,31 @@ const DISTANCIA_SQL = `
   )))`;
 
 /** Persistencia de Analisis sobre PostgreSQL: solo sus tablas propias. */
-export class PrismaAnalisisAdapter implements AnalisisRepositorio {
+export class PrismaAnalisisAdapter implements AnalisisRepositorio, ParametrosDuplicadosRepositorio {
   constructor(private readonly prisma: PrismaClient) {}
+
+  /** Consolidacion 11: versiones de parametros, de la mas reciente a la mas antigua. */
+  async historialParametros(limite: number): Promise<VersionParametrosDuplicados[]> {
+    const filas = await this.prisma.parametrosDuplicados.findMany({ orderBy: { vigenteDesde: 'desc' }, take: limite });
+    return filas.map((p) => ({
+      version: p.version,
+      mismaCategoria: p.mismaCategoria,
+      distanciaM: p.distanciaM,
+      ventanaMin: p.ventanaMin,
+      vigenteDesde: p.vigenteDesde,
+      motivo: p.motivo,
+      actorUsuarioId: p.actorUsuarioId,
+    }));
+  }
+
+  /** Consolidacion 11: `vigente_desde` estrictamente posterior a la vigente aunque los relojes difieran. */
+  async registrarParametros(n: { readonly version: string; readonly distanciaM: number; readonly ventanaMin: number; readonly motivo: string; readonly actorUsuarioId: string }): Promise<void> {
+    await this.prisma.$executeRaw`
+      INSERT INTO parametros_duplicados (version, misma_categoria, distancia_m, ventana_min, vigente_desde, motivo, actor_usuario_id)
+      SELECT ${n.version}, TRUE, ${n.distanciaM}, ${n.ventanaMin},
+             GREATEST(clock_timestamp(), (SELECT max(vigente_desde) FROM parametros_duplicados) + interval '1 millisecond'),
+             ${n.motivo}, ${n.actorUsuarioId}::uuid`;
+  }
 
   async parametrosVigentes(): Promise<ParametrosDuplicados> {
     const p = await this.prisma.parametrosDuplicados.findFirst({ orderBy: { vigenteDesde: 'desc' } });

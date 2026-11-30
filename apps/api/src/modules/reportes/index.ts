@@ -46,6 +46,9 @@ import type { CondicionMedicaPort, EvaluacionesRepositorio } from './aplicacion/
 import { AclararEvaluacion } from './aplicacion/aclarar-evaluacion.use-case';
 import { LecturaEvaluacion } from './aplicacion/lectura-evaluacion';
 import { crearRouterCategorias } from './presentacion/categorias.routes';
+import { AdministrarCategorias, type AdministracionCategoriasRepositorio, type NombresActores } from './aplicacion/administrar-categorias.use-case';
+import { crearRouterAdministracionCategorias } from './presentacion/administracion-categorias.routes';
+import type { AccesoAdministrador } from '../../compartido/http/administrador';
 import { crearRouterEvaluacionCiudadana } from './presentacion/evaluacion.routes';
 import { crearRouterIncidentes, type IdentificarSolicitante } from './presentacion/incidentes.routes';
 
@@ -110,6 +113,8 @@ export interface DependenciasRegistroIncidentes {
    * (consolidacion-telefono-contacto). Sin el no se compone `lecturaContacto`.
    */
   readonly telefonoAutorizado?: TelefonoAutorizadoPort;
+  /** Consolidacion 11: activacion auditada de categorias desde el panel del administrador. */
+  readonly administracion?: { readonly acceso: AccesoAdministrador; readonly nombres: NombresActores };
   readonly evidencias?: {
     readonly almacen: AlmacenEvidenciasPort | null;
     readonly cuota: CuotaLocal;
@@ -153,12 +158,17 @@ export function crearModuloReportes(
     readonly secretos: SecretosPort;
     readonly permisos: EvidenciasRepositorio;
     readonly contacto?: ContactoRepositorio;
+    readonly administracionCategorias?: AdministracionCategoriasRepositorio;
   },
 ): ModuloReportes {
   const categorias = new ConsultarCategorias(repositorio);
   const router = Router();
   router.use('/publico/categorias', crearRouterCategorias(categorias));
   if (!registro) return { router, categorias };
+  if (registro.administracion && registro.administracionCategorias) {
+    const admin = new AdministrarCategorias(registro.administracionCategorias, registro.administracion.nombres);
+    router.use(crearRouterAdministracionCategorias(admin, registro.administracion.acceso, registro.logger));
+  }
   const registrar = new RegistrarIncidenteUseCase({
     categorias,
     envios: registro.envios,
@@ -256,5 +266,6 @@ export function crearModuloReportesConPrisma(
     secretos: new HmacSecretosAdapter(registro.secretoSeguimiento),
     permisos: new PrismaEvidenciasAdapter(prisma),
     contacto: new PrismaContactoAdapter(prisma),
+    administracionCategorias: repositorio,
   });
 }

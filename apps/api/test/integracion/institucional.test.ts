@@ -401,16 +401,21 @@ describe('paneles minimos y permisos por rol', () => {
       'Coberturas',
       'Categorías',
       'Reglas',
-      'Contenido y contactos',
+      'Contactos',
+      'Cuentas',
       'Indicadores',
       'Historial',
     ]);
-    // P3.2: organizacion; P4.2 y P8: Inicio (pendientes y resumen); P8: Historial. El resto sigue pendiente.
+    // P3.2: organizacion; P4.2 y P8: Inicio; P8: Historial; cambio 9: Indicadores; consolidacion 11: el resto.
     expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual([
       'inicio',
       'instituciones-sedes',
       'operadores',
       'coberturas',
+      'categorias',
+      'reglas',
+      'contactos',
+      'cuentas',
       'indicadores',
       'historial',
     ]);

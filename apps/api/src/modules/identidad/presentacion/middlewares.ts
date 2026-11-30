@@ -26,6 +26,11 @@ import {
   RequisitosHabilitacionError,
   SedeExistenteError,
 } from '../dominio/organizacion';
+import {
+  CorreoNoDisponibleError,
+  DatosAdministracionInvalidosError,
+  SinCambioEstadoError,
+} from '../dominio/administracion-cuentas';
 
 const MENSAJES_CONFLICTO: Record<ConflictoOrganizacionError['codigo'], string> = {
   ULTIMO_OPERADOR_ACTIVO: 'No se puede suspender al único operador activo de una sede habilitada para atención.',
@@ -57,7 +62,9 @@ export type CodigoError =
   | 'REQUISITOS_HABILITACION'
   | 'ULTIMO_OPERADOR_ACTIVO'
   | 'SEDE_HABILITADA'
-  | 'INVITACION_NO_APLICABLE';
+  | 'INVITACION_NO_APLICABLE'
+  | 'SIN_CAMBIOS'
+  | 'CORREO_NO_DISPONIBLE';
 
 /**
  * Extrae el token de `Authorization: Bearer <token>`. Es el unico lugar desde el que se acepta
@@ -217,6 +224,18 @@ export function manejadorDeErrores(logger: Logger): ErrorRequestHandler {
   return (error: unknown, req, res, next) => {
     if (res.headersSent) {
       next(error);
+      return;
+    }
+    if (error instanceof DatosAdministracionInvalidosError) {
+      responderError(res, 422, 'VALIDATION_ERROR', 'Revisa los datos ingresados.', { ...error.campos });
+      return;
+    }
+    if (error instanceof SinCambioEstadoError) {
+      responderError(res, 409, 'SIN_CAMBIOS', 'La cuenta ya tiene ese estado.');
+      return;
+    }
+    if (error instanceof CorreoNoDisponibleError) {
+      responderError(res, 409, 'CORREO_NO_DISPONIBLE', 'Este correo no está disponible para una invitación.');
       return;
     }
     if (error instanceof ValidacionError) {

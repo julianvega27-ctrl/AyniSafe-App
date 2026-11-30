@@ -6,6 +6,8 @@ import {
   plantillaAviso,
   preventivaVigente,
   RADIO_CERCANIA_INICIAL_M,
+  HORA_MS,
+  VENTANA_PREVENTIVA_MS,
   VIGENCIA_AVISO_MS,
   type ContextoAviso,
   type DatosPlantilla,
@@ -19,6 +21,7 @@ import type {
   NuevoAviso,
   UsuariosAvisoPort,
 } from './puertos';
+import type { ParametrosAlertasPort } from './parametros-alertas';
 
 export const CONSUMIDOR_AVISOS = 'alertas.avisos';
 export const EVENTO_AVISO_CREADO = 'AvisoCreado';
@@ -36,7 +39,11 @@ export interface DependenciasGenerador {
   readonly logger: Logger;
   /** Publica `AvisoCreado` por aviso insertado (solo con proveedor push configurado). */
   readonly conPush?: boolean;
-  readonly radioCercaniaM?: number;
+  /**
+   * Consolidacion 11: radio y antiguedad vigentes, leidos en cada hecho. Sin el (pruebas sin BD) se usan
+   * los valores iniciales del documento 11 §6.
+   */
+  readonly parametros?: ParametrosAlertasPort;
   readonly ahora?: () => Date;
   /** Despierta el procesador tras confirmar avisos con push. */
   readonly despertarEntregas?: () => void;
@@ -152,8 +159,13 @@ export class GeneradorAvisos {
   /** Preventivo al publicarse (spec `alertas/alertas-preventivas`), con caducidad al generar. */
   private async preventiva(e: EventoPersistido, incidenteId: string): Promise<void> {
     const ahora = this.ahora();
-    const [pub, datos] = await Promise.all([this.d.incidentes.publicacion(incidenteId), this.d.incidentes.datos(incidenteId)]);
-    if (!datos || !pub || !preventivaVigente(pub, datos.estado, ahora)) {
+    const [pub, datos, parametros] = await Promise.all([
+      this.d.incidentes.publicacion(incidenteId),
+      this.d.incidentes.datos(incidenteId),
+      this.d.parametros?.vigentes(),
+    ]);
+    const ventanaMs = (parametros?.antiguedadH ?? VENTANA_PREVENTIVA_MS / HORA_MS) * HORA_MS;
+    if (!datos || !pub || !preventivaVigente(pub, datos.estado, ahora, ventanaMs)) {
       this.d.logger.registrar({ evento: 'avisos', resultado: 'preventiva_omitida', detalle: { eventoId: e.id } });
       return;
     }
@@ -163,7 +175,7 @@ export class GeneradorAvisos {
         distritoId: pub.distritoId,
         latitud: pub.latitud,
         longitud: pub.longitud,
-        radioM: this.d.radioCercaniaM ?? RADIO_CERCANIA_INICIAL_M,
+        radioM: parametros?.radioM ?? RADIO_CERCANIA_INICIAL_M,
         ahora,
       })
     ).filter((id) => id !== datos.autorUsuarioId);

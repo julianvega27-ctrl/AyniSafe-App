@@ -28,7 +28,8 @@ const CON_INCIDENTE: ReadonlySet<TipoAviso> = new Set([
   'OPERADOR_ASIGNACION',
 ]);
 
-export const DIA_MS = 24 * 60 * 60 * 1000;
+export const HORA_MS = 60 * 60 * 1000;
+export const DIA_MS = 24 * HORA_MS;
 /** Documento 11 §7: avisos hasta 90 dias. */
 export const VIGENCIA_AVISO_MS = 90 * DIA_MS;
 /** Documento 11 §6: preventivas solo de incidentes ocurridos en las ultimas 24 h. */
@@ -185,6 +186,7 @@ export function preventivaVigente(
   p: { readonly vigente: boolean; readonly reservada: boolean; readonly ocurridoEn: Date } | null,
   estado: string | null,
   ahora: Date,
+  ventanaMs: number = VENTANA_PREVENTIVA_MS,
 ): boolean {
   return (
     p !== null &&
@@ -192,7 +194,7 @@ export function preventivaVigente(
     !p.reservada &&
     estado !== null &&
     estado !== 'CERRADO' &&
-    ahora.getTime() - p.ocurridoEn.getTime() < VENTANA_PREVENTIVA_MS
+    ahora.getTime() - p.ocurridoEn.getTime() < ventanaMs
   );
 }
 
