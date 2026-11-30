@@ -107,7 +107,9 @@ describe('contactos_emergencia', () => {
   it('un contacto con historial no se puede borrar', async () => {
     const { rows } = await insertar('105');
     await bd.query(`INSERT INTO historial_contactos (contacto_id, accion, actor_usuario_id) VALUES ($1, 'crear', $2)`, [rows[0].id, actor]);
-    expect(await codigoDeError(bd.query('DELETE FROM contactos_emergencia WHERE id = $1', [rows[0].id]))).toBe('23001');
+    // ON DELETE RESTRICT: segun la version de PostgreSQL responde 23001 (restrict_violation) o 23503 (foreign_key_violation).
+    expect(['23001', '23503']).toContain(await codigoDeError(bd.query('DELETE FROM contactos_emergencia WHERE id = $1', [rows[0].id])));
+    expect((await bd.query('SELECT 1 FROM contactos_emergencia WHERE id = $1', [rows[0].id])).rowCount).toBe(1);
   });
 });
 
