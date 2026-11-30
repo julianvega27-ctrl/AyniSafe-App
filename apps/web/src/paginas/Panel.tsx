@@ -16,6 +16,10 @@ import { InicioPanel } from './inicio/InicioPanel';
 import { HistorialPanel } from './historial/HistorialPanel';
 import { IndicadoresPanel } from './indicadores/IndicadoresPanel';
 import { DESCRIPCION_SECCION, SeccionOrganizacion } from './organizacion/Organizacion';
+import { CategoriasPanel } from './administracion/CategoriasPanel';
+import { ReglasPanel } from './administracion/ReglasPanel';
+import { ContactosPanel } from './administracion/ContactosPanel';
+import { CuentasPanel } from './administracion/CuentasPanel';
 
 /**
  * Guard de ruta: solo guia la navegacion (experiencia de usuario). La autorizacion real esta en la
@@ -110,6 +114,26 @@ const INTRO_P42: Record<string, { eyebrow: string; titulo: string; texto: string
     eyebrow: 'Prevención',
     titulo: 'Indicadores',
     texto: 'Cifras agregadas de los incidentes del área piloto por distrito, categoría, día y franja horaria.',
+  },
+  'administrador:categorias': {
+    eyebrow: 'Configuración',
+    titulo: 'Categorías',
+    texto: 'Activa o desactiva categorías con motivo. No se crean, renombran ni borran.',
+  },
+  'administrador:reglas': {
+    eyebrow: 'Configuración',
+    titulo: 'Reglas',
+    texto: 'Consulta a quién llega cada categoría y su prioridad propuesta, y ajusta los parámetros de alertas y de posibles duplicados.',
+  },
+  'administrador:contactos': {
+    eyebrow: 'Contenido público',
+    titulo: 'Contactos',
+    texto: 'Números de emergencia que la app muestra con «Llamar». Se publican al guardar.',
+  },
+  'administrador:cuentas': {
+    eyebrow: 'Accesos',
+    titulo: 'Cuentas',
+    texto: 'Suspende o reactiva cuentas ciudadanas con motivo e invita a otros administradores.',
   },
   'administrador:historial': {
     eyebrow: 'Trazabilidad',
@@ -236,6 +260,10 @@ export function PanelRol({ rol }: { rol: Rol }) {
       {intro && seccion?.id === 'inicio' && rol === 'operador' ? <InicioPanel onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'historial' ? <HistorialPanel rol={rol} onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'indicadores' ? <IndicadoresPanel rol={rol} onSesionVencida={expirar} /> : null}
+      {intro && rol === 'administrador' && seccion?.id === 'categorias' ? <CategoriasPanel /> : null}
+      {intro && rol === 'administrador' && seccion?.id === 'reglas' ? <ReglasPanel /> : null}
+      {intro && rol === 'administrador' && seccion?.id === 'contactos' ? <ContactosPanel /> : null}
+      {intro && rol === 'administrador' && seccion?.id === 'cuentas' ? <CuentasPanel /> : null}
 
       {seccion && !operativa ? (
         <section className="panel" aria-labelledby="titulo-seccion">
