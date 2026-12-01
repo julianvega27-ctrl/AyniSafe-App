@@ -88,7 +88,7 @@ Implementación móvil P2.3–P2.4: `presentacion/tema.dart` porta el ThemeData 
 
 ## Ajustes de UI/UX del Sprint 2
 
-Estado: **propuesta del 01/12/2026, pendiente de aprobación del responsable.** Al aprobarse, este estado pasa a «acordado» con su fecha.
+Estado: **acordado el 01/12/2026** por el responsable (propuesto y aplicado pantalla por pantalla durante la fase 2 del Sprint 2).
 
 La integración visual (P2) terminó. Esta sección autoriza ajustes acotados sobre la réplica; **no es una dirección nueva** ni abre otra ronda de estilos. Precisa la regla «reproducir la referencia, sin ofrecer mejoras visuales» de Do's and Don'ts y el párrafo de estados de Components: desde ahora se admiten las mejoras listadas aquí, y solo esas.
 
