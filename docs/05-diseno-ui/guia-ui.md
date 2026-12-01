@@ -254,5 +254,6 @@ Implementado el 28/11/2026 (cambio `avisos-panel`); reglas en el documento 11 §
 - **Historial:** composición de History del origen.
   - filtros de periodo, acción, institución y distrito;
   - línea de tiempo y paginación;
-  - el alcance se declara: solo acciones sobre incidentes; la auditoría de organización está pendiente.
+  - el alcance se declara: acciones sobre incidentes del ámbito del rol;
+  - para el administrador, la sección «Cambios de organización» (consolidación 12) lista con su propio periodo y paginación los cambios de instituciones, sedes, coberturas, competencias, operadores e invitaciones, con los campos cambiados pero sin sus valores. El operador no la ve.
 

@@ -106,8 +106,8 @@ Desglose de cobertura de P8 (líneas / ramas):
   - los valores `--dart-define` de la app (`FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID` y `FIREBASE_PROJECT_ID`);
   - en la API, `FCM_PROJECT_ID` y `GOOGLE_APPLICATION_CREDENTIALS` (ruta local de la cuenta de servicio, fuera del repositorio).
 - **Token de la app:** usa `getToken()`, que está obsoleto. El envío por Installation ID de `register()` no se validó con `firebase-admin`.
-- **C5:** el aviso al administrador por tareas de reasignación requiere un evento de Identidad al desactivar cuentas o sedes. Hoy esas tareas se ven en Inicio y en Responsables activos, sin aviso.
-- **Auditoría de organización** (sedes, coberturas y cuentas): sin tabla; el Historial lo declara.
+- **C5:** el aviso al administrador por tareas de reasignación requería un evento de Identidad al desactivar cuentas o sedes. **Resuelto el 01/12/2026 por la consolidación 12** ([evidencia](consolidacion-avisos-identidad.md)).
+- **Auditoría de organización** (sedes, coberturas y cuentas): no tenía tabla. **Resuelta el 01/12/2026 por la consolidación 12**: `historial_organizacion` y la sección «Cambios de organización» del Historial.
 - **Sugerencia de ubicación vencida:** se muestra al abrir Alertas, no en cada apertura de la app.
 - **Eventos `AvisoCreado`:** solo se publican con un proveedor push. La limpieza de eventos procesados del Outbox queda para P9 (conservación).
 - **Avisos de seguridad de dependencias:** `npm audit` informaba hallazgos antes del cambio (`effect`, a través de `prisma`); `firebase-admin` aportó dependencias transitivas, que no se analizaron.
