@@ -26,7 +26,7 @@ La web MUST ofrecer en su ruta raíz una portada pública, accesible sin sesión
 - **THEN** la portada sigue siendo pública y el acceso conduce a su panel sin repetir credenciales
 
 ### Requirement: Contenido de la portada desde la fuente pública
-La portada MUST obtener su texto de `GET /publico/contenido` y MUST NOT incluir textos propios de finalidad, funcionamiento, piloto o desarrolladores, ni números de emergencia. Una sección pendiente MUST indicar que aún no está disponible.
+La portada MUST obtener su texto de `GET /publico/contenido` y MUST NOT incluir textos propios de finalidad, funcionamiento, guía de uso, piloto o desarrolladores, ni números de emergencia que no provengan de los contactos publicados. Una sección pendiente MUST indicar que aún no está disponible.
 
 #### Scenario: Sección pendiente
 - **WHEN** el alcance del piloto figura como pendiente
@@ -72,4 +72,34 @@ La portada MUST mostrar «Estado de la plataforma» como disponibles las capacid
 
 #### Scenario: Con contactos publicados
 - **WHEN** el contenido público publica al menos un contacto
-- **THEN** «Contactos de emergencia» figura como «En esta versión» sin mostrar números en la portada
+- **THEN** «Contactos de emergencia» figura como «En esta versión» y los números solo aparecen en la franja de emergencia
+
+### Requirement: Franja de emergencia en la portada
+La portada MUST mostrar, después de la presentación principal, una franja con el aviso de emergencia de `guia` cuando esté aprobada y los contactos publicados de cobertura «Todo el piloto», cada uno con institución, nombre, número y un enlace para llamar. Sin contactos de esa cobertura MUST mostrar solo el aviso. Sin aviso aprobado ni contactos MUST NOT mostrar la franja. MUST NOT mostrar números que no estén publicados.
+
+#### Scenario: Aviso y contactos
+- **WHEN** `guia` está aprobada y hay contactos publicados de todo el piloto
+- **THEN** la franja muestra el aviso y, por cada contacto, su institución, nombre y número con un enlace `tel:` cuyo nombre accesible incluye el número
+
+#### Scenario: Solo contactos de distrito
+- **WHEN** los contactos publicados tienen solo cobertura de distrito
+- **THEN** la franja muestra el aviso sin números
+
+#### Scenario: Sin guía ni contactos
+- **WHEN** `guia` está pendiente y no hay contactos publicados
+- **THEN** la portada no muestra la franja ni números
+
+#### Scenario: Guía pendiente con contactos
+- **WHEN** `guia` está pendiente y hay contactos publicados de todo el piloto
+- **THEN** la franja muestra los contactos sin un aviso de reemplazo
+
+### Requirement: «Cómo funciona» en pasos
+Con `guia` aprobada, la portada MUST mostrar «Cómo funciona» como cuatro pasos numerados, con el título y el texto de cada paso, y la nota del piloto al final. Con `guia` pendiente, MUST mostrar el párrafo `app.funcionamiento` aprobado o, si tampoco está aprobado, que aún no está disponible. Los pasos MUST leerse en orden con lector de pantalla.
+
+#### Scenario: Pasos aprobados
+- **WHEN** el contenido publica `guia` aprobada
+- **THEN** la portada muestra los cuatro pasos en una lista ordenada y la nota del piloto, sin el párrafo de funcionamiento
+
+#### Scenario: Guía pendiente
+- **WHEN** `guia` figura como pendiente
+- **THEN** la portada muestra el párrafo de funcionamiento aprobado
