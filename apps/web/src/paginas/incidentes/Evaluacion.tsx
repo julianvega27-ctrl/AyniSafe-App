@@ -275,14 +275,28 @@ function TarjetaRespuesta({ pregunta, valor, original }: { pregunta: string; val
   );
 }
 
-/** Bloque «Condición médica»: condición vigente en tarjetas, con la respuesta original del ciudadano. */
+/**
+ * Fila de una pregunta (Ajustes Sprint 2): pregunta a la izquierda, respuesta a la derecha y, si difiere,
+ * lo que informo el ciudadano debajo. Sustituye las tarjetas anidadas en «Condición médica».
+ */
+function FilaRespuesta({ pregunta, valor, original }: { pregunta: string; valor: RespuestaCiudadano; original?: RespuestaCiudadano }) {
+  return (
+    <li className="fila-respuesta">
+      <span className="fila-respuesta__pregunta">{pregunta}</span>
+      <ValorRespuesta texto={textoRespuesta(valor)} tipo={tipoRespuesta(valor)} />
+      {original !== undefined && original !== valor ? <small className="fila-respuesta__original">Ciudadano informó: {textoRespuesta(original)}</small> : null}
+    </li>
+  );
+}
+
+/** Bloque «Condición médica»: una fila por pregunta, con la respuesta original del ciudadano. */
 export function BloqueCondicionMedica({ resumen, onActualizado }: { resumen: ResumenIncidente; onActualizado: (aviso: string) => void }) {
   const [abierto, setAbierto] = useState(false);
   const c = resumen.condicionMedica;
   const editable = c !== null && resumen.estado !== 'CERRADO';
   const original = resumen.respuestasCiudadano;
   return (
-    <section className="panel" aria-labelledby="titulo-condicion">
+    <section className="panel panel--condicion" aria-labelledby="titulo-condicion">
       <div className="panel-heading">
         <div>
           <span className="eyebrow">Resumen de heridos</span>
@@ -313,21 +327,19 @@ export function BloqueCondicionMedica({ resumen, onActualizado }: { resumen: Res
             </span>
           </p>
           <h3 className="subtitulo-panel">Condición vigente</h3>
-          <ul className="cards cards--respuestas">
-            <TarjetaRespuesta pregunta="¿Hay personas heridas?" valor={c.heridos} original={original.heridos} />
+          <ul className="filas-respuesta">
+            <FilaRespuesta pregunta="¿Hay personas heridas?" valor={c.heridos} original={original.heridos} />
             {resumen.categoria.id === 'accidente-transito' ? (
-              <TarjetaRespuesta pregunta="¿Atención médica?" valor={c.atencionMedica} original={original.atencionMedica} />
+              <FilaRespuesta pregunta="¿Atención médica?" valor={c.atencionMedica} original={original.atencionMedica} />
             ) : null}
             {c.heridos === 'si' ? (
-              <li className="mini-card">
-                <span>Personas heridas</span>
-                <div>
-                  {c.cantidadHeridos === null || c.cantidadHeridos === 'no_se' ? (
-                    <ValorRespuesta texto={textoCantidad(c.cantidadHeridos)} tipo="desconocido" />
-                  ) : (
-                    <strong className="linea-tiempo__titulo">{c.cantidadHeridos}</strong>
-                  )}
-                </div>
+              <li className="fila-respuesta">
+                <span className="fila-respuesta__pregunta">Personas heridas</span>
+                {c.cantidadHeridos === null || c.cantidadHeridos === 'no_se' ? (
+                  <ValorRespuesta texto={textoCantidad(c.cantidadHeridos)} tipo="desconocido" />
+                ) : (
+                  <strong>{c.cantidadHeridos}</strong>
+                )}
               </li>
             ) : null}
           </ul>
@@ -335,13 +347,13 @@ export function BloqueCondicionMedica({ resumen, onActualizado }: { resumen: Res
       ) : (
         <>
           <h3 className="subtitulo-panel">Informado por el ciudadano</h3>
-          <ul className="cards cards--respuestas">
-            <TarjetaRespuesta pregunta="¿Hay personas heridas?" valor={original.heridos} />
-            <TarjetaRespuesta pregunta="¿Atención médica?" valor={original.atencionMedica} />
+          <ul className="filas-respuesta">
+            <FilaRespuesta pregunta="¿Hay personas heridas?" valor={original.heridos} />
+            <FilaRespuesta pregunta="¿Atención médica?" valor={original.atencionMedica} />
           </ul>
         </>
       )}
-      <p className="nota-panel">Observaciones informadas, sin revisión clínica; no describen el estado actual de las personas.</p>
+      <p className="nota-panel nota-panel--pie">Observaciones informadas, sin revisión clínica; no describen el estado actual de las personas.</p>
       {abierto && c ? (
         <DialogoEvaluacion
           incidenteId={resumen.id}

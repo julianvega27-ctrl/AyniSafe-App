@@ -94,7 +94,7 @@ export function ContactosPanel() {
         La app muestra los contactos activos agrupados: primero los de todo el piloto y luego los de cada distrito. Al tocar «Llamar» se abre el marcador con el
         número listo; la llamada no se inicia sola. Publica solo números verificados.
       </Mensaje>
-      <AvisoAdminMensaje aviso={aviso} />
+      <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <EstadoCarga carga={distritos} recargar={recargarDistritos} texto="Cargando los distritos…">
         {(d: { distritos: readonly DistritoCatalogo[] }) => (
           <FormularioContacto
@@ -124,23 +124,30 @@ export function ContactosPanel() {
               {agruparPorCobertura(d.contactos).map((g) => (
                 <div key={g.cobertura}>
                   <h3>{g.cobertura}</h3>
-                  <ul className="cards" aria-label={`Contactos de ${g.cobertura}`}>
+                  {/* Ajustes Sprint 2: rejilla de columnas iguales, estado arriba, filas etiqueta/valor y acciones al pie. */}
+                  <ul className="cards cards--rejilla cards--rejilla-ancha" aria-label={`Contactos de ${g.cobertura}`}>
                     {g.contactos.map((c) => (
                       <li key={c.id} className="mini-card">
-                        <strong>{c.nombre}</strong>
-                        <span>
-                          {NOMBRE_INSTITUCION[c.institucion]} · {c.numero}
-                        </span>
-                        <small>
-                          Fuente: {c.fuente} · verificado el {c.verificadoEn}
-                        </small>
-                        <ul className="estados" aria-label={`Estado de ${c.nombre}`}>
-                          <li className={c.activo ? 'pill' : 'pill warn'}>
-                            <Icono nombre={c.activo ? 'exito' : 'candado'} />
-                            {c.activo ? 'Activo' : 'Inactivo'}
-                          </li>
-                        </ul>
-                        <div className="acciones-tarjeta">
+                        <div className="mini-card__cabecera">
+                          <ul className="estados" aria-label={`Estado de ${c.nombre}`}>
+                            <li className={c.activo ? 'pill' : 'pill warn'}>
+                              <Icono nombre={c.activo ? 'exito' : 'candado'} />
+                              {c.activo ? 'Activo' : 'Inactivo'}
+                            </li>
+                          </ul>
+                          <strong>{c.nombre}</strong>
+                        </div>
+                        <dl className="kv kv--tarjeta">
+                          <dt>Institución</dt>
+                          <dd>{NOMBRE_INSTITUCION[c.institucion]}</dd>
+                          <dt>Número</dt>
+                          <dd>{c.numero}</dd>
+                          <dt>Fuente</dt>
+                          <dd>{c.fuente}</dd>
+                          <dt>Verificado</dt>
+                          <dd>{fechaCorta(c.verificadoEn)}</dd>
+                        </dl>
+                        <div className="acciones-tarjeta mini-card__acciones">
                           <Boton variante="secundario" aria-label={`Editar ${c.nombre}`} onClick={() => setEdicion(c)}>
                             Editar
                           </Boton>
@@ -185,6 +192,12 @@ export function ContactosPanel() {
       </EstadoCarga>
     </div>
   );
+}
+
+/** «2026-11-29» → «29/11/2026», como el resto de fechas del panel. */
+function fechaCorta(iso: string): string {
+  const [a, m, d] = iso.slice(0, 10).split('-');
+  return a && m && d ? `${d}/${m}/${a}` : iso;
 }
 
 function FormularioContacto({
@@ -244,9 +257,9 @@ function FormularioContacto({
       <div className="panel-heading">
         <h2 id={id}>{contacto ? `Editar «${contacto.nombre}»` : 'Agregar contacto'}</h2>
       </div>
-      <AvisoAdminMensaje aviso={aviso} />
+      <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <form className="form-grid compact" onSubmit={(e) => void guardar(e)} aria-labelledby={id} noValidate>
-        <CampoSeleccion etiqueta="Institución" value={v.institucion} onChange={campo('institucion')} error={errores.institucion}>
+        <CampoSeleccion etiqueta="Institución" data-vacio={v.institucion === ''} value={v.institucion} onChange={campo('institucion')} error={errores.institucion}>
           <option value="">Elige la institución</option>
           {INSTITUCIONES.map(([k, t]) => (
             <option key={k} value={k}>
@@ -256,7 +269,7 @@ function FormularioContacto({
         </CampoSeleccion>
         <Campo
           etiqueta="Nombre visible"
-          ayuda="Por ejemplo, «Central PNP» o «Serenazgo de Carmen Alto»."
+          placeholder="Central PNP"
           value={v.nombre}
           onChange={campo('nombre')}
           error={errores.nombre}
@@ -265,7 +278,7 @@ function FormularioContacto({
         />
         <Campo
           etiqueta="Número"
-          ayuda="De 3 a 15 dígitos, con + inicial opcional."
+          placeholder="105"
           inputMode="tel"
           value={v.numero}
           onChange={campo('numero')}
@@ -282,7 +295,7 @@ function FormularioContacto({
         </CampoSeleccion>
         <Campo
           etiqueta="Fuente de verificación"
-          ayuda="Dónde se confirmó el número (directorio oficial, llamada, oficio…)."
+          placeholder="Directorio oficial de la PNP"
           value={v.fuente}
           onChange={campo('fuente')}
           error={errores.fuente}

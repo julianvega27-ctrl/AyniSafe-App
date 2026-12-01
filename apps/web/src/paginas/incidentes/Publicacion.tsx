@@ -1,4 +1,8 @@
-import { useId, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useId, useState, type FormEvent } from 'react';
+import { LimiteMapa } from './MapaOperativo';
+
+// Leaflet se carga solo cuando hay un punto que mostrar (mismo modulo diferido que el mapa operativo).
+const MapaPunto = lazy(() => import('./MapaLeaflet').then((m) => ({ default: m.MapaPunto })));
 import { api, type CodigoNoPublicable, type PublicacionOperador, type ResumenIncidente } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
 import { Campo } from '../../componentes/Campo';
@@ -39,24 +43,18 @@ function estadoTexto(p: PublicacionOperador): string {
   }
 }
 
-/** Lo que vera el ciudadano en el mapa publico: nunca descripcion, fotos ni datos personales. */
+/**
+ * Lo que vera el ciudadano en el mapa publico, como comentario breve (Ajustes Sprint 2): nunca
+ * descripcion, fotos ni datos personales.
+ */
 function VistaPrevia({ resumen, p }: { resumen: ResumenIncidente; p: PublicacionOperador }) {
-  const soloConteo = p.reservada;
   return (
-    <div className="mini-card" aria-live="polite">
-      <span className="eyebrow">Lo que verá la ciudadanía</span>
-      {soloConteo ? (
-        <span>
-          Caso reservado: no se muestra como punto. Solo cuenta en el total por distrito y mes, si hay al menos cinco casos.
-        </span>
-      ) : (
-        <span>
-          {resumen.categoria.nombre ?? 'Incidente'} · {resumen.distrito?.nombre ?? 'Distrito pendiente'} · ubicación exacta del reporte ·{' '}
-          {ESTADO[resumen.estado]} · antigüedad desde la ocurrencia
-        </span>
-      )}
-      <span className="metadatos">Nunca se publican la descripción, las fotos, el teléfono ni datos de quien reportó.</span>
-    </div>
+    <p className="mini-card__nota" aria-live="polite">
+      {p.reservada
+        ? 'Caso reservado: no se muestra como punto. Solo cuenta en el total por distrito y mes, si hay al menos cinco casos.'
+        : `La ciudadanía verá: ${resumen.categoria.nombre ?? 'Incidente'} · ${resumen.distrito?.nombre ?? 'Distrito pendiente'} · ubicación exacta del reporte · ${ESTADO[resumen.estado]} · antigüedad desde la ocurrencia.`}{' '}
+      Nunca se publican la descripción, las fotos, el teléfono ni datos de quien reportó.
+    </p>
   );
 }
 
@@ -68,8 +66,8 @@ export function BloquePublicacion({ resumen, onActualizado }: { resumen: Resumen
   const explicacion = p.estado !== 'VIGENTE' && p.noPublicable ? NO_PUBLICABLE[p.noPublicable] : null;
 
   return (
-    <li className="mini-card">
-      <span className="eyebrow">Publicación en el mapa</span>
+    <div className="publicacion-mapa" role="group" aria-label="Publicación en el mapa">
+      <h3 className="subtitulo-panel">Publicación en el mapa ciudadano</h3>
       <strong>
         <Icono nombre={p.estado === 'VIGENTE' ? 'exito' : 'info'} /> {estadoTexto(p)}
       </strong>
@@ -106,7 +104,61 @@ export function BloquePublicacion({ resumen, onActualizado }: { resumen: Resumen
           }}
         />
       ) : null}
-    </li>
+    </div>
+  );
+}
+
+type PuntoMapa =
+  | { readonly estado: 'cargando' }
+  | { readonly estado: 'listo'; readonly punto: { readonly lat: number; readonly lon: number }; readonly publicado: boolean }
+  | { readonly estado: 'sin-punto' };
+
+/**
+ * Ubicacion y publicacion (Ajustes Sprint 2): el punto del incidente en el mapa y, debajo, la publicacion
+ * en el mapa ciudadano. El resumen no trae coordenadas: el punto se toma del mapa operativo de la sede
+ * (ultimos 30 dias, el mismo dato que ya ve el operador). Fuera de ese periodo se explica sin mapa.
+ */
+export function UbicacionYPublicacion({ resumen, onActualizado }: { resumen: ResumenIncidente; onActualizado: (aviso: string) => void }) {
+  const id = useId();
+  const [punto, setPunto] = useState<PuntoMapa>({ estado: 'cargando' });
+  const [falloTeselas, setFalloTeselas] = useState(false);
+  const { id: incidenteId, categoria, distrito } = resumen;
+  useEffect(() => {
+    const control = new AbortController();
+    api
+      .mapaOperativo({ periodo: '30d', categoria: categoria.id, ...(distrito ? { distrito: distrito.id } : {}) }, control.signal)
+      .then((r) => {
+        const e = r.tipo === 'ok' ? r.datos.elementos.find((x) => x.id === incidenteId) : undefined;
+        setPunto(e ? { estado: 'listo', punto: e.punto, publicado: e.publicacion.vigente } : { estado: 'sin-punto' });
+      })
+      .catch(() => undefined);
+    return () => control.abort();
+  }, [incidenteId, categoria.id, distrito]);
+
+  return (
+    <section className="panel" aria-labelledby={id}>
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">Mapa</span>
+          <h2 id={id}>Ubicación y publicación</h2>
+        </div>
+      </div>
+      {punto.estado === 'cargando' ? <p className="pendiente">Cargando el mapa…</p> : null}
+      {punto.estado === 'sin-punto' ? (
+        <p className="mini-card__nota">El punto solo se muestra para casos de los últimos 30 días. Consulta el mapa operativo para otros periodos.</p>
+      ) : null}
+      {punto.estado === 'listo' ? (
+        <LimiteMapa alternativa={<p className="mini-card__nota">No se pudo mostrar el mapa.</p>}>
+          <Suspense fallback={<p className="pendiente">Cargando el mapa…</p>}>
+            <div className="mapa-incidente" role="group" aria-label={`Ubicación de ${resumen.referencia} en el mapa`}>
+              <MapaPunto punto={punto.punto} publicado={punto.publicado} titulo={resumen.referencia} onFalloTeselas={() => setFalloTeselas(true)} />
+            </div>
+          </Suspense>
+          {falloTeselas ? <p className="mini-card__nota">No cargaron las calles del mapa; el punto sigue en su lugar.</p> : null}
+        </LimiteMapa>
+      ) : null}
+      <BloquePublicacion resumen={resumen} onActualizado={onActualizado} />
+    </section>
   );
 }
 

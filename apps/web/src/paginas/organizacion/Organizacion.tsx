@@ -11,6 +11,7 @@ import {
   type Sede,
   type TipoInstitucion,
 } from '../../api/cliente';
+import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton, BotonEnlace } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
@@ -169,28 +170,28 @@ function PanelTarjeta({ titulo, eyebrow, accion, children }: { titulo: string; e
   );
 }
 
-function AvisoMensaje({ aviso }: { aviso: Aviso | null }) {
+/**
+ * Ajustes Sprint 2: un cambio rechazado (error o requisitos faltantes) se muestra como tarjeta modal con
+ * «Aceptar»; los resultados y el aviso de resultado incierto (con su propia accion) siguen en linea.
+ */
+function AvisoMensaje({ aviso, onCerrar }: { aviso: Aviso | null; onCerrar: () => void }) {
   if (!aviso) return null;
+  if (aviso.tipo === 'error' || aviso.faltantes) {
+    return (
+      <AlertaDialogo tipo={aviso.tipo === 'error' ? 'error' : 'aviso'} titulo={aviso.titulo} onAceptar={onCerrar}>
+        {aviso.texto ? <p>{aviso.texto}</p> : null}
+        {aviso.faltantes ? (
+          <ul className="faltantes" aria-label="Requisitos faltantes">
+            {aviso.faltantes.map((f) => (
+              <li key={f}>{FALTANTE[f] ?? f}</li>
+            ))}
+          </ul>
+        ) : null}
+      </AlertaDialogo>
+    );
+  }
   return (
-    // La lista va como accion: Mensaje envuelve el texto en un parrafo, que no admite listas.
-    <Mensaje
-      tipo={aviso.tipo}
-      titulo={aviso.titulo}
-      accion={
-        aviso.faltantes || aviso.accion ? (
-          <>
-            {aviso.faltantes ? (
-              <ul className="faltantes" aria-label="Requisitos faltantes">
-                {aviso.faltantes.map((f) => (
-                  <li key={f}>{FALTANTE[f] ?? f}</li>
-                ))}
-              </ul>
-            ) : null}
-            {aviso.accion}
-          </>
-        ) : undefined
-      }
-    >
+    <Mensaje tipo={aviso.tipo} titulo={aviso.titulo} accion={aviso.accion}>
       {aviso.texto}
     </Mensaje>
   );
@@ -289,7 +290,7 @@ function FormularioInstitucion({ institucion, alCerrar, alGuardar }: { instituci
         </Boton>
       </div>
       <div className="form-grid__completo">
-        <AvisoMensaje aviso={aviso} />
+        <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       </div>
     </form>
   );
@@ -320,7 +321,7 @@ function TarjetaSede({ sede, distritos, alCambiar }: { sede: Sede; distritos: re
       <button type="button" className={sede.activa ? 'text-button danger' : 'text-button'} onClick={() => void alternarActiva()} disabled={ocupado}>
         {sede.activa ? 'Suspender sede' : 'Reactivar sede'}
       </button>
-      <AvisoMensaje aviso={aviso} />
+      <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
     </li>
   );
 }
@@ -449,7 +450,7 @@ function FormularioSede({ instituciones, distritos, alCrear, recargar }: { insti
         contraseña. El distrito de ubicación no define la cobertura.
       </p>
       <form className="form-grid compact" onSubmit={(e) => void enviar(e)} aria-label="Agregar sede con su operador inicial" aria-describedby={idNota} noValidate>
-        <CampoSeleccion etiqueta="Institución" value={v.institucionId} onChange={(e) => poner('institucionId')(e.target.value)} error={errores.institucionId}>
+        <CampoSeleccion etiqueta="Institución" data-vacio={v.institucionId === ''} value={v.institucionId} onChange={(e) => poner('institucionId')(e.target.value)} error={errores.institucionId}>
           <option value="">Seleccionar</option>
           {instituciones.map((i) => (
             <option key={i.id} value={i.id} disabled={!i.activa}>
@@ -482,14 +483,14 @@ function FormularioSede({ instituciones, distritos, alCrear, recargar }: { insti
           <input id={idDemo} type="checkbox" checked={v.demostracion} onChange={(e) => poner('demostracion')(e.target.checked)} />
           <label htmlFor={idDemo}>Datos de demostración</label>
         </div>
-        <div>
-          <Boton type="submit" cargando={enviando} bloque>
+        <div className="form-grid__acciones">
+          <Boton type="submit" cargando={enviando}>
             {enviando ? 'Creando sede…' : 'Crear sede e invitar'}
           </Boton>
         </div>
         {errores.cuerpo ? <p className="campo__error form-grid__completo">{errores.cuerpo}</p> : null}
         <div className="form-grid__completo">
-          <AvisoMensaje aviso={aviso} />
+          <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
         </div>
       </form>
     </PanelTarjeta>
@@ -630,7 +631,7 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
 
   return (
     <>
-      <AvisoMensaje aviso={aviso} />
+      <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       {fallo ? <FalloDeConexion tipo={fallo} onReintentar={recargar} /> : null}
       {operadores === null && !fallo ? (
         <p role="status" className="pendiente">
@@ -674,8 +675,8 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
       <form className="form-grid compact" onSubmit={(e) => void agregar(e)} aria-label="Agregar operador a esta sede" noValidate>
         <Campo etiqueta="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo((x) => ({ ...x, nombre: e.target.value }))} error={errores.nombre} maxLength={100} autoComplete="off" />
         <Campo etiqueta="Correo" type="email" value={nuevo.correo} onChange={(e) => setNuevo((x) => ({ ...x, correo: e.target.value }))} error={errores.correo} autoComplete="off" autoCapitalize="none" spellCheck={false} />
-        <div>
-          <Boton type="submit" cargando={enviando} bloque>
+        <div className="form-grid__acciones">
+          <Boton type="submit" cargando={enviando}>
             {enviando ? 'Agregando…' : 'Agregar e invitar'}
           </Boton>
         </div>
@@ -773,7 +774,7 @@ function ConfiguracionSede({ sede, distritos, categorias, alCambiar }: { sede: S
 
   return (
     <>
-      <AvisoMensaje aviso={aviso} />
+      <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <PanelTarjeta titulo="Verificación documental">
         <p className="campo__ayuda">Verificar la sede no la habilita para atención.</p>
         <form

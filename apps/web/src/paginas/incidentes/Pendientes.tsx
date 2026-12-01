@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { api, type Faltante, type PendienteEnrutamiento, type Sede } from '../../api/cliente';
+import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton } from '../../componentes/Boton';
 import { Dialogo } from '../../componentes/Dialogo';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
@@ -27,6 +28,8 @@ interface Aviso {
   readonly titulo: string;
   readonly texto?: string;
   readonly requisitos?: readonly string[];
+  /** La accion no se aplico: se muestra como tarjeta modal (Ajustes Sprint 2). */
+  readonly rechazado?: boolean;
 }
 
 interface Seleccion {
@@ -97,7 +100,7 @@ export function EnrutamientoPendiente() {
     }
     if (r.tipo === 'error' && r.estado === 401) return expirar();
     if (r.tipo === 'error' && r.codigo && CONFLICTO[r.codigo]) {
-      setAviso({ tipo: 'aviso', titulo: 'No se aplicó la reevaluación', texto: CONFLICTO[r.codigo] });
+      setAviso({ tipo: 'aviso', rechazado: true, titulo: 'No se aplicó la reevaluación', texto: CONFLICTO[r.codigo] });
       actualizar();
       return;
     }
@@ -115,12 +118,23 @@ export function EnrutamientoPendiente() {
           Actualizar
         </Boton>
       </div>
-      <p>
+      <p className="campo__ayuda">
         Casos sin sede para alguna institución destinataria, del más antiguo al más reciente. Corrige la cobertura y reevalúa, o designa
         una sede habilitada como excepción para el caso.
       </p>
 
-      {aviso ? (
+      {aviso && (aviso.tipo === 'error' || aviso.rechazado) ? (
+        <AlertaDialogo tipo={aviso.tipo === 'error' ? 'error' : 'aviso'} titulo={aviso.titulo} onAceptar={() => setAviso(null)}>
+          {aviso.texto ? <p>{aviso.texto}</p> : null}
+          {aviso.requisitos?.length ? (
+            <ul className="faltantes">
+              {aviso.requisitos.map((q) => (
+                <li key={q}>{REQUISITO_DESIGNACION[q] ?? q}</li>
+              ))}
+            </ul>
+          ) : null}
+        </AlertaDialogo>
+      ) : aviso ? (
         <div role="status">
           <Mensaje tipo={aviso.tipo} titulo={aviso.titulo}>
             {aviso.texto}
@@ -320,7 +334,7 @@ function FormularioDesignacion({
       return;
     }
     if (r.tipo === 'error' && r.codigo && CONFLICTO[r.codigo]) {
-      onResultado({ tipo: 'aviso', titulo: 'No se designó la sede', texto: CONFLICTO[r.codigo] }, true);
+      onResultado({ tipo: 'aviso', rechazado: true, titulo: 'No se designó la sede', texto: CONFLICTO[r.codigo] }, true);
       return;
     }
     if (r.tipo === 'error' && r.estado === 400) {
@@ -328,7 +342,7 @@ function FormularioDesignacion({
       return;
     }
     if (r.tipo === 'error' && r.estado === 404) {
-      onResultado({ tipo: 'aviso', titulo: 'El caso ya no existe', texto: 'La lista se actualizó.' }, true);
+      onResultado({ tipo: 'aviso', rechazado: true, titulo: 'El caso ya no existe', texto: 'La lista se actualizó.' }, true);
       return;
     }
     setFallo(avisoGenerico(r.tipo === 'error' && r.estado === 403));
@@ -366,7 +380,7 @@ function FormularioDesignacion({
       ) : null}
       {sedes.estado === 'listo' && sedes.sedes.length > 0 ? (
         <>
-          <CampoSeleccion etiqueta="Sede habilitada" value={sedeId} onChange={(e) => setSedeId(e.target.value)} error={errores.sedeId} required>
+          <CampoSeleccion etiqueta="Sede habilitada" data-vacio={sedeId === ''} value={sedeId} onChange={(e) => setSedeId(e.target.value)} error={errores.sedeId} required>
             <option value="">Elige una sede</option>
             {sedes.sedes.map((s) => (
               <option key={s.id} value={s.id}>

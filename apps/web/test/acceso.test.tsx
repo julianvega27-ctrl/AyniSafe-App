@@ -156,10 +156,11 @@ describe('/acceso', () => {
     expect(campo).toHaveAttribute('type', 'password');
     expect(campo).toHaveAttribute('autocomplete', 'current-password');
     expect(screen.getByLabelText('Correo')).toHaveAttribute('autocomplete', 'username');
-    await usuario.click(screen.getByRole('button', { name: 'Mostrar' }));
+    // Ajustes Sprint 2: el control es un icono de ojo dentro del campo, con nombre accesible.
+    await usuario.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
     expect(campo).toHaveAttribute('type', 'text');
-    expect(screen.getByRole('button', { name: 'Ocultar' })).toHaveAttribute('aria-pressed', 'true');
-    await usuario.click(screen.getByRole('button', { name: 'Ocultar' }));
+    expect(screen.getByRole('button', { name: 'Ocultar contraseña' })).toHaveAttribute('aria-pressed', 'true');
+    await usuario.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
     expect(campo).toHaveAttribute('type', 'password');
     await usuario.click(campo);
     await usuario.paste('contraseña pegada con espacios 123');

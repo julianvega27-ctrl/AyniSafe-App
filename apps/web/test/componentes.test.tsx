@@ -99,10 +99,23 @@ describe('Campo: etiqueta persistente, ayuda, error y autocompletado', () => {
     const campo = screen.getByLabelText('Contraseña');
     expect(campo).toHaveAttribute('type', 'password');
     expect(campo).toHaveAttribute('autocomplete', 'new-password');
-    await userEvent.click(screen.getByRole('button', { name: 'Mostrar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
     expect(campo).toHaveAttribute('type', 'text');
     await userEvent.click(campo);
     await userEvent.paste('pegado con espacios');
     expect(campo).toHaveValue('pegado con espacios');
+  });
+
+  it('avisa si Bloq Mayús está activado y asocia el aviso al campo', async () => {
+    render(<CampoContrasena etiqueta="Contraseña" />);
+    const campo = screen.getByLabelText('Contraseña');
+    await userEvent.click(campo);
+    await userEvent.keyboard('{CapsLock}a');
+    const aviso = await screen.findByText('Bloq Mayús está activado.');
+    expect(campo).toHaveAccessibleDescription(/Bloq Mayús está activado/);
+    expect(aviso.closest('[role="status"]')).not.toBeNull();
+    // Al salir del campo el aviso se retira (jsdom no simula bien el apagado de una tecla de bloqueo).
+    await userEvent.tab();
+    expect(screen.queryByText('Bloq Mayús está activado.')).not.toBeInTheDocument();
   });
 });

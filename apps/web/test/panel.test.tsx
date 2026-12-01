@@ -88,7 +88,8 @@ describe('shell por rol', () => {
     expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
     expect(await screen.findByText('No hay casos sin asignar.')).toBeInTheDocument();
     expect(await screen.findByText('Designaciones pendientes')).toBeInTheDocument();
-    expect(screen.getByText('Sin datos')).toBeInTheDocument();
+    // Ajustes Sprint 2: el inicio del administrador no muestra el promedio de tiempo hasta la asignación.
+    expect(screen.queryByText('Tiempo hasta la asignación')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ })).toHaveTextContent('Administrador');
     expect(document.body.textContent).not.toMatch(/\d{2,}\s*(reportes|incidentes)/i);
     expect(document.body.textContent).not.toMatch(/DEMO/);

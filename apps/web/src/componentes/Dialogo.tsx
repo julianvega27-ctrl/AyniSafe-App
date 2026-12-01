@@ -1,11 +1,16 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 /** Diálogo nativo: foco contenido, Escape y retorno al control que lo abrió. */
-export function Dialogo({ tituloId, ocupado, onCerrar, children }: {
+export function Dialogo({ tituloId, ocupado, onCerrar, children, clase, rol, descripcionId }: {
   readonly tituloId: string;
   readonly ocupado: boolean;
   readonly onCerrar: () => void;
   readonly children: ReactNode;
+  /** Variante central adicional (por ejemplo, `dialogo--alerta`). */
+  readonly clase?: string;
+  /** `alertdialog` para avisos que interrumpen y solo piden confirmar la lectura. */
+  readonly rol?: 'alertdialog';
+  readonly descripcionId?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -19,7 +24,7 @@ export function Dialogo({ tituloId, ocupado, onCerrar, children }: {
       if (previo instanceof HTMLElement && previo.isConnected) previo.focus();
     };
   }, []);
-  return <dialog ref={ref} className="dialogo panel" aria-labelledby={tituloId} aria-modal="true" onKeyDown={e => {
+  return <dialog ref={ref} className={clase ? `dialogo panel ${clase}` : 'dialogo panel'} role={rol} aria-labelledby={tituloId} aria-describedby={descripcionId} aria-modal="true" onKeyDown={e => {
     if (e.key !== 'Tab') return;
     const controles = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')];
     const primero = controles[0];

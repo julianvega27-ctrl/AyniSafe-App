@@ -1,4 +1,4 @@
-import { useId, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useId, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { Icono } from './iconos';
 
 interface PropsCampo extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
@@ -23,6 +23,8 @@ export function Campo({ etiqueta, ayuda, error, ...entrada }: PropsCampo) {
         </p>
       ) : null}
       <input
+        // Fecha sin elegir: su «dd/mm/aaaa» se muestra como texto de relleno (gris y mas pequeno).
+        data-vacio={entrada.type === 'date' && !entrada.value ? true : undefined}
         {...entrada}
         id={id}
         className="campo__entrada"
@@ -43,11 +45,15 @@ export function Campo({ etiqueta, ayuda, error, ...entrada }: PropsCampo) {
  * Contrasena con control Mostrar/Ocultar. Permite pegar (no hay manejadores de pegado) y gestores de
  * contrasenas. El valor vive solo en el estado del formulario: nunca se guarda en el navegador.
  */
-export function CampoContrasena({ etiqueta, ayuda, error, ...entrada }: Omit<PropsCampo, 'type'>) {
+export function CampoContrasena({ etiqueta, ayuda, error, onKeyDown, onKeyUp, ...entrada }: Omit<PropsCampo, 'type'>) {
   const id = useId();
   const idAyuda = ayuda ? `${id}-ayuda` : undefined;
   const idError = error ? `${id}-error` : undefined;
+  const idMayus = `${id}-mayus`;
   const [visible, setVisible] = useState(false);
+  // Ajustes Sprint 2: aviso de Bloq Mayus, causa frecuente de contrasenas rechazadas.
+  const [mayus, setMayus] = useState(false);
+  const revisarMayus = (e: KeyboardEvent<HTMLInputElement>) => setMayus(e.getModifierState('CapsLock'));
   return (
     <div className="campo">
       <label className="campo__etiqueta" htmlFor={id}>
@@ -58,7 +64,8 @@ export function CampoContrasena({ etiqueta, ayuda, error, ...entrada }: Omit<Pro
           {ayuda}
         </p>
       ) : null}
-      <div className="campo__fila">
+      {/* Ajustes Sprint 2: el control Mostrar/Ocultar es un icono de ojo dentro del campo, con nombre accesible. */}
+      <div className="campo__con-icono">
         <input
           {...entrada}
           id={id}
@@ -68,18 +75,38 @@ export function CampoContrasena({ etiqueta, ayuda, error, ...entrada }: Omit<Pro
           autoCorrect="off"
           spellCheck={false}
           aria-invalid={error ? true : undefined}
-          aria-describedby={[idAyuda, idError].filter(Boolean).join(' ') || undefined}
+          aria-describedby={[idAyuda, mayus ? idMayus : undefined, idError].filter(Boolean).join(' ') || undefined}
+          onKeyDown={(e) => {
+            revisarMayus(e);
+            onKeyDown?.(e);
+          }}
+          onKeyUp={(e) => {
+            revisarMayus(e);
+            onKeyUp?.(e);
+          }}
+          onBlur={(e) => {
+            setMayus(false);
+            entrada.onBlur?.(e);
+          }}
         />
         <button
           type="button"
-          className="boton boton--secundario"
+          className="campo__icono-accion"
           aria-controls={id}
           aria-pressed={visible}
+          aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          title={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? 'Ocultar' : 'Mostrar'}
+          <Icono nombre={visible ? 'ojo-tachado' : 'ojo'} />
         </button>
       </div>
+      {mayus ? (
+        <p className="campo__aviso" id={idMayus} role="status">
+          <Icono nombre="aviso" />
+          <span>Bloq Mayús está activado.</span>
+        </p>
+      ) : null}
       {error ? (
         <p className="campo__error" id={idError}>
           <Icono nombre="error" />

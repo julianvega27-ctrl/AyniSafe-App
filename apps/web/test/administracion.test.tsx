@@ -158,8 +158,12 @@ describe('Reglas', () => {
     instalarApi(servidorReglas());
     await abrir('reglas', 'Reglas');
     const lista = await screen.findByRole('list', { name: 'Reglas por categoría' });
-    expect(lista).toHaveTextContent('Principal: Bomberos');
-    expect(lista).toHaveTextContent('SAMU si hay heridos');
+    // Ajustes Sprint 2: cada tarjeta tiene las mismas filas «Principal» y «También».
+    const incendio = within(lista).getByText('Incendio').closest('li')!;
+    expect(within(incendio).getByText('Principal').nextElementSibling).toHaveTextContent('Bomberos');
+    expect(within(incendio).getByText('También').nextElementSibling).toHaveTextContent('Ninguna');
+    const agresion = within(lista).getByText('Agresión').closest('li')!;
+    expect(within(agresion).getByText('También').nextElementSibling).toHaveTextContent('SAMU si hay heridos');
     expect(within(lista).getByText('Urgente')).toBeInTheDocument();
     expect(within(lista).queryAllByRole('button')).toHaveLength(0);
     expect(screen.getByText(/matriz-09-v1/)).toBeInTheDocument();

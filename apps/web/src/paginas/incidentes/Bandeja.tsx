@@ -6,7 +6,8 @@ import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
-import { BloqueAtencion } from './Atencion';
+import { BloqueAtencion, HistorialOperativo } from './Atencion';
+import { UbicacionYPublicacion } from './Publicacion';
 import { BloqueCondicionMedica, SeccionEvaluacionSamu } from './Evaluacion';
 import { BloquePosiblesDuplicados } from './PosiblesDuplicados';
 import { Fotografias } from './Fotografias';
@@ -359,14 +360,17 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
           </Mensaje>
         </div>
       ) : null}
-      <div className="detail-grid">
+      {/* Ajustes Sprint 2 (DESIGN.md): arriba el incidente, sus evidencias y el resumen de heridos; en medio la
+          atención a todo el ancho; abajo el mapa con la publicación y, a su lado, análisis e historial. El
+          estado se muestra una sola vez, en el recorrido de la atención. */}
+      <div className="detalle-incidente">
+        <div className="detalle-superior">
         <section className="panel" aria-labelledby="titulo-resumen">
           <div className="panel-heading">
             <div>
               <span className="eyebrow">{r.referencia}</span>
               <h2 id="titulo-resumen">{r.categoria.nombre ?? 'Categoría no disponible'}</h2>
             </div>
-            <span className="pill"><Icono nombre={r.estado === 'CERRADO' ? 'exito' : 'reloj'} />{ESTADO[r.estado] ?? r.estado}</span>
           </div>
           <Etiquetas fila={r} />
           <dl className="kv">
@@ -386,6 +390,9 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
           </dl>
           <p className="description">{r.contenidoEliminado || r.descripcion === null ? CONTENIDO_ELIMINADO : r.descripcion}</p>
         </section>
+        <Fotografias incidenteId={r.id} evidencias={r.evidencias ?? []} />
+        <BloqueCondicionMedica resumen={r} onActualizado={actualizado} />
+        </div>
         <BloqueAtencion
           resumen={r}
           onActualizado={actualizado}
@@ -395,10 +402,14 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
             navegar(RUTA_BANDEJA, { state: { aviso: texto } });
           }}
         />
-        <BloquePosiblesDuplicados resumen={r} version={intento} onActualizado={actualizado} />
-        <BloqueCondicionMedica resumen={r} onActualizado={actualizado} />
-        {r.accesoSanitario ? <SeccionEvaluacionSamu resumen={r} version={intento} onActualizado={actualizado} /> : null}
-        <Fotografias incidenteId={r.id} evidencias={r.evidencias ?? []} />
+        <div className="detalle-inferior">
+          <UbicacionYPublicacion resumen={r} onActualizado={actualizado} />
+          <div className="detail-columna">
+            <BloquePosiblesDuplicados resumen={r} version={intento} onActualizado={actualizado} />
+            <HistorialOperativo resumen={r} />
+            {r.accesoSanitario ? <SeccionEvaluacionSamu resumen={r} version={intento} onActualizado={actualizado} /> : null}
+          </div>
+        </div>
       </div>
     </div>
   );

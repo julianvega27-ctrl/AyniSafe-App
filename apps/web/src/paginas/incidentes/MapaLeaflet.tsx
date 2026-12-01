@@ -28,6 +28,34 @@ const icono = (publicado: boolean) =>
     popupAnchor: [0, -55],
   });
 
+/** Punto de un solo incidente (Ajustes Sprint 2, detalle del incidente): mismo marcador que el mapa operativo. */
+export function MapaPunto({
+  punto,
+  publicado,
+  titulo,
+  onFalloTeselas,
+}: {
+  punto: { readonly lat: number; readonly lon: number };
+  publicado: boolean;
+  titulo: string;
+  onFalloTeselas: () => void;
+}) {
+  const marcador = useMemo(() => icono(publicado), [publicado]);
+  return (
+    <MapContainer center={[punto.lat, punto.lon]} zoom={16} minZoom={5} maxZoom={19} scrollWheelZoom={false} className="map-canvas">
+      <TileLayer
+        url={__TESELAS__.url}
+        attribution={__TESELAS__.atribucion}
+        maxNativeZoom={19}
+        maxZoom={19}
+        referrerPolicy="strict-origin-when-cross-origin"
+        eventHandlers={{ tileerror: onFalloTeselas }}
+      />
+      <Marker position={[punto.lat, punto.lon]} icon={marcador} title={titulo} />
+    </MapContainer>
+  );
+}
+
 const ESTILO_LIMITE: PathOptions = { className: 'map-limite', weight: 2, fill: true, fillOpacity: 0.04 };
 
 export default function MapaLeaflet({

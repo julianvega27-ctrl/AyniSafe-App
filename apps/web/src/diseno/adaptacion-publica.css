@@ -86,6 +86,42 @@ a:hover { text-decoration: underline; }
 .estado__fila { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 14px 0; border-bottom: 1px solid #e0e7dc; font-size: 0.875rem; }
 .estado__marca { margin-left: auto; font-size: 0.75rem; color: var(--color-portada-suave); }
 .estado-carga { padding: 24px 0; }
+/* portada-pasos-emergencia (DESIGN.md, ajustes Sprint 2). Solo roles y valores ya usados en la portada. */
+/* Franja de emergencia: aviso de la guía y contactos publicados de todo el piloto. */
+.franja-emergencia { display: grid; gap: 14px; margin: 8px 0 36px; padding: 20px 24px; border: 1px solid #ddbf89; border-radius: 18px; background: var(--color-aviso-fondo); }
+.franja-emergencia__aviso { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--color-aviso-texto); font-weight: 700; line-height: 1.5; }
+.franja-emergencia__aviso .icono { flex: none; width: 1.5rem; height: 1.5rem; }
+.franja-emergencia__contactos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.contacto-emergencia { display: grid; gap: 2px; min-height: var(--altura-minima); padding: 12px 14px; border: 1px solid #e0e7dc; border-radius: 12px; background: white; color: var(--color-portada-texto); text-decoration: none; }
+.contacto-emergencia:hover { border-color: #a4c6ae; text-decoration: none; }
+.contacto-emergencia__institucion { font-size: 0.75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-portada-suave); }
+.contacto-emergencia__numero { font: 800 1.5rem/1.2 Manrope, sans-serif; color: var(--color-portada-texto); }
+.contacto-emergencia__nombre { font-size: 0.8125rem; color: var(--color-portada-suave); }
+/* «Cómo funciona»: cuatro pasos con las tarjetas de pasos del origen; nota del piloto y alcance compactos. */
+.welcome-steps.welcome-steps--cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.welcome-steps--cuatro li:nth-child(4) { background: #e1eee1; border-color: #a4c6ae; }
+.welcome-steps--cuatro h3 { margin: 10px 0 8px; }
+.paso-numero { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: white; color: #147d72; font: 800 1rem Manrope, sans-serif; }
+.como-funciona__nota, .como-funciona__parrafo { max-width: 760px; margin: 20px auto 0; line-height: 1.7; color: var(--color-portada-suave); }
+.como-funciona__nota { font-size: 0.875rem; }
+.como-funciona__parrafo { text-align: left; color: var(--color-texto); }
+.portada-alcance { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; margin-top: 18px; font-size: 0.875rem; }
+.portada-alcance h3 { margin: 0; font-size: 0.9375rem; }
+.portada-alcance p { margin: 0; }
+/* Estado de la plataforma en rejilla; cada fila conserva «En esta versión». */
+.estado__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); column-gap: 28px; }
+/* Desarrolladores, compacto junto al pie. */
+.portada-desarrolladores { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 0 0 28px; font-size: 0.875rem; color: var(--color-portada-suave); }
+.portada-desarrolladores h2 { margin: 0; font-size: 0.875rem; color: var(--color-portada-texto); }
+.portada-desarrolladores ul { margin: 0; padding: 0; list-style: none; }
+.portada-desarrolladores .pendiente { margin: 0; }
+@media (max-width: 1100px) {
+  .welcome-steps.welcome-steps--cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .welcome-steps.welcome-steps--cuatro { grid-template-columns: 1fr; }
+  .franja-emergencia { padding: 18px; }
+}
 .esqueleto { min-height: 180px; background: var(--color-info-fondo); border-radius: 14px; }
 .welcome-footer.pie { margin-top: 0; }
 .welcome-footer .contenedor { max-width: none; padding: 0; }
@@ -96,9 +132,12 @@ a:hover { text-decoration: underline; }
 .login-card > .boton { margin-bottom: 18px; }
 .login-card .login-identity { color: var(--color-verde); font: 800 1.12rem Manrope, sans-serif; margin: 0 0 24px; }
 .login-card h1 { font-size: 1.6875rem; line-height: 1.18; letter-spacing: -.035em; margin: 9px 0; hyphens: auto; }
-.login-card p { color: var(--color-texto-suave); font-size: 1rem; }
+.login-card p { color: var(--color-texto-suave); font-size: 0.9375rem; }
 .login-card .campo__etiqueta { font-size: 0.8125rem; color: var(--color-texto-suave); font-weight: 700; margin-bottom: 7px; }
-.login-card .campo__entrada { padding: 10px 11px; border-width: 1px; border-radius: 8px; }
+.login-card .campo__entrada { padding: 10px 11px; border-width: 1px; border-radius: 8px; font-size: 0.875rem; }
+/* Ajustes Sprint 2: el ojo va dentro del campo; el texto deja sitio al icono. */
+.login-card .campo__con-icono > .campo__entrada { padding-right: calc(var(--altura-minima) + 4px); }
+.login-card .campo__aviso { color: var(--color-aviso-texto); font-size: 0.8125rem; }
 .login-card .campo__entrada:focus { border-color: #168b80; }
 .login-card .campo__fila { flex-wrap: nowrap; }
 .login-card .campo__fila .campo__entrada { flex: 1 1 0; width: 0; }
@@ -117,6 +156,8 @@ a:hover { text-decoration: underline; }
   .welcome-header nav { width: auto; }
   .welcome-page .welcome-header { padding: 20px; }
   .login-card.tarjeta { padding: 30px 24px; }
+  /* En el teléfono, 16 px: con menos, iOS amplía la página al enfocar el campo. */
+  .login-card .campo__entrada { font-size: 1rem; }
   .estado__marca { margin-left: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {

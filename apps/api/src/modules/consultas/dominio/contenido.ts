@@ -33,7 +33,20 @@ export interface ContenidoPublico {
   readonly desarrolladores: { readonly estado: EstadoAprobacion; readonly personas?: readonly Persona[] };
   readonly privacidad: { readonly estado: EstadoAprobacion; readonly secciones?: readonly SeccionTexto[] };
   readonly contactos: { readonly estado: EstadoAprobacion; readonly items: readonly ContactoEmergencia[] };
+  /**
+   * Guia de uso para la portada web (cambio portada-pasos-emergencia): aviso de emergencia, cuatro pasos
+   * y nota del piloto. Aprobacion propia; los clientes que no la conocen la ignoran.
+   */
+  readonly guia: {
+    readonly estado: EstadoAprobacion;
+    readonly aviso?: string;
+    readonly pasos?: readonly SeccionTexto[];
+    readonly notaPiloto?: string;
+  };
 }
+
+/** Numero exacto de pasos de la guia aprobada. */
+export const PASOS_GUIA = 4;
 
 export type ResultadoContenido =
   | { readonly ok: true; readonly contenido: ContenidoPublico }
@@ -80,7 +93,7 @@ function lista(o: Obj, campo: string, donde: string, errores: string[]): unknown
 export function validarContenido(entrada: unknown): ResultadoContenido {
   const errores: string[] = [];
   if (!esObjeto(entrada)) return { ok: false, errores: ['el contenido debe ser un objeto'] };
-  claves(entrada, ['version', 'actualizadoAt', 'app', 'piloto', 'desarrolladores', 'privacidad', 'contactos'], 'contenido', errores);
+  claves(entrada, ['version', 'actualizadoAt', 'app', 'piloto', 'desarrolladores', 'privacidad', 'contactos', 'guia'], 'contenido', errores);
 
   if (!Number.isInteger(entrada.version) || (entrada.version as number) < 1) errores.push('version: entero >= 1 obligatorio');
   if (!fechaValida(entrada.actualizadoAt)) errores.push('actualizadoAt: fecha AAAA-MM-DD obligatoria');
@@ -161,6 +174,27 @@ export function validarContenido(entrada: unknown): ResultadoContenido {
     });
     if (estado === 'aprobado' && items.length === 0) errores.push('contactos: aprobado exige al menos un contacto');
     if (estado === 'pendiente' && items.length > 0) errores.push('contactos: pendiente no publica contactos');
+  }
+
+  // guia (portada-pasos-emergencia): aprobada exige aviso, exactamente cuatro pasos y nota del piloto.
+  const guia = entrada.guia;
+  if (!esObjeto(guia)) errores.push('guia: obligatoria');
+  else {
+    claves(guia, ['estado', 'aviso', 'pasos', 'notaPiloto'], 'guia', errores);
+    const estado = estadoDe(guia, 'guia', errores);
+    const pasos = lista(guia, 'pasos', 'guia', errores);
+    pasos.forEach((p, i) => {
+      if (!esObjeto(p) || !textoNoVacio(p.titulo) || !textoNoVacio(p.texto)) errores.push(`guia.pasos[${i}]: exige titulo y texto`);
+      else claves(p, ['titulo', 'texto'], `guia.pasos[${i}]`, errores);
+    });
+    if (estado === 'aprobado') {
+      if (!textoNoVacio(guia.aviso)) errores.push('guia: aprobada exige aviso');
+      if (pasos.length !== PASOS_GUIA) errores.push(`guia: aprobada exige exactamente ${PASOS_GUIA} pasos`);
+      if (!textoNoVacio(guia.notaPiloto)) errores.push('guia: aprobada exige nota del piloto');
+    }
+    if (estado === 'pendiente' && (guia.aviso !== undefined || pasos.length > 0 || guia.notaPiloto !== undefined)) {
+      errores.push('guia: pendiente no lleva texto');
+    }
   }
 
   if (errores.length > 0) return { ok: false, errores };
