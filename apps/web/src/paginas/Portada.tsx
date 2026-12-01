@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, type ContenidoPublico } from '../api/cliente';
+import { api, type ContactoPublico, type ContenidoPublico } from '../api/cliente';
 import { BotonEnlace } from '../componentes/Boton';
 import { Estructura, useTitulo } from '../componentes/Estructura';
 import { FalloDeConexion } from '../componentes/FalloDeConexion';
@@ -49,6 +49,7 @@ function filasEstado(contenido: ContenidoPublico | null): readonly FilaEstado[] 
   return filas;
 }
 
+/** Estado de la plataforma en rejilla compacta (portada-pasos-emergencia), con «En esta versión» en cada fila. */
 function EstadoActual({ contenido }: { readonly contenido: ContenidoPublico | null }) {
   return (
     <aside className="estado" aria-labelledby="titulo-estado">
@@ -68,9 +69,89 @@ function EstadoActual({ contenido }: { readonly contenido: ContenidoPublico | nu
   );
 }
 
+const guiaAprobada = (c: ContenidoPublico) => (c.guia?.estado === 'aprobado' ? c.guia : null);
+
+/**
+ * Franja de emergencia (portada-pasos-emergencia): el aviso aprobado de la guia y los contactos publicados
+ * de todo el piloto, cada uno con un enlace para llamar. Sin aviso ni contactos no se muestra.
+ */
+function FranjaEmergencia({ contenido }: { readonly contenido: ContenidoPublico }) {
+  const aviso = guiaAprobada(contenido)?.aviso;
+  const contactos: readonly ContactoPublico[] =
+    contenido.contactos?.estado === 'aprobado' ? (contenido.contactos.items ?? []).filter((c) => c.distritoId === null) : [];
+  if (!aviso && contactos.length === 0) return null;
+  return (
+    <section className="franja-emergencia" aria-labelledby="titulo-emergencia">
+      <h2 id="titulo-emergencia" className="solo-lectores">
+        En una emergencia
+      </h2>
+      {aviso ? (
+        <p className="franja-emergencia__aviso">
+          <Icono nombre="aviso" />
+          <span>{aviso}</span>
+        </p>
+      ) : null}
+      {contactos.length ? (
+        <ul className="franja-emergencia__contactos" aria-label="Contactos de emergencia de todo el piloto">
+          {contactos.map((c) => (
+            <li key={`${c.institucion}-${c.numero}`}>
+              <a className="contacto-emergencia" href={`tel:${c.numero}`}>
+                <span className="solo-lectores">Llamar a </span>
+                <span className="contacto-emergencia__institucion">{c.institucion}</span>
+                <span className="solo-lectores"> al </span>
+                <span className="contacto-emergencia__numero">{c.numero}</span>
+                <span className="contacto-emergencia__nombre">{c.nombre}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * «Cómo funciona» (portada-pasos-emergencia): con la guia aprobada, cuatro pasos en lista ordenada y la nota
+ * del piloto; si no, el parrafo de funcionamiento aprobado. El alcance del piloto va como linea compacta.
+ */
+function ComoFunciona({ contenido }: { readonly contenido: ContenidoPublico }) {
+  const guia = guiaAprobada(contenido);
+  const { app, piloto } = contenido;
+  return (
+    <section className="welcome-how como-funciona" aria-labelledby="funcionamiento">
+      <h2 id="funcionamiento">Cómo funciona</h2>
+      {guia?.pasos ? (
+        <>
+          <ol className="welcome-steps welcome-steps--cuatro" aria-label="Pasos para usar AyniSafe">
+            {guia.pasos.map((p, i) => (
+              <li key={p.titulo}>
+                <span className="paso-numero" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{p.titulo}</h3>
+                <p>{p.texto}</p>
+              </li>
+            ))}
+          </ol>
+          {guia.notaPiloto ? <p className="como-funciona__nota">{guia.notaPiloto}</p> : null}
+        </>
+      ) : app.estado === 'aprobado' && app.funcionamiento ? (
+        <p className="como-funciona__parrafo">{app.funcionamiento}</p>
+      ) : (
+        <NoDisponible />
+      )}
+      <article className="portada-alcance" aria-labelledby="piloto">
+        <h3 id="piloto">Alcance del piloto</h3>
+        {piloto.estado === 'aprobado' && piloto.texto ? <p>{piloto.texto}</p> : <NoDisponible />}
+      </article>
+    </section>
+  );
+}
+
 /**
  * Portada publica (RF38): accesible sin sesion y separada del panel. Todo su texto de finalidad,
- * funcionamiento, alcance del piloto y desarrolladores sale de `GET /publico/contenido`.
+ * funcionamiento, guia, alcance del piloto y desarrolladores sale de `GET /publico/contenido`; los unicos
+ * numeros son los contactos publicados.
  */
 export function Portada() {
   useTitulo('');
@@ -117,9 +198,9 @@ export function Portada() {
             carga.contenido.app.estado === 'aprobado' && carga.contenido.app.finalidad
               ? <p>{carga.contenido.app.finalidad}</p> : <NoDisponible />
           ) : null}
+          {/* El acceso institucional queda en la cabecera y en el bloque final. */}
           <div className="welcome-actions">
-            <BotonEnlace to={autenticado ? '/panel' : '/acceso'}>{autenticado ? 'Abrir mi panel' : 'Entrar al panel institucional'} <span aria-hidden="true">→</span></BotonEnlace>
-            <a className="boton boton--secundario" href="#funcionamiento">Conocer la plataforma</a>
+            <a className="boton" href="#funcionamiento">Conocer la plataforma <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <figure className="welcome-art">
@@ -150,37 +231,8 @@ export function Portada() {
 
       {carga.estado === 'listo' ? (
         <>
-          <section className="welcome-channels" aria-labelledby="titulo-plataforma">
-            <h2 id="titulo-plataforma">Información de AyniSafe</h2>
-            <div className="channel-cards">
-              <article aria-labelledby="funcionamiento">
-                <Icono nombre="info" />
-                <h3 id="funcionamiento">Funcionamiento</h3>
-                {carga.contenido.app.estado === 'aprobado' && carga.contenido.app.funcionamiento
-                  ? <p>{carga.contenido.app.funcionamiento}</p> : <NoDisponible />}
-              </article>
-              <article aria-labelledby="piloto">
-                <Icono nombre="reloj" />
-                <h3 id="piloto">Alcance del piloto</h3>
-                {carga.contenido.piloto.estado === 'aprobado' && carga.contenido.piloto.texto
-                  ? <p>{carga.contenido.piloto.texto}</p> : <NoDisponible />}
-              </article>
-            </div>
-          </section>
-          <section className="welcome-how" aria-labelledby="desarrolladores">
-            <h2 id="desarrolladores">Desarrolladores</h2>
-            {carga.contenido.desarrolladores.estado === 'aprobado' && (carga.contenido.desarrolladores.personas?.length ?? 0) > 0 ? (
-              <ul className="welcome-steps lista-simple">
-                {carga.contenido.desarrolladores.personas?.map((p) => (
-                  <li key={`${p.nombre}-${p.rol}`}>
-                    {p.nombre} — {p.rol}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <NoDisponible />
-            )}
-          </section>
+          <FranjaEmergencia contenido={carga.contenido} />
+          <ComoFunciona contenido={carga.contenido} />
         </>
       ) : null}
       <EstadoActual contenido={carga.estado === 'listo' ? carga.contenido : null} />
@@ -188,6 +240,22 @@ export function Portada() {
         <div><h2 id="titulo-institucional">Acceso institucional</h2><p>Para administradores y operadores. Las cuentas se crean por invitación.</p></div>
         <BotonEnlace to={autenticado ? '/panel' : '/acceso'}>{autenticado ? 'Continuar a mi panel' : 'Iniciar sesión'} <span aria-hidden="true">→</span></BotonEnlace>
       </section>
+      {carga.estado === 'listo' ? (
+        <section className="portada-desarrolladores" aria-labelledby="desarrolladores">
+          <h2 id="desarrolladores">Desarrolladores</h2>
+          {carga.contenido.desarrolladores.estado === 'aprobado' && (carga.contenido.desarrolladores.personas?.length ?? 0) > 0 ? (
+            <ul className="lista-simple">
+              {carga.contenido.desarrolladores.personas?.map((p) => (
+                <li key={`${p.nombre}-${p.rol}`}>
+                  {p.nombre} — {p.rol}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <NoDisponible />
+          )}
+        </section>
+      ) : null}
     </Estructura>
   );
 }

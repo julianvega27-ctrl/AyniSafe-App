@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { contenido, instalarApi, json, renderizarApp, servidorFalso, type Falsa } from './api-falsa';
@@ -10,7 +10,8 @@ describe('portada publica', () => {
     renderizarApp('/');
     expect(await screen.findByText('Finalidad de prueba de AyniSafe.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Finalidad' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Funcionamiento' })).toBeInTheDocument();
+    // Sin guía aprobada, «Cómo funciona» muestra el párrafo de funcionamiento aprobado.
+    expect(screen.getByRole('heading', { name: 'Cómo funciona' })).toBeInTheDocument();
     expect(screen.getByText('Funcionamiento de prueba de AyniSafe.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Alcance del piloto' })).toBeInTheDocument();
     expect(screen.getByText('Alcance de prueba del piloto.')).toBeInTheDocument();
@@ -37,7 +38,7 @@ describe('portada publica', () => {
     expect(seccion).toHaveTextContent('Aún no disponible');
   });
 
-  it('no incluye texto propio de contenido, numeros de emergencia ni registro de personas', async () => {
+  it('sin contactos publicados no muestra numeros ni registro de personas', async () => {
     instalarApi(servidorFalso().manejador);
     const { container } = renderizarApp('/');
     await screen.findByText('Finalidad de prueba de AyniSafe.');
@@ -107,8 +108,8 @@ describe('portada publica', () => {
       expect(filas().filter((x) => x.marca === 'Aún no disponible').map((x) => x.texto)).toEqual(['Contactos de emergencia']);
     });
 
-    it('con un contacto publicado figura disponible, sin mostrar su numero en la portada', async () => {
-      const contacto = { institucion: 'Prueba', numero: '987654321', cobertura: 'Ayacucho', fuente: 'Fuente de prueba', verificadoEn: '2026-11-29' };
+    it('con un contacto de distrito publicado figura disponible; su numero no se muestra (solo van los de todo el piloto)', async () => {
+      const contacto = { institucion: 'Prueba', nombre: 'Central de prueba', numero: '987654321', distritoId: 'carmen-alto' };
       instalarApi(servidorFalso({ contenido: contenido({ contactos: { estado: 'aprobado', items: [contacto] } }) }).manejador);
       const { container } = renderizarApp('/');
       await screen.findByText('Finalidad de prueba de AyniSafe.');
@@ -126,6 +127,62 @@ describe('portada publica', () => {
       liberar('red');
       expect(await screen.findByText('Sin conexión')).toBeInTheDocument();
       expect(filas().map((x) => x.texto)).toEqual(CAPACIDADES);
+    });
+  });
+
+  describe('franja de emergencia y pasos (portada-pasos-emergencia)', () => {
+    const GUIA = {
+      estado: 'aprobado' as const,
+      aviso: 'Aviso de prueba: AyniSafe no despacha emergencias.',
+      pasos: [1, 2, 3, 4].map((n) => ({ titulo: `Paso ${n} de prueba`, texto: `Texto del paso ${n}.` })),
+      notaPiloto: 'Nota de prueba del piloto.',
+    };
+    const PNP = { institucion: 'PNP', nombre: 'Central de la PNP', numero: '105', distritoId: null };
+    const DISTRITO = { institucion: 'Serenazgo', nombre: 'Serenazgo de Carmen Alto', numero: '966111222', distritoId: 'carmen-alto' };
+    const franja = () => screen.queryByRole('region', { name: 'En una emergencia' });
+    const abrir = async (extra: Parameters<typeof contenido>[0]) => {
+      instalarApi(servidorFalso({ contenido: contenido(extra) }).manejador);
+      const r = renderizarApp('/');
+      await screen.findByText('Finalidad de prueba de AyniSafe.');
+      return r;
+    };
+
+    it('aviso y contactos de todo el piloto: cada uno con institucion, nombre y numero y un enlace tel:', async () => {
+      await abrir({ guia: GUIA, contactos: { estado: 'aprobado', items: [PNP, DISTRITO] } });
+      const region = franja()!;
+      expect(region).toHaveTextContent(GUIA.aviso);
+      const enlace = within(region).getByRole('link', { name: /105/ });
+      expect(enlace).toHaveAttribute('href', 'tel:105');
+      expect(enlace).toHaveAccessibleName('Llamar a PNP al 105 Central de la PNP');
+      // Los contactos de distrito siguen en la app, no en la portada.
+      expect(region).not.toHaveTextContent('966111222');
+    });
+
+    it('solo contactos de distrito: la franja muestra el aviso sin numeros', async () => {
+      await abrir({ guia: GUIA, contactos: { estado: 'aprobado', items: [DISTRITO] } });
+      expect(franja()).toHaveTextContent(GUIA.aviso);
+      expect(within(franja()!).queryAllByRole('link')).toHaveLength(0);
+    });
+
+    it('guia pendiente y sin contactos: no hay franja ni numeros', async () => {
+      const { container } = await abrir({ guia: { estado: 'pendiente' } });
+      expect(franja()).not.toBeInTheDocument();
+      expect(container.textContent).not.toMatch(/\b(105|116|106|115)\b/);
+    });
+
+    it('guia pendiente con contactos de todo el piloto: solo los contactos, sin aviso de reemplazo', async () => {
+      await abrir({ guia: { estado: 'pendiente' }, contactos: { estado: 'aprobado', items: [PNP] } });
+      expect(within(franja()!).getByRole('link', { name: /105/ })).toBeInTheDocument();
+      expect(franja()!.querySelector('.franja-emergencia__aviso')).toBeNull();
+    });
+
+    it('guia aprobada: cuatro pasos en lista ordenada y la nota del piloto, sin el parrafo de funcionamiento', async () => {
+      await abrir({ guia: GUIA });
+      const lista = screen.getByRole('list', { name: 'Pasos para usar AyniSafe' });
+      expect(lista.tagName).toBe('OL');
+      expect(within(lista).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(GUIA.pasos.map((p) => p.titulo));
+      expect(screen.getByText(GUIA.notaPiloto)).toBeInTheDocument();
+      expect(screen.queryByText('Funcionamiento de prueba de AyniSafe.')).not.toBeInTheDocument();
     });
   });
 

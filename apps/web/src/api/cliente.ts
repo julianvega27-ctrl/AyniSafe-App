@@ -490,10 +490,25 @@ export interface ContenidoPublico {
     readonly personas?: readonly { readonly nombre: string; readonly rol: string }[];
   };
   /**
-   * Contactos de emergencia publicados. La portada solo usa cuantos hay para su estado; nunca muestra
-   * numeros. Opcional para tolerar una respuesta sin la seccion (se omite ese estado).
+   * Contactos de emergencia publicados. La portada muestra los de todo el piloto (`distritoId` nulo) en
+   * la franja de emergencia (portada-pasos-emergencia). Opcional para tolerar una respuesta sin la seccion.
    */
-  readonly contactos?: { readonly estado: EstadoAprobacion; readonly items?: readonly unknown[] };
+  readonly contactos?: { readonly estado: EstadoAprobacion; readonly items?: readonly ContactoPublico[] };
+  /** Guia de uso de la portada (v6): aviso, cuatro pasos y nota del piloto. Ausente = pendiente. */
+  readonly guia?: {
+    readonly estado: EstadoAprobacion;
+    readonly aviso?: string;
+    readonly pasos?: readonly { readonly titulo: string; readonly texto: string }[];
+    readonly notaPiloto?: string;
+  };
+}
+
+/** Campos de un contacto publicado que usa la portada; el resto de la respuesta no se tipa. */
+export interface ContactoPublico {
+  readonly institucion: string;
+  readonly nombre: string;
+  readonly numero: string;
+  readonly distritoId: string | null;
 }
 
 // --- P8: avisos, Inicio e Historial del panel ---------------------------------------------------
