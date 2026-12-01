@@ -96,7 +96,7 @@ describe('resumen por identificador', () => {
     const r = await resumen(await operadorDe(pnp), inc.id);
     expect(r.status).toBe(200);
     expect(Object.keys(r.body).sort()).toEqual([
-      'accesoSanitario', 'atencion', 'categoria', 'condicionMedica', 'condicionMedicaPorConfirmar', 'descripcion', 'distrito', 'estado', 'evidencias', 'id', 'ocurrencia', 'otrasInstituciones',
+      'accesoSanitario', 'atencion', 'categoria', 'condicionMedica', 'condicionMedicaPorConfirmar', 'contenidoEliminado', 'descripcion', 'distrito', 'estado', 'evidencias', 'id', 'ocurrencia', 'otrasInstituciones',
       'papel', 'prioridad', 'prioridadOrigen', 'referencia', 'registradoEn', 'responsable', 'respuestasCiudadano', 'resultado', 'territorio', 'verificacion', 'vinculado',
     ]);
     expect(r.body).toMatchObject({

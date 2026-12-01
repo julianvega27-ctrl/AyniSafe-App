@@ -158,6 +158,21 @@ describe('resumen del incidente', () => {
     expect(llamadas.filter((l) => l.ruta === '/api/v1/operador/incidentes')).toHaveLength(1);
   });
 
+  it('descarte vencido: indica el contenido eliminado por plazo en lugar de la descripcion (consolidacion 10)', async () => {
+    const vaciado: ResumenIncidente = {
+      ...resumen,
+      estado: 'CERRADO',
+      resultado: 'DESCARTADO',
+      descripcion: null,
+      contenidoEliminado: true,
+      respuestasCiudadano: { heridos: null, atencionMedica: null },
+    };
+    conOperador(() => json(200, vaciado));
+    renderizarApp(`/panel/operador/incidentes/${resumen.id}`);
+    expect(await screen.findByText('Contenido eliminado por plazo de conservación')).toBeInTheDocument();
+    expect(screen.queryByText('Choque de dos autos en la avenida')).not.toBeInTheDocument();
+  });
+
   it('404 en la ruta directa: «Incidente no disponible» sin datos', async () => {
     conOperador(() => json(404, { error: { code: 'NOT_FOUND' } }));
     renderizarApp('/panel/operador/incidentes/00000000-0000-4000-8000-000000000009');

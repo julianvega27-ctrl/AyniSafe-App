@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.15.0
+  version: 0.16.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -4255,9 +4255,17 @@ components:
         - { $ref: '#/components/schemas/CamposFilaBandeja' }
       type: object
       unevaluatedProperties: false
-      required: [descripcion, ocurrencia, territorio, respuestasCiudadano, condicionMedica, accesoSanitario, otrasInstituciones, evidencias, atencion]
+      required: [descripcion, contenidoEliminado, ocurrencia, territorio, respuestasCiudadano, condicionMedica, accesoSanitario, otrasInstituciones, evidencias, atencion]
       properties:
-        descripcion: { type: string }
+        descripcion:
+          type: [string, 'null']
+          description: Null cuando el contenido se elimino por plazo de conservacion (consolidacion 10).
+        contenidoEliminado:
+          type: boolean
+          description: |
+            Verdadero si la conservacion vacio el envio de un descarte vencido (30 dias desde el cierre):
+            sin descripcion, coordenadas, telefono ni respuestas; el historial conserva las acciones con
+            el motivo reemplazado por una marca fija.
         ocurrencia:
           type: object
           additionalProperties: false
@@ -4870,7 +4878,7 @@ components:
     DetalleIncidenteAutor:
       type: object
       additionalProperties: false
-      required: [referencia, categoria, estado, recibidoEn, territorio, descripcion, ocurrencia, respuestas, evaluacion, institucionResponsable, actuaciones, cierre, coordinacion, evidencias]
+      required: [referencia, categoria, estado, recibidoEn, territorio, descripcion, contenidoEliminado, ocurrencia, respuestas, evaluacion, institucionResponsable, actuaciones, cierre, coordinacion, evidencias]
       description: Sin coordenadas, telefono, notas internas, operadores ni datos de otros informantes.
       properties:
         referencia: { type: string }
@@ -4878,7 +4886,12 @@ components:
         estado: { type: string, enum: [REGISTRADO, EN_REVISION, EN_ATENCION, CERRADO] }
         recibidoEn: { type: string, format: date-time }
         territorio: { $ref: '#/components/schemas/TerritorioIncidente' }
-        descripcion: { type: string }
+        descripcion:
+          type: [string, 'null']
+          description: Null cuando el contenido se elimino por plazo de conservacion (consolidacion 10).
+        contenidoEliminado:
+          type: boolean
+          description: Verdadero si la conservacion vacio el envio (descarte con mas de 30 dias desde el cierre).
         ocurrencia:
           type: object
           additionalProperties: false

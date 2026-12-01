@@ -296,6 +296,11 @@ class AtencionCiudadana {
   }
 }
 
+/// Texto que sustituye la descripción cuando la conservación vació el reporte
+/// (consolidación 10: descarte con más de 30 días desde el cierre).
+const String textoContenidoEliminado =
+    'Contenido eliminado por plazo de conservación';
+
 /// Detalle privado del autor con sus actuaciones (P6).
 class DetalleIncidente {
   const DetalleIncidente({
@@ -306,8 +311,12 @@ class DetalleIncidente {
     this.evaluacion,
     this.evidencias = const [],
     this.atencion = const AtencionCiudadana(),
+    this.contenidoEliminado = false,
   });
   final ResumenIncidente resumen;
+
+  /// La conservación vació el reporte: `descripcion` es [textoContenidoEliminado].
+  final bool contenidoEliminado;
 
   /// Hitos, cierre y coordinación (P6).
   final AtencionCiudadana atencion;
@@ -331,14 +340,17 @@ class DetalleIncidente {
         ? DateTime.tryParse(ocurrencia['instante'] as String)
         : null;
     final institucion = json['institucionResponsable'];
-    if (json['descripcion'] is! String ||
+    final eliminado = json['contenidoEliminado'] == true;
+    final descripcion = json['descripcion'];
+    if ((descripcion is! String && !(eliminado && descripcion == null)) ||
         instante == null ||
         institucion is! Map<String, dynamic>) {
       return null;
     }
     return DetalleIncidente(
       resumen: resumen,
-      descripcion: json['descripcion'] as String,
+      descripcion: eliminado ? textoContenidoEliminado : descripcion as String,
+      contenidoEliminado: eliminado,
       ocurridoEn: instante,
       institucionResponsable: InstitucionResponsable.desdeJson(institucion),
       evaluacion: EvaluacionPropia.desdeJson(json['evaluacion']),

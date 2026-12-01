@@ -31,6 +31,8 @@ type Estado =
  * Ultima bandeja vista, solo en memoria y por usuario, para volver del resumen a la misma posicion.
  * No se guarda en el navegador y se descarta al pulsar «Actualizar».
  */
+/** Consolidacion 10: descarte vencido cuyo contenido elimino la conservacion. */
+const CONTENIDO_ELIMINADO = 'Contenido eliminado por plazo de conservación';
 const memoria = new Map<string, { elementos: readonly FilaBandeja[]; siguiente: string | null; desplazamiento: number }>();
 
 export function olvidarBandeja(): void {
@@ -382,7 +384,7 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
             <dt>Otras instituciones</dt>
             <dd>{r.otrasInstituciones.length ? r.otrasInstituciones.map((i) => INSTITUCION[i] ?? i).join(', ') : 'Ninguna'}</dd>
           </dl>
-          <p className="description">{r.descripcion}</p>
+          <p className="description">{r.contenidoEliminado || r.descripcion === null ? CONTENIDO_ELIMINADO : r.descripcion}</p>
         </section>
         <BloqueAtencion
           resumen={r}

@@ -95,7 +95,7 @@ describe('Reportes: lecturas para el enrutamiento', () => {
     expect(mapa.size).toBe(1);
     const r = mapa.get(id)!;
     expect(Object.keys(r).sort()).toEqual([
-      'atencionMedica', 'categoriaId', 'descripcion', 'heridos', 'incidenteId', 'ocurrencia', 'recibidoEn', 'territorio',
+      'atencionMedica', 'categoriaId', 'contenidoEliminado', 'descripcion', 'heridos', 'incidenteId', 'ocurrencia', 'recibidoEn', 'territorio',
     ]);
     expect(JSON.stringify(r)).not.toMatch(/987654321|-13\.16|-74\.22/);
     expect((await reportes.lectura!.resumenOperativo([])).size).toBe(0);

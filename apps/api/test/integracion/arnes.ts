@@ -266,7 +266,7 @@ export async function limpiarBd(prisma: PrismaClient): Promise<void> {
   // Un procesador de una prueba anterior puede seguir enrutando: TRUNCATE choca con sus bloqueos de fila
   // (40P01). Se espera a que todos queden en reposo antes de limpiar.
   await Promise.all([...procesadoresCreados].map((p) => p.esperarReposo()));
-  await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis');
+  await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis, tareas_conservacion');
   // Consolidacion 11: configuracion del panel del administrador a sus valores iniciales.
   await prisma.$executeRawUnsafe("DELETE FROM parametros_duplicados WHERE version <> 'dup-2026-11-29'");
   await prisma.$executeRawUnsafe("DELETE FROM parametros_alertas WHERE version <> 'alertas-v1'");

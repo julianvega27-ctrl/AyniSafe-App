@@ -82,6 +82,7 @@ describe('migracion desde base vacia', () => {
       'sesiones',
       'solicitudes_envio',
       'sugerencias_duplicado',
+      'tareas_conservacion',
       'tokens_cuenta',
       'ubicaciones_alerta',
       'usuarios',

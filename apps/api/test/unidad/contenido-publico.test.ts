@@ -21,6 +21,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   3: '424062f39efc269016beed6e23c87c27',
   // consolidacion-telefono-contacto: el responsable de la principal ve el telefono, con auditoria.
   4: 'c2728553eed62ff6f13d9a942244c598',
+  // consolidacion-conservacion: plazos aplicados, texto aprobado por el responsable el 30/11/2026.
+  5: '22025654aa1a808b347c8eb3fa673024',
 };
 
 function huella(): string {

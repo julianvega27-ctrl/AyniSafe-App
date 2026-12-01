@@ -131,6 +131,8 @@ export interface OpcionesContactos {
 }
 
 export type { ContenidoPublico } from './dominio/contenido';
+/** Consolidacion 10: purga del historial de contactos (conservacion). */
+export { purgaAuditoriaConsultas } from './infraestructura/prisma-conservacion.adapter';
 
 export interface ModuloConsultas {
   readonly router: Router;

@@ -12,6 +12,8 @@ import { AdministrarParametrosDuplicados, type NombresActores } from './aplicaci
 import { crearRouterParametrosDuplicados } from './presentacion/parametros-duplicados.routes';
 
 export { CONSUMIDOR_DUPLICADOS, ServicioSugerencias, type VistaSugerencia } from './aplicacion/sugerencias';
+/** Consolidacion 10: olvido de incidentes cerrados (conservacion). */
+export { participanteConservacionAnalisis } from './infraestructura/prisma-conservacion.adapter';
 export type {
   CatalogosAnalisisPort,
   EnviosAnalisisPort,

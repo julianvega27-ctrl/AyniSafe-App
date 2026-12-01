@@ -12,7 +12,9 @@ export interface EnvioResumen {
 
 /** Originales visibles para su autor con cuenta. Sin coordenadas, telefono ni huellas. */
 export interface EnvioDetalleAutor extends EnvioResumen {
-  readonly descripcion: string;
+  /** Null cuando la conservacion vacio el envio (consolidacion 10); `contenidoEliminado` lo indica. */
+  readonly descripcion: string | null;
+  readonly contenidoEliminado: boolean;
   readonly ocurrencia: { readonly modo: ModoOcurrencia; readonly instante: Date };
   readonly heridos: RespuestaSamu | null;
   readonly atencionMedica: RespuestaSamu | null;
@@ -40,7 +42,9 @@ export interface DatosEnrutamientoEnvio {
 export interface EnvioResumenOperativo {
   readonly incidenteId: string;
   readonly categoriaId: string;
-  readonly descripcion: string;
+  /** Null cuando la conservacion vacio el envio (consolidacion 10); `contenidoEliminado` lo indica. */
+  readonly descripcion: string | null;
+  readonly contenidoEliminado: boolean;
   readonly ocurrencia: { readonly modo: ModoOcurrencia; readonly instante: Date };
   readonly territorio: TerritorioEnvio;
   readonly heridos: RespuestaSamu | null;

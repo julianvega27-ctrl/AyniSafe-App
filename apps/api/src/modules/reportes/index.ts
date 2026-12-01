@@ -37,6 +37,8 @@ export {
   type MetadatosEvidencia,
 } from './aplicacion/lectura-evidencias';
 export { LimpiezaEvidencias, programarLimpieza, type ResultadoLimpieza } from './aplicacion/limpieza-evidencias';
+/** Consolidacion 10: pasos de conservacion y purga de auditoria de Reportes. */
+export { PrismaConservacionReportes } from './infraestructura/prisma-conservacion.adapter';
 import { SharpProcesadorAdapter } from './infraestructura/sharp-procesador.adapter';
 import { CloudinaryEvidenciasAdapter } from './infraestructura/cloudinary-evidencias.adapter';
 import { MemoriaEvidenciasAdapter } from './infraestructura/memoria-evidencias.adapter';

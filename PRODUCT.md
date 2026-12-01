@@ -53,12 +53,12 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
   - bandeja FIFO con prioridad;
   - atención, cierre, corrección de categoría y duplicados vinculados por el operador, con sugerencia de posibles duplicados (módulo Análisis, 29/11/2026);
   - publicación y mapas en la app y en el panel;
-  - avisos, alertas preventivas, Inicio, Indicadores e Historial del panel.
+  - avisos, alertas preventivas, Inicio, Indicadores e Historial del panel;
+  - conservación por plazos desde el cierre (consolidación 10, 30/11/2026): datos sanitarios y descartes a los 30 días, fotos a los 90 y borrado total a los 12 meses, sin pantalla de supervisión.
 
   Evidencia en `docs/validacion/`.
 - **Aún no existen:**
   - administración de categorías, reglas, contenido y cuentas ciudadanas;
-  - conservación por plazos;
   - push validado.
 
   El panel declara esas secciones «Aún no disponible». Las pantallas no deben simular que existen (sin datos, mapas ni cifras de ejemplo).
