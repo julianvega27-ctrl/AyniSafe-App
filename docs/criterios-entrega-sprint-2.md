@@ -30,7 +30,7 @@ La columna anterior describe la situación inicial del 23/11/2026 y se conserva 
 - **Cumplidos con evidencia:** 1, 2, 4 y 7. Son el monolito modular, la verificación de arquitectura en la CI, OpenAPI 3.1 con pruebas de contrato y Jest con cobertura en la CI.
   - **Criterio 1:** el módulo Análisis de ADR-001 existe desde el 29/11/2026 (cambio `consolidacion-analisis`, [evidencia](validacion/consolidacion-analisis.md)).
   - **Criterio 2:** falta EQ-06.
-- **Criterio 3 (parcial):** falta el índice de trazabilidad. RF11 y RF13 quedaron implementados el 29/11/2026 (cambios 4 y 5).
+- **Criterio 3:** el índice de trazabilidad (RF/HU → especificación → cambio y tareas → prueba → commit → informe) se publicó el 01/12/2026 en [trazabilidad de la entrega](trazabilidad-entrega.md). RF11 y RF13 quedaron implementados el 29/11/2026 (cambios 4 y 5).
 - **Criterio 5 (parcial):** faltan las mediciones de BD y caché de las consultas críticas.
 - **Criterio 6 (parcial):** falta la prueba de sustitución.
 - **Criterio 8 (pendiente):** faltan la carga progresiva y las medidas de EQ-02 y EQ-07.
