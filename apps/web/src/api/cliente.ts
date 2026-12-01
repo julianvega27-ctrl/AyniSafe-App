@@ -212,7 +212,10 @@ export interface CandidatoReasignacion {
 }
 
 export interface ResumenIncidente extends FilaBandeja {
-  readonly descripcion: string;
+  /** Null cuando la conservacion vacio el envio (consolidacion 10). */
+  readonly descripcion: string | null;
+  /** Descarte con mas de 30 dias desde el cierre: sin descripcion, ubicacion ni respuestas. */
+  readonly contenidoEliminado?: boolean;
   readonly ocurrencia: { readonly modo: 'ahora' | 'antes'; readonly instante: string };
   readonly territorio: TerritorioVista;
   readonly respuestasCiudadano: { readonly heridos: RespuestaCiudadano; readonly atencionMedica: RespuestaCiudadano };
