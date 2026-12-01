@@ -33,9 +33,11 @@ Alertas MUST resolver los destinatarios con los datos vigentes al procesar el he
   - asignación automática a su nombre;
   - reasignación a su nombre;
   - liberación o reasignación del caso que tenía;
-- administradores activos: enrutamiento pendiente de designación.
+- administradores activos:
+  - enrutamiento pendiente de designación;
+  - reasignación pendiente: al procesar `OperadorSuspendido` o `SedeDeshabilitada` (Identidad), un aviso por cada asignación activa de un incidente abierto del operador o la sede afectados que siga requiriendo reasignación, con la clave `reasig:<asignación>`.
 
-El invitado MUST NOT recibir avisos. Un mismo usuario MUST recibir un solo aviso por hecho aunque participe por varias vías.
+El invitado MUST NOT recibir avisos. Un mismo usuario MUST recibir un solo aviso por hecho aunque participe por varias vías. El aviso de reasignación pendiente MUST NOT incluir el nombre del operador ni la sede.
 
 #### Scenario: Accidente con heridos (EQ-10)
 - **WHEN** el enrutamiento incorpora SAMU como principal y PNP como apoyo en un distrito con dos operadores en cada sede
@@ -56,6 +58,18 @@ El invitado MUST NOT recibir avisos. Un mismo usuario MUST recibir un solo aviso
 #### Scenario: Reasignación
 - **WHEN** el administrador reasigna un caso de un operador a otro
 - **THEN** el nuevo responsable recibe «Caso asignado» y el anterior «Caso reasignado», sin el motivo escrito por el administrador
+
+#### Scenario: Operador responsable suspendido (C5)
+- **WHEN** se suspende un operador responsable de dos casos abiertos
+- **THEN** cada administrador activo recibe dos avisos «Reasignación pendiente», uno por caso, con la referencia y la categoría
+
+#### Scenario: Sede deshabilitada y entrega repetida
+- **WHEN** se deshabilita la sede de ese operador y el consumidor procesa los eventos dos veces
+- **THEN** cada administrador conserva un solo aviso por asignación
+
+#### Scenario: Reactivado antes de procesar
+- **WHEN** el operador se reactiva antes de que se procese `OperadorSuspendido`
+- **THEN** no se crea aviso de reasignación
 
 ### Requirement: Contenido sin datos privados
 El título y el mensaje del aviso MUST construirse con plantillas a partir de valores enumerados: etiqueta de estado o resultado, nombre de categoría, nombre de distrito, nombre de institución y referencia pública. MUST NOT incluir descripción, motivos, resumen ciudadano, teléfono, código secreto, datos sanitarios, nombres o correos de otras personas ni coordenadas. La carga del evento MUST cumplir la validación vigente del Outbox, sin texto libre.

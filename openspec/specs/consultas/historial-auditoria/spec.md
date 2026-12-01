@@ -29,10 +29,3 @@ El nombre del actor MUST mostrarse solo si pertenece a la misma institución que
 #### Scenario: Valores internos ocultos
 - **WHEN** la entrada es una reasignación
 - **THEN** no muestra los identificadores de los operadores en los valores
-
-### Requirement: Auditoría de organización pendiente
-Los cambios de sedes, coberturas y cuentas no tienen hoy tabla de auditoría. El historial MUST indicar que solo cubre acciones sobre incidentes, sin presentarse como auditoría completa.
-
-#### Scenario: Aviso de alcance
-- **WHEN** el administrador abre Historial
-- **THEN** ve que cubre las acciones sobre incidentes y que la auditoría de organización está pendiente
