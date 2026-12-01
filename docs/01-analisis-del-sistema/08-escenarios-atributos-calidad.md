@@ -24,7 +24,7 @@
 | **Respuesta esperada** | El sistema permite el reporte, le asigna un identificador y un estado inicial, y confirma su registro sin esperar la correlación ni el envío de notificaciones. |
 | **Medida** | **Aprobada el 29/11/2026:** con 50 solicitudes de registro por minuto durante 10 minutos y demoras simuladas de 30 segundos en los servicios externos, el 95 % de los registros se confirma en 2 segundos o menos, con menos del 1 % de errores técnicos. Todo registro confirmado debe existir en la base de datos y conservar sus tareas pendientes. |
 | **Verificación** | Simular las demoras externas, generar la carga y medir desde la recepción de la solicitud en la API hasta su respuesta; comprobar la persistencia de los reportes y la ejecución posterior de las tareas. |
-| **Estado** | Meta aprobada el 29/11/2026. Las tareas pendientes se persisten en el Outbox de PostgreSQL (P4). Hay una medición parcial en serie (`docs/validacion/p4-registro.md`), que no es aceptación. Falta la medición con la carga indicada. |
+| **Estado** | Meta aprobada el 29/11/2026. Las tareas pendientes se persisten en el Outbox de PostgreSQL (P4). Hay una medición parcial en serie (`docs/validacion/p4-registro.md`), que no es aceptación. Medido el 01/12/2026 con la carga indicada: p95 de 24,9 ms y 0 % de errores, con los 501 registros confirmados presentes en la base ([informe](../validacion/carga-eq02.md)). Las demoras de 30 s en los servicios externos no se simularon. |
 
 ## EQ-03. Disponibilidad: continuidad ante la falla de una instancia (evolución, fuera del MVP)
 
@@ -141,4 +141,4 @@ EQ-04 incluye los permisos sanitarios de RF43; la existencia de tres roles no ba
   - sin correos, push ni fotos reales;
   - sin pruebas de saturación contra Render ni Neon.
 - **Trazabilidad:** EQ-01 (perfil académico; no acredita escalado con dos instancias) y EQ-02.
-- **Resultado:** se informan las etapas alcanzadas, las latencias p50, p95 y p99, las solicitudes por segundo, los errores y el uso de CPU, memoria y conexiones. Si no se alcanza una etapa, se conserva la evidencia y se explica el cuello de botella.
+- **Resultado (ejecutado el 01/12/2026, [informe](../validacion/carga-progresiva.md)):** se informan las etapas alcanzadas, las latencias p50, p95 y p99, las solicitudes por segundo, los errores y el uso de CPU, memoria y conexiones. Si no se alcanza una etapa, se conserva la evidencia y se explica el cuello de botella.

@@ -89,5 +89,5 @@ Al terminar la carga, una primera verificación encontró 2.395 entregas sin com
 
 ## Pendiente
 
-- **EQ-02** (50 registros por minuto durante 10 minutos, p95 de 2 s o menos, menos del 1 % de errores): se mide en una ejecución aparte, con la base recreada.
+- **EQ-02** (50 registros por minuto durante 10 minutos): medido en una ejecución aparte, con la base recreada. Ver [carga-eq02](carga-eq02.md).
 - **EQ-07 y EQ-14:** no los cubre este arnés.

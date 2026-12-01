@@ -127,7 +127,7 @@ Los cambios C01 a C05 se hicieron antes de adoptar un PR por cambio; su commit d
 |---|---|---|
 | EQ-04, EQ-05, EQ-09 a EQ-21 | Los informes de la tabla 1 (por ejemplo [p4-enrutamiento](validacion/p4-enrutamiento.md) y [p5-evidencias](validacion/p5-evidencias.md)) | Probados, con pruebas automáticas. |
 | EQ-06 | [eq06-mantenibilidad](validacion/eq06-mantenibilidad.md) | Ejecutado el 01/12/2026: dos cambios de prueba revertidos, con sus diffs. |
-| EQ-01, EQ-02 | [Arnés de carga](../apps/api/carga/README.md) y `docs/validacion/carga/` | Arnés construido; los resultados se registran en el informe de carga. Techo declarado de 1.000 VU, no las 2.000 de la consigna. |
+| EQ-01, EQ-02 | [Carga progresiva](validacion/carga-progresiva.md), [EQ-02](validacion/carga-eq02.md) y el [arnés](../apps/api/carga/README.md) | Medidos el 01/12/2026. Progresiva: 1.000 VU alcanzados, 0 errores, p95 de 314,5 ms en la etapa máxima. EQ-02: p95 de 24,9 ms y 0 % de errores. Techo declarado de 1.000 VU, no las 2.000 de la consigna; las demoras externas de EQ-02 no se simularon. |
 | EQ-07, EQ-08, EQ-14 | — | Mecanismo probado; faltan las medidas con meta aprobada (EQ-07: 60 s y 20 tareas en 5 minutos) o sin umbral definido (EQ-14). EQ-08 requiere sesiones con personas. |
 
 La matriz EQ final, con ambiente, umbral, resultado y límites de cada medida, se cierra con el informe de carga.

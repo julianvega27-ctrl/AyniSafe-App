@@ -1,0 +1,24 @@
+{
+  "ejecucion": "eq02a",
+  "registradosEnBd": 501,
+  "confirmadosSegunK6": 501,
+  "coinciden": true,
+  "entregasPorConsumidorYEstado": [
+    {
+      "consumidor": "alertas.avisos",
+      "estado": "procesada",
+      "cantidad": 1549
+    },
+    {
+      "consumidor": "analisis.duplicados",
+      "estado": "procesada",
+      "cantidad": 1548
+    },
+    {
+      "consumidor": "operaciones.enrutamiento",
+      "estado": "procesada",
+      "cantidad": 518
+    }
+  ],
+  "entregasNoCompletadas": 0
+}
