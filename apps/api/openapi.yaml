@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.17.0
+  version: 0.18.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -4069,9 +4069,31 @@ components:
     ContenidoPublico:
       type: object
       additionalProperties: false
-      required: [version, actualizadoAt, app, piloto, desarrolladores, privacidad, contactos]
+      required: [version, actualizadoAt, app, piloto, desarrolladores, privacidad, contactos, guia]
       properties:
         version: { type: integer, minimum: 1 }
+        guia:
+          type: object
+          description: |
+            Guia de uso de la portada web (portada-pasos-emergencia): aviso de emergencia, cuatro pasos de
+            «Como funciona» y nota del piloto. Aprobacion propia; pendiente, sin texto. La app movil la ignora.
+          additionalProperties: false
+          required: [estado]
+          properties:
+            estado: { $ref: '#/components/schemas/EstadoAprobacion' }
+            aviso: { type: string }
+            pasos:
+              type: array
+              minItems: 4
+              maxItems: 4
+              items:
+                type: object
+                additionalProperties: false
+                required: [titulo, texto]
+                properties:
+                  titulo: { type: string }
+                  texto: { type: string }
+            notaPiloto: { type: string }
         actualizadoAt: { type: string, format: date }
         app:
           type: object

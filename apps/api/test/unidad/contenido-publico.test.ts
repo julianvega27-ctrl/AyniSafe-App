@@ -23,6 +23,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   4: 'c2728553eed62ff6f13d9a942244c598',
   // consolidacion-conservacion: plazos aplicados, texto aprobado por el responsable el 30/11/2026.
   5: '22025654aa1a808b347c8eb3fa673024',
+  // portada-pasos-emergencia: seccion guia (aviso, 4 pasos y nota del piloto) aprobada el 01/12/2026.
+  6: '5115aef39f33f9c56cc62ff5799d63c6',
 };
 
 function huella(): string {
@@ -121,6 +123,43 @@ describe('validarContenido', () => {
     const devs = copia();
     devs.desarrolladores = { estado: 'aprobado', personas: [] };
     expect(errores(devs).length).toBeGreaterThan(0);
+  });
+
+  // portada-pasos-emergencia: guia con aprobacion propia; aprobada exige aviso, 4 pasos y nota del piloto.
+  it('guia: aprobada valida; tres pasos, paso vacio, sin aviso o sin nota la invalidan', () => {
+    const guia = {
+      estado: 'aprobado',
+      aviso: 'Aviso',
+      pasos: [1, 2, 3, 4].map((n) => ({ titulo: `Paso ${n}`, texto: `Texto ${n}` })),
+      notaPiloto: 'Nota',
+    };
+    const ok = copia();
+    ok.guia = guia;
+    expect(errores(ok)).toEqual([]);
+    const tres = copia();
+    tres.guia = { ...guia, pasos: guia.pasos.slice(0, 3) };
+    expect(errores(tres)).toContain('guia: aprobada exige exactamente 4 pasos');
+    const vacio = copia();
+    vacio.guia = { ...guia, pasos: [...guia.pasos.slice(0, 3), { titulo: 'Paso 4', texto: ' ' }] };
+    expect(errores(vacio)).toContain('guia.pasos[3]: exige titulo y texto');
+    const sinAviso = copia();
+    sinAviso.guia = { ...guia, aviso: undefined };
+    expect(errores(sinAviso)).toContain('guia: aprobada exige aviso');
+    const sinNota = copia();
+    sinNota.guia = { ...guia, notaPiloto: '' };
+    expect(errores(sinNota)).toContain('guia: aprobada exige nota del piloto');
+  });
+
+  it('guia: pendiente sin texto es valida; pendiente con texto o ausente no lo son', () => {
+    const pendiente = copia();
+    pendiente.guia = { estado: 'pendiente' };
+    expect(errores(pendiente)).toEqual([]);
+    const conTexto = copia();
+    conTexto.guia = { estado: 'pendiente', aviso: 'Aviso' };
+    expect(errores(conTexto)).toContain('guia: pendiente no lleva texto');
+    const ausente = copia();
+    delete ausente.guia;
+    expect(errores(ausente)).toContain('guia: obligatoria');
   });
 
   it('exige version entera >= 1, fecha valida y rechaza campos desconocidos', () => {

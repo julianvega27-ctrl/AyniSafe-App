@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "actualizadoAt": "2026-11-30",
+  "version": 6,
+  "actualizadoAt": "2026-12-01",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
@@ -62,5 +62,28 @@
   "contactos": {
     "estado": "pendiente",
     "items": []
+  },
+  "guia": {
+    "estado": "aprobado",
+    "aviso": "AyniSafe no despacha emergencias. En una situación urgente, comunícate con los servicios de emergencia de tu localidad.",
+    "pasos": [
+      {
+        "titulo": "Reporta desde la app",
+        "texto": "Con tu cuenta o como invitado: eliges la categoría, describes lo que pasa, marcas el punto en el mapa y, si quieres, adjuntas hasta tres fotos."
+      },
+      {
+        "titulo": "Llega a quien corresponde",
+        "texto": "El reporte se dirige a la institución según la categoría y el distrito (PNP, Bomberos, SAMU o Serenazgo)."
+      },
+      {
+        "titulo": "Un operador lo revisa",
+        "texto": "Los incidentes verificados se muestran en el mapa de la app."
+      },
+      {
+        "titulo": "Sigue tu reporte y recibe alertas",
+        "texto": "En «Mis reportes» o, como invitado, con tu código. Con cuenta, recibes alertas de tu zona dentro de la app."
+      }
+    ],
+    "notaPiloto": "Durante el piloto no está confirmada la participación de las instituciones: registrar un reporte no garantiza que una institución lo atienda."
   }
 }
