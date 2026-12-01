@@ -1,0 +1,59 @@
+diff --git a/apps/api/src/modules/alertas/aplicacion/entrega-push.ts b/apps/api/src/modules/alertas/aplicacion/entrega-push.ts
+index 30171d9..3ca67d2 100644
+--- a/apps/api/src/modules/alertas/aplicacion/entrega-push.ts
++++ b/apps/api/src/modules/alertas/aplicacion/entrega-push.ts
+@@ -16,7 +16,7 @@ export class PushTransitorioError extends Error {
+ 
+ /**
+  * Consumidor `alertas.push` (spec `alertas/push`). Se registra solo con un proveedor configurado.
+- * Antes de enviar vuelve a comprobar la caducidad: sin push pasadas 24 h, si el aviso ya se leyo o si
++ * Antes de enviar vuelve a comprobar la caducidad: sin push pasadas 12 h, si el aviso ya se leyo o si
+  * el preventivo dejo de estar vigente. Envia solo titulo, mensaje, `avisoId` y `tipo`.
+  */
+ export class EntregaPush {
+diff --git a/apps/api/src/modules/alertas/dominio/avisos.ts b/apps/api/src/modules/alertas/dominio/avisos.ts
+index 6895405..157bb97 100644
+--- a/apps/api/src/modules/alertas/dominio/avisos.ts
++++ b/apps/api/src/modules/alertas/dominio/avisos.ts
+@@ -34,8 +34,8 @@ export const DIA_MS = 24 * HORA_MS;
+ export const VIGENCIA_AVISO_MS = 90 * DIA_MS;
+ /** Documento 11 §6: preventivas solo de incidentes ocurridos en las ultimas 24 h. */
+ export const VENTANA_PREVENTIVA_MS = DIA_MS;
+-/** Precisiones de P8: ningun push se envia pasadas 24 h desde la creacion del aviso. */
+-export const EDAD_MAXIMA_PUSH_MS = DIA_MS;
++/** EQ-06 (cambio de prueba): ningun push se envia pasadas 12 h desde la creacion del aviso (antes 24 h). */
++export const EDAD_MAXIMA_PUSH_MS = 12 * HORA_MS;
+ /** Ubicacion compartida valida 24 h. */
+ export const VIGENCIA_UBICACION_MS = DIA_MS;
+ export const RADIO_CERCANIA_INICIAL_M = 1000;
+diff --git a/apps/api/test/integracion/push.test.ts b/apps/api/test/integracion/push.test.ts
+index 4fa2fcb..11f2272 100644
+--- a/apps/api/test/integracion/push.test.ts
++++ b/apps/api/test/integracion/push.test.ts
+@@ -125,7 +125,7 @@ describe('entrega push (C4)', () => {
+     expect((await prisma.aviso.findFirstOrThrow({ where: { usuarioId: d.id } })).pushEstado).toBe('sin_dispositivo');
+   });
+ 
+-  it('cerrar sesion retira el token; un aviso de mas de 24 h no se envia', async () => {
++  it('cerrar sesion retira el token; un aviso de mas de 12 h no se envia', async () => {
+     const c = await ciudadano();
+     await dispositivo(c.token, { token: TOKEN_A, plataforma: 'android' });
+     expect((await request(app).delete(RUTA_SESION).set('Authorization', `Bearer ${c.token}`)).status).toBe(204);
+@@ -138,7 +138,7 @@ describe('entrega push (C4)', () => {
+     expect((await prisma.aviso.findFirstOrThrow({ where: { usuarioId: c.id } })).pushEstado).toBe('sin_dispositivo');
+     expect((await arnes.alertas.limpieza.ejecutar()).dispositivos).toBe(1);
+ 
+-    // Suspension prolongada: la entrega se reanuda despues de 24 h y no envia.
++    // Suspension prolongada: la entrega se reanuda despues de 12 h y no envia (EQ-06: regla de 24 h a 12 h).
+     const e = await ciudadano();
+     await dispositivo(e.token, { token: TOKEN_B, plataforma: 'android' });
+     const op = await prisma.usuario.findFirstOrThrow({ where: { rol: 'operador' } });
+@@ -146,7 +146,7 @@ describe('entrega push (C4)', () => {
+     ahora = null;
+     await incidenteDe(e.token);
+     await procesador.esperarReposo();
+-    await prisma.$executeRaw`UPDATE avisos SET creado_en = creado_en - interval '25 hours' WHERE usuario_id = ${e.id}::uuid`;
++    await prisma.$executeRaw`UPDATE avisos SET creado_en = creado_en - interval '13 hours' WHERE usuario_id = ${e.id}::uuid`;
+     await prisma.$executeRaw`UPDATE entregas_evento SET estado = 'pendiente', procesada_en = NULL WHERE consumidor = ${CONSUMIDOR_PUSH}`;
+     await prisma.$executeRaw`UPDATE avisos SET push_estado = 'pendiente' WHERE usuario_id = ${e.id}::uuid`;
+     proveedor.enviados.length = 0;

@@ -1,0 +1,121 @@
+diff --git a/apps/api/src/main.ts b/apps/api/src/main.ts
+index 148be78..ff73426 100644
+--- a/apps/api/src/main.ts
++++ b/apps/api/src/main.ts
+@@ -22,7 +22,7 @@ import { crearModuloIdentidadConPrisma } from './modules/identidad';
+ import { crearModuloOperacionesConPrisma } from './modules/operaciones';
+ import { crearAlmacenEvidencias, crearModuloReportesConPrisma, programarLimpieza, type ModuloReportes } from './modules/reportes';
+ import { crearPrismaClient } from './modules/identidad/infraestructura/prisma-cliente';
+-import { crearProveedorFcm } from './modules/alertas';
++import { crearProveedorExpo, crearProveedorFcm } from './modules/alertas';
+ 
+ const INTERVALO_PURGA_MS = 60 * 60 * 1000;
+ const INTERVALO_LIMPIEZA_EVIDENCIAS_MS = 5 * 60 * 1000;
+@@ -64,7 +64,7 @@ async function main(): Promise<void> {
+   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
+   // registro. Los avisos por usuario de P8 se registraran aqui sobre EnrutamientoResuelto.
+   // P8: push solo con proveedor configurado (FCM_PROJECT_ID y GOOGLE_APPLICATION_CREDENTIALS).
+-  const push = crearProveedorFcm(process.env) ?? undefined;
++  const push = crearProveedorFcm(process.env) ?? crearProveedorExpo(process.env) ?? undefined;
+   const alertas = alertasDe(
+     prisma,
+     { identidad, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes!, atencion },
+diff --git a/apps/api/src/modules/alertas/index.ts b/apps/api/src/modules/alertas/index.ts
+index 44d7c93..39ead3d 100644
+--- a/apps/api/src/modules/alertas/index.ts
++++ b/apps/api/src/modules/alertas/index.ts
+@@ -31,6 +31,7 @@ export type {
+ } from './aplicacion/puertos';
+ export { TIPOS_AVISO, type TipoAviso } from './dominio/avisos';
+ export { crearProveedorFcm } from './infraestructura/fcm-push';
++export { crearProveedorExpo } from './infraestructura/expo-push';
+ /** Consolidacion 10: avisos del incidente en el expediente (conservacion). */
+ export { participanteConservacionAlertas } from './infraestructura/prisma-conservacion.adapter';
+ 
+diff --git a/apps/api/src/modules/alertas/infraestructura/expo-push.ts b/apps/api/src/modules/alertas/infraestructura/expo-push.ts
+new file mode 100644
+index 0000000..9189a7a
+--- /dev/null
++++ b/apps/api/src/modules/alertas/infraestructura/expo-push.ts
+@@ -0,0 +1,38 @@
++import type { MensajePush, ProveedorPush, ResultadoPush } from '../aplicacion/puertos';
++
++const URL_EXPO = 'https://exp.host/--/api/v2/push/send';
++
++type Respuesta = { readonly status: number; json(): Promise<unknown> };
++type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body: string }) => Promise<Respuesta>;
++
++/**
++ * Proveedor alternativo (EQ-06, cambio de prueba): Expo Push sobre HTTP, sin dependencias nuevas. Implementa el
++ * mismo puerto que FCM; se elige con `PUSH_PROVEEDOR=expo`. Devuelve null si no esta elegido.
++ */
++export function crearProveedorExpo(env: NodeJS.ProcessEnv, enviarHttp: Fetch = fetch as unknown as Fetch): (ProveedorPush & { cerrar(): Promise<void> }) | null {
++  if (env.PUSH_PROVEEDOR !== 'expo') return null;
++  return {
++    async enviar(tokens: readonly string[], m: MensajePush): Promise<ResultadoPush> {
++      try {
++        const r = await enviarHttp(URL_EXPO, {
++          method: 'POST',
++          headers: { 'content-type': 'application/json' },
++          body: JSON.stringify(tokens.map((to) => ({ to, title: m.titulo, body: m.mensaje, data: { ...m.datos }, priority: 'high' }))),
++        });
++        if (r.status === 429 || r.status >= 500) return { exito: false, invalidos: [], transitorio: true };
++        const cuerpo = (await r.json()) as { data?: readonly { status?: string; details?: { error?: string } }[] };
++        const invalidos: number[] = [];
++        let exitosos = 0;
++        (cuerpo.data ?? []).forEach((x, i) => {
++          if (x.status === 'ok') exitosos++;
++          else if (x.details?.error === 'DeviceNotRegistered') invalidos.push(i);
++        });
++        return { exito: exitosos > 0, invalidos, transitorio: false };
++      } catch {
++        // Red o proveedor caido: se reintenta con la politica del Outbox.
++        return { exito: false, invalidos: [], transitorio: true };
++      }
++    },
++    cerrar: async () => undefined,
++  };
++}
+diff --git a/apps/api/test/unidad/proveedor-expo.test.ts b/apps/api/test/unidad/proveedor-expo.test.ts
+new file mode 100644
+index 0000000..7ef3d1c
+--- /dev/null
++++ b/apps/api/test/unidad/proveedor-expo.test.ts
+@@ -0,0 +1,37 @@
++import { describe, expect, it } from '@jest/globals';
++import { crearProveedorExpo } from '../../src/modules/alertas';
++
++/**
++ * EQ-06, cambio de prueba: el adaptador alternativo cumple el mismo contrato del puerto `ProveedorPush`
++ * (exito, indices invalidos y fallo transitorio) que usan la entrega push y sus pruebas.
++ */
++const MENSAJE = { titulo: 'Aviso', mensaje: 'Texto', datos: { avisoId: 'a1', tipo: 'PREVENTIVA' } };
++const ENV = { PUSH_PROVEEDOR: 'expo' } as NodeJS.ProcessEnv;
++const respuesta = (status: number, cuerpo: unknown) => async () => ({ status, json: async () => cuerpo });
++
++describe('proveedor push alternativo (Expo)', () => {
++  it('sin elegirlo no hay proveedor', () => {
++    expect(crearProveedorExpo({} as NodeJS.ProcessEnv)).toBeNull();
++  });
++
++  it('envia solo avisoId y tipo y declara exito', async () => {
++    let cuerpoEnviado: unknown;
++    const p = crearProveedorExpo(ENV, async (_url, init) => {
++      cuerpoEnviado = JSON.parse(init.body);
++      return { status: 200, json: async () => ({ data: [{ status: 'ok' }] }) };
++    })!;
++    expect(await p.enviar(['token-1'], MENSAJE)).toEqual({ exito: true, invalidos: [], transitorio: false });
++    expect(cuerpoEnviado).toEqual([{ to: 'token-1', title: 'Aviso', body: 'Texto', data: { avisoId: 'a1', tipo: 'PREVENTIVA' }, priority: 'high' }]);
++  });
++
++  it('un token no registrado se declara invalido por su indice', async () => {
++    const p = crearProveedorExpo(ENV, respuesta(200, { data: [{ status: 'ok' }, { status: 'error', details: { error: 'DeviceNotRegistered' } }] }))!;
++    expect(await p.enviar(['a', 'b'], MENSAJE)).toEqual({ exito: true, invalidos: [1], transitorio: false });
++  });
++
++  it('un 503, un 429 o un fallo de red son transitorios (se reintentan)', async () => {
++    for (const f of [respuesta(503, {}), respuesta(429, {}), async () => { throw new Error('red'); }]) {
++      expect(await crearProveedorExpo(ENV, f)!.enviar(['a'], MENSAJE)).toEqual({ exito: false, invalidos: [], transitorio: true });
++    }
++  });
++});

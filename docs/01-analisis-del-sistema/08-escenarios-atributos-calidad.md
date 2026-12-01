@@ -76,7 +76,7 @@
 | **Respuesta esperada** | El cambio se concentra en el módulo responsable, en su adaptador y configuración, manteniendo el contrato de aplicación. Los módulos no relacionados conservan su comportamiento. |
 | **Medida** | Para los dos cambios de prueba, aprobar el 100 % de las pruebas acordadas del módulo afectado, de contrato y de regresión. La sustitución del proveedor de notificaciones no debe exigir cambios en el dominio ni en los clientes móvil y web; toda modificación fuera del módulo responsable debe justificarse en la revisión. |
 | **Verificación** | Realizar ambos cambios por separado, inspeccionar los archivos y dependencias modificados y ejecutar las pruebas acordadas. |
-| **Estado** | Las reglas de dependencia se verifican en la CI (`npm run arquitectura:verificar`). Falta ejecutar y documentar los dos cambios de prueba. |
+| **Estado** | Las reglas de dependencia se verifican en la CI (`npm run arquitectura:verificar`). Los dos cambios de prueba se ejecutaron el 01/12/2026 y están documentados, con sus límites, en [eq06-mantenibilidad](../validacion/eq06-mantenibilidad.md). |
 
 ## EQ-07. Recuperación y observabilidad: fallas del procesamiento asíncrono
 
