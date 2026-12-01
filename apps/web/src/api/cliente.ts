@@ -589,6 +589,30 @@ export interface HistorialPanel {
   readonly siguiente: string | null;
 }
 
+/** Consolidacion 12 (RF17): auditoria de organizacion, solo para el administrador. */
+export type AccionOrganizacion =
+  | 'institucion_actualizada' | 'sede_creada' | 'sede_actualizada' | 'cobertura_reemplazada' | 'competencias_reemplazadas'
+  | 'sede_habilitada' | 'sede_deshabilitada' | 'operador_agregado' | 'operador_suspendido' | 'operador_reactivado'
+  | 'invitacion_reenviada';
+
+export interface EntradaHistorialOrganizacion {
+  readonly id: string;
+  readonly accion: AccionOrganizacion;
+  readonly instante: string;
+  /** Nombres de los campos cambiados, nunca sus valores. */
+  readonly campos: readonly string[];
+  readonly institucion: TipoInstitucion | null;
+  readonly sede: { readonly id: string; readonly nombre: string | null } | null;
+  readonly operador: { readonly nombre: string | null } | null;
+  readonly actorNombre: string | null;
+}
+
+export interface HistorialOrganizacion {
+  readonly periodo: { readonly desde: string; readonly hasta: string };
+  readonly datos: readonly EntradaHistorialOrganizacion[];
+  readonly siguiente: string | null;
+}
+
 export interface FiltroHistorialPanel {
   readonly desde?: string;
   readonly hasta?: string;
@@ -739,6 +763,12 @@ export const api = {
     for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
     const texto = q.toString();
     return llamar<HistorialPanel>(`/api/v1/panel/historial${texto ? `?${texto}` : ''}`, { senal });
+  },
+  historialOrganizacion: (f: { readonly desde?: string; readonly hasta?: string; readonly cursor?: string | null }, senal?: AbortSignal) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
+    const texto = q.toString();
+    return llamar<HistorialOrganizacion>(`/api/v1/administrador/organizacion/historial${texto ? `?${texto}` : ''}`, { senal });
   },
 
   contenidoPublico: (senal?: AbortSignal) => llamar<ContenidoPublico>('/api/v1/publico/contenido', { senal }),

@@ -145,12 +145,73 @@ describe('shell por rol', () => {
     });
     renderizarApp('/panel/operador/historial');
     expect(await screen.findByRole('heading', { name: 'Historial', level: 1 })).toBeInTheDocument();
-    expect(screen.getByText(/auditoría de cambios de sedes, coberturas y cuentas está pendiente/)).toBeInTheDocument();
+    expect(screen.getByText('Muestra las acciones sobre incidentes en que participa tu sede.')).toBeInTheDocument();
     expect(await screen.findByText('Cambio de estado · INC-AAAA1-BBBBB')).toBeInTheDocument();
+    // Consolidacion 12: la auditoria de organizacion es solo del administrador.
+    expect(screen.queryByRole('heading', { name: 'Cambios de organización' })).not.toBeInTheDocument();
+    expect(llamadas.some((l) => l.ruta.includes('/organizacion/historial'))).toBe(false);
     expect(screen.getByText(/Registrado → En revisión/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Abrir caso' })).toHaveAttribute('href', '/panel/operador/incidentes/i1');
     await userEvent.selectOptions(screen.getByLabelText('Acción'), 'reasignar');
     await waitFor(() => expect(llamadas.some((l) => l.ruta.includes('accion=reasignar'))).toBe(true));
+  });
+
+  it('Historial del administrador: cambios de organizacion con campos sin valores y paginacion', async () => {
+    const s = servidorFalso({ sesion: admin });
+    const { llamadas } = instalarApi((l) => {
+      if (l.ruta.startsWith('/api/v1/administrador/organizacion/historial')) {
+        const segunda = l.ruta.includes('cursor=');
+        return json(200, {
+          periodo: { desde: '2026-11-24T00:00:00.000Z', hasta: '2026-12-01T00:00:00.000Z' },
+          siguiente: segunda ? null : '2026-11-30T10:00:00.000Z_o1',
+          datos: segunda
+            ? [{ id: 'o2', accion: 'sede_deshabilitada', instante: '2026-11-29T10:00:00.000Z', campos: [], institucion: 'pnp', sede: { id: 's1', nombre: 'Comisaría Norte' }, operador: null, actorNombre: 'Ana Torres' }]
+            : [{ id: 'o1', accion: 'sede_actualizada', instante: '2026-11-30T10:00:00.000Z', campos: ['contacto', 'nombre'], institucion: 'pnp', sede: { id: 's1', nombre: 'Comisaría Norte' }, operador: null, actorNombre: 'Ana Torres' },
+               { id: 'o3', accion: 'operador_suspendido', instante: '2026-11-30T09:00:00.000Z', campos: [], institucion: 'pnp', sede: { id: 's1', nombre: 'Comisaría Norte' }, operador: { nombre: 'Omar Quispe' }, actorNombre: 'Ana Torres' }],
+        });
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/administrador/historial');
+    expect(await screen.findByRole('heading', { name: 'Cambios de organización', level: 2 })).toBeInTheDocument();
+    expect(screen.getByText(/y, más abajo, los cambios de organización/)).toBeInTheDocument();
+    expect(screen.queryByText(/está pendiente/)).not.toBeInTheDocument();
+    const seccion = screen.getByRole('heading', { name: 'Cambios de organización' }).closest('section')!;
+    expect(await within(seccion).findByText('Sede actualizada')).toBeInTheDocument();
+    expect(within(seccion).getByText('Campos: contacto, nombre')).toBeInTheDocument();
+    expect(within(seccion).getByText('Operador: Omar Quispe · Sede: Comisaría Norte · PNP')).toBeInTheDocument();
+    await userEvent.click(within(seccion).getByRole('button', { name: 'Siguiente' }));
+    expect(await within(seccion).findByText('Sede deshabilitada para atención')).toBeInTheDocument();
+    expect(llamadas.some((l) => l.ruta.includes('/organizacion/historial?cursor=2026-11-30T10%3A00%3A00.000Z_o1'))).toBe(true);
+    await userEvent.click(within(seccion).getByRole('button', { name: 'Anterior' }));
+    expect(await within(seccion).findByText('Sede actualizada')).toBeInTheDocument();
+  });
+
+  it('Historial del administrador: vacio, periodo invalido y fallo con reintento en cambios de organizacion', async () => {
+    const s = servidorFalso({ sesion: admin });
+    let respuesta: 'vacio' | 'invalido' | 'fallo' = 'vacio';
+    instalarApi((l) => {
+      if (l.ruta.startsWith('/api/v1/administrador/organizacion/historial')) {
+        if (respuesta === 'invalido') return json(422, { error: { code: 'VALIDATION_ERROR' } });
+        if (respuesta === 'fallo') return json(503, { error: { code: 'SERVICE_UNAVAILABLE' } });
+        return json(200, { periodo: { desde: '2026-11-24T00:00:00.000Z', hasta: '2026-12-01T00:00:00.000Z' }, datos: [], siguiente: null });
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/administrador/historial');
+    const seccion = (await screen.findByRole('heading', { name: 'Cambios de organización' })).closest('section')!;
+    expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
+    respuesta = 'invalido';
+    const [desde] = within(seccion).getAllByLabelText('Desde');
+    await userEvent.type(desde!, '2026-10-01');
+    expect(await within(seccion).findByText('Revisa el periodo')).toBeInTheDocument();
+    respuesta = 'fallo';
+    const [hasta] = within(seccion).getAllByLabelText('Hasta');
+    await userEvent.type(hasta!, '2026-11-30');
+    const reintentar = await within(seccion).findByRole('button', { name: /reintentar/i });
+    respuesta = 'vacio';
+    await userEvent.click(reintentar);
+    expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
   });
 
   it('Inicio del operador: cifras de la API, recientes y accesos a la bandeja', async () => {
