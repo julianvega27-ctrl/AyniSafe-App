@@ -125,15 +125,11 @@ export function InicioPanel({ onSesionVencida }: { onSesionVencida?: () => void 
   }
   return (
     <div className="page-stack">
-      <div className="metric-grid">
+      {/* Ajustes Sprint 2: el promedio «Tiempo hasta la asignación» no se muestra en el inicio del administrador. */}
+      <div className="metric-grid metric-grid--tres">
         <Metrica etiqueta="Designaciones pendientes" valor={String(d.designacionesPendientes)} nota="Casos abiertos sin sede asignada" />
         <Metrica etiqueta="Reasignaciones pendientes" valor={String(d.reasignacionesPendientes)} nota="Responsables que ya no están disponibles" />
         <Metrica etiqueta="Sedes operativas" valor={String(d.sedesOperativas)} nota={`Operadores activos: ${d.operadoresActivos}`} />
-        <Metrica
-          etiqueta="Tiempo hasta la asignación"
-          valor={d.minutosHastaAsignacion === null ? 'Sin datos' : `${d.minutosHastaAsignacion.toLocaleString('es-PE')} min`}
-          nota="Promedio de los incidentes registrados en 7 días"
-        />
       </div>
       <div className="metric-grid">
         <Metrica etiqueta="Registrados" valor={String(d.porEstado.REGISTRADO)} nota="Abiertos en el área piloto" />

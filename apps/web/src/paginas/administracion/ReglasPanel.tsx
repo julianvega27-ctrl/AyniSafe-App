@@ -101,7 +101,7 @@ function FormularioParametros({
 
   return (
     <>
-      <AvisoAdminMensaje aviso={aviso} />
+      <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <form className="form-grid compact" onSubmit={revisar} aria-label={titulo} noValidate>
         {campos.map((c) => (
           <Campo
@@ -118,8 +118,8 @@ function FormularioParametros({
             error={errores[c.clave]}
           />
         ))}
-        <div>
-          <Boton type="submit" bloque>
+        <div className="form-grid__acciones">
+          <Boton type="submit">
             Cambiar
           </Boton>
         </div>
@@ -308,24 +308,39 @@ function MatrizBloque() {
                 Matriz {d.matriz.version} y tabla {d.prioridad.version}. No se editan desde el panel. La prioridad es una propuesta inicial que el operador
                 confirma o corrige; no es triaje clínico.
               </Mensaje>
-              <ul className="cards" aria-label="Reglas por categoría">
+              {/* Ajustes Sprint 2: rejilla de columnas iguales; nombre y prioridad en la cabecera de cada tarjeta. */}
+              <ul className="cards cards--rejilla" aria-label="Reglas por categoría">
                 {d.matriz.reglas.map((r) => {
                   const p = prioridad.get(r.categoriaId);
-                  const adicionales = [...r.simultaneas.map((s) => s.nombre), ...(r.samuSiHeridos ? ['SAMU si hay heridos'] : [])];
+                  // Ajustes Sprint 2: todas las tarjetas con las mismas filas; la regla del accidente va en «También».
+                  const adicionales = [
+                    ...r.simultaneas.map((s) => s.nombre),
+                    ...(r.accidente
+                      ? ['SAMU como principal si hay heridos o atención médica (PNP pasa a simultánea)']
+                      : r.samuSiHeridos
+                        ? ['SAMU si hay heridos']
+                        : []),
+                  ];
                   return (
                     <li key={r.categoriaId} className="mini-card">
-                      <strong>{r.categoria}</strong>
-                      <span>Principal: {r.principal.nombre}</span>
-                      {adicionales.length ? <span>También: {adicionales.join(', ')}</span> : null}
-                      {r.accidente ? <small>Con heridos o atención médica, SAMU pasa a principal y PNP a simultánea.</small> : null}
-                      {p ? (
-                        <ul className="estados" aria-label={`Prioridad propuesta para ${r.categoria}`}>
-                          <li className={`priority-badge ${PRIORIDAD[p].clase}`}>
-                            <Icono nombre={PRIORIDAD[p].icono} />
-                            {PRIORIDAD[p].texto}
-                          </li>
-                        </ul>
-                      ) : null}
+                      {/* La insignia va primero: misma posicion en todas las tarjetas, sin depender del largo del nombre. */}
+                      <div className="mini-card__cabecera">
+                        {p ? (
+                          <ul className="estados" aria-label={`Prioridad propuesta para ${r.categoria}`}>
+                            <li className={`priority-badge ${PRIORIDAD[p].clase}`}>
+                              <Icono nombre={PRIORIDAD[p].icono} />
+                              {PRIORIDAD[p].texto}
+                            </li>
+                          </ul>
+                        ) : null}
+                        <strong>{r.categoria}</strong>
+                      </div>
+                      <dl className="kv kv--tarjeta">
+                        <dt>Principal</dt>
+                        <dd>{r.principal.nombre}</dd>
+                        <dt>También</dt>
+                        <dd className={adicionales.length ? undefined : 'kv__vacio'}>{adicionales.length ? adicionales.join(', ') : 'Ninguna'}</dd>
+                      </dl>
                     </li>
                   );
                 })}

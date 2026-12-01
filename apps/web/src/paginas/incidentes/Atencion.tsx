@@ -9,6 +9,7 @@ import {
   type ResumenIncidente,
   type Verificacion,
 } from '../../api/cliente';
+import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { Dialogo } from '../../componentes/Dialogo';
@@ -17,7 +18,40 @@ import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
 import { CONFLICTO_ATENCION, ESTADO, fecha, INSTITUCION, PRIORIDAD, RESULTADO, textoHistorial, VERIFICACION } from './etiquetas';
-import { BloquePublicacion } from './Publicacion';
+import { BotonConAyuda } from '../../componentes/BotonConAyuda';
+
+/**
+ * Historial operativo en su propia tarjeta (Ajustes Sprint 2): del mas reciente al mas antiguo, en un
+ * area con desplazamiento para que la tarjeta no crezca con el historial.
+ */
+export function HistorialOperativo({ resumen }: { resumen: ResumenIncidente }) {
+  const a = resumen.atencion;
+  const categorias = useCategorias(Boolean(a && a.historial.some((h) => h.accion === 'categoria')));
+  const nombres = new Map(categorias.map((c) => [c.id, c.nombre]));
+  const id = useId();
+  if (!a || a.historial.length === 0) return null;
+  return (
+    <section className="panel" aria-labelledby={id}>
+      <div className="panel-heading">
+        <div>
+          <span className="eyebrow">Atención</span>
+          <h2 id={id}>Historial operativo ({a.historial.length})</h2>
+        </div>
+      </div>
+      <div className="historial-desplazable" tabIndex={0} role="group" aria-label="Historial operativo, del más reciente al más antiguo">
+        <ol className="linea-tiempo">
+          {[...a.historial].reverse().map((h, i) => (
+            <li key={`${h.instante}-${i}`}>
+              <span className="linea-tiempo__titulo">{textoHistorial(h, nombres)}</span>
+              <span className="metadatos">{fecha(h.instante)}</span>
+              {h.motivo ? <p className="linea-tiempo__motivo">Motivo: {h.motivo}</p> : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
 
 /**
  * Atencion institucional en el resumen del operador (P6, spec `web/bandeja-incidentes`). Composicion
@@ -76,15 +110,11 @@ export function BloqueAtencion({
 }) {
   const { expirar } = useSesion();
   const a = resumen.atencion;
-  const categorias = useCategorias(Boolean(a && (a.accionesPermitidas.includes('corregir_categoria') || a.historial.some((h) => h.accion === 'categoria'))));
-  const nombres = new Map(categorias.map((c) => [c.id, c.nombre]));
+  const categorias = useCategorias(Boolean(a && a.accionesPermitidas.includes('corregir_categoria')));
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<Dialogo>(null);
-  const [controlAbierto, setControlAbierto] = useState(false);
-  const [historialAbierto, setHistorialAbierto] = useState(false);
   const idControl = useId();
-  const idHistorial = useId();
   if (!a) return null;
   const puede = (accion: AccionAtencion) => a.accionesPermitidas.includes(accion);
 
@@ -148,9 +178,6 @@ export function BloqueAtencion({
 
   const automatica = a.responsable.asignado && a.responsable.automatica;
   const controles = CONTROLES.filter((c) => puede(c.accion));
-  // P7: la publicacion se muestra a la principal (publicar, retirar o su estado) dentro del control.
-  const conPublicacion = Boolean(a.publicacion) && resumen.papel === 'principal';
-  const ultimo = a.historial.at(-1);
 
   return (
     <section className="panel" aria-labelledby="titulo-atencion">
@@ -172,9 +199,9 @@ export function BloqueAtencion({
       </div>
       <Recorrido estado={resumen.estado} />
       {fallo ? (
-        <div role="status">
-          <Mensaje tipo="error" titulo="No se completó la acción">{fallo}</Mensaje>
-        </div>
+        <AlertaDialogo titulo="No se completó la acción" onAceptar={() => setFallo(null)}>
+          <p>{fallo}</p>
+        </AlertaDialogo>
       ) : null}
       <dl className="kv">
         <dt>Responsable de tu institución</dt>
@@ -198,12 +225,9 @@ export function BloqueAtencion({
               {principal.texto}
             </Boton>
             {puede('descartar') ? (
-              <span className="nota-panel">
-                ¿No corresponde?{' '}
-                <button type="button" className="text-button danger" onClick={() => setDialogo('descartar')} disabled={enviando}>
-                  Descartar
-                </button>
-              </span>
+              <button type="button" className="text-button danger" onClick={() => setDialogo('descartar')} disabled={enviando}>
+                Descartar
+              </button>
             ) : null}
           </div>
         </div>
@@ -211,58 +235,23 @@ export function BloqueAtencion({
         <p className="nota-panel">{sinAccion}</p>
       ) : null}
 
-      {controles.length || conPublicacion ? (
-        <>
-          <button
-            type="button"
-            className="text-button"
-            aria-expanded={controlAbierto}
-            aria-controls={idControl}
-            onClick={() => setControlAbierto((v) => !v)}
-          >
-            {controlAbierto ? '▾' : '▸'} Control del caso
-          </button>
-          <ul id={idControl} hidden={!controlAbierto} className="cards cards--respuestas" aria-label="Control del caso">
+      {/* Ajustes Sprint 2: control del caso siempre visible, como fila de botones; la explicacion de cada
+          uno aparece al pasar el cursor o al enfocarlo. La publicacion va en la tarjeta del mapa y el
+          historial en su propia tarjeta. */}
+      {controles.length ? (
+        <div className="control-caso">
+          <h3 className="subtitulo-panel" id={idControl}>
+            Control del caso
+          </h3>
+          <ul className="control-caso__acciones" aria-labelledby={idControl}>
             {controles.map((c) => (
-              <li key={c.accion} className="mini-card">
-                <span>{c.efecto}</span>
-                <Boton variante="secundario" onClick={() => setDialogo(c.dialogo)} disabled={enviando}>
+              <li key={c.accion}>
+                <BotonConAyuda variante="secundario" ayuda={c.efecto} onClick={() => setDialogo(c.dialogo)} disabled={enviando}>
                   {c.etiqueta}
-                </Boton>
+                </BotonConAyuda>
               </li>
             ))}
-            <BloquePublicacion resumen={resumen} onActualizado={onActualizado} />
           </ul>
-        </>
-      ) : null}
-
-      {ultimo ? (
-        <div>
-          <button
-            type="button"
-            className="text-button"
-            aria-expanded={historialAbierto}
-            aria-controls={idHistorial}
-            onClick={() => setHistorialAbierto((v) => !v)}
-          >
-            {historialAbierto ? '▾' : '▸'} Historial operativo ({a.historial.length})
-          </button>
-          {!historialAbierto ? (
-            <p className="metadatos">
-              Último: <span>{textoHistorial(ultimo, nombres)}</span> · {fecha(ultimo.instante)}
-            </p>
-          ) : null}
-          {historialAbierto ? (
-          <ol id={idHistorial} className="linea-tiempo" aria-label="Historial operativo, del más antiguo al más reciente">
-            {a.historial.map((h, i) => (
-              <li key={`${h.instante}-${i}`}>
-                <span className="linea-tiempo__titulo">{textoHistorial(h, nombres)}</span>
-                <span className="metadatos">{fecha(h.instante)}</span>
-                {h.motivo ? <p className="linea-tiempo__motivo">Motivo: {h.motivo}</p> : null}
-              </li>
-            ))}
-          </ol>
-          ) : null}
         </div>
       ) : null}
 
@@ -540,7 +529,8 @@ export function DialogoVinculo({ resumen, referenciaInicial = '', onCerrar, onRe
         ) : null}
         <Campo
           etiqueta="Referencia del incidente principal"
-          ayuda="Por ejemplo, INC-7K3M9-Q2TXA. Debe estar abierto y en la bandeja de tu sede."
+          ayuda="Debe estar abierto y en la bandeja de tu sede."
+          placeholder="INC-7K3M9-Q2TXA"
           value={referencia}
           maxLength={40}
           onChange={(e) => setReferencia(e.target.value)}
@@ -725,6 +715,7 @@ function DialogoCategoria({ resumen, categorias, onCerrar, onResultado }: {
         <div className="form-grid__completo">
           <CampoSeleccion
             etiqueta="Categoría correcta"
+            data-vacio={categoriaId === ''}
             value={categoriaId}
             onChange={(e) => setCategoriaId(e.target.value)}
             error={errores.categoriaId}

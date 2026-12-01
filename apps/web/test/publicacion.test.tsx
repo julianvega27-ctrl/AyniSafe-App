@@ -68,10 +68,9 @@ function montar(resumenes: ResumenIncidente[], acciones: (l: Llamada) => ReturnT
   });
 }
 
+/** Ajustes Sprint 2: la publicación está bajo el mapa, en la tarjeta «Ubicación y publicación». */
 async function abrirControl() {
-  const boton = await screen.findByRole('button', { name: /Control del caso/ });
-  if (boton.getAttribute('aria-expanded') === 'false') await userEvent.click(boton);
-  return screen.getByRole('list', { name: 'Control del caso' });
+  return screen.findByRole('region', { name: 'Ubicación y publicación' });
 }
 
 describe('publicación en el control del caso', () => {
@@ -83,7 +82,7 @@ describe('publicación en el control del caso', () => {
     renderizarApp(RUTA);
     const control = await abrirControl();
     expect(within(control).getByText('No publicado')).toBeInTheDocument();
-    const previa = within(control).getByText('Lo que verá la ciudadanía').parentElement!;
+    const previa = within(control).getByText(/^La ciudadanía verá:/);
     expect(previa).toHaveTextContent('Robo · Ayacucho · ubicación exacta del reporte');
     expect(previa).not.toHaveTextContent('Me arrebataron');
     await userEvent.click(within(control).getByRole('button', { name: 'Publicar en el mapa' }));
@@ -149,8 +148,8 @@ describe('publicación en el control del caso', () => {
   it('el diálogo de verificación avisa que verificar publica en el mapa', async () => {
     montar([resumen(publicacion({ noPublicable: 'NO_VERIFICADO', accionesPermitidas: [] }), { verificacion: 'SIN_VERIFICAR' })], () => json(500, {}));
     renderizarApp(RUTA);
-    const control = await abrirControl();
-    await userEvent.click(within(control).getByRole('button', { name: 'Registrar verificación' }));
+    await abrirControl();
+    await userEvent.click(within(screen.getByRole('region', { name: 'Responsable y estado' })).getByRole('button', { name: 'Registrar verificación' }));
     const dialogo = await screen.findByRole('dialog');
     expect(within(dialogo).getByText(/Marcarlo verificado lo publica en el mapa ciudadano con la\s+ubicación exacta/)).toBeInTheDocument();
   });

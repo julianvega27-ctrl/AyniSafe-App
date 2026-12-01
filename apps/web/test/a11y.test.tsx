@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
-import { admin, instalarApi, renderizarApp, servidorFalso } from './api-falsa';
+import { admin, contenido, instalarApi, renderizarApp, servidorFalso } from './api-falsa';
 
 /**
  * Comprobacion automatizada basica con axe-core. jsdom no calcula estilos ni layout, por lo que el
@@ -26,13 +26,30 @@ describe('accesibilidad automatizada (axe-core)', () => {
     expect(container.querySelectorAll('h2').length).toBe(4);
   });
 
+  it('portada con franja de emergencia y pasos (portada-pasos-emergencia)', async () => {
+    const guia = {
+      estado: 'aprobado' as const,
+      aviso: 'Aviso de prueba.',
+      pasos: [1, 2, 3, 4].map((n) => ({ titulo: `Paso ${n}`, texto: `Texto ${n}.` })),
+      notaPiloto: 'Nota de prueba.',
+    };
+    const contactos = { estado: 'aprobado' as const, items: [{ institucion: 'PNP', nombre: 'Central de la PNP', numero: '105', distritoId: null }] };
+    instalarApi(servidorFalso({ contenido: contenido({ guia, contactos }) }).manejador);
+    const { container } = renderizarApp('/');
+    await screen.findByText('Finalidad de prueba de AyniSafe.');
+    expect(await auditar(container)).toEqual([]);
+    // La franja suma su encabezado (solo para lectores): cinco secciones h2 y los pasos como h3.
+    expect(container.querySelectorAll('h2').length).toBe(5);
+    expect(container.querySelectorAll('.welcome-steps h3')).toHaveLength(4);
+  });
+
   it('acceso con etiquetas persistentes y controles con nombre accesible', async () => {
     instalarApi(servidorFalso().manejador);
     const { container } = renderizarApp('/acceso');
     await screen.findByLabelText('Correo');
     expect(await auditar(container)).toEqual([]);
     expect(screen.getByLabelText('Contraseña')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mostrar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toBeInTheDocument();
   });
 
   it('panel del administrador', async () => {

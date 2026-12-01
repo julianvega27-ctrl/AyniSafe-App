@@ -82,11 +82,12 @@ describe('atención en el resumen del operador', () => {
     expect(within(bloque()).getByText(/^Tú, desde/)).toBeInTheDocument();
     expect(within(bloque()).getByRole('button', { name: 'Iniciar atención' })).toBeInTheDocument();
     expect(within(bloque()).queryByRole('button', { name: 'Cerrar como atendido' })).not.toBeInTheDocument();
-    expect(within(bloque()).getByText('PNP: Registrado → En revisión')).toBeInTheDocument();
-    // Una sola acción principal; el control del caso empieza plegado.
+    // Ajustes Sprint 2: el historial tiene su propia tarjeta, con desplazamiento.
+    const historial = screen.getByRole('region', { name: /^Historial operativo/ });
+    expect(within(historial).getByText('PNP: Registrado → En revisión')).toBeInTheDocument();
+    // Una sola acción principal; el control del caso ya no es un desplegable.
     expect(within(bloque()).getByRole('list', { name: 'Recorrido del incidente' }).querySelector('[aria-current="step"]')).toHaveTextContent('En revisión');
-    expect(within(bloque()).getByRole('button', { name: /Control del caso/ })).toHaveAttribute('aria-expanded', 'false');
-    expect(within(bloque()).queryByRole('button', { name: 'Registrar verificación' })).not.toBeInTheDocument();
+    expect(within(bloque()).queryByRole('button', { name: /Control del caso/ })).not.toBeInTheDocument();
   });
 
   it('un 409 al asumir explica que otro operador es responsable sin presentarlo como hecho', async () => {
@@ -138,8 +139,7 @@ describe('vinculación de duplicados', () => {
     const vinculado = resumen({ estado: 'EN_REVISION', vinculado: true, atencion: atencion({ accionesPermitidas: [], responsable: EN_REVISION.atencion!.responsable }) });
     const { llamadas } = montar([conVincular, vinculado], () => json(200, { vinculado: true }));
     renderizarApp(RUTA);
-    await userEvent.click(await screen.findByRole('button', { name: /Control del caso/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Vincular como duplicado' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Vincular como duplicado' }));
     const dialogo = await screen.findByRole('dialog');
     await userEvent.type(within(dialogo).getByLabelText('Referencia del incidente principal'), 'INC-7K3M9-Q2TXA');
     await userEvent.type(within(dialogo).getByLabelText('Motivo'), 'Mismo hecho reportado dos veces');
@@ -159,7 +159,8 @@ describe('prioridad', () => {
     const { llamadas } = montar([base, revisado], () => json(200, { prioridad: 'URGENTE', origen: 'revisada' }));
     renderizarApp(RUTA);
     expect(await screen.findByText('Prioridad: Normal (propuesta)', { exact: false })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Control del caso/ }));
+    // Ajustes Sprint 2: la explicación es una burbuja asociada al botón, no texto fijo en la tarjeta.
+    expect(screen.getByRole('button', { name: 'Revisar prioridad' })).toHaveAccessibleDescription(/No cambia el orden de llegada/);
     await userEvent.click(screen.getByRole('button', { name: 'Revisar prioridad' }));
     const dialogo = await screen.findByRole('dialog');
     await userEvent.click(within(dialogo).getByLabelText('Urgente'));

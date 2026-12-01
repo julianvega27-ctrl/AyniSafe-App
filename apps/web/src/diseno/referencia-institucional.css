@@ -147,6 +147,21 @@
 .mini-card span, .mini-card small { font-size: 0.8125rem; color: var(--color-texto-suave); }
 /* AyniSafe: cada estado de la sede se lee como texto con icono, nunca solo con color. */
 .estados { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+/* Ajustes Sprint 2 (DESIGN.md): rejilla de tarjetas de columnas iguales, alineadas arriba. La cabecera
+   apila la insignia (arriba a la izquierda, misma posición en todas) y el nombre. */
+.cards.cards--rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.cards--rejilla > .mini-card { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+/* Tarjetas con textos largos (fuente de un contacto): columnas más anchas. */
+.cards.cards--rejilla-ancha { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+/* Las acciones quedan al pie: alineadas entre tarjetas de la misma fila. */
+.mini-card > .mini-card__acciones { margin-top: auto; padding-top: 8px; }
+.mini-card__cabecera { display: grid; justify-items: start; gap: 10px; margin-bottom: 4px; }
+.mini-card__cabecera > strong { min-width: 0; }
+.mini-card__cabecera .estados { margin: 0; }
+/* Filas etiqueta/valor dentro de una tarjeta: mismas filas en todas, alineadas en cualquier ancho. */
+.kv.kv--tarjeta { grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.kv.kv--tarjeta dd { margin: 0; color: var(--color-texto); }
+.kv.kv--tarjeta dd.kv__vacio { color: var(--color-texto-suave); }
 .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 18px; padding: 5px 9px; background: #ecf3f2; color: #476d70; font-size: 0.75rem; font-weight: 800; white-space: nowrap; }
 /* AyniSafe: el ámbar del origen (#9b6813 sobre #fff1db) se ajusta al aviso del sistema para AA. */
 .pill.warn { background: var(--color-aviso-fondo); color: var(--color-aviso-texto); }
@@ -164,6 +179,11 @@
 .form-grid .campo { margin: 0; }
 .form-grid > .form-grid__completo { flex-basis: 100%; }
 .form-grid h3 { margin: 0; font-size: 1rem; }
+/* Ajustes Sprint 2 (DESIGN.md): formularios del panel más ligeros. Etiqueta como la del acceso, borde de 1px
+   y texto de 14px; la altura mínima de 48px se conserva. El botón de envío toma el ancho de su texto. */
+.app-shell .form-grid .campo__etiqueta { font-size: 0.8125rem; font-weight: 700; color: var(--color-texto-suave); margin-bottom: 6px; }
+.app-shell .form-grid .campo__entrada { border-width: 1px; padding: 8px 12px; font-size: 0.875rem; }
+.form-grid > .form-grid__acciones { flex: 0 0 auto; }
 .acciones-tarjeta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .text-button {
   min-height: var(--altura-minima); padding: 5px 10px; border: 1px solid transparent; border-radius: 7px; background: none;
@@ -221,10 +241,56 @@
 /* P6: variantes azul/ambar/roja del PriorityBadge del origen (DESIGN.md); la roja lleva borde de 2px. */
 .priority-badge--normal { color: var(--color-prioridad-normal-texto); background: var(--color-prioridad-normal-fondo); border-color: var(--color-prioridad-normal-borde); }
 .priority-badge--high { color: var(--color-prioridad-alta-texto); background: var(--color-prioridad-alta-fondo); border-color: var(--color-prioridad-alta-borde); }
-.priority-badge--urgent { color: var(--color-prioridad-urgente-texto); background: var(--color-prioridad-urgente-fondo); border: 2px solid var(--color-prioridad-urgente-borde); }
+/* Ajustes Sprint 2: el borde de 2px se compensa con 1px menos de relleno; mide igual que Normal y Alta. */
+.priority-badge--urgent { color: var(--color-prioridad-urgente-texto); background: var(--color-prioridad-urgente-fondo); border: 2px solid var(--color-prioridad-urgente-borde); padding: 5px 9px; }
 .page-intro.with-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .page-intro.with-action > div { min-width: 0; flex: 1 1 260px; }
 .detail-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+/* Ajustes Sprint 2 (DESIGN.md): detalle del incidente en tres franjas. Arriba resumen | evidencias | heridos;
+   en medio la atención a todo el ancho; abajo mapa y publicación | análisis, historial y evaluación SAMU. */
+.detalle-incidente { display: grid; gap: 18px; }
+.detalle-superior { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.detalle-inferior { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.detail-columna { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.mini-card__nota { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--color-texto-suave); }
+/* Control del caso: fila de botones; la explicación de cada uno es una burbuja al pasar el cursor o enfocar. */
+.control-caso { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--color-divisor); }
+.control-caso__acciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.con-ayuda { position: relative; display: inline-flex; }
+.con-ayuda__texto {
+  position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 20; width: max-content; max-width: min(18rem, 80vw);
+  padding: 8px 10px; border-radius: 8px; background: var(--color-texto); color: var(--color-superficie);
+  font-size: 0.75rem; font-weight: 500; line-height: 1.4; box-shadow: 0 6px 18px rgba(24, 59, 67, .18);
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s ease, visibility .12s ease;
+}
+.con-ayuda:hover .con-ayuda__texto, .con-ayuda:focus-within .con-ayuda__texto { opacity: 1; visibility: visible; }
+.con-ayuda--oculta .con-ayuda__texto, .con-ayuda--oculta:hover .con-ayuda__texto, .con-ayuda--oculta:focus-within .con-ayuda__texto { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .con-ayuda__texto { transition: none; } }
+/* «Iniciar atención» con su altura normal junto a «Descartar». */
+.siguiente-paso .acciones-tarjeta { align-items: center; }
+/* Historial en su tarjeta: altura fija con desplazamiento, enfocable para recorrerlo con el teclado. */
+.historial-desplazable { max-height: 20rem; overflow-y: auto; padding: 4px 6px 0 2px; border-radius: 8px; }
+/* Condición médica: una fila por pregunta (pregunta | respuesta), insignias compactas y la nota al pie. */
+.panel--condicion { display: flex; flex-direction: column; }
+.app-shell .panel.panel--condicion > p.nota-panel--pie { margin-top: auto; padding-top: 16px; }
+.panel--condicion .metadatos .pill { padding: 3px 8px; font-size: 0.75rem; }
+.filas-respuesta { margin: 0; padding: 0; list-style: none; }
+.fila-respuesta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--color-divisor); font-size: 0.8125rem; }
+.fila-respuesta:last-child { border-bottom: 0; }
+.fila-respuesta__pregunta { flex: 1 1 8rem; min-width: 0; font-weight: 600; color: var(--color-texto); }
+.fila-respuesta .pill, .fila-respuesta .priority-badge { padding: 3px 8px; font-size: 0.75rem; }
+.fila-respuesta__original { flex-basis: 100%; font-size: 0.75rem; color: var(--color-texto-suave); }
+/* Mapa del incidente y su publicación debajo. */
+.mapa-incidente { height: 260px; border: 1px solid var(--color-divisor); border-radius: 10px; overflow: hidden; }
+.publicacion-mapa { display: grid; gap: 8px; margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--color-divisor); }
+.publicacion-mapa .acciones-tarjeta { margin-top: 4px; }
+@media (max-width: 1200px) {
+  .detalle-superior { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detalle-superior > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .detalle-superior, .detalle-inferior { grid-template-columns: 1fr; }
+}
 .kv { display: grid; grid-template-columns: 140px 1fr; gap: 14px; font-size: 0.8125rem; align-items: center; margin: 0; }
 .kv dt { color: var(--color-texto-suave); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
@@ -237,12 +303,13 @@
 .kv-accion > .boton--enlace:active { background: transparent; color: var(--color-enlace); }
 /* Fotografias del reporte (efc1bce8: .evidence-grid, .evidence-card). AyniSafe: la miniatura es un boton para
    ampliarla con teclado y el pie usa el texto suave del sistema para contraste AA. */
-.evidence-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+/* Ajustes Sprint 2: miniaturas más pequeñas que muestran la foto completa (contain), sin recorte. */
+.evidence-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .evidence-card { margin: 0; border: 1px solid #e0e9e9; border-radius: 10px; overflow: hidden; background: #f9fbfb; }
-.evidence-card img { display: block; width: 100%; height: 180px; object-fit: cover; background: #eef4f3; }
+.evidence-card img { display: block; width: 100%; height: 140px; object-fit: contain; background: #eef4f3; }
 .evidence-open { display: block; width: 100%; min-height: var(--altura-minima); padding: 0; border: 0; background: none; cursor: zoom-in; }
 .evidence-card figcaption { padding: 9px 11px; font-size: 0.75rem; color: var(--color-texto-suave); }
-.evidence-placeholder { display: grid; place-items: center; gap: 6px; height: 180px; padding: 12px; text-align: center; font-size: 0.8125rem; color: var(--color-texto-suave); }
+.evidence-placeholder { display: grid; place-items: center; gap: 6px; height: 140px; padding: 12px; text-align: center; font-size: 0.8125rem; color: var(--color-texto-suave); }
 .evidence-zoom { display: block; max-width: 100%; max-height: calc(100dvh - 12rem); margin: 0 auto 16px; object-fit: contain; }
 .description { padding-top: 17px; border-top: 1px solid #eef2f2; margin: 17px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
 .lista-faltantes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -251,6 +318,17 @@
 /* AyniSafe: el nuevo diálogo utiliza la superficie del panel y el foco modal de la plataforma. */
 .dialogo.panel { width: min(42rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; overflow-y: auto; color: var(--color-texto); }
 .dialogo::backdrop { background: color-mix(in srgb, var(--color-texto) 45%, transparent); }
+/* Ajustes Sprint 2 (DESIGN.md, «Errores como tarjeta»): alerta modal con un único «Aceptar». */
+.dialogo--alerta.panel { width: min(28rem, calc(100% - 2rem)); }
+.alerta-dialogo { display: flex; gap: 12px; align-items: flex-start; }
+.alerta-dialogo__icono { flex: none; width: 1.5rem; height: 1.5rem; margin-top: 0.125rem; }
+.alerta-dialogo--error .alerta-dialogo__icono, .alerta-dialogo--error h3 { color: var(--color-error-texto); }
+.alerta-dialogo--aviso .alerta-dialogo__icono, .alerta-dialogo--aviso h3 { color: var(--color-aviso-texto); }
+.alerta-dialogo__cuerpo { min-width: 0; overflow-wrap: anywhere; }
+.alerta-dialogo__cuerpo h3 { margin: 0 0 6px; }
+.alerta-dialogo__cuerpo p, .alerta-dialogo__cuerpo ul { margin: 0 0 6px; }
+.alerta-dialogo__cuerpo > div > :last-child { margin-bottom: 0; }
+.alerta-dialogo__acciones { justify-content: flex-end; margin-top: 16px; }
 @media (max-width: 900px) {
   .detail-grid { grid-template-columns: 1fr; }
 }
@@ -340,6 +418,8 @@
 .page-stack { display: grid; gap: 24px; }
 .page-stack > .panel { min-width: 0; }
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+/* Ajustes Sprint 2: fila de tres métricas sin hueco a la derecha. */
+.metric-grid--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .metric { background: #fff; border: 1px solid var(--color-divisor); border-radius: 13px; padding: 22px; display: grid; gap: 8px; }
 .metric span { font-size: 0.75rem; color: var(--color-texto-suave); }
 .metric strong { font: 800 1.6875rem Manrope, sans-serif; color: #183c44; }

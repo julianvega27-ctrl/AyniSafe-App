@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { api, type AsignacionAdmin, type CandidatoReasignacion } from '../../api/cliente';
+import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { Dialogo } from '../../componentes/Dialogo';
@@ -25,6 +26,8 @@ interface Aviso {
   readonly tipo: TipoMensaje;
   readonly titulo: string;
   readonly texto?: string;
+  /** La accion no se aplico: se muestra como tarjeta modal (Ajustes Sprint 2). */
+  readonly rechazado?: boolean;
 }
 
 export function ResponsablesActivos() {
@@ -66,8 +69,12 @@ export function ResponsablesActivos() {
           Actualizar
         </Boton>
       </div>
-      <p>Liberar o reasignar es una excepción administrativa con motivo. No da acceso al detalle del caso.</p>
-      {aviso ? (
+      <p className="campo__ayuda">Liberar o reasignar es una excepción administrativa con motivo. No da acceso al detalle del caso.</p>
+      {aviso && (aviso.tipo === 'error' || aviso.rechazado) ? (
+        <AlertaDialogo tipo={aviso.tipo === 'error' ? 'error' : 'aviso'} titulo={aviso.titulo} onAceptar={() => setAviso(null)}>
+          {aviso.texto ? <p>{aviso.texto}</p> : null}
+        </AlertaDialogo>
+      ) : aviso ? (
         <div role="status">
           <Mensaje tipo={aviso.tipo} titulo={aviso.titulo}>
             {aviso.texto}
@@ -209,10 +216,10 @@ function DialogoAsignacion({ asignacion, modo, onCancelar, onResultado }: {
     }
     if (r.tipo === 'error' && r.estado === 401) return expirar();
     if (r.tipo === 'error' && r.estado === 400) return setErrores(r.campos ?? { motivo: 'Revisa los datos.' });
-    if (r.tipo === 'error' && r.estado === 404) return onResultado({ tipo: 'aviso', titulo: 'La asignación ya no está activa', texto: 'La lista se actualizó.' });
+    if (r.tipo === 'error' && r.estado === 404) return onResultado({ tipo: 'aviso', rechazado: true, titulo: 'La asignación ya no está activa', texto: 'La lista se actualizó.' });
     if (r.tipo === 'error' && r.codigo === 'DESTINO_NO_VALIDO') return setFallo(CONFLICTO_ATENCION.DESTINO_NO_VALIDO!);
     if (r.tipo === 'error' && r.codigo && CONFLICTO_ATENCION[r.codigo]) {
-      return onResultado({ tipo: 'aviso', titulo: 'No se cambió la asignación', texto: CONFLICTO_ATENCION[r.codigo] });
+      return onResultado({ tipo: 'aviso', rechazado: true, titulo: 'No se cambió la asignación', texto: CONFLICTO_ATENCION[r.codigo] });
     }
     setFallo('No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.');
   }
@@ -249,7 +256,7 @@ function DialogoAsignacion({ asignacion, modo, onCancelar, onResultado }: {
           </div>
         ) : null}
         {modo === 'reasignar' && listo && candidatos.lista.length > 0 ? (
-          <CampoSeleccion etiqueta="Nuevo responsable" value={operadorId} onChange={(e) => setOperadorId(e.target.value)} error={errores.operadorId} required>
+          <CampoSeleccion etiqueta="Nuevo responsable" data-vacio={operadorId === ''} value={operadorId} onChange={(e) => setOperadorId(e.target.value)} error={errores.operadorId} required>
             <option value="">Elige un operador</option>
             {candidatos.lista.map((c) => (
               <option key={c.id} value={c.id}>

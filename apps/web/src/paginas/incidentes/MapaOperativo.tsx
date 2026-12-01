@@ -38,7 +38,7 @@ type Carga =
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' };
 
 /** Limite de error del lienzo: un fallo del mapa no impide consultar el resto. */
-class LimiteMapa extends Component<{ children: ReactNode; alternativa: ReactNode }, { fallo: boolean }> {
+export class LimiteMapa extends Component<{ children: ReactNode; alternativa: ReactNode }, { fallo: boolean }> {
   override state = { fallo: false };
   static getDerivedStateFromError() {
     return { fallo: true };

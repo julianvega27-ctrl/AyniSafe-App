@@ -90,13 +90,13 @@ export function CuentasPanel() {
             autoCapitalize="none"
             spellCheck={false}
           />
-          <div>
-            <Boton type="submit" cargando={buscando} bloque>
+          <div className="form-grid__acciones">
+            <Boton type="submit" cargando={buscando}>
               {buscando ? 'Buscando…' : 'Buscar'}
             </Boton>
           </div>
         </form>
-        <AvisoAdminMensaje aviso={resultado} />
+        <AvisoAdminMensaje aviso={resultado} onCerrar={() => setResultado(null)} />
         {cuenta ? (
           <div className="cards">
             <div className="mini-card">
@@ -190,7 +190,7 @@ function InvitarAdministrador() {
         </div>
       </div>
       <Mensaje tipo="info">La persona recibirá un enlace para definir su contraseña. Tendrá los mismos permisos que tú.</Mensaje>
-      <AvisoAdminMensaje aviso={aviso} />
+      <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <form className="form-grid compact" onSubmit={(e) => void enviar(e)} aria-label="Invitar administrador" noValidate>
         <Campo
           etiqueta="Nombre"
@@ -210,8 +210,8 @@ function InvitarAdministrador() {
           autoCapitalize="none"
           spellCheck={false}
         />
-        <div>
-          <Boton type="submit" cargando={enviando} bloque>
+        <div className="form-grid__acciones">
+          <Boton type="submit" cargando={enviando}>
             {enviando ? 'Invitando…' : 'Invitar'}
           </Boton>
         </div>

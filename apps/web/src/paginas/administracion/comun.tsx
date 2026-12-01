@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import type { Resultado } from '../../api/cliente';
+import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton } from '../../componentes/Boton';
 import { CampoTextoLargo } from '../../componentes/Campo';
 import { Dialogo } from '../../componentes/Dialogo';
@@ -110,8 +111,16 @@ export function EstadoCarga<T>({
   return <>{children(carga.datos)}</>;
 }
 
-export function AvisoAdminMensaje({ aviso }: { aviso: AvisoAdmin | null }) {
+/** Ajustes Sprint 2: un error se muestra como tarjeta modal con «Aceptar»; los resultados siguen en linea. */
+export function AvisoAdminMensaje({ aviso, onCerrar }: { aviso: AvisoAdmin | null; onCerrar: () => void }) {
   if (!aviso) return null;
+  if (aviso.tipo === 'error') {
+    return (
+      <AlertaDialogo titulo={aviso.titulo} onAceptar={onCerrar}>
+        {aviso.texto ? <p>{aviso.texto}</p> : null}
+      </AlertaDialogo>
+    );
+  }
   return (
     <Mensaje tipo={aviso.tipo} titulo={aviso.titulo}>
       {aviso.texto}

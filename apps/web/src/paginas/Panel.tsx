@@ -251,11 +251,11 @@ export function PanelRol({ rol }: { rol: Rol }) {
       {intro && seccion?.id === 'incidentes' && !resumen ? <Bandeja /> : null}
       {intro && seccion?.id === 'mapa' ? <MapaOperativo /> : null}
       {intro && seccion?.id === 'inicio' && rol === 'administrador' ? (
-        <>
+        <div className="page-stack">
           <InicioPanel onSesionVencida={expirar} />
           <EnrutamientoPendiente />
           <ResponsablesActivos />
-        </>
+        </div>
       ) : null}
       {intro && seccion?.id === 'inicio' && rol === 'operador' ? <InicioPanel onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'historial' ? <HistorialPanel rol={rol} onSesionVencida={expirar} /> : null}

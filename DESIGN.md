@@ -86,6 +86,55 @@ Implementación web P2.2: `src/diseno/referencia-institucional.css` contiene la 
 
 Implementación móvil P2.3–P2.4: `presentacion/tema.dart` porta el ThemeData del origen (semilla `#087C72`, principal `#086C63`, secundario `#365CC9`, fondo/AppBar `#EFF6F7`/`#123B46`, tarjetas radio 22 y borde `#DCE9ED`, campos y botones radio 16, FilledButton 52, NavigationBar con indicador `#C5EFE4`, ListTile seleccionado `#D8F3EB`). `componentes/tarjeta_mensaje.dart` porta MessageCard/ScreenPadding; `navegacion/shell_ciudadano.dart` porta CitizenShell (AppBar con control de cuenta, Drawer con cabecera degradada y barra Inicio/Reportar/Mapa/Contactos). Adaptaciones medidas: borde de campo `#6B8A92` (el `#C8DCE1` del origen da 1,42:1), degradado del bloque «Reportar» sin el tercer tono `#209B86` bajo texto blanco, cuerpo de 16, etiqueta de campo persistente, control de cuenta de 48 de alto con el aspecto del chip y roles de mensaje con color semántico en el icono. Perfil con la composición de `profile.dart` («Mi perfil», tarjetas con icono, salida con OutlinedButton). El lema de Inicio usa el aspecto del Chip del origen pero ajusta el texto en varias líneas (el Chip recorta con texto ampliado); el botón Mostrar/Ocultar ocupa la posición `suffixIcon`.
 
+## Ajustes de UI/UX del Sprint 2
+
+Estado: **propuesta del 01/12/2026, pendiente de aprobación del responsable.** Al aprobarse, este estado pasa a «acordado» con su fecha.
+
+La integración visual (P2) terminó. Esta sección autoriza ajustes acotados sobre la réplica; **no es una dirección nueva** ni abre otra ronda de estilos. Precisa la regla «reproducir la referencia, sin ofrecer mejoras visuales» de Do's and Don'ts y el párrafo de estados de Components: desde ahora se admiten las mejoras listadas aquí, y solo esas.
+
+Se permite:
+
+- **Distribución:** orden, agrupación, alineación y espaciado de botones, tarjetas y secciones dentro de una pantalla, con las medidas de espacio existentes.
+- **Jerarquía tipográfica:** corregir textos demasiado grandes o colocados donde no corresponden, eligiendo otro tamaño de la escala ya documentada (Typography en web, tema en Flutter). Cambiar el valor de un tamaño de la escala exige registrarlo antes en esta sección.
+- **Errores como tarjeta:** regla de componente descrita abajo.
+
+No cambian: paleta y colores por superficie, familias tipográficas, radios, elevaciones, navegación (Shell web; AppBar, Drawer y barra inferior móvil), insignias de prioridad, textos de negocio, roles, permisos ni capacidades.
+
+### Regla de componente: errores como tarjeta
+
+- Cuando una acción hecha desde la pantalla no se aplica (regla de negocio, permiso, conflicto o falta de conexión), el error se muestra como **tarjeta modal con un único botón «Aceptar»**. Ejemplo: suspender al único operador activo de una sede habilitada. Aceptar o Escape la cierran y el foco vuelve al control que la provocó.
+- Web: `componentes/AlertaDialogo.tsx`, sobre el `Dialogo` existente (superficie del panel, radio 14px), ancho máximo 28rem, icono y título con los roles existentes `--color-error-texto` (o `--color-aviso-texto` para requisitos faltantes). No se crea otro rojo.
+- Móvil: misma regla con la tarjeta de mensaje existente (`TarjetaMensaje`, lenguaje MessageCard del origen) dentro de un diálogo; pendiente de implementar.
+- Siguen en línea: errores dentro de un formulario que ya es un diálogo (no se abre un modal sobre otro), errores de carga con «Reintentar», errores de un campo y resultados de éxito o informativos.
+- Contenido: qué pasó y qué puede hacer la persona. Sin códigos técnicos ni datos personales.
+- Accesibilidad: `role="alertdialog"` con título y descripción asociados; no depende solo del color.
+- Se aplica desde el componente central; no se crean variantes por pantalla.
+
+### Ajustes aplicados (web)
+
+- **Formularios del panel** (`.form-grid` dentro de `.app-shell`): etiqueta de 0.8125rem, peso 700 y `--color-texto-suave` (la misma adaptación que el acceso); campo con borde de 1px y texto de 0.875rem, sin bajar la altura mínima de 48px; el botón de envío (`.form-grid__acciones`) toma el ancho de su texto en lugar de ocupar la fila. Los ejemplos van dentro del campo como texto de relleno (sin «Por ejemplo»), en `--color-texto-suave` y 0.8125rem, en todos los formularios (`estilos.css`). Igual se ven la opción «Elige…» de un selector mientras no se elija nada (`data-vacio` en `CampoSeleccion`) y la fecha sin elegir (`Campo` la marca sola). Las opciones que son una elección real («Todas», «Todo el piloto», «Sin ubicación registrada») conservan el color normal. Las reglas (longitud, quién lo ve) siguen como ayuda bajo la etiqueta.- **Inicio del administrador:** no se muestra la métrica «Tiempo hasta la asignación» (el dato sigue en Indicadores); la primera fila usa `.metric-grid--tres`; los paneles Enrutamiento pendiente y Responsables activos se separan con el espacio de `.page-stack`, y su texto explicativo usa `.campo__ayuda`.
+- **Rejilla de tarjetas** (`.cards--rejilla`, primer uso en Reglas → Destinatarios y prioridad por categoría): columnas iguales de al menos 15rem, tarjetas alineadas arriba y cabecera `.mini-card__cabecera` con la insignia arriba a la izquierda (misma posición en todas) y el nombre debajo. La insignia Urgente conserva su borde de 2px y compensa 1px de relleno para medir igual que Normal y Alta. Reutilizable en otras listas de `.mini-card`. El contenido usa filas etiqueta/valor (`.kv--tarjeta`) iguales en todas las tarjetas; un valor ausente se muestra como «Ninguna» en `--color-texto-suave`. Segundo uso: Contactos de emergencia, con `.cards--rejilla-ancha` (columnas de al menos 20rem por la fuente), estado arriba, filas Institución/Número/Fuente/Verificado (fecha dd/mm/aaaa) y acciones al pie (`.mini-card__acciones`).
+
+- **Detalle del incidente** (boceto del responsable, 01/12/2026): tres franjas (`.detalle-incidente`). Arriba resumen (más ancho) | evidencias | resumen de heridos; en medio «Atención» a todo el ancho; abajo «Ubicación y publicación» (mapa del punto y, debajo, la publicación con sus botones y un comentario breve) | posibles duplicados, historial operativo y evaluación SAMU. A ≤1200px el resumen ocupa su fila; a ≤900px una sola columna. El estado se muestra una vez, en el recorrido de la atención.
+  - Control del caso: fila de botones siempre visible; la explicación de cada acción es una burbuja (`BotonConAyuda`, `.con-ayuda`) que aparece al pasar el cursor o al enfocar, asociada por `aria-describedby` y ocultable con Escape.
+  - Historial operativo en su tarjeta, del más reciente al más antiguo, con altura máxima de 20rem y desplazamiento enfocable.
+  - El punto del mapa se toma del mapa operativo de la sede (últimos 30 días); el resumen no trae coordenadas. Fuera de ese periodo la tarjeta lo explica sin mapa.
+  - Fotografías en miniaturas de 140px que muestran la imagen completa (`object-fit: contain`).
+  - Condición médica: una fila por pregunta (`.filas-respuesta`: pregunta | respuesta, separadas por el divisor), insignias compactas con los mismos colores e iconos, «Ciudadano informó» debajo si difiere y la nota «sin revisión clínica» al pie de la tarjeta. La evaluación de SAMU conserva sus tarjetas.
+
+- **Contraseña (acceso y activación):**
+  - Mostrar/Ocultar es un icono de ojo dentro del campo (`.campo__con-icono`, `.campo__icono-accion`, área de 48px), con el nombre accesible «Mostrar contraseña» u «Ocultar contraseña» y `aria-pressed`.
+  - Aviso «Bloq Mayús está activado» bajo el campo (`.campo__aviso`, rol de aviso), asociado por `aria-describedby`.
+  - En la tarjeta de acceso, el texto de los campos mide 14px y la descripción 15px; en el teléfono (≤600px) los campos vuelven a 16px para que iOS no amplíe la página al enfocarlos.
+- **Portada pública** (cambio OpenSpec `portada-pasos-emergencia`, 01/12/2026). Todo el texto sale del contenido público versión 6.
+  - Franja de emergencia bajo la presentación (`.franja-emergencia`, roles de aviso): el aviso de la guía y los contactos publicados de todo el piloto como tarjetas `tel:` con institución, número destacado y nombre.
+  - «Cómo funciona» en cuatro pasos con las tarjetas de pasos del origen (`.welcome-steps--cuatro`: 4 columnas, 2 hasta 1100px y 1 en móvil, numeradas) y la nota del piloto. «Alcance del piloto» es una línea compacta que sigue indicando «Aún no disponible».
+  - «Estado de la plataforma» en rejilla, con «En esta versión» en cada fila.
+  - Desarrolladores en una línea junto al pie.
+  - El hero tiene una sola acción, «Conocer la plataforma»; el acceso institucional queda en la cabecera y en el bloque final.
+
+Cada ajuste se verifica renderizado en pantalla estrecha, con teclado y con texto ampliado, y se declara qué se verificó.
+
 ## Do's and Don'ts
 
 - Reproducir la referencia, sin ofrecer mejoras visuales en esta primera integración.

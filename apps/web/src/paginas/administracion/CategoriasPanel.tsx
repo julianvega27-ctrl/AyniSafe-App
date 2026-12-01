@@ -41,7 +41,7 @@ export function CategoriasPanel() {
         Una categoría inactiva no se ofrece en los reportes nuevos ni en la corrección de categoría. Los incidentes, las competencias de las sedes y los
         indicadores que ya la usan no cambian. Crear o renombrar categorías no se hace desde el panel.
       </Mensaje>
-      <AvisoAdminMensaje aviso={aviso} />
+      <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <EstadoCarga carga={carga} recargar={recargar} texto="Cargando las categorías…">
         {(d: CategoriasAdministracion) => (
           <>

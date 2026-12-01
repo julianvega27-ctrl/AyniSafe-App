@@ -268,6 +268,72 @@ main {
   color: var(--color-texto);
   font: inherit;
 }
+/* Ajustes Sprint 2 (DESIGN.md): control de icono dentro del campo (Mostrar/Ocultar contraseña), con área
+   de pulsación de 48 px; el texto del campo deja espacio a la derecha para no quedar debajo del icono. */
+.campo__con-icono {
+  position: relative;
+}
+.campo__con-icono > .campo__entrada {
+  padding-right: calc(var(--altura-minima) + 4px);
+}
+.campo__icono-accion {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: var(--altura-minima);
+  height: var(--altura-minima);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio);
+  background: transparent;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.campo__icono-accion .icono {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .campo__icono-accion:hover {
+    color: var(--color-texto);
+  }
+}
+.campo__aviso {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacio) / 2);
+  margin: calc(var(--espacio) / 2) 0 0;
+  color: var(--color-aviso-texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.campo__aviso .icono {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+/* Ajustes Sprint 2 (DESIGN.md): el texto dentro de un campo vacío que no es un valor elegido (ejemplo,
+   opción «Elige…» de un selector o fecha sin elegir, marcados con data-vacio) va en gris y más pequeño. */
+.campo__entrada::placeholder {
+  color: var(--color-texto-suave);
+  font-size: 0.8125rem;
+  opacity: 1;
+}
+.campo select.campo__entrada[data-vacio='true'] {
+  color: var(--color-texto-suave);
+  font-size: 0.8125rem;
+}
+.campo select.campo__entrada[data-vacio='true'] option {
+  color: var(--color-texto);
+  font-size: 0.875rem;
+}
+input.campo__entrada[data-vacio='true']::-webkit-datetime-edit {
+  color: var(--color-texto-suave);
+  font-size: 0.8125rem;
+}
 .campo__entrada[aria-invalid='true'] {
   border-color: var(--color-error-texto);
 }

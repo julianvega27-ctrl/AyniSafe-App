@@ -80,8 +80,7 @@ const bloque = () => screen.getByRole('region', { name: 'Responsable y estado' }
 
 async function abrirDialogo() {
   renderizarApp(RUTA);
-  await userEvent.click(await within(await screen.findByRole('region', { name: 'Responsable y estado' })).findByRole('button', { name: /Control del caso/ }));
-  await userEvent.click(within(bloque()).getByRole('button', { name: 'Corregir categoría' }));
+  await userEvent.click(await within(await screen.findByRole('region', { name: 'Responsable y estado' })).findByRole('button', { name: 'Corregir categoría' }));
   return screen.findByRole('dialog');
 }
 
@@ -101,7 +100,8 @@ describe('corregir categoría en el control del caso', () => {
     expect(await screen.findByText('Categoría corregida: Asalto. Se recalcularon las instituciones que participan.')).toBeInTheDocument();
     expect(llamadas.filter((l) => l.metodo === 'POST').map((l) => [l.ruta, l.cuerpo])).toEqual([[CORREGIR, { categoriaId: 'asalto', motivo: MOTIVO }]]);
     expect(await screen.findByRole('heading', { name: 'Asalto' })).toBeInTheDocument();
-    expect(within(bloque()).getByText('PNP: categoría Robo → Asalto')).toBeInTheDocument();
+    // Ajustes Sprint 2: el historial está en su propia tarjeta.
+    expect(await within(screen.getByRole('region', { name: /^Historial operativo/ })).findByText('PNP: categoría Robo → Asalto')).toBeInTheDocument();
   });
 
   it('valida en el cliente sin enviar', async () => {

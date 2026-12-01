@@ -170,8 +170,13 @@ describe('Operadores', () => {
     await abrir('operadores');
     const tarjeta = (await screen.findByText('omar@ejemplo.com')).closest('li')!;
     await userEvent.click(within(tarjeta).getByRole('button', { name: 'Suspender' }));
-    expect(await screen.findByText(/único operador activo de una sede habilitada/)).toBeInTheDocument();
+    // Ajustes Sprint 2: el rechazo es una tarjeta modal con un único «Aceptar».
+    const alerta = await screen.findByRole('alertdialog', { name: 'No se aplicó el cambio' });
+    expect(within(alerta).getByText(/único operador activo de una sede habilitada/)).toBeInTheDocument();
+    expect(within(alerta).getAllByRole('button').map((b) => b.textContent)).toEqual(['Aceptar']);
     expect(within(tarjeta).getByText('Activo')).toBeInTheDocument();
+    await userEvent.click(within(alerta).getByRole('button', { name: 'Aceptar' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('reenvio de invitacion: confirma sin mostrar enlace ni token', async () => {
