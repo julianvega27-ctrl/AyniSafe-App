@@ -582,6 +582,13 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     await v(OP, 'patch', operador, conAdmin, 413, grande);
     await v(OP, 'patch', operador, conAdmin, 415, 'x', 'text/plain');
 
+    // --- Consolidacion 12: auditoria de organizacion (solo lectura del administrador)
+    const HIS = `${ORG}/historial`;
+    await v(HIS, 'get', HIS, conAdmin, 200);
+    await v(HIS, 'get', HIS, {}, 401);
+    await v(HIS, 'get', HIS, conOp, 403);
+    await v(HIS, 'get', `${HIS}?accion=sede_creada`, conAdmin, 422);
+
     // --- Ambito del operador
     const cookieOp = await sesion('operador', { correo: 'opc1@ejemplo.com' }, NUEVA);
     await v('/operador/ambito', 'get', '/operador/ambito', { Cookie: cookieOp }, 200);
@@ -604,6 +611,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
         [HAB, 'post', habilitacion], [HAB, 'delete', habilitacion],
         [OPS, 'get', `${sede}/operadores`], [OPS, 'post', `${sede}/operadores`, { nombre: 'Z', correo: 'z@ejemplo.com' }],
         [OP, 'patch', operador, { estado: 'activo' }], [INV, 'post', invitacion],
+        [HIS, 'get', HIS],
       ];
       for (const [doc, metodo, ruta, cuerpo] of casos) {
         const r = request(rota)[metodo](U(ruta)).set(conAdmin);

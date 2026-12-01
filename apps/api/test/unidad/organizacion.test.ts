@@ -30,6 +30,12 @@ import {
   validarCambiosSede,
   validarConjunto,
 } from '../../src/modules/identidad/dominio/validacion-organizacion';
+import {
+  camposCambiados,
+  filtroHistorialOrganizacion,
+  FiltroHistorialOrganizacionInvalidoError,
+  vistaHistorialOrganizacion,
+} from '../../src/modules/identidad/dominio/auditoria-organizacion';
 
 const ALTA = {
   institucionId: 'pnp',
@@ -161,6 +167,7 @@ function doble(opciones: { sedeExiste?: boolean; correoLibre?: boolean; instituc
     insertarSede: async () => { pasos.push('insertar-sede'); return opciones.sedeExiste === false ? null : SEDE.id; },
     insertarOperadorPendiente: async () => { pasos.push('insertar-operador'); return opciones.correoLibre === false ? null : '22222222-2222-4222-8222-222222222222'; },
     prepararReenvio: async () => { pasos.push('preparar-reenvio'); return opciones.estado === undefined ? 'pendiente_activacion' : opciones.estado; },
+    auditar: async (e, actor) => { pasos.push(`auditar:${e.accion}:${actor}`); },
   };
   const sinUso = async () => { throw new Error('no se esperaba esta llamada'); };
   (d as { organizacion: OrganizacionPort }).organizacion = {
@@ -175,7 +182,7 @@ function doble(opciones: { sedeExiste?: boolean; correoLibre?: boolean; instituc
     reemplazarCobertura: async (_id, ids) => ({ ...SEDE, distritos: [...ids] }),
     reemplazarCompetencias: async (_id, ids) => ({ ...SEDE, categorias: [...ids] }),
     habilitar: sinUso, deshabilitar: sinUso, listarOperadores: async () => null, cambiarEstadoOperador: sinUso, ambitoDeOperador: sinUso,
-    sedesElegibles: sinUso, estadoDesignacion: sinUso, describirOperadores: sinUso, operadoresDeSedes: sinUso, administradoresActivos: sinUso, ciudadanosActivos: sinUso, sesionesVigentes: sinUso, conteoOperativo: sinUso,
+    sedesElegibles: sinUso, estadoDesignacion: sinUso, describirOperadores: sinUso, operadoresDeSedes: sinUso, administradoresActivos: sinUso, ciudadanosActivos: sinUso, sesionesVigentes: sinUso, conteoOperativo: sinUso, historial: sinUso,
   };
   return d;
 }
@@ -193,7 +200,7 @@ describe('CrearSedeConOperadorUseCase', () => {
       despertado += 1;
     });
     const r = await caso.ejecutar(ALTA, 'admin-id');
-    expect(d.pasos).toEqual(['bloquear-institucion', 'insertar-sede', 'insertar-operador', 'encolar-en-tx', 'commit', 'despertar']);
+    expect(d.pasos).toEqual(['bloquear-institucion', 'insertar-sede', 'insertar-operador', 'encolar-en-tx', 'auditar:sede_creada:admin-id', 'commit', 'despertar']);
     expect(despertado).toBe(1);
     expect(r.operador).toMatchObject({ estado: 'pendiente_activacion', correo: 'rosa@ejemplo.com', sedeId: SEDE.id });
   });
@@ -231,25 +238,26 @@ describe('AgregarOperadorUseCase y ReenviarInvitacionUseCase', () => {
   it('agrega con invitacion en la transaccion; sede inexistente o id no UUID es 404 sin insertar', async () => {
     const d = doble();
     const caso = new AgregarOperadorUseCase(d.organizacion, new InvitarCuentaUseCase(d.envios, reloj), () => d.pasos.push('despertar'));
-    await caso.ejecutar(SEDE.id, { nombre: 'Ana', correo: 'ana@ejemplo.com' });
-    expect(d.pasos).toEqual(['bloquear-sede', 'insertar-operador', 'encolar-en-tx', 'commit', 'despertar']);
+    await caso.ejecutar(SEDE.id, { nombre: 'Ana', correo: 'ana@ejemplo.com' }, 'admin');
+    expect(d.pasos).toEqual(['bloquear-sede', 'insertar-operador', 'encolar-en-tx', 'auditar:operador_agregado:admin', 'commit', 'despertar']);
     const sinSede = doble({ sedeExiste: false });
     await expect(new AgregarOperadorUseCase(sinSede.organizacion, new InvitarCuentaUseCase(sinSede.envios, reloj), () => {})
-      .ejecutar(SEDE.id, { nombre: 'Ana', correo: 'ana@ejemplo.com' })).rejects.toBeInstanceOf(RecursoNoEncontradoError);
+      .ejecutar(SEDE.id, { nombre: 'Ana', correo: 'ana@ejemplo.com' }, 'admin')).rejects.toBeInstanceOf(RecursoNoEncontradoError);
     expect(sinSede.pasos).toEqual(['bloquear-sede']);
-    await expect(caso.ejecutar('no-es-uuid', { nombre: 'Ana', correo: 'ana@ejemplo.com' })).rejects.toBeInstanceOf(RecursoNoEncontradoError);
+    await expect(caso.ejecutar('no-es-uuid', { nombre: 'Ana', correo: 'ana@ejemplo.com' }, 'admin')).rejects.toBeInstanceOf(RecursoNoEncontradoError);
   });
 
   it('reenvia solo a pendientes: activo es conflicto e inexistente es 404', async () => {
     const d = doble();
     await new ReenviarInvitacionUseCase(d.organizacion, new InvitarCuentaUseCase(d.envios, reloj), () => d.pasos.push('despertar'))
-      .ejecutar('22222222-2222-4222-8222-222222222222');
-    expect(d.pasos).toEqual(['preparar-reenvio', 'encolar-en-tx', 'commit', 'despertar']);
+      .ejecutar('22222222-2222-4222-8222-222222222222', 'admin');
+    expect(d.pasos).toEqual(['preparar-reenvio', 'encolar-en-tx', 'auditar:invitacion_reenviada:admin', 'commit', 'despertar']);
     for (const [estado, error] of [['activo', ConflictoOrganizacionError], [null, RecursoNoEncontradoError]] as const) {
       const x = doble({ estado });
       await expect(new ReenviarInvitacionUseCase(x.organizacion, new InvitarCuentaUseCase(x.envios, reloj), () => {})
-        .ejecutar('22222222-2222-4222-8222-222222222222')).rejects.toBeInstanceOf(error);
+        .ejecutar('22222222-2222-4222-8222-222222222222', 'admin')).rejects.toBeInstanceOf(error);
       expect(x.pasos).not.toContain('encolar-en-tx');
+      expect(x.pasos.some((paso) => paso.startsWith('auditar'))).toBe(false);
     }
   });
 });
@@ -258,18 +266,85 @@ describe('AdministrarOrganizacionUseCase', () => {
   it('valida identificadores contra los catalogos inyectados antes de persistir', async () => {
     const d = doble();
     const caso = new AdministrarOrganizacionUseCase(d.organizacion, distritos, categorias, reloj);
-    expect((await caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-02', 'DIS-01'] })).distritos).toEqual(['DIS-01', 'DIS-02']);
-    await expect(caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-05'] })).rejects.toBeInstanceOf(ValidacionError);
-    await expect(caso.reemplazarCompetencias(SEDE.id, { categorias: ['incendio'] })).rejects.toBeInstanceOf(ValidacionError);
-    expect((await caso.reemplazarCompetencias(SEDE.id, { categorias: [] })).categorias).toEqual([]);
+    expect((await caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-02', 'DIS-01'] }, 'admin')).distritos).toEqual(['DIS-01', 'DIS-02']);
+    await expect(caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-05'] }, 'admin')).rejects.toBeInstanceOf(ValidacionError);
+    await expect(caso.reemplazarCompetencias(SEDE.id, { categorias: ['incendio'] }, 'admin')).rejects.toBeInstanceOf(ValidacionError);
+    expect((await caso.reemplazarCompetencias(SEDE.id, { categorias: [] }, 'admin')).categorias).toEqual([]);
     await expect(caso.listarOperadores(SEDE.id)).rejects.toBeInstanceOf(RecursoNoEncontradoError);
-    await expect(caso.actualizarInstitucion('municipalidad', { nombre: 'X' })).rejects.toBeInstanceOf(RecursoNoEncontradoError);
+    await expect(caso.actualizarInstitucion('municipalidad', { nombre: 'X' }, 'admin')).rejects.toBeInstanceOf(RecursoNoEncontradoError);
   });
 
   it('un catalogo no disponible se traduce a servicio no disponible', async () => {
     const d = doble();
     const roto: CatalogoIdsPort = { idsValidos: async () => { throw new Error('caido'); } };
     const caso = new AdministrarOrganizacionUseCase(d.organizacion, roto, roto, reloj);
-    await expect(caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-01'] })).rejects.toMatchObject({ name: 'ServicioNoDisponibleError' });
+    await expect(caso.reemplazarCobertura(SEDE.id, { distritos: ['DIS-01'] }, 'admin')).rejects.toMatchObject({ name: 'ServicioNoDisponibleError' });
+  });
+});
+
+describe('auditoria de organizacion (consolidacion 12)', () => {
+  const ahora = new Date('2026-12-01T12:00:00.000Z');
+
+  it('campos cambiados: solo nombres, en orden estable, nunca valores', () => {
+    expect(camposCambiados({ nombre: 'Sede Norte', contacto: '066-123456' })).toEqual(['contacto', 'nombre']);
+    expect(JSON.stringify(camposCambiados({ contacto: '066-123456' }))).not.toContain('066');
+  });
+
+  it('periodo por defecto de 7 dias, maximo 31 y cursor de la pagina anterior', () => {
+    const f = filtroHistorialOrganizacion({}, ahora);
+    expect(f.hasta).toEqual(ahora);
+    expect(ahora.getTime() - f.desde.getTime()).toBe(7 * 24 * 60 * 60 * 1000);
+    expect(f.limite).toBe(50);
+    const id = '33333333-3333-4333-8333-333333333333';
+    expect(filtroHistorialOrganizacion({ cursor: `2026-11-30T10:00:00.000Z_${id}` }, ahora).despuesDe).toEqual({
+      creadoEn: new Date('2026-11-30T10:00:00.000Z'), id,
+    });
+  });
+
+  it('rechaza periodos de mas de 31 dias, invertidos, cursores mal formados y parametros desconocidos', () => {
+    const casos: [Record<string, unknown>, string][] = [
+      [{ desde: '2026-10-01T00:00:00.000Z', hasta: '2026-11-10T00:00:00.000Z' }, 'periodo'],
+      [{ desde: '2026-11-10T00:00:00.000Z', hasta: '2026-11-01T00:00:00.000Z' }, 'periodo'],
+      [{ desde: '01/11/2026' }, 'desde'],
+      [{ cursor: 'x_y' }, 'cursor'],
+      [{ accion: 'sede_creada' }, 'accion'],
+    ];
+    for (const [q, campo] of casos) {
+      let error: unknown = null;
+      try {
+        filtroHistorialOrganizacion(q, ahora);
+      } catch (e) {
+        error = e;
+      }
+      expect(error).toBeInstanceOf(FiltroHistorialOrganizacionInvalidoError);
+      expect((error as FiltroHistorialOrganizacionInvalidoError).campos).toContain(campo);
+    }
+  });
+
+  it('vista con lista cerrada de campos', () => {
+    const base = {
+      id: '44444444-4444-4444-8444-444444444444', accion: 'operador_suspendido' as const, institucionId: 'pnp' as const,
+      sedeId: SEDE.id, sedeNombre: 'Sede', operadorId: '22222222-2222-4222-8222-222222222222', operadorNombre: 'Ana',
+      campos: [], actorNombre: 'Admin', creadoEn: ahora,
+    };
+    const v = vistaHistorialOrganizacion(base);
+    expect(Object.keys(v).sort()).toEqual(['accion', 'actorNombre', 'campos', 'id', 'instante', 'institucion', 'operador', 'sede']);
+    expect(v.operador).toEqual({ nombre: 'Ana' });
+    expect(vistaHistorialOrganizacion({ ...base, sedeId: null, operadorId: null }).sede).toBeNull();
+  });
+
+  it('historial del caso de uso: pide una fila extra y devuelve el cursor de la ultima', async () => {
+    const d = doble();
+    const filas = Array.from({ length: 51 }, (_, i) => ({
+      id: `55555555-5555-4555-8555-${String(i).padStart(12, '0')}`, accion: 'sede_actualizada' as const, institucionId: 'pnp' as const,
+      sedeId: SEDE.id, sedeNombre: 'Sede', operadorId: null, operadorNombre: null, campos: ['nombre'], actorNombre: 'Admin',
+      creadoEn: new Date(ahora.getTime() - i * 60_000),
+    }));
+    let limitePedido = 0;
+    const organizacion: OrganizacionPort = { ...d.organizacion, historial: async (f) => { limitePedido = f.limite; return filas; } };
+    const r = await new AdministrarOrganizacionUseCase(organizacion, distritos, categorias, { ahora: () => ahora }).historial({});
+    expect(limitePedido).toBe(51);
+    expect(r.datos).toHaveLength(50);
+    expect(r.siguiente).toBe(`${filas[49]!.creadoEn.toISOString()}_${filas[49]!.id}`);
   });
 });

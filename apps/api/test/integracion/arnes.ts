@@ -8,6 +8,7 @@ import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/mod
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
 import { alertasDe, analisisDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesContactos, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
 import type { ConsumidorEventos } from '../../src/compartido/eventos/eventos';
+import { PrismaPublicadorEventos } from '../../src/compartido/eventos/prisma-eventos';
 import type { ModuloAlertas, ProveedorPush } from '../../src/modules/alertas';
 import type { ModuloAnalisis } from '../../src/modules/analisis';
 import { ProcesadorEntregas } from '../../src/compartido/eventos/procesador-entregas';
@@ -185,7 +186,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     android: { paquete: 'pe.edu.unsch.ayni_safe', huellasSha256: [HUELLA_PRUEBA] },
     web: { origen: ORIGEN_WEB_PRUEBA },
     logger,
-    organizacion: new PrismaOrganizacionAdapter(prisma),
+    organizacion: new PrismaOrganizacionAdapter(prisma, new PrismaPublicadorEventos()),
     administracionCuentas: new PrismaAdministracionCuentasAdapter(prisma),
     catalogoDistritos: { idsValidos: async () => idsDistritosPiloto() },
     catalogoCategorias: { idsValidos: () => reportes!.categorias.idsActivos() },
@@ -216,7 +217,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
   );
   const alertas = alertasDe(
     prisma,
-    { identidad: modulo, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes! },
+    { identidad: modulo, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes!, atencion },
     {
       logger,
       despertarEntregas: despertar,
@@ -266,7 +267,7 @@ export async function limpiarBd(prisma: PrismaClient): Promise<void> {
   // Un procesador de una prueba anterior puede seguir enrutando: TRUNCATE choca con sus bloqueos de fila
   // (40P01). Se espera a que todos queden en reposo antes de limpiar.
   await Promise.all([...procesadoresCreados].map((p) => p.esperarReposo()));
-  await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis, tareas_conservacion');
+  await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis, tareas_conservacion, historial_organizacion');
   // Consolidacion 11: configuracion del panel del administrador a sus valores iniciales.
   await prisma.$executeRawUnsafe("DELETE FROM parametros_duplicados WHERE version <> 'dup-2026-11-29'");
   await prisma.$executeRawUnsafe("DELETE FROM parametros_alertas WHERE version <> 'alertas-v1'");

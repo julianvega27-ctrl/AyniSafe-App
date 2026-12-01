@@ -1,3 +1,8 @@
+import {
+  filtroHistorialOrganizacion,
+  vistaHistorialOrganizacion,
+  type EntradaHistorialOrganizacion,
+} from '../dominio/auditoria-organizacion';
 import { ServicioNoDisponibleError, ValidacionError } from '../dominio/errores';
 import {
   ConflictoOrganizacionError,
@@ -108,6 +113,7 @@ export class CrearSedeConOperadorUseCase {
       });
       if (nuevoOperador === null) throw new CorreoOperadorEnUsoError();
       await this.invitar.ejecutar(nuevoOperador, tx.contexto);
+      await tx.auditar({ accion: 'sede_creada', institucionId: alta.institucionId, sedeId: nuevaSede, operadorId: nuevoOperador }, administradorId);
       return { sedeId: nuevaSede, operadorId: nuevoOperador };
     });
     this.despertarEnvios();
@@ -134,7 +140,7 @@ export class AgregarOperadorUseCase {
     private readonly despertarEnvios: () => void,
   ) {}
 
-  async ejecutar(sedeIdCrudo: string, cuerpo: unknown): Promise<OperadorSede> {
+  async ejecutar(sedeIdCrudo: string, cuerpo: unknown, administradorId: string): Promise<OperadorSede> {
     const sedeId = idDeRecurso(sedeIdCrudo);
     const alta = exigir(validarAltaOperador(cuerpo));
     const id = await this.organizacion.enTransaccion(async (tx) => {
@@ -147,6 +153,7 @@ export class AgregarOperadorUseCase {
       });
       if (nuevo === null) throw new CorreoOperadorEnUsoError();
       await this.invitar.ejecutar(nuevo, tx.contexto);
+      await tx.auditar({ accion: 'operador_agregado', sedeId, operadorId: nuevo }, administradorId);
       return nuevo;
     });
     this.despertarEnvios();
@@ -169,7 +176,7 @@ export class ReenviarInvitacionUseCase {
     private readonly despertarEnvios: () => void,
   ) {}
 
-  async ejecutar(operadorIdCrudo: string): Promise<void> {
+  async ejecutar(operadorIdCrudo: string, administradorId: string): Promise<void> {
     const operadorId = idDeRecurso(operadorIdCrudo);
     await this.organizacion.enTransaccion(async (tx) => {
       const estado = await tx.prepararReenvio(operadorId);
@@ -177,6 +184,7 @@ export class ReenviarInvitacionUseCase {
       if (estado !== 'pendiente_activacion') throw new ConflictoOrganizacionError('INVITACION_NO_APLICABLE');
       // Si ya hay un envio activo, `encolar` no lo duplica: ese envio generara el enlace nuevo.
       await this.invitar.ejecutar(operadorId, tx.contexto);
+      await tx.auditar({ accion: 'invitacion_reenviada', operadorId }, administradorId);
     });
     this.despertarEnvios();
   }
@@ -195,55 +203,73 @@ export class AdministrarOrganizacionUseCase {
     return this.organizacion.listarInstituciones();
   }
 
-  async actualizarInstitucion(id: string, cuerpo: unknown): Promise<Institucion> {
+  async actualizarInstitucion(id: string, cuerpo: unknown, administradorId: string): Promise<Institucion> {
     const institucion = idDeInstitucion(id);
     const cambios = exigir(validarCambiosInstitucion(cuerpo));
-    return exigirEncontrado(await this.organizacion.actualizarInstitucion(institucion, cambios));
+    return exigirEncontrado(await this.organizacion.actualizarInstitucion(institucion, cambios, administradorId));
   }
 
   listarSedes(): Promise<Sede[]> {
     return this.organizacion.listarSedes();
   }
 
-  async actualizarSede(id: string, cuerpo: unknown): Promise<Sede> {
+  async actualizarSede(id: string, cuerpo: unknown, administradorId: string): Promise<Sede> {
     const sedeId = idDeRecurso(id);
     const cambios = exigir(validarCambiosSede(cuerpo));
     if (cambios.distritoUbicacionId) {
       await exigirEnCatalogo(this.distritos, [cambios.distritoUbicacionId], 'distritoUbicacionId', 'Indica un distrito del catálogo.');
     }
-    return exigirEncontrado(await this.organizacion.actualizarSede(sedeId, cambios));
+    return exigirEncontrado(await this.organizacion.actualizarSede(sedeId, cambios, administradorId));
   }
 
-  async reemplazarCobertura(id: string, cuerpo: unknown): Promise<Sede> {
+  async reemplazarCobertura(id: string, cuerpo: unknown, administradorId: string): Promise<Sede> {
     const sedeId = idDeRecurso(id);
     const distritos = exigir(validarConjunto(cuerpo, 'distritos'));
     await exigirEnCatalogo(this.distritos, distritos, 'distritos', 'Contiene distritos que no están en el catálogo.');
-    return exigirEncontrado(await this.organizacion.reemplazarCobertura(sedeId, distritos));
+    return exigirEncontrado(await this.organizacion.reemplazarCobertura(sedeId, distritos, administradorId));
   }
 
-  async reemplazarCompetencias(id: string, cuerpo: unknown): Promise<Sede> {
+  async reemplazarCompetencias(id: string, cuerpo: unknown, administradorId: string): Promise<Sede> {
     const sedeId = idDeRecurso(id);
     const categorias = exigir(validarConjunto(cuerpo, 'categorias'));
     await exigirEnCatalogo(this.categorias, categorias, 'categorias', 'Contiene categorías que no están en el catálogo.');
-    return exigirEncontrado(await this.organizacion.reemplazarCompetencias(sedeId, categorias));
+    return exigirEncontrado(await this.organizacion.reemplazarCompetencias(sedeId, categorias, administradorId));
   }
 
-  async habilitar(id: string): Promise<Sede> {
-    return exigirEncontrado(await this.organizacion.habilitar(idDeRecurso(id)));
+  async habilitar(id: string, administradorId: string): Promise<Sede> {
+    return exigirEncontrado(await this.organizacion.habilitar(idDeRecurso(id), administradorId));
   }
 
-  async deshabilitar(id: string): Promise<Sede> {
-    return exigirEncontrado(await this.organizacion.deshabilitar(idDeRecurso(id)));
+  async deshabilitar(id: string, administradorId: string): Promise<Sede> {
+    return exigirEncontrado(await this.organizacion.deshabilitar(idDeRecurso(id), administradorId));
   }
 
   async listarOperadores(sedeId: string): Promise<OperadorSede[]> {
     return exigirEncontrado(await this.organizacion.listarOperadores(idDeRecurso(sedeId)));
   }
 
-  async cambiarEstadoOperador(id: string, cuerpo: unknown): Promise<OperadorSede> {
+  async cambiarEstadoOperador(id: string, cuerpo: unknown, administradorId: string): Promise<OperadorSede> {
     const operadorId = idDeRecurso(id);
     const { estado } = exigir(validarCambioOperador(cuerpo));
-    return exigirEncontrado(await this.organizacion.cambiarEstadoOperador(operadorId, estado, this.reloj.ahora()));
+    return exigirEncontrado(await this.organizacion.cambiarEstadoOperador(operadorId, estado, this.reloj.ahora(), administradorId));
+  }
+
+  /**
+   * Consolidacion 12 (D4): auditoria de organizacion del periodo, paginada por cursor. Lanza
+   * `FiltroHistorialOrganizacionInvalidoError` (422) si el periodo, el cursor o los parametros no son validos.
+   */
+  async historial(
+    consulta: Record<string, unknown>,
+  ): Promise<{ periodo: { desde: string; hasta: string }; datos: EntradaHistorialOrganizacion[]; siguiente: string | null }> {
+    const f = filtroHistorialOrganizacion(consulta, this.reloj.ahora());
+    const filas = await this.organizacion.historial({ ...f, limite: f.limite + 1 });
+    const pagina = filas.slice(0, f.limite);
+    const ultimo = pagina[pagina.length - 1];
+    return {
+      periodo: { desde: f.desde.toISOString(), hasta: f.hasta.toISOString() },
+      datos: pagina.map(vistaHistorialOrganizacion),
+      siguiente: filas.length > f.limite && ultimo ? `${ultimo.creadoEn.toISOString()}_${ultimo.id}` : null,
+    };
   }
 }
 

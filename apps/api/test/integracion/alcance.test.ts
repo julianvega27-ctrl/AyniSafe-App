@@ -62,6 +62,8 @@ describe('11.4 alcance de la entrega', () => {
         `GET ${ORG}/sedes/:id/operadores`, `POST ${ORG}/sedes/:id/operadores`, `_ALL ${ORG}/sedes/:id/operadores`,
         `PATCH ${ORG}/operadores/:id`, `_ALL ${ORG}/operadores/:id`,
         `POST ${ORG}/operadores/:id/invitacion`, `_ALL ${ORG}/operadores/:id/invitacion`,
+        // Consolidacion 12 (RF17): auditoria de organizacion, solo lectura del administrador.
+        `GET ${ORG}/historial`, `_ALL ${ORG}/historial`,
         'GET /operador/ambito', '_ALL /operador/ambito',
         // Consolidacion 11 (RF22, RF01): cuentas ciudadanas por correo exacto e invitacion de administradores.
         'GET /administrador/cuentas', '_ALL /administrador/cuentas',

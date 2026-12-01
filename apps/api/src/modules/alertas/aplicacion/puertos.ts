@@ -102,8 +102,21 @@ export interface PublicacionAviso {
   readonly ocurridoEn: Date;
 }
 
+/** Consolidacion 12 (C5): asignacion activa de un incidente abierto cuyo responsable ya no puede atender. */
+export interface AsignacionPorReasignar {
+  readonly asignacionId: string;
+  readonly incidenteId: string;
+  readonly operadorId: string;
+  readonly sedeId: string;
+}
+
 export interface IncidentesAvisoPort {
   datos(incidenteId: string): Promise<DatosIncidenteAviso | null>;
+  /**
+   * Consolidacion 12: tareas de reasignacion vigentes, por la fachada de Operaciones. Sin el, los eventos de
+   * Identidad no generan avisos.
+   */
+  asignacionesPorReasignar?(): Promise<readonly AsignacionPorReasignar[]>;
   participantes(incidenteId: string): Promise<readonly { readonly sedeId: string; readonly institucion: string; readonly papel: string; readonly origen: string }[]>;
   publicacion(incidenteId: string): Promise<PublicacionAviso | null>;
 }

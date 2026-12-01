@@ -69,6 +69,7 @@ describe('migracion desde base vacia', () => {
       'historial_contactos',
       'historial_estado_cuentas',
       'historial_incidente',
+      'historial_organizacion',
       'incidentes',
       'instituciones',
       'parametros_alertas',

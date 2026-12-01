@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   const push = crearProveedorFcm(process.env) ?? undefined;
   const alertas = alertasDe(
     prisma,
-    { identidad, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes! },
+    { identidad, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes!, atencion },
     // Consolidacion 11: el radio y la antiguedad para alertar se leen de `parametros_alertas` (ya no de ALERTAS_RADIO_M).
     { logger, despertarEntregas: despertar, ...(push ? { push } : {}) },
   );

@@ -6,6 +6,11 @@ import type {
   Sede,
   TipoInstitucion,
 } from '../../dominio/organizacion';
+import type {
+  EntradaAuditoriaOrganizacion,
+  FilaHistorialOrganizacion,
+  FiltroHistorialOrganizacion,
+} from '../../dominio/auditoria-organizacion';
 import type { CambiosInstitucionValidos, CambiosSedeValidos } from '../../dominio/validacion-organizacion';
 import type { ContextoTransaccional } from './envios-correo.port';
 
@@ -50,6 +55,8 @@ export interface TransaccionOrganizacion {
    * Devuelve su estado, o nulo si el ID no es un operador con sede.
    */
   prepararReenvio(usuarioId: string): Promise<EstadoOperador | null>;
+  /** Consolidacion 12: registra el cambio en la auditoria de organizacion, en esta transaccion. */
+  auditar(entrada: EntradaAuditoriaOrganizacion, actorUsuarioId: string): Promise<void>;
 }
 
 /**
@@ -62,20 +69,20 @@ export interface OrganizacionPort {
   enTransaccion<T>(fn: (tx: TransaccionOrganizacion) => Promise<T>): Promise<T>;
   listarInstituciones(): Promise<Institucion[]>;
   /** Rechaza desactivar una institucion con sedes habilitadas (SEDE_HABILITADA). */
-  actualizarInstitucion(id: TipoInstitucion, cambios: CambiosInstitucionValidos): Promise<Institucion | null>;
+  actualizarInstitucion(id: TipoInstitucion, cambios: CambiosInstitucionValidos, actor: string): Promise<Institucion | null>;
   listarSedes(): Promise<Sede[]>;
   obtenerSede(id: string): Promise<Sede | null>;
   /**
    * Desactivar la sede tambien la deshabilita para atencion. Quitar la verificacion de una sede
    * habilitada se rechaza (SEDE_HABILITADA). Un nombre repetido lanza `SedeExistenteError`.
    */
-  actualizarSede(id: string, cambios: CambiosSedeValidos): Promise<Sede | null>;
+  actualizarSede(id: string, cambios: CambiosSedeValidos, actor: string): Promise<Sede | null>;
   /** Reemplaza el conjunto completo. Dejarlo vacio en una sede habilitada se rechaza. */
-  reemplazarCobertura(id: string, distritos: readonly string[]): Promise<Sede | null>;
-  reemplazarCompetencias(id: string, categorias: readonly string[]): Promise<Sede | null>;
+  reemplazarCobertura(id: string, distritos: readonly string[], actor: string): Promise<Sede | null>;
+  reemplazarCompetencias(id: string, categorias: readonly string[], actor: string): Promise<Sede | null>;
   /** Bloquea la sede y evalua requisitos; lanza `RequisitosHabilitacionError` si falta alguno. */
-  habilitar(id: string): Promise<Sede | null>;
-  deshabilitar(id: string): Promise<Sede | null>;
+  habilitar(id: string, actor: string): Promise<Sede | null>;
+  deshabilitar(id: string, actor: string): Promise<Sede | null>;
   /** Nulo si la sede no existe. */
   listarOperadores(sedeId: string): Promise<OperadorSede[] | null>;
   /**
@@ -84,7 +91,7 @@ export interface OrganizacionPort {
    * una sede habilitada se rechaza (ULTIMO_OPERADOR_ACTIVO). Reactivar devuelve la cuenta a activa
    * o, si nunca se activo, a pendiente de activacion.
    */
-  cambiarEstadoOperador(id: string, estado: 'activo' | 'suspendido', ahora: Date): Promise<OperadorSede | null>;
+  cambiarEstadoOperador(id: string, estado: 'activo' | 'suspendido', ahora: Date, actor: string): Promise<OperadorSede | null>;
   /** Ambito vigente del operador o nulo (ambito vacio) si la cuenta, sede o institucion no estan activas. */
   ambitoDeOperador(usuarioId: string): Promise<AmbitoOperador | null>;
   /**
@@ -106,6 +113,11 @@ export interface OrganizacionPort {
   sesionesVigentes(ids: readonly string[], ahora: Date): Promise<string[]>;
   /** P8: sedes operativas y operadores activos (Inicio del administrador). */
   conteoOperativo(): Promise<{ readonly sedesOperativas: number; readonly operadoresActivos: number }>;
+  /**
+   * Consolidacion 12: auditoria de organizacion del periodo, de la mas reciente a la mas antigua, despues
+   * del cursor. Devuelve hasta `filtro.limite` filas con los nombres de sede, operador y actor.
+   */
+  historial(filtro: FiltroHistorialOrganizacion): Promise<FilaHistorialOrganizacion[]>;
 }
 
 export interface OperadorAtencionVista {

@@ -208,6 +208,14 @@ export const LIMITE_ASIGNACIONES = 200;
 /** Acciones cuyo valor es un identificador interno (operador o incidente): no se muestra. */
 const SIN_VALORES: ReadonlySet<string> = new Set(['asumir', 'reasignar', 'liberar', 'vincular']);
 
+/** El responsable ya no puede atender: sin cuenta activa, sin sede operativa o en otra sede. */
+function requiereReasignacion(
+  f: { readonly sedeId: string },
+  o: { readonly cuentaActiva: boolean; readonly sedeOperativa: boolean; readonly sedeId: string } | undefined,
+): boolean {
+  return !o || !o.cuentaActiva || !o.sedeOperativa || o.sedeId !== f.sedeId;
+}
+
 export class ServicioAtencion {
   private publicacion: PublicacionAtencionPort | undefined;
 
@@ -375,6 +383,18 @@ export class ServicioAtencion {
     };
   }
 
+  /**
+   * Consolidacion 12 (C5, design.md D2): asignaciones activas de incidentes abiertos cuyo responsable ya
+   * no puede atender. Misma regla que `requiereReasignacion` de `listarAsignaciones`, con los datos vigentes.
+   */
+  async porReasignar(): Promise<readonly { readonly asignacionId: string; readonly incidenteId: string; readonly operadorId: string; readonly sedeId: string }[]> {
+    const filas = await this.d.repositorio.listarActivas(LIMITE_ASIGNACIONES);
+    const ops = await this.d.operadores.describir([...new Set(filas.map((f) => f.operadorId))]);
+    return filas
+      .filter((f) => requiereReasignacion(f, ops.get(f.operadorId)))
+      .map((f) => ({ asignacionId: f.id, incidenteId: f.incidenteId, operadorId: f.operadorId, sedeId: f.sedeId }));
+  }
+
   /** Lista de asignaciones activas para el administrador, sin datos del caso. */
   async listarAsignaciones() {
     const filas = await this.d.repositorio.listarActivas(LIMITE_ASIGNACIONES);
@@ -389,7 +409,7 @@ export class ServicioAtencion {
         sede: { id: f.sedeId, nombre: o?.sedeId === f.sedeId ? o.sedeNombre : null },
         responsable: { id: f.operadorId, nombre: o?.nombre ?? null },
         asignadaEn: f.asignadaEn.toISOString(),
-        requiereReasignacion: !o || !o.cuentaActiva || !o.sedeOperativa || o.sedeId !== f.sedeId,
+        requiereReasignacion: requiereReasignacion(f, o),
       };
     });
   }

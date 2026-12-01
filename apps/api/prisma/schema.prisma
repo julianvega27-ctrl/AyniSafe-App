@@ -749,3 +749,18 @@ model TareaConservacion {
   @@unique([incidenteId, plazo], map: "tareas_conservacion_unica")
   @@map("tareas_conservacion")
 }
+
+/// Consolidacion 12 (Identidad): auditoria de cambios de organizacion (RF17). Sin claves foraneas; CHECK de
+/// acciones en la migracion. Sin edicion; la conservacion la elimina a los 12 meses.
+model HistorialOrganizacion {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accion         String
+  institucionId  String?  @map("institucion_id")
+  sedeId         String?  @map("sede_id") @db.Uuid
+  operadorId     String?  @map("operador_id") @db.Uuid
+  campos         String[] @default([])
+  actorUsuarioId String   @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  @@index([creadoEn(sort: Desc), id(sort: Desc)], map: "historial_organizacion_orden")
+  @@map("historial_organizacion")
+}
