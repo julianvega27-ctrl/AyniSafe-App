@@ -29,7 +29,9 @@ export interface EnviosSeguimientoPort {
     readonly categoriaId: string;
     readonly recibidoEn: Date;
     readonly territorio: TerritorioSeguimiento;
-    readonly descripcion: string;
+    /** Null si la conservacion vacio el envio (consolidacion 10). */
+    readonly descripcion: string | null;
+    readonly contenidoEliminado?: boolean;
     readonly ocurrencia: { readonly modo: string; readonly instante: Date };
     readonly heridos: string | null;
     readonly atencionMedica: string | null;
@@ -223,6 +225,7 @@ export class SeguimientoCiudadano {
       recibidoEn: incidente.registradoEn.toISOString(),
       territorio: territorioVista(detalle.territorio),
       descripcion: detalle.descripcion,
+      contenidoEliminado: detalle.contenidoEliminado === true,
       ocurrencia: { modo: detalle.ocurrencia.modo, instante: detalle.ocurrencia.instante.toISOString() },
       respuestas: { heridos: detalle.heridos, atencionMedica: detalle.atencionMedica },
       evaluacion: this.d.evaluacion

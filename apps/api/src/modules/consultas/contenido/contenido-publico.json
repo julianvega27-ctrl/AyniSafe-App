@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "actualizadoAt": "2026-11-29",
+  "version": 5,
+  "actualizadoAt": "2026-11-30",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
@@ -55,7 +55,7 @@
       },
       {
         "titulo": "Conservación y eliminación",
-        "texto": "Los plazos de conservación y eliminación de datos están definidos para el proyecto, pero aún no se aplican en esta versión."
+        "texto": "Guardamos tus datos solo el tiempo necesario, contado desde que se cierra el caso. Mientras el caso sigue abierto, no se elimina nada. A los 30 días eliminamos las respuestas sobre heridos y la evaluación médica. Si el reporte se descartó, ese mismo día eliminamos también su descripción, ubicación, teléfono, código de seguimiento y fotos. A los 90 días eliminamos las fotos. A los 12 meses eliminamos el caso completo. Si se restaura una copia de seguridad, lo que ya había vencido se vuelve a eliminar en la siguiente revisión."
       }
     ]
   },

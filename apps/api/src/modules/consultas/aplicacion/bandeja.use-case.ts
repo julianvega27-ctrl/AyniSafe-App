@@ -85,7 +85,9 @@ export interface ParticipacionesBandejaPort {
 /** Puerto hacia Reportes: originales para el resumen operativo. */
 export interface OriginalesBandejaPort {
   resumenOperativo(ids: readonly string[]): Promise<ReadonlyMap<string, {
-    readonly descripcion: string;
+    /** Null si la conservacion vacio el envio (consolidacion 10). */
+    readonly descripcion: string | null;
+    readonly contenidoEliminado?: boolean;
     readonly ocurrencia: { readonly modo: string; readonly instante: Date };
     readonly territorio: TerritorioSeguimiento;
     readonly heridos: string | null;
@@ -262,6 +264,7 @@ export class BandejaInstitucional {
     return {
       ...this.fila(p, categorias, usuarioId),
       descripcion: o.descripcion,
+      contenidoEliminado: o.contenidoEliminado === true,
       ocurrencia: { modo: o.ocurrencia.modo, instante: o.ocurrencia.instante.toISOString() },
       territorio: territorioVista(o.territorio),
       respuestasCiudadano: { heridos: o.heridos, atencionMedica: o.atencionMedica },

@@ -1,3 +1,6 @@
+import { CoordinadorConservacion } from './compartido/conservacion/coordinador';
+import { PrismaTareasConservacion } from './compartido/conservacion/prisma-tareas';
+import { participanteConservacionEventos, purgaOutbox } from './compartido/eventos/conservacion-eventos';
 import { PrismaPublicadorEventos } from './compartido/eventos/prisma-eventos';
 import type { Logger } from './compartido/logger';
 import type { AccesoAdministrador } from './compartido/http/administrador';
@@ -10,8 +13,7 @@ import {
   type OpcionesContactos,
   type OpcionesMapaPublico,
   type OpcionesPanel,
-  type OpcionesSeguimiento,
-} from './modules/consultas';
+  type OpcionesSeguimiento, purgaAuditoriaConsultas } from './modules/consultas';
 import type { ModuloIdentidad } from './modules/identidad';
 import { Router } from 'express';
 import {
@@ -33,8 +35,7 @@ import {
   type ResultadoAclaracionOperador,
   normalizarReferencia,
   type ModuloOperaciones,
-  type ServicioEnrutamiento,
-} from './modules/operaciones';
+  type ServicioEnrutamiento, PrismaConservacionOperaciones } from './modules/operaciones';
 import {
   EvaluacionCerradaError,
   EvaluacionNoEncontradaError,
@@ -42,11 +43,11 @@ import {
   type DependenciasRegistroIncidentes,
   type ModuloReportes,
   type TerritorioEnvio,
-  type TerritorioPort,
-} from './modules/reportes';
+  type TerritorioPort, PrismaConservacionReportes } from './modules/reportes';
 import type { PrismaClient } from './generated/prisma/client';
-import { crearModuloAlertasConPrisma, type ModuloAlertas, type ProveedorPush } from './modules/alertas';
-import { crearModuloAnalisisConPrisma, type ModuloAnalisis, type ParticipacionAnalisis } from './modules/analisis';
+import { purgaAuditoriaIdentidad } from './modules/identidad';
+import { crearModuloAlertasConPrisma, type ModuloAlertas, type ProveedorPush, participanteConservacionAlertas } from './modules/alertas';
+import { crearModuloAnalisisConPrisma, type ModuloAnalisis, type ParticipacionAnalisis, participanteConservacionAnalisis } from './modules/analisis';
 
 /**
  * Raiz de composicion entre modulos (P4.1). Conecta las fachadas de Identidad, Consultas y Operaciones
@@ -689,4 +690,28 @@ export function accesoAdministrador(identidad: ModuloIdentidad): AccesoAdministr
 /** Consolidacion 11: contactos de emergencia (Consultas) con los nombres de actores de Identidad. */
 export function opcionesContactos(identidad: ModuloIdentidad, logger: Logger): OpcionesContactos {
   return { acceso: accesoAdministrador(identidad), nombres: identidad.cuentasInstitucionales.nombres, logger };
+}
+
+/**
+ * Consolidacion 10 (RF53, EQ-17): conservacion por plazos. Operaciones informa los vencimientos; cada
+ * modulo aporta sus pasos por su fachada. Orden del expediente (design.md D4 y D9): primero los
+ * eventos, luego los datos que dependen del incidente y al final el incidente.
+ */
+export function conservacionDe(prisma: PrismaClient, logger: Logger, ahora?: () => Date): CoordinadorConservacion {
+  const operaciones = new PrismaConservacionOperaciones(prisma);
+  const reportes = new PrismaConservacionReportes(prisma, ahora);
+  return new CoordinadorConservacion({
+    tareas: new PrismaTareasConservacion(prisma),
+    vencimientos: operaciones,
+    participantes: [
+      participanteConservacionEventos(prisma),
+      participanteConservacionAnalisis(prisma),
+      participanteConservacionAlertas(prisma),
+      reportes.participante(),
+      operaciones.participante(),
+    ],
+    purgas: [reportes.purgaAuditoria(), purgaAuditoriaConsultas(prisma), purgaAuditoriaIdentidad(prisma), purgaOutbox(prisma)],
+    logger,
+    ...(ahora ? { ahora } : {}),
+  });
 }

@@ -31,6 +31,8 @@ export type {
 } from './aplicacion/puertos';
 export { TIPOS_AVISO, type TipoAviso } from './dominio/avisos';
 export { crearProveedorFcm } from './infraestructura/fcm-push';
+/** Consolidacion 10: avisos del incidente en el expediente (conservacion). */
+export { participanteConservacionAlertas } from './infraestructura/prisma-conservacion.adapter';
 
 export interface DependenciasAlertas {
   readonly incidentes: IncidentesAvisoPort;

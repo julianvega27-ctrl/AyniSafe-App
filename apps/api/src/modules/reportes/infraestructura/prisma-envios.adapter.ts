@@ -131,7 +131,7 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       where: { incidenteId, autorUsuarioId: usuarioId, modalidad: 'cuenta' },
       select: {
         incidenteId: true, categoriaId: true, recibidoEn: true, descripcion: true, ocurrenciaModo: true, ocurridoEn: true,
-        heridos: true, atencionMedica: true,
+        heridos: true, atencionMedica: true, contenidoEliminadoEn: true,
         estadoTerritorial: true, distritoId: true, motivoTerritorial: true, versionTerritorial: true,
       },
     });
@@ -142,6 +142,7 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       recibidoEn: f.recibidoEn,
       territorio: aTerritorio(f),
       descripcion: f.descripcion,
+      contenidoEliminado: f.contenidoEliminadoEn !== null,
       ocurrencia: { modo: f.ocurrenciaModo as ModoOcurrencia, instante: f.ocurridoEn },
       heridos: f.heridos as RespuestaSamu | null,
       atencionMedica: f.atencionMedica as RespuestaSamu | null,
@@ -171,14 +172,19 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       where: { incidenteId: { in: [...ids] } },
       select: { incidenteId: true, categoriaId: true, distritoId: true, estadoTerritorial: true, latitud: true, longitud: true, ocurridoEn: true },
     });
-    return filas.map((f) => ({
-      incidenteId: f.incidenteId,
-      categoriaId: f.categoriaId,
-      distritoId: f.estadoTerritorial === 'resuelto' ? f.distritoId : null,
-      latitud: f.latitud,
-      longitud: f.longitud,
-      ocurridoEn: f.ocurridoEn,
-    }));
+    // Un envio vaciado por plazo ya no tiene ubicacion: se omite como si no existiera.
+    return filas.flatMap((f) =>
+      f.latitud === null || f.longitud === null
+        ? []
+        : [{
+            incidenteId: f.incidenteId,
+            categoriaId: f.categoriaId,
+            distritoId: f.estadoTerritorial === 'resuelto' ? f.distritoId : null,
+            latitud: f.latitud,
+            longitud: f.longitud,
+            ocurridoEn: f.ocurridoEn,
+          }],
+    );
   }
 
   async datosAviso(ids: readonly string[]): Promise<readonly DatosAvisoEnvio[]> {
@@ -199,7 +205,7 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       where: { incidenteId: { in: [...ids] } },
       select: {
         incidenteId: true, categoriaId: true, recibidoEn: true, descripcion: true, ocurrenciaModo: true, ocurridoEn: true,
-        heridos: true, atencionMedica: true,
+        heridos: true, atencionMedica: true, contenidoEliminadoEn: true,
         estadoTerritorial: true, distritoId: true, motivoTerritorial: true, versionTerritorial: true,
       },
     });
@@ -207,6 +213,7 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       incidenteId: f.incidenteId,
       categoriaId: f.categoriaId,
       descripcion: f.descripcion,
+      contenidoEliminado: f.contenidoEliminadoEn !== null,
       ocurrencia: { modo: f.ocurrenciaModo as ModoOcurrencia, instante: f.ocurridoEn },
       territorio: aTerritorio(f),
       heridos: f.heridos as RespuestaSamu | null,

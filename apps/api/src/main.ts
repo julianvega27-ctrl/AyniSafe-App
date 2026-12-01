@@ -5,6 +5,7 @@ import {
   alertasDe,
   analisisDe,
   atencionDe,
+  conservacionDe,
   dependenciasRegistro,
   enrutamientoDe,
   opcionesBandeja,
@@ -124,11 +125,18 @@ async function main(): Promise<void> {
         logger.registrar({ evento: 'limpieza_evidencias', resultado: 'fallo', error: e instanceof Error ? e.name : 'desconocido' }),
       )
     : () => undefined;
+  // Consolidacion 10: conservacion por plazos (RF53), al arrancar y cada hora. CONSERVACION_DESHABILITADA=1
+  // la detiene sin revertir la migracion (Migration Plan del cambio).
+  const detenerConservacion =
+    process.env.CONSERVACION_DESHABILITADA === '1'
+      ? () => undefined
+      : conservacionDe(prisma, logger).programar();
 
   const cerrar = (): void => {
     clearInterval(temporizador);
     detenerLimpieza();
     detenerLimpiezaAlertas();
+    detenerConservacion();
     servidor.close(() => {
       void Promise.all([identidad.gestorEnvios.detener(), procesador.detener(), push?.cerrar()])
         .then(() => prisma.$disconnect())

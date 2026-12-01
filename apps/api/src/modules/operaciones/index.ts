@@ -122,6 +122,8 @@ export {
   type CausaRetiro,
 } from './dominio/publicacion';
 export { PrismaPublicacionAdapter } from './infraestructura/prisma-publicacion.adapter';
+/** Consolidacion 10: vencimientos por cierre y pasos de conservacion de Operaciones. */
+export { PrismaConservacionOperaciones } from './infraestructura/prisma-conservacion.adapter';
 export { EVENTO_HECHO_INCIDENTE, conEventosDeHecho } from './aplicacion/hechos';
 export {
   PrismaPanelAdapter,

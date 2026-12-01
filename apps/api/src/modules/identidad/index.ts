@@ -12,3 +12,5 @@ export type { OperadorAtencionVista } from './aplicacion/puertos/organizacion.po
 export type { AmbitoOperador, RequisitoDesignacion } from './dominio/organizacion';
 export type { Solicitante } from './aplicacion/identificar-solicitante.use-case';
 export type { ConsumoLimite, LimitadorPort, ResultadoLimite, TipoLimite } from './aplicacion/puertos/limitador.port';
+/** Consolidacion 10: purga del historial de estado de cuentas (conservacion). */
+export { purgaAuditoriaIdentidad } from './infraestructura/prisma-conservacion.adapter';
