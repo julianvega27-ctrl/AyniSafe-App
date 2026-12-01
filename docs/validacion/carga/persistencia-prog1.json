@@ -1,0 +1,24 @@
+{
+  "ejecucion": "prog1",
+  "registradosEnBd": 23866,
+  "confirmadosSegunK6": 23866,
+  "coinciden": true,
+  "entregasPorConsumidorYEstado": [
+    {
+      "consumidor": "alertas.avisos",
+      "estado": "procesada",
+      "cantidad": 71644
+    },
+    {
+      "consumidor": "analisis.duplicados",
+      "estado": "procesada",
+      "cantidad": 71643
+    },
+    {
+      "consumidor": "operaciones.enrutamiento",
+      "estado": "procesada",
+      "cantidad": 23883
+    }
+  ],
+  "entregasNoCompletadas": 0
+}
