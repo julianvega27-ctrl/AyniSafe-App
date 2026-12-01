@@ -27,6 +27,9 @@ export const CONSUMIDOR_AVISOS = 'alertas.avisos';
 export const EVENTO_AVISO_CREADO = 'AvisoCreado';
 const HECHO = 'HechoIncidente';
 const ENRUTAMIENTO = 'EnrutamientoResuelto';
+/** Consolidacion 12 (C5): eventos de Identidad al retirar la disponibilidad de atencion. */
+const OPERADOR_SUSPENDIDO = 'OperadorSuspendido';
+const SEDE_DESHABILITADA = 'SedeDeshabilitada';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export interface DependenciasGenerador {
@@ -66,7 +69,11 @@ export class GeneradorAvisos {
   constructor(private readonly d: DependenciasGenerador) {}
 
   consumidor(): ConsumidorEventos {
-    return { nombre: CONSUMIDOR_AVISOS, tipos: [HECHO, ENRUTAMIENTO], manejar: (e) => this.manejar(e) };
+    return {
+      nombre: CONSUMIDOR_AVISOS,
+      tipos: [HECHO, ENRUTAMIENTO, OPERADOR_SUSPENDIDO, SEDE_DESHABILITADA],
+      manejar: (e) => this.manejar(e),
+    };
   }
 
   private ahora(): Date {
@@ -74,6 +81,7 @@ export class GeneradorAvisos {
   }
 
   async manejar(evento: EventoPersistido): Promise<void> {
+    if (evento.tipo === OPERADOR_SUSPENDIDO || evento.tipo === SEDE_DESHABILITADA) return this.reasignacionPendiente(evento);
     const incidenteId = texto(evento.carga.incidenteId) ?? evento.agregadoId;
     if (!UUID.test(incidenteId)) return;
     if (evento.tipo === ENRUTAMIENTO) return this.enrutamiento(evento, incidenteId);
@@ -154,6 +162,28 @@ export class GeneradorAvisos {
     }
     // Clave por incidente: un aviso por usuario aunque el incidente se reevalue o se designe.
     await this.guardar(e, incidenteId, null, datos, lista, incidenteId);
+  }
+
+  /**
+   * Consolidacion 12 (C5, design.md D2): aviso a cada administrador activo por cada asignacion del operador
+   * suspendido o de la sede deshabilitada que SIGA requiriendo reasignacion al procesar. Clave por asignacion:
+   * repetir la entrega o recibir los dos eventos no duplica. El texto no nombra al operador ni la sede.
+   */
+  private async reasignacionPendiente(e: EventoPersistido): Promise<void> {
+    if (!UUID.test(e.agregadoId) || !this.d.incidentes.asignacionesPorReasignar) return;
+    const porOperador = e.tipo === OPERADOR_SUSPENDIDO;
+    const tareas = (await this.d.incidentes.asignacionesPorReasignar()).filter((a) =>
+      porOperador ? a.operadorId === e.agregadoId : a.sedeId === e.agregadoId,
+    );
+    if (tareas.length === 0) return;
+    const admins = await this.d.usuarios.administradoresActivos();
+    if (admins.length === 0) return;
+    for (const t of tareas) {
+      const datos = await this.d.incidentes.datos(t.incidenteId);
+      if (!datos || datos.estado === 'CERRADO') continue;
+      const lista: Destinatario[] = admins.map((usuarioId) => ({ usuarioId, datos: { tipo: 'ADMIN_REASIGNACION' }, prefijo: 'reasig' }));
+      await this.guardar(e, t.incidenteId, null, datos, lista, t.asignacionId);
+    }
   }
 
   /** Preventivo al publicarse (spec `alertas/alertas-preventivas`), con caducidad al generar. */

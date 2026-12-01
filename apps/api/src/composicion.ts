@@ -488,6 +488,8 @@ export function alertasDe(
     readonly enrutamiento: ServicioEnrutamiento;
     readonly publicaciones: PrismaPublicacionAdapter;
     readonly obtenerReportes: () => ModuloReportes;
+    /** Consolidacion 12 (C5): tareas de reasignacion para los avisos al administrador. */
+    readonly atencion?: ServicioAtencion;
   },
   o: {
     readonly logger: Logger;
@@ -517,6 +519,7 @@ export function alertasDe(
           : null;
       },
       participantes: (incidenteId) => m.enrutamiento.participantes(incidenteId),
+      ...(m.atencion ? { asignacionesPorReasignar: () => m.atencion!.porReasignar() } : {}),
       async publicacion(incidenteId) {
         const p = await m.publicaciones.deIncidente(null, incidenteId);
         if (!p) return null;

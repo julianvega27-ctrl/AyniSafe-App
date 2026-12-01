@@ -15,6 +15,8 @@ import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { rutaSeccion } from '../../componentes/MarcoInstitucional';
 import { INSTITUCION, fecha, textoHistorial } from '../incidentes/etiquetas';
+import { HistorialOrganizacion } from './HistorialOrganizacion';
+import { instante } from './periodo';
 
 const ACCIONES: Record<AccionHistorial, string> = {
   asumir: 'Tomar o asignar caso',
@@ -45,14 +47,6 @@ interface Filtros {
 }
 const VACIOS: Filtros = { desde: '', hasta: '', accion: '', institucion: '', distritoId: '' };
 
-/** Fecha local (yyyy-mm-dd, hora de Peru) a instante ISO: inicio del dia, o inicio del dia siguiente para «hasta». */
-function instante(diaLocal: string, finDelDia: boolean): string | undefined {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(diaLocal)) return undefined;
-  const t = new Date(`${diaLocal}T00:00:00-05:00`);
-  if (finDelDia) t.setUTCDate(t.getUTCDate() + 1);
-  return t.toISOString();
-}
-
 type Carga =
   | { readonly estado: 'cargando' }
   | { readonly estado: 'listo'; readonly datos: readonly EntradaHistorialPanel[]; readonly siguiente: string | null }
@@ -60,8 +54,8 @@ type Carga =
   | { readonly estado: 'invalido' };
 
 /**
- * Historial del panel (P8): composicion de History del origen con `GET /panel/historial`. Solo acciones
- * sobre incidentes del ambito del rol; la auditoria de organizacion esta pendiente y se declara.
+ * Historial del panel (P8): composicion de History del origen con `GET /panel/historial`, acciones sobre
+ * incidentes del ambito del rol. Consolidacion 12: el administrador ve ademas los cambios de organizacion.
  */
 export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: () => void }) {
   const [filtros, setFiltros] = useState<Filtros>(VACIOS);
@@ -123,8 +117,9 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
   return (
     <div className="page-stack">
       <Mensaje tipo="info" titulo="Alcance del historial">
-        Muestra las acciones sobre incidentes {rol === 'operador' ? 'en que participa tu sede' : 'del área piloto'}. La auditoría de cambios de
-        sedes, coberturas y cuentas está pendiente.
+        {rol === 'operador'
+          ? 'Muestra las acciones sobre incidentes en que participa tu sede.'
+          : 'Muestra las acciones sobre incidentes del área piloto y, más abajo, los cambios de organización.'}
       </Mensaje>
       <section className="panel" aria-labelledby="titulo-filtros-historial">
         <div className="panel-heading">
@@ -220,6 +215,7 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
           </>
         ) : null}
       </section>
+      {rol === 'administrador' ? <HistorialOrganizacion onSesionVencida={onSesionVencida} /> : null}
     </div>
   );
 }

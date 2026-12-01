@@ -1,3 +1,5 @@
+import type { PublicadorEventos } from '../../../compartido/eventos/eventos';
+import type { ContextoTransaccional } from '../../../compartido/transaccion';
 import { Prisma } from '../../../generated/prisma/client';
 import type {
   DatosOperadorNuevo,
@@ -7,6 +9,14 @@ import type {
   OrganizacionPort,
   TransaccionOrganizacion,
 } from '../aplicacion/puertos/organizacion.port';
+import {
+  ACCIONES_ORGANIZACION,
+  camposCambiados,
+  type AccionOrganizacion,
+  type EntradaAuditoriaOrganizacion,
+  type FilaHistorialOrganizacion,
+  type FiltroHistorialOrganizacion,
+} from '../dominio/auditoria-organizacion';
 import { CorreoEnUsoError, ServicioNoDisponibleError, ValidacionError } from '../dominio/errores';
 import {
   ConflictoOrganizacionError,
@@ -117,11 +127,23 @@ async function leerSede(cliente: Cliente | PrismaClient, id: string): Promise<Se
 }
 
 /** Bloqueo exclusivo de la sede: serializa habilitacion, conjuntos y suspension de operadores. */
-async function bloquearSedeExclusiva(tx: Cliente, id: string): Promise<{ habilitada: boolean } | null> {
-  const filas = await tx.$queryRaw<{ habilitada: boolean }[]>`
-    SELECT habilitada_atencion AS habilitada FROM sedes WHERE id = ${id}::uuid FOR UPDATE`;
+async function bloquearSedeExclusiva(tx: Cliente, id: string): Promise<{ habilitada: boolean; institucion: TipoInstitucion } | null> {
+  const filas = await tx.$queryRaw<{ habilitada: boolean; institucion: TipoInstitucion }[]>`
+    SELECT habilitada_atencion AS habilitada, institucion_id AS institucion FROM sedes WHERE id = ${id}::uuid FOR UPDATE`;
   return filas[0] ?? null;
 }
+
+/** Consolidacion 12 (D3): entrada de auditoria en la transaccion del cambio. Solo nombres de campos. */
+async function auditar(tx: Cliente, e: EntradaAuditoriaOrganizacion, actor: string): Promise<void> {
+  await tx.$executeRaw`
+    INSERT INTO historial_organizacion (accion, institucion_id, sede_id, operador_id, campos, actor_usuario_id)
+    VALUES (${e.accion}, ${e.institucionId ?? null}, ${e.sedeId ?? null}::uuid, ${e.operadorId ?? null}::uuid,
+            ${[...(e.campos ?? [])]}::text[], ${actor}::uuid)`;
+}
+
+/** Consolidacion 12 (D1): eventos de Identidad al retirar la disponibilidad de atencion. */
+export const EVENTO_OPERADOR_SUSPENDIDO = 'OperadorSuspendido';
+export const EVENTO_SEDE_DESHABILITADA = 'SedeDeshabilitada';
 
 class TransaccionPrisma implements TransaccionOrganizacion {
   constructor(private readonly tx: Cliente) {}
@@ -170,6 +192,10 @@ class TransaccionPrisma implements TransaccionOrganizacion {
     return id;
   }
 
+  auditar(entrada: EntradaAuditoriaOrganizacion, actorUsuarioId: string): Promise<void> {
+    return auditar(this.tx, entrada, actorUsuarioId);
+  }
+
   async prepararReenvio(usuarioId: string): Promise<EstadoOperador | null> {
     const filas = await this.tx.$queryRaw<{ estado: EstadoOperador }[]>`
       SELECT u.estado::text AS estado
@@ -189,7 +215,16 @@ class TransaccionPrisma implements TransaccionOrganizacion {
 }
 
 export class PrismaOrganizacionAdapter implements OrganizacionPort {
-  constructor(private readonly prisma: PrismaClient) {}
+  /** `eventos`: publicador del Outbox (consolidacion 12). Sin el, no se publican eventos de organizacion. */
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly eventos?: PublicadorEventos,
+  ) {}
+
+  /** Publica en la transaccion del cambio: si se revierte, no queda evento. */
+  private async publicar(tx: Cliente, tipo: string, agregadoId: string, carga: Record<string, string>): Promise<void> {
+    await this.eventos?.publicar(tx as unknown as ContextoTransaccional, { tipo, version: 1, agregadoId, carga });
+  }
 
   private async ejecutar<T>(fn: () => Promise<T>): Promise<T> {
     try {
@@ -221,7 +256,7 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
     });
   }
 
-  actualizarInstitucion(id: TipoInstitucion, cambios: CambiosInstitucionValidos): Promise<Institucion | null> {
+  actualizarInstitucion(id: TipoInstitucion, cambios: CambiosInstitucionValidos, actor: string): Promise<Institucion | null> {
     return this.transaccion(async (tx) => {
       const actual = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM instituciones WHERE id = ${id} FOR UPDATE`;
       if (actual.length === 0) return null;
@@ -234,6 +269,7 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
         where: { id },
         data: { ...cambios, actualizadoEn: new Date() },
       });
+      await auditar(tx, { accion: 'institucion_actualizada', institucionId: id, campos: camposCambiados(cambios) }, actor);
       return { id, tipo: id, nombre: f.nombre, contacto: f.contacto, activa: f.activa };
     });
   }
@@ -246,7 +282,7 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
     return this.ejecutar(() => leerSede(this.prisma, id));
   }
 
-  actualizarSede(id: string, cambios: CambiosSedeValidos): Promise<Sede | null> {
+  actualizarSede(id: string, cambios: CambiosSedeValidos, actor: string): Promise<Sede | null> {
     return this.transaccion(async (tx) => {
       const actual = await bloquearSedeExclusiva(tx, id);
       if (actual === null) return null;
@@ -280,11 +316,16 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
         if (esUnicidad(error)) throw new SedeExistenteError();
         throw error;
       }
+      await auditar(tx, { accion: 'sede_actualizada', institucionId: actual.institucion, sedeId: id, campos: camposCambiados(cambios) }, actor);
+      // Suspender una sede habilitada la deja sin atencion: sus asignaciones requieren reasignacion (C5).
+      if (cambios.activa === false && actual.habilitada) {
+        await this.publicar(tx, EVENTO_SEDE_DESHABILITADA, id, { institucion: actual.institucion, causa: 'suspendida' });
+      }
       return leerSede(tx, id);
     });
   }
 
-  private reemplazar(id: string, ids: readonly string[], tipo: 'cobertura' | 'competencias'): Promise<Sede | null> {
+  private reemplazar(id: string, ids: readonly string[], tipo: 'cobertura' | 'competencias', actor: string): Promise<Sede | null> {
     return this.transaccion(async (tx) => {
       const actual = await bloquearSedeExclusiva(tx, id);
       if (actual === null) return null;
@@ -297,23 +338,26 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
         await tx.competenciaSede.createMany({ data: ids.map((categoriaId) => ({ sedeId: id, categoriaId })) });
       }
       await tx.$executeRaw`UPDATE sedes SET actualizado_en = now() WHERE id = ${id}::uuid`;
+      const accion: AccionOrganizacion = tipo === 'cobertura' ? 'cobertura_reemplazada' : 'competencias_reemplazadas';
+      await auditar(tx, { accion, institucionId: actual.institucion, sedeId: id }, actor);
       return leerSede(tx, id);
     });
   }
 
-  reemplazarCobertura(id: string, distritos: readonly string[]): Promise<Sede | null> {
-    return this.reemplazar(id, distritos, 'cobertura');
+  reemplazarCobertura(id: string, distritos: readonly string[], actor: string): Promise<Sede | null> {
+    return this.reemplazar(id, distritos, 'cobertura', actor);
   }
 
-  reemplazarCompetencias(id: string, categorias: readonly string[]): Promise<Sede | null> {
-    return this.reemplazar(id, categorias, 'competencias');
+  reemplazarCompetencias(id: string, categorias: readonly string[], actor: string): Promise<Sede | null> {
+    return this.reemplazar(id, categorias, 'competencias', actor);
   }
 
-  habilitar(id: string): Promise<Sede | null> {
+  habilitar(id: string, actor: string): Promise<Sede | null> {
     return this.transaccion(async (tx) => {
       // Primero los bloqueos; despues, en otra sentencia, los conteos: en READ COMMITTED cada
       // sentencia toma una instantanea nueva y ve lo confirmado por quien tenia el bloqueo.
-      if ((await bloquearSedeExclusiva(tx, id)) === null) return null;
+      const previa = await bloquearSedeExclusiva(tx, id);
+      if (previa === null) return null;
       await tx.$queryRaw`
         SELECT i.id FROM instituciones i JOIN sedes s ON s.institucion_id = i.id
          WHERE s.id = ${id}::uuid FOR SHARE OF i`;
@@ -336,15 +380,22 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
       if (faltantes.length > 0) throw new RequisitosHabilitacionError(faltantes);
       await tx.$executeRaw`
         UPDATE sedes SET habilitada_atencion = TRUE, actualizado_en = now() WHERE id = ${id}::uuid`;
+      if (!previa.habilitada) await auditar(tx, { accion: 'sede_habilitada', institucionId: previa.institucion, sedeId: id }, actor);
       return leerSede(tx, id);
     });
   }
 
-  deshabilitar(id: string): Promise<Sede | null> {
+  deshabilitar(id: string, actor: string): Promise<Sede | null> {
     return this.transaccion(async (tx) => {
-      if ((await bloquearSedeExclusiva(tx, id)) === null) return null;
+      const previa = await bloquearSedeExclusiva(tx, id);
+      if (previa === null) return null;
       await tx.$executeRaw`
         UPDATE sedes SET habilitada_atencion = FALSE, actualizado_en = now() WHERE id = ${id}::uuid`;
+      // Solo un cambio efectivo se audita y publica (D1, D3).
+      if (previa.habilitada) {
+        await auditar(tx, { accion: 'sede_deshabilitada', institucionId: previa.institucion, sedeId: id }, actor);
+        await this.publicar(tx, EVENTO_SEDE_DESHABILITADA, id, { institucion: previa.institucion, causa: 'deshabilitada' });
+      }
       return leerSede(tx, id);
     });
   }
@@ -361,7 +412,7 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
     });
   }
 
-  cambiarEstadoOperador(id: string, estado: 'activo' | 'suspendido', ahora: Date): Promise<OperadorSede | null> {
+  cambiarEstadoOperador(id: string, estado: 'activo' | 'suspendido', ahora: Date, actor: string): Promise<OperadorSede | null> {
     return this.transaccion(async (tx) => {
       const pertenencia = await tx.$queryRaw<{ sedeId: string }[]>`
         SELECT p.sede_id::text AS "sedeId" FROM pertenencias_operador p
@@ -392,10 +443,14 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
           UPDATE tokens_cuenta SET invalidado_at = ${ahora}::timestamptz
            WHERE usuario_id = ${id}::uuid AND proposito = 'activacion'
              AND used_at IS NULL AND invalidado_at IS NULL`;
+        await auditar(tx, { accion: 'operador_suspendido', institucionId: sede.institucion, sedeId, operadorId: id }, actor);
+        // Consolidacion 12 (C5): sus asignaciones activas pasan a requerir reasignacion.
+        await this.publicar(tx, EVENTO_OPERADOR_SUSPENDIDO, id, { sedeId });
       } else if (estado === 'activo' && actual.estado === 'suspendido') {
         const nuevo = actual.activada ? 'activo' : 'pendiente_activacion';
         await tx.$executeRaw`
           UPDATE usuarios SET estado = ${nuevo}::"EstadoUsuario", updated_at = now() WHERE id = ${id}::uuid`;
+        await auditar(tx, { accion: 'operador_reactivado', institucionId: sede.institucion, sedeId, operadorId: id }, actor);
       }
       const filas = await tx.$queryRaw<FilaOperador[]>`
         SELECT u.id::text AS id, u.nombre, u.correo_normalizado AS correo, u.estado::text AS estado,
@@ -535,6 +590,33 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
           FROM sedes s JOIN instituciones i ON i.id = s.institucion_id
          WHERE s.id = ${sedeId}::uuid`;
       return filas[0] ?? null;
+    });
+  }
+
+  historial(f: FiltroHistorialOrganizacion): Promise<FilaHistorialOrganizacion[]> {
+    return this.ejecutar(async () => {
+      const cursor = f.despuesDe
+        ? Prisma.sql`AND (h.creado_en, h.id) < (${f.despuesDe.creadoEn}::timestamptz, ${f.despuesDe.id}::uuid)`
+        : Prisma.empty;
+      const filas = await this.prisma.$queryRaw<{
+        id: string; accion: string; institucionId: TipoInstitucion | null; sedeId: string | null; sedeNombre: string | null;
+        operadorId: string | null; operadorNombre: string | null; campos: string[]; actorNombre: string | null; creadoEn: Date;
+      }[]>`
+        SELECT h.id::text AS id, h.accion, h.institucion_id AS "institucionId",
+               h.sede_id::text AS "sedeId", s.nombre AS "sedeNombre",
+               h.operador_id::text AS "operadorId", o.nombre AS "operadorNombre",
+               h.campos, a.nombre AS "actorNombre", h.creado_en AS "creadoEn"
+          FROM historial_organizacion h
+          LEFT JOIN sedes s ON s.id = h.sede_id
+          LEFT JOIN usuarios o ON o.id = h.operador_id
+          LEFT JOIN usuarios a ON a.id = h.actor_usuario_id
+         WHERE h.creado_en >= ${f.desde} AND h.creado_en < ${f.hasta} ${cursor}
+         ORDER BY h.creado_en DESC, h.id DESC
+         LIMIT ${f.limite}`;
+      const validas: readonly string[] = ACCIONES_ORGANIZACION;
+      return filas
+        .filter((x) => validas.includes(x.accion))
+        .map((x) => ({ ...x, accion: x.accion as AccionOrganizacion }));
     });
   }
 }

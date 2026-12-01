@@ -52,7 +52,7 @@ export function registrarRutasOrganizacion(
   router
     .route(`${base}/instituciones/:id`)
     .patch(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(200).json({ institucion: await casos.administrar.actualizarInstitucion(param(req.params.id), req.body) });
+      res.status(200).json({ institucion: await casos.administrar.actualizarInstitucion(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('PATCH'));
 
@@ -70,31 +70,31 @@ export function registrarRutasOrganizacion(
   router
     .route(`${base}/sedes/:id`)
     .patch(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(200).json({ sede: await casos.administrar.actualizarSede(param(req.params.id), req.body) });
+      res.status(200).json({ sede: await casos.administrar.actualizarSede(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('PATCH'));
 
   router
     .route(`${base}/sedes/:id/cobertura`)
     .put(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(200).json({ sede: await casos.administrar.reemplazarCobertura(param(req.params.id), req.body) });
+      res.status(200).json({ sede: await casos.administrar.reemplazarCobertura(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('PUT'));
 
   router
     .route(`${base}/sedes/:id/competencias`)
     .put(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(200).json({ sede: await casos.administrar.reemplazarCompetencias(param(req.params.id), req.body) });
+      res.status(200).json({ sede: await casos.administrar.reemplazarCompetencias(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('PUT'));
 
   router
     .route(`${base}/sedes/:id/habilitacion`)
     .post(...mutacion, exigirJsonSiHayContenido, async (req, res) => {
-      res.status(200).json({ sede: await casos.administrar.habilitar(param(req.params.id)) });
+      res.status(200).json({ sede: await casos.administrar.habilitar(param(req.params.id), sesionDe(res).usuario.id) });
     })
     .delete(...mutacion, exigirJsonSiHayContenido, async (req, res) => {
-      res.status(200).json({ sede: await casos.administrar.deshabilitar(param(req.params.id)) });
+      res.status(200).json({ sede: await casos.administrar.deshabilitar(param(req.params.id), sesionDe(res).usuario.id) });
     })
     .all(noPermitido('POST, DELETE'));
 
@@ -104,24 +104,32 @@ export function registrarRutasOrganizacion(
       res.status(200).json({ operadores: await casos.administrar.listarOperadores(param(req.params.id)) });
     })
     .post(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(201).json({ operador: await casos.agregarOperador.ejecutar(param(req.params.id), req.body) });
+      res.status(201).json({ operador: await casos.agregarOperador.ejecutar(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('GET, HEAD, POST'));
 
   router
     .route(`${base}/operadores/:id`)
     .patch(...mutacion, exigirJson, leerJson, async (req, res) => {
-      res.status(200).json({ operador: await casos.administrar.cambiarEstadoOperador(param(req.params.id), req.body) });
+      res.status(200).json({ operador: await casos.administrar.cambiarEstadoOperador(param(req.params.id), req.body, sesionDe(res).usuario.id) });
     })
     .all(noPermitido('PATCH'));
 
   router
     .route(`${base}/operadores/:id/invitacion`)
     .post(...mutacion, exigirJsonSiHayContenido, async (req, res) => {
-      await casos.reenviarInvitacion.ejecutar(param(req.params.id));
+      await casos.reenviarInvitacion.ejecutar(param(req.params.id), sesionDe(res).usuario.id);
       res.status(202).json({ estado: 'invitacion_encolada' });
     })
     .all(noPermitido('POST'));
+
+  // Consolidacion 12 (D4): auditoria de organizacion, solo lectura del administrador.
+  router
+    .route(`${base}/historial`)
+    .get(...admin, async (req, res) => {
+      res.status(200).json(await casos.administrar.historial(req.query as Record<string, unknown>));
+    })
+    .all(noPermitido('GET, HEAD'));
 
   router
     .route('/operador/ambito')

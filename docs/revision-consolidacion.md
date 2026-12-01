@@ -93,7 +93,7 @@ Lo que falta se reparte en tres frentes.
 | RF14 | HU07 | I | operaciones/atencion-institucional | atencion.test.ts | Verificación separada |
 | RF15 | HU09 | I | operaciones/duplicados | duplicados.test.ts | Desvincular está fuera de alcance (`p6-atencion.md:115`) |
 | RF16 | HU07 | I | atencion-institucional | atencion.test.ts | Cierre DESCARTADO |
-| RF17 | HU10 | I | consultas/historial-auditoria | atencion.test.ts, panel.test.ts | Las actuaciones libres están fuera de alcance |
+| RF17 | HU10 | I | consultas/historial-auditoria, identidad/organizacion-institucional | atencion.test.ts, panel.test.ts, avisos-identidad.test.ts | Las actuaciones libres están fuera de alcance. Auditoría de organización desde el 01/12/2026 (cambio 12, [evidencia](validacion/consolidacion-avisos-identidad.md)) |
 | RF18 | HU06/25 | I | alertas/alertas-preventivas | avisos.test.ts | Sin push real (doble de proveedor) |
 | RF19 | HU13 | I | alertas/avisos | avisos.test.ts | Ídem |
 | RF20 | HU05 | I | consultas/mapa-publico, movil/mapa-publico, web/mapa-operativo | publicacion.test.ts | Mapa público solo en la app, por decisión; Leaflet sustituido por un doble en las pruebas web |
@@ -110,7 +110,7 @@ Lo que falta se reparte en tres frentes.
 | RF31 | HU03/05/15 | I | consultas/territorio | territorio.test.ts | `p3-territorio.md` |
 | RF32 | HU07/20/21 | I | operaciones/enrutamiento | enrutamiento.test.ts | — |
 | RF33 | HU20 | P (no declarado) | operaciones/enrutamiento | enrutamiento.test.ts | El «apoyo local de Serenazgo, si está habilitado» (doc 09, líneas 77-91) no tiene código: la búsqueda de «apoyoLocal» en Operaciones no encuentra nada |
-| RF34 | HU16/21 | P | alertas/avisos, consultas/resumen-panel | avisos.test.ts, panel.test.ts | C5 sin aviso al administrador por reasignación (`p8-avisos.md:109`) |
+| RF34 | HU16/21 | **I** (cambio 12, 01/12/2026; antes P) | alertas/avisos, consultas/resumen-panel, identidad/organizacion-institucional | avisos.test.ts, panel.test.ts, avisos-identidad.test.ts, avisos-reasignacion.test.ts | C5 resuelto: suspender un operador o deshabilitar una sede avisa a los administradores de cada reasignación pendiente. El push sigue pendiente (cambio 13) |
 | RF35 | HU21 | I | operaciones/enrutamiento | pendientes-admin.test.ts | — |
 | RF36 | HU17/22 | **I** (cambio 11, 29/11/2026; antes P) | consultas/contactos-emergencia, consultas/contenido-publico | contactos-emergencia.test.ts, navegacion_perfil_test.dart | La app muestra los contactos que crea el administrador, agrupados, con «Llamar al <número>» que abre el marcador. Falta cargar los números verificados (un dato, no una función) |
 | RF37 | HU18 | C | movil/navegacion-ciudadana | Flutter `navegacion_perfil_test.dart` | El Perfil declara las preferencias «no disponibles» aunque la pantalla Alertas ya existe (sección 4) |
@@ -400,6 +400,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 - **Cambio 11 (`consolidacion-panel-admin`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-panel-admin.md)). Implementa RF22–RF25 y RF36, según la decisión 6 y su precisión del mismo día (el panel solo gestiona contactos, sin motivo).
 - **Cambio 9 (`consolidacion-indicadores`):** aplicado el 29/11/2026, con la prueba manual aprobada por el responsable ([evidencia](validacion/consolidacion-indicadores.md)). Implementa RF21 y RF27 para el operador y el administrador.
 - **Cambio 10 (`consolidacion-conservacion`):** aplicado el 30/11/2026, con la prueba manual aprobada por el responsable el 01/12/2026 sobre una copia de la base ([evidencia](validacion/consolidacion-conservacion.md)). Implementa RF53 y la evidencia de EQ-17, y resuelve R10. Decisiones del responsable del 30/11: borrado total a los 12 meses, alcance completo del documento 11 §7 y 7 días para el Outbox.
+- **Cambio 12 (`consolidacion-avisos-identidad`):** aplicado el 01/12/2026, con la prueba manual aprobada por el responsable el mismo día ([evidencia](validacion/consolidacion-avisos-identidad.md)). Resuelve C5 (RF34) y la auditoría de organización (RF17). Queda abierto si las acciones de organización deben pedir motivo.
 
 **EQ-14 sigue sin tiempo objetivo de recuperación.** La aprobación «tal como están» no fija un número que el documento no tenía. Se medirá y se informará sin umbral de aceptación hasta que el responsable lo defina.
 

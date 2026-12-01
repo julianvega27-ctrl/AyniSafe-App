@@ -19,6 +19,7 @@ import {
   TokenVencidoError,
   ValidacionError,
 } from '../dominio/errores';
+import { FiltroHistorialOrganizacionInvalidoError } from '../dominio/auditoria-organizacion';
 import {
   ConflictoOrganizacionError,
   CorreoOperadorEnUsoError,
@@ -259,6 +260,10 @@ export function manejadorDeErrores(logger: Logger): ErrorRequestHandler {
           requestId: res.locals.requestId as string,
         },
       });
+      return;
+    }
+    if (error instanceof FiltroHistorialOrganizacionInvalidoError) {
+      responderError(res, 422, 'VALIDATION_ERROR', 'Revisa el periodo del historial.', Object.fromEntries(error.campos.map((c) => [c, 'Valor no válido.'])));
       return;
     }
     if (error instanceof ConflictoOrganizacionError) {

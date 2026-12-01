@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.16.0
+  version: 0.17.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -863,6 +863,42 @@ paths:
         '404': { $ref: '#/components/responses/RecursoNoEncontrado' }
         '409': { $ref: '#/components/responses/ConflictoOrganizacion' }
         '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/organizacion/historial:
+    get:
+      tags: [Organizacion]
+      operationId: consultarHistorialOrganizacion
+      summary: Auditoria de cambios de organizacion (consolidacion 12, RF17)
+      description: |
+        Cambios confirmados de instituciones, sedes, coberturas, competencias, operadores e invitaciones, del mas
+        reciente al mas antiguo, 50 por pagina con cursor. Solo el administrador. Periodo por defecto: los ultimos
+        7 dias; maximo 31. `campos` lleva los nombres de los campos cambiados, nunca sus valores. No incluye
+        correos, telefonos ni direcciones. Habilitar, deshabilitar, suspender y reactivar solo aparecen si el
+        estado cambio.
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: desde, in: query, schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, schema: { type: string, format: date-time } }
+        - { name: cursor, in: query, description: 'Valor `siguiente` de la pagina anterior.', schema: { type: string, maxLength: 80 } }
+      responses:
+        '200':
+          description: Pagina de la auditoria de organizacion.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistorialOrganizacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoOrganizacion' }
+        '422':
+          description: VALIDATION_ERROR (periodo mayor a 31 dias o invertido, fecha o cursor invalido, parametro desconocido).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /operador/ambito:
@@ -2982,7 +3018,8 @@ paths:
         Entradas de historial_incidente, de la mas reciente a la mas antigua, 25 por pagina con cursor. El
         operador ve solo los casos en que participa su sede; el administrador, el area piloto. Los valores que son
         identificadores internos se ocultan; el motivo solo lo ve la institucion que lo escribio (al
-        administrador, solo los de administradores). No cubre la auditoria de organizacion (pendiente).
+        administrador, solo los de administradores). La auditoria de organizacion se consulta en
+        `/administrador/organizacion/historial` (consolidacion 12).
       security: [{ cookieAuth: [] }]
       parameters:
         - { name: desde, in: query, schema: { type: string, format: date-time } }
@@ -3834,6 +3871,55 @@ components:
       required: [operador]
       properties:
         operador: { $ref: '#/components/schemas/OperadorSede' }
+    HistorialOrganizacion:
+      type: object
+      additionalProperties: false
+      required: [periodo, datos, siguiente]
+      properties:
+        periodo:
+          type: object
+          additionalProperties: false
+          required: [desde, hasta]
+          properties:
+            desde: { type: string, format: date-time }
+            hasta: { type: string, format: date-time }
+        datos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/EntradaHistorialOrganizacion' }
+        siguiente: { type: [string, 'null'] }
+    EntradaHistorialOrganizacion:
+      type: object
+      additionalProperties: false
+      required: [id, accion, instante, campos, institucion, sede, operador, actorNombre]
+      properties:
+        id: { type: string, format: uuid }
+        accion:
+          enum: [institucion_actualizada, sede_creada, sede_actualizada, cobertura_reemplazada, competencias_reemplazadas, sede_habilitada, sede_deshabilitada, operador_agregado, operador_suspendido, operador_reactivado, invitacion_reenviada]
+        instante: { type: string, format: date-time }
+        campos:
+          type: array
+          description: Nombres de los campos cambiados (sin valores).
+          items: { type: string }
+        institucion: { enum: [pnp, bomberos, samu, serenazgo, null] }
+        sede:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [id, nombre]
+              properties:
+                id: { type: string, format: uuid }
+                nombre: { type: [string, 'null'] }
+        operador:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required: [nombre]
+              properties:
+                nombre: { type: [string, 'null'] }
+        actorNombre: { type: [string, 'null'] }
     InvitacionRespuesta:
       type: object
       additionalProperties: false

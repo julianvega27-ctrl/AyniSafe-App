@@ -1,4 +1,5 @@
 import type { Router } from 'express';
+import { PrismaPublicadorEventos } from '../../compartido/eventos/prisma-eventos';
 import type { Logger } from '../../compartido/logger';
 import type { Entorno } from '../../config/entorno';
 import { ActualizarPerfilUseCase, ConsultarPerfilUseCase, TelefonoAutorizadoUseCase } from './aplicacion/perfil.use-case';
@@ -294,7 +295,8 @@ export function crearModuloIdentidadConPrisma(
     logger,
     web: { origen: entorno.origenWeb },
     android: { paquete: entorno.androidPaquete, huellasSha256: entorno.androidHuellasSha256 },
-    organizacion: new PrismaOrganizacionAdapter(prisma),
+    // Consolidacion 12: publica OperadorSuspendido y SedeDeshabilitada en el Outbox (D1).
+    organizacion: new PrismaOrganizacionAdapter(prisma, new PrismaPublicadorEventos()),
     administracionCuentas: new PrismaAdministracionCuentasAdapter(prisma),
     catalogoDistritos: catalogos.distritos,
     catalogoCategorias: catalogos.categorias,

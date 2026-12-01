@@ -136,6 +136,11 @@ export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; 
         return json(200, { periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', datos: [], siguiente: null });
       }
     }
+    // Consolidacion 12: auditoria de organizacion vacia por defecto.
+    if (ruta.startsWith('/api/v1/administrador/organizacion/historial')) {
+      if (estado.sesion?.rol !== 'administrador') return json(estado.sesion ? 403 : 401, { error: { code: estado.sesion ? 'FORBIDDEN' : 'UNAUTHENTICATED' } });
+      return json(200, { periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, datos: [], siguiente: null });
+    }
     // P4.2: sin casos por defecto (las pruebas de bandeja y pendientes instalan los suyos).
     if (ruta.startsWith('/api/v1/admin/enrutamientos-pendientes') && metodo === 'GET') {
       if (estado.sesion?.rol !== 'administrador') return json(estado.sesion ? 403 : 401, { error: { code: estado.sesion ? 'FORBIDDEN' : 'UNAUTHENTICATED' } });
