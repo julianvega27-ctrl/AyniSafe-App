@@ -40,7 +40,7 @@ Lo que falta se reparte en tres frentes.
    - el módulo Análisis (ADR-001) y la sugerencia de duplicados (RF13);
    - Indicadores (RF21/RF27) (**implementados el 29/11/2026, cambio 9**, [evidencia](validacion/consolidacion-indicadores.md));
    - Categorías, Reglas y Contenido (RF23–RF25) (**implementados el 29/11/2026, cambio 11**, [evidencia](validacion/consolidacion-panel-admin.md));
-   - la conservación (RF53);
+   - la conservación (RF53) (**implementada el 30/11/2026, cambio 10**, [evidencia](validacion/consolidacion-conservacion.md));
    - las mediciones de calidad y la carga hasta 2.000 VU.
 3. **Textos y documentos que contradicen el sistema.** Varias fuentes siguen diciendo que reportes, mapa, alertas o seguimiento no existen: `PRODUCT.md`, la guía UI, la portada web, el Inicio y el Perfil de la app y el contenido público versionado. Varios documentos de negocio también dicen «pendiente de implementación» sobre lo que ya está implementado.
 
@@ -57,7 +57,7 @@ Lo que falta se reparte en tres frentes.
 | R7 | **EQ-06 (mantenibilidad) no tiene ninguna evidencia.** Es el escenario que demuestra el estilo y el enfoque arquitectónico. | 2, 6, 8 | Sin menciones de `EQ-06` en `docs/validacion` ni en `apps/api/test` |
 | R8 | **Falta el informe de BD y caché.** Hay mediciones aisladas de P3 y P4 con datos pequeños, pero no de bandeja, mapa, avisos ni historial, ni con un volumen representativo. | 5 | `p3-organizacion.md:108-119`; `p4-registro.md:220-236`; `p6-atencion.md:119` |
 | R9 | **El documento 08 está desordenado.** EQ-04 está duplicado, los títulos de EQ-01 y EQ-03 se repiten y varios «Estado» están obsoletos. Es la matriz que el docente leerá. | 8 | Doc 08, líneas 3, 29, 53, 120 y 122 |
-| R10 | **El Outbox crece sin límite** y no hay conservación (RF53). Ambas son reglas documentadas sin código. | 6, 8 | `src/compartido/eventos/` sin borrado de eventos; `p8-avisos.md:112` |
+| R10 | **El Outbox crece sin límite** y no hay conservación (RF53). Ambas son reglas documentadas sin código. **Resuelto el 30/11/2026 (cambio 10):** limpieza de eventos procesados a los 7 días y conservación por plazos. | 6, 8 | `src/compartido/eventos/` sin borrado de eventos; `p8-avisos.md:112` |
 
 ---
 
@@ -129,7 +129,7 @@ Lo que falta se reparte en tres frentes.
 | RF50 | HU25/06 | I | alertas/alertas-preventivas | avisos.test.ts, alertas (unidad) | EQ-18 |
 | **RF51** | HU01/18 | **C** | registro-incidentes, perfil-ciudadano, bandeja-institucional | registro-incidentes, perfil | El teléfono del invitado se guarda (`envio.ts:57`, `prisma-envios.adapter.ts:75`), pero ninguna vista lo expone: las specs lo prohíben. Ver sección 5, D1 |
 | RF52 | HU03 | I | reportes/evidencias-fotograficas | evidencias-carga.test.ts (EQ-15) | — |
-| **RF53** | HU27 | **Pe** (P9) | — | sin prueba | Solo existen limpiezas parciales: fotos huérfanas (`limpieza-evidencias.ts`), avisos y ubicaciones vencidas, y tokens. No hay bloqueo ni borrado por plazo de incidentes ni de datos sanitarios |
+| **RF53** | HU27 | **I** (cambio 10, 30/11/2026) | plataforma/conservacion-datos | conservacion.test.ts, conservacion-http.test.ts, conservacion-tareas.test.ts, conservacion-plazos.test.ts | Plazos desde el cierre por módulo, tareas persistidas, auditoría y Outbox. Límite declarado: backups de Neon y Render ([evidencia](validacion/consolidacion-conservacion.md)) |
 | RF54 | HU14/15 | I | organizacion-institucional, territorio | organizacion, territorio | — |
 | RF55 | HU02/20/21 | I | operaciones/enrutamiento | enrutamiento.test.ts (EQ-19) | — |
 | RF56 | HU28/20 | P | atencion-institucional | atencion.test.ts (EQ-20) | La transferencia solicitada por el operador está fuera de alcance (`p6-atencion.md:113`) |
@@ -203,7 +203,7 @@ Tres de los huecos (RF11, RF33 apoyo local y RF57 sustitución) no figuran como 
 | «Reporte de incidentes», «Mapa y alertas» y «Seguimiento de reportes»: **Aún no disponible** | Portada web, `apps/web/src/paginas/Portada.tsx:31-33` (el comentario de las líneas 24-27 pide actualizarlo) | Existen desde P4, P7 y P8 |
 | «El reporte de incidentes, el mapa, el seguimiento de tus reportes y las alertas se incorporarán en próximas entregas» | `contenido-publico.json:7` (`funcionamiento`, estado «aprobado»). Se muestra en la portada web y en «Conoce AyniSafe» | Existen |
 | «Por ahora no se comparte con ninguna institución: esta versión solo guarda tu preferencia» | `contenido-publico.json:27` (privacidad) | Exacto en la práctica (ver D1), pero no menciona la ubicación, las fotos, el teléfono del invitado, la ubicación para alertas ni los tokens push |
-| «Los plazos de conservación… aún no se aplican» | `contenido-publico.json:39` | Exacto. Se mantiene hasta P9 |
+| «Los plazos de conservación… aún no se aplican» | `contenido-publico.json:58` | Resuelto el 30/11/2026 (cambio 10): contenido público versión 5 con los plazos aplicados, aprobado por el responsable |
 | Accesos rápidos «Ver el mapa» y «Ver alertas»: **Aún no disponible** | App, Inicio, `inicio_pantalla.dart:192,206` | Ambos destinos son operativos (`shell_ciudadano.dart:252-269`) |
 | Preferencias: «Aún no disponible: aquí podrás elegir qué alertas recibir» | App, Perfil, `perfil_pantalla.dart:120` | La pantalla Alertas existe. **Hipótesis confirmada.** La spec lo exige (`specs/movil/navegacion-ciudadana/spec.md:65,69`) y una prueba lo fija (`test/navegacion_perfil_test.dart:308`) |
 | Teléfono del invitado: «uso restringido al personal competente del caso» | App, formulario (`specs/movil/reporte-incidente/spec.md:18`) | Ningún operador lo ve (D1) |
@@ -263,7 +263,7 @@ Ningún escenario tiene una medida de aceptación con una meta aprobada.
 | EQ-14 | Sí (procesador nuevo, P4 y P8) | No: sin tiempo objetivo de recuperación definido | Mecanismo probado; falta la meta (doc 08, línea 118). |
 | EQ-15 | Sí (`evidencias-carga.test.ts`) | — | Probado. |
 | EQ-16 | Sí (`prioridad.test.ts`) | — | Probado. |
-| EQ-17 | Parcial: retiro al cerrar (P7) | No | La conservación, el bloqueo y el backup están pendientes (RF53). |
+| EQ-17 | Implementado (cambio 10): retiro al cerrar (P7), bloqueo y eliminación por plazos y reaplicación tras restaurar | Sí, con reloj inyectado (`conservacion.test.ts`) | Los backups de Neon y Render no se controlan: lo restaurado se vuelve a eliminar en la siguiente pasada (hasta 1 h), sin garantía sobre las copias. |
 | EQ-18 | Sí (`avisos.test.ts`) | — | Probado. |
 | EQ-19 | Sí (`enrutamiento.test.ts`, `pendientes-admin.test.ts`) | — | Probado. |
 | EQ-20 | Sí (`atencion.test.ts`, carrera 201/409) | — | Probado con BD real. |
@@ -399,6 +399,7 @@ Se recomienda declararlo en un documento de la entrega, no solo en las specs.
 - **Cambio 5 (`consolidacion-analisis`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-analisis.md)). Resuelve R2 y D6 e implementa RF13.
 - **Cambio 11 (`consolidacion-panel-admin`):** aplicado el 29/11/2026; falta la prueba manual del responsable ([evidencia](validacion/consolidacion-panel-admin.md)). Implementa RF22–RF25 y RF36, según la decisión 6 y su precisión del mismo día (el panel solo gestiona contactos, sin motivo).
 - **Cambio 9 (`consolidacion-indicadores`):** aplicado el 29/11/2026, con la prueba manual aprobada por el responsable ([evidencia](validacion/consolidacion-indicadores.md)). Implementa RF21 y RF27 para el operador y el administrador.
+- **Cambio 10 (`consolidacion-conservacion`):** aplicado el 30/11/2026, con la prueba manual aprobada por el responsable el 01/12/2026 sobre una copia de la base ([evidencia](validacion/consolidacion-conservacion.md)). Implementa RF53 y la evidencia de EQ-17, y resuelve R10. Decisiones del responsable del 30/11: borrado total a los 12 meses, alcance completo del documento 11 §7 y 7 días para el Outbox.
 
 **EQ-14 sigue sin tiempo objetivo de recuperación.** La aprobación «tal como están» no fija un número que el documento no tenía. Se medirá y se informará sin umbral de aceptación hasta que el responsable lo defina.
 
