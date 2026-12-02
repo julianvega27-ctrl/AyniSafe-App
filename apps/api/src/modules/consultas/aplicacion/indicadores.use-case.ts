@@ -16,7 +16,7 @@ import {
   SIN_DISTRITO,
   type PeriodoIndicadores,
 } from '../dominio/indicadores';
-import { SinAmbitoPanelError, type AmbitoPanel, type Consultor } from './panel.use-case';
+import { SinAmbitoPanelError, type AmbitoPanel, type CacheConsultas, type Consultor } from './panel.use-case';
 
 /** Conteos crudos de la lectura agregada; nunca se devuelven tal cual. */
 export interface ConteosIndicadores {
@@ -42,6 +42,7 @@ export interface DependenciasIndicadores {
     distritos(): ReadonlyMap<string, string>;
   };
   readonly ahora?: () => Date;
+  readonly cache?: CacheConsultas;
 }
 
 export class PeriodoIndicadoresInvalidoError extends Error {
@@ -73,6 +74,15 @@ export class ConsultarIndicadores {
   async ejecutar(c: Consultor, dias: PeriodoIndicadores) {
     const ambito = c.rol === 'operador' ? await this.d.ambito.de(c.usuarioId) : null;
     if (c.rol === 'operador' && !ambito) throw new SinAmbitoPanelError();
+    const k = this.d.cache;
+    if (!k) return this.calcular(c, dias, ambito);
+    // Clave por rol, ambito y periodo: el operador usa su sede; el administrador, el area. El resultado ya
+    // pasó por la ocultacion del umbral de cinco incidentes antes de guardarse.
+    const clave = `indicadores:${c.rol}:${ambito ? ambito.sedeId : 'piloto'}:${dias}`;
+    return k.puerto.cargarSiFalta('indicadores', clave, k.ttlIndicadoresMs, () => this.calcular(c, dias, ambito));
+  }
+
+  private async calcular(c: Consultor, dias: PeriodoIndicadores, ambito: AmbitoPanel | null) {
     const hasta = this.d.ahora ? this.d.ahora() : new Date();
     const desde = new Date(hasta.getTime() - dias * DIA_MS);
     const [conteos, categorias] = await Promise.all([this.d.lectura.indicadores(ambito, desde, hasta), this.d.nombres.categorias()]);
@@ -86,6 +96,7 @@ export class ConsultarIndicadores {
       rol: c.rol,
       ambito: c.rol === 'operador' ? ('sede' as const) : ('area' as const),
       periodo: { dias, desde: desde.toISOString(), hasta: hasta.toISOString() },
+      calculadoEn: hasta.toISOString(),
       total,
       cerrados: { ATENDIDO: celda(conteos.atendidos), DESCARTADO: celda(conteos.descartados) },
       minutosHastaAsignacion: minutosHastaAsignacion(conteos.asignados, conteos.promedioMinutosAsignacion),

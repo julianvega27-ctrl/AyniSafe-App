@@ -1,0 +1,7 @@
+Degradacion con Redis caido (02/12/2026, API de carga con REDIS_URL, `docker stop` del servicio durante la prueba).
+Tres solicitudes seguidas de GET /panel/resumen como administrador; estado, latencia y calculadoEn:
+200 30 ms 2026-12-02T05:56:30.424Z
+200 31 ms 2026-12-02T05:56:30.454Z
+200 29 ms 2026-12-02T05:56:30.484Z
+Cada respuesta se calculo en la solicitud (calculadoEn distinto) y ninguna devolvio error. El registro de la API contiene
+13 eventos {"evento":"cache","resultado":"error","error":"Error"} sin URL ni clave.

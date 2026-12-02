@@ -60,6 +60,7 @@ export {
   ACCIONES_HISTORIAL,
   PanelInstitucional,
   type AmbitoPanel,
+  type CacheConsultas,
   type DependenciasPanel,
   type FilaHistorialLectura,
   type RecientePanel,

@@ -11,7 +11,48 @@
 2. **Hay un defecto de rendimiento real en el resumen del administrador y en los indicadores:** tardan **11,7 a 21 s** (máximo 27 s). La causa, confirmada con el plan, es un barrido completo de `asignaciones_incidente` por cada incidente de la ventana (costo proporcional al producto de ambos volúmenes).
 3. Un índice sobre `asignaciones_incidente (incidente_id, asignada_en)` lo lleva a **32 ms, 70 ms y 90 ms** (mejora de 133 a 478 veces) sin afectar a nada más. **No se aplicó:** la versión está congelada. Se propone como migración posterior.
 4. Un índice FIFO sobre `enrutamientos_incidente (registrado_en, incidente_id)` baja la bandeja de ~25 ms a **0,4 ms**, pero **empeora el filtro «sin tomar»** (de 19 a 49 ms) con estos datos. Se documenta como resultado negativo y no se recomienda aplicarlo sin datos realistas.
-5. **Decisión de caché: sin Redis ni caché de aplicación en el MVP.** Las lecturas públicas ya usan caché HTTP; lo que parecía pedir una caché (el resumen de 15 s) se corrige con un índice.
+5. **Decisión de caché (01/12/2026, reemplazada el 02/12/2026): sin Redis ni caché de aplicación en el MVP.** Las lecturas públicas ya usan caché HTTP; lo que parecía pedir una caché (el resumen de 15 s) se corrige con un índice. **El responsable revirtió esta decisión: ver «Actualización del 02/12/2026».**
+
+## Actualización del 02/12/2026: índice migrado y caché de aplicación
+
+Cambio OpenSpec [cache-resumen-indice](../../openspec/changes/cache-resumen-indice/). El responsable decidió el 01/12/2026 que la caché deja de ser opcional («ya no es un MVP»: la primera entrega ocurrió y la rúbrica pide una estrategia de caché implementada). **Esto reemplaza la decisión «sin Redis» de este informe**; el análisis que la sustentaba sigue siendo válido y el orden de las medidas también: primero el índice, después la caché.
+
+**Qué se implementó** (código posterior a la etiqueta `sprint2-entrega`):
+- Migración `20261209100000_indice_asignaciones_primera`: `CREATE INDEX asignaciones_incidente_primera ON asignaciones_incidente (incidente_id, asignada_en)`, el índice propuesto en el hallazgo 1.
+- Puerto `CachePort` con adaptadores en memoria (valor por defecto) y Redis (`REDIS_URL`), con una sola ejecución por clave, espera máxima de 200 ms y degradación sin error (ver el [README de la API](../../apps/api/README.md#cache-de-aplicacion)).
+- Se guardan **solo** el resumen del administrador (30 s) y los indicadores por rol, ámbito y periodo (60 s). **No se guarda el resumen del operador**: incluye sus casos «míos» y se consulta justo después de actuar. Las respuestas incluyen `calculadoEn` y la web lo muestra.
+- Qué contiene una entrada: cifras agregadas del área o de la sede, con el umbral de cinco ya aplicado. Ninguna entrada tiene descripciones, teléfonos, datos sanitarios ni incidentes individuales, así que no puede reexponer un incidente retirado ni saltarse permisos; la clave lleva rol y ámbito, nunca datos personales.
+
+**Planes con el índice migrado** ([migrado/](bd-cache/migrado/), misma consulta y parámetros que los planes del hallazgo 1, base `ayni_safe_carga` con 21.395 incidentes; mejor de 3 ejecuciones de `EXPLAIN (ANALYZE, BUFFERS)`):
+
+| Consulta | Antes (plan capturado) | Con la migración | Búsqueda de la primera asignación |
+|---|---|---|---|
+| Resumen, administrador | 30.680 ms | **32,7 ms** | usa `asignaciones_incidente_primera` |
+| Indicadores, administrador | 15.570 ms | **68,9 ms** | ídem |
+| Indicadores, operador | 11.660 ms | **83,6 ms** | ídem |
+| Bandeja, primera página (control) | 25,0 ms | 23,3 ms | sin regresión |
+| Bandeja, «sin tomar» (control) | 20,3 ms | 12,2 ms | sin regresión |
+
+**Medición por HTTP de la API compilada** (misma máquina; [cache/](bd-cache/cache/); script [medir-cache.mjs](../../apps/api/carga/medir-cache.mjs)). «Primera» es la primera solicitud tras arrancar la API (sin entrada, calcula contra la base; **una sola medida**) y «siguientes» son 30 solicitudes seguidas dentro de la vigencia (p50 y p95):
+
+| Endpoint | 1. Sin índice, caché en memoria | 2. Con índice, caché en memoria | 3. Con índice, caché en Redis |
+|---|---|---|---|
+| Resumen, administrador: primera | 15.294 ms | 49,7 ms | 55,8 ms |
+| Resumen, administrador: siguientes | 1,8 / 2,3 ms | 2,0 / 2,5 ms | 3,6 / 5,7 ms |
+| Indicadores, administrador: primera | 15.435 ms | 70,1 ms | 74,6 ms |
+| Indicadores, administrador: siguientes | 1,6 / 2,2 ms | 2,0 / 2,3 ms | 3,4 / 4,6 ms |
+| Indicadores, operador: primera | 11.746 ms | 93,1 ms | 90,5 ms |
+| Indicadores, operador: siguientes | 2,5 / 3,1 ms | 2,5 / 3,0 ms | 5,0 / 7,1 ms |
+| Resumen, operador (no se guarda): p50 / p95 | 50,5 / 54,3 ms | 50,1 / 52,8 ms | 50,5 / 59,5 ms |
+
+En todas las solicitudes de un mismo grupo, `calculadoEn` fue idéntico (la entrada se sirvió de la caché). Con Redis detenido a mitad de la prueba, el resumen del administrador respondió 200 en 29–31 ms recalculando cada vez, sin error y registrando el fallo sin URL ([4-redis-caido.txt](bd-cache/cache/4-redis-caido.txt)).
+
+**Lectura honesta de los números:**
+- **El índice resuelve el defecto; la caché no.** Con el índice, la consulta cuesta 50–93 ms. La caché reduce las consultas repetidas a unos 2–5 ms, pero la primera tras vencer cada entrada (30 o 60 s) cuesta lo mismo que sin caché. Sin el índice, esa primera consulta seguiría tardando 12–15 s y se repetiría cada 30–60 s.
+- **Ganancia modesta con el índice:** de unos 50–90 ms a 2–5 ms. Se justifica por la rúbrica y por evitar que varias sesiones del panel repitan agregados sobre todo el área, no porque sin ella el sistema fuera lento.
+- **Redis es más lento que la memoria en esta medición** (3,4–5 ms frente a 1,6–2,5 ms): añade un salto de red local. Con una sola instancia, la memoria basta; Redis aporta persistencia entre reinicios y un camino hacia varias instancias.
+
+**Limitaciones:** la «primera» es una sola medida por celda; las «siguientes» son 30 solicitudes en una ventana de menos de 30 s; la API, PostgreSQL y Redis (contenedor local) están en la misma laptop y **no se midió contra Render ni Render Key Value**; los datos son sintéticos y concentrados (ver «Entorno y datos»); no se midió con varias sesiones simultáneas ni con carga (k6). La prueba con Redis real se ejecuta con `REDIS_TEST_URL` y se omite sin esa variable.
 
 ## Entorno y datos
 
@@ -160,7 +201,9 @@ No es una lectura crítica, pero apareció durante el poblado y es relevante par
 | `avisos` | `avisos_usuario_recientes`, `avisos_usuario_no_leidos` (parcial), `avisos_vencimiento` | Lista y no leídos: menos de 1 ms. El contador hace `Seq Scan` porque el usuario de prueba concentra más de la mitad de la tabla. |
 | `publicaciones_incidente` | `publicaciones_vigentes (vence_en)` (parcial), `publicaciones_distrito_ocurrencia` | Con 1.507 filas el planificador prefiere el barrido; 5,6 ms. |
 
-## Decisión sobre la caché
+## Decisión sobre la caché (01/12/2026, reemplazada el 02/12/2026)
+
+> Reemplazada por la «Actualización del 02/12/2026». Se conserva el análisis original.
 
 **No se agrega Redis ni una caché de aplicación en el MVP.** Razones, con evidencia:
 

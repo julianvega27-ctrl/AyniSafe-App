@@ -133,7 +133,7 @@ Los cambios C01 a C05 se hicieron antes de adoptar un PR por cambio; su commit d
 
 La [matriz EQ final](validacion/matriz-eq.md) reúne, para los 21 escenarios, la prueba, el ambiente, el umbral, el resultado, los artefactos y las limitaciones, con los resultados negativos incluidos.
 
-**Base de datos y caché (criterio 5):** el [informe de BD y caché](validacion/bd-cache.md) reúne los planes reales (`EXPLAIN ANALYZE, BUFFERS`) de las consultas críticas con 21.393 incidentes, las pruebas de índices en la copia y la decisión de caché (sin Redis en el MVP). Hallazgo principal: el resumen del administrador y los indicadores tardan de 12 a 21 s por un barrido de `asignaciones_incidente` por incidente; un índice de 864 kB los baja a 32–90 ms. El índice no se aplicó a la versión congelada.
+**Base de datos y caché (criterio 5):** el [informe de BD y caché](validacion/bd-cache.md) reúne los planes reales (`EXPLAIN ANALYZE, BUFFERS`) de las consultas críticas con 21.393 incidentes, las pruebas de índices en la copia y la decisión de caché (sin Redis en el MVP). Hallazgo principal: el resumen del administrador y los indicadores tardan de 12 a 21 s por un barrido de `asignaciones_incidente` por incidente; un índice de 864 kB los baja a 32–90 ms. El índice no se aplicó a la versión congelada. **Actualización del 02/12/2026** (cambio `cache-resumen-indice`, posterior a la etiqueta `sprint2-entrega`): el responsable revirtió la decisión «sin Redis»; el índice se migró y se implementó una caché de aplicación (memoria o Redis) para el resumen del administrador y los indicadores. Mediciones y límites en la [actualización del informe](validacion/bd-cache.md#actualización-del-02122026-índice-migrado-y-caché-de-aplicación).
 
 ## 5. Límites y pendientes declarados
 

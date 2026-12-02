@@ -1,0 +1,59 @@
+{
+  "etiqueta": "con indice, cache en memoria",
+  "fecha": "2026-12-02T05:56:01.890Z",
+  "base": "http://127.0.0.1:3100",
+  "resultados": [
+    {
+      "id": "resumen-administrador",
+      "primera_ms": 49.7,
+      "primera_status": 200,
+      "repeticiones": 30,
+      "siguientes_status": [
+        200
+      ],
+      "siguientes_p50_ms": 2,
+      "siguientes_p95_ms": 2.5,
+      "siguientes_max_ms": 3.9,
+      "mismo_calculadoEn_en_todas": true
+    },
+    {
+      "id": "indicadores-administrador",
+      "primera_ms": 70.1,
+      "primera_status": 200,
+      "repeticiones": 30,
+      "siguientes_status": [
+        200
+      ],
+      "siguientes_p50_ms": 2,
+      "siguientes_p95_ms": 2.3,
+      "siguientes_max_ms": 2.8,
+      "mismo_calculadoEn_en_todas": true
+    },
+    {
+      "id": "indicadores-operador",
+      "primera_ms": 93.1,
+      "primera_status": 200,
+      "repeticiones": 30,
+      "siguientes_status": [
+        200
+      ],
+      "siguientes_p50_ms": 2.5,
+      "siguientes_p95_ms": 3,
+      "siguientes_max_ms": 3.5,
+      "mismo_calculadoEn_en_todas": true
+    },
+    {
+      "id": "resumen-operador (no se guarda)",
+      "primera_ms": 50.3,
+      "primera_status": 200,
+      "repeticiones": 30,
+      "siguientes_status": [
+        200
+      ],
+      "siguientes_p50_ms": 50.1,
+      "siguientes_p95_ms": 52.8,
+      "siguientes_max_ms": 53.4,
+      "mismo_calculadoEn_en_todas": false
+    }
+  ]
+}

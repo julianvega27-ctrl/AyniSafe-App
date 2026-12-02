@@ -1,0 +1,65 @@
+{
+  "fecha": "2026-12-02T05:55:43.876Z",
+  "resultados": [
+    {
+      "id": "resumen-administrador",
+      "registro_previo_ms": 30680.326,
+      "mejor_ms": 32.731,
+      "medidas_ms": [
+        36.483,
+        32.731,
+        32.964
+      ],
+      "buffers": 44518,
+      "usa_indice_nuevo": true
+    },
+    {
+      "id": "indicadores-administrador",
+      "registro_previo_ms": 15570.382,
+      "mejor_ms": 68.879,
+      "medidas_ms": [
+        85.771,
+        68.879,
+        73.781
+      ],
+      "buffers": 43998,
+      "usa_indice_nuevo": true
+    },
+    {
+      "id": "indicadores-operador",
+      "registro_previo_ms": 11660.024,
+      "mejor_ms": 83.556,
+      "medidas_ms": [
+        89.529,
+        83.556,
+        89.395
+      ],
+      "buffers": 105224,
+      "usa_indice_nuevo": true
+    },
+    {
+      "id": "bandeja-primera-pagina (control)",
+      "registro_previo_ms": 24.961,
+      "mejor_ms": 23.265,
+      "medidas_ms": [
+        24.431,
+        23.468,
+        23.265
+      ],
+      "buffers": 1335,
+      "usa_indice_nuevo": true
+    },
+    {
+      "id": "bandeja-sin-tomar (control)",
+      "registro_previo_ms": 20.271,
+      "mejor_ms": 12.24,
+      "medidas_ms": [
+        24.873,
+        12.307,
+        12.24
+      ],
+      "buffers": 1253,
+      "usa_indice_nuevo": true
+    }
+  ]
+}

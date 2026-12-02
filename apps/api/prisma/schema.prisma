@@ -319,6 +319,7 @@ model AsignacionIncidente {
   asignadaEn  DateTime  @default(now()) @map("asignada_en") @db.Timestamptz(3)
   liberadaEn  DateTime? @map("liberada_en") @db.Timestamptz(3)
   incidente   Incidente @relation(fields: [incidenteId], references: [id], onDelete: Restrict)
+  @@index([incidenteId, asignadaEn], map: "asignaciones_incidente_primera")
   @@map("asignaciones_incidente")
 }
 

@@ -187,7 +187,7 @@ describe('ConsultarIndicadores', () => {
   it('la respuesta solo contiene periodo, cifras, ocultacion y nombres de grupo', async () => {
     const r = await crear({ total: 5, porDistrito: [{ distritoId: 'DIS-01', conteo: 5 }] }).caso.ejecutar({ rol: 'operador', usuarioId: 'u1' }, 30);
     expect(Object.keys(r).sort()).toEqual(
-      ['ambito', 'cerrados', 'minutosHastaAsignacion', 'periodo', 'porCategoria', 'porDiaSemana', 'porDistrito', 'porFranja', 'rol', 'total'].sort(),
+      ['ambito', 'calculadoEn', 'cerrados', 'minutosHastaAsignacion', 'periodo', 'porCategoria', 'porDiaSemana', 'porDistrito', 'porFranja', 'rol', 'total'].sort(),
     );
     expect(Object.keys(r.porDistrito[0]!).sort()).toEqual(['id', 'nombre', 'valor']);
   });

@@ -540,6 +540,8 @@ export interface IndicadoresPanel {
   readonly rol: Rol;
   readonly ambito: 'sede' | 'area';
   readonly periodo: { readonly dias: PeriodoIndicadores; readonly desde: string; readonly hasta: string };
+  /** Instante del calculo: puede venir de la cache de servidor (hasta 60 s de antiguedad). */
+  readonly calculadoEn: string;
   readonly total: CeldaIndicador;
   readonly cerrados: { readonly ATENDIDO: CeldaIndicador; readonly DESCARTADO: CeldaIndicador };
   readonly minutosHastaAsignacion: number | null;
@@ -553,6 +555,7 @@ export type ResumenPanel =
   | {
       readonly rol: 'operador';
       readonly periodo: { readonly desde: string; readonly hasta: string };
+      readonly calculadoEn: string;
       readonly sinTomar: number;
       readonly mios: number;
       readonly porEstado: ConteoAbiertos;
@@ -569,6 +572,8 @@ export type ResumenPanel =
   | {
       readonly rol: 'administrador';
       readonly periodo: { readonly desde: string; readonly hasta: string };
+      /** Instante del calculo: el resumen del administrador puede venir de la cache (hasta 30 s). */
+      readonly calculadoEn: string;
       readonly designacionesPendientes: number;
       readonly reasignacionesPendientes: number;
       readonly sedesOperativas: number;

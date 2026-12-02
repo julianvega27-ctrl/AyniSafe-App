@@ -94,7 +94,7 @@ export function IndicadoresPanel({ rol, onSesionVencida }: { rol: Rol; onSesionV
     contenido = (
       <>
         <p className="map-note" role="status">
-          Del {fecha(d.periodo.desde)} al {fecha(d.periodo.hasta)} · Hora de Perú.{' '}
+          Del {fecha(d.periodo.desde)} al {fecha(d.periodo.hasta)} · Hora de Perú · Calculado: {fecha(d.calculadoEn)}.{' '}
           <Boton variante="enlace" onClick={() => setIntento((n) => n + 1)}>
             Actualizar
           </Boton>

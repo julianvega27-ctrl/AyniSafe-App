@@ -1,0 +1,57 @@
+Limit  (cost=131819.98..132244.55 rows=51 width=217) (actual time=11.839..11.855 rows=7.00 loops=1)
+  Buffers: shared hit=1253
+  ->  Result  (cost=131819.98..177407.68 rows=5476 width=217) (actual time=11.839..11.853 rows=7.00 loops=1)
+        Buffers: shared hit=1253
+        ->  Sort  (cost=131819.98..131833.67 rows=5476 width=185) (actual time=11.825..11.829 rows=7.00 loops=1)
+              Sort Key: e.registrado_en, p.incidente_id
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=1239
+              ->  Nested Loop Left Join  (cost=1445.48..131637.29 rows=5476 width=185) (actual time=8.774..11.816 rows=7.00 loops=1)
+                    Buffers: shared hit=1239
+                    ->  Nested Loop  (cost=1445.19..131499.57 rows=5476 width=156) (actual time=8.768..11.806 rows=7.00 loops=1)
+                          Buffers: shared hit=1239
+                          ->  Hash Join  (cost=1444.90..129242.55 rows=5477 width=77) (actual time=8.752..11.777 rows=7.00 loops=1)
+                                Hash Cond: (p.incidente_id = e.incidente_id)
+                                Join Filter: ((p.origen = 'designacion'::text) OR ((e.distrito_id = ANY ('{DIS-01}'::text[])) AND (e.categoria_id = ANY ('{accidente-transito,acoso,actividad-sospechosa,agresion,asalto,otro-incidente-seguridad,pelea,robo,vandalismo,violencia}'::text[]))))
+                                Buffers: shared hit=1218
+                                ->  Bitmap Heap Scan on participaciones_incidente p  (cost=617.14..128394.70 rows=7654 width=37) (actual time=4.587..7.607 rows=7.00 loops=1)
+                                      Recheck Cond: (sede_id = '4995101c-cf9c-45e0-9861-bdfafda42c38'::uuid)
+                                      Filter: ((retirada_en IS NULL) AND (NOT (ANY ((incidente_id = (hashed SubPlan 3).col1) AND (institucion = (hashed SubPlan 3).col2)))))
+                                      Rows Removed by Filter: 15303
+                                      Heap Blocks: exact=415
+                                      Buffers: shared hit=873
+                                      ->  Bitmap Index Scan on participaciones_sede_incidente  (cost=0.00..615.22 rows=15308 width=0) (actual time=0.507..0.507 rows=15310.00 loops=1)
+                                            Index Cond: (sede_id = '4995101c-cf9c-45e0-9861-bdfafda42c38'::uuid)
+                                            Index Searches: 1
+                                            Buffers: shared hit=128
+                                      SubPlan 3
+                                        ->  Seq Scan on asignaciones_incidente a_1  (cost=0.00..543.91 rows=21391 width=20) (actual time=0.007..1.538 rows=21391.00 loops=1)
+                                              Filter: activa
+                                              Buffers: shared hit=330
+                                ->  Hash  (cost=559.55..559.55 rows=21455 width=40) (actual time=4.072..4.072 rows=21395.00 loops=1)
+                                      Buckets: 32768  Batches: 1  Memory Usage: 1761kB
+                                      Buffers: shared hit=345
+                                      ->  Seq Scan on enrutamientos_incidente e  (cost=0.00..559.55 rows=21455 width=40) (actual time=0.009..1.534 rows=21395.00 loops=1)
+                                            Buffers: shared hit=345
+                          ->  Index Scan using incidentes_pkey on incidentes i  (cost=0.29..0.41 rows=1 width=95) (actual time=0.003..0.003 rows=1.00 loops=7)
+                                Index Cond: (id = e.incidente_id)
+                                Filter: ((principal_id IS NULL) AND (estado <> 'CERRADO'::text))
+                                Index Searches: 7
+                                Buffers: shared hit=21
+                    ->  Memoize  (cost=0.30..0.42 rows=1 width=36) (actual time=0.001..0.001 rows=0.00 loops=7)
+                          Cache Key: i.principal_id
+                          Cache Mode: logical
+                          Hits: 6  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          ->  Index Scan using incidentes_pkey on incidentes pr  (cost=0.29..0.41 rows=1 width=36) (actual time=0.003..0.003 rows=0.00 loops=1)
+                                Index Cond: (id = i.principal_id)
+                                Index Searches: 0
+        SubPlan 1
+          ->  Index Scan using asignaciones_incidente_primera on asignaciones_incidente a  (cost=0.29..8.31 rows=1 width=32) (actual time=0.003..0.003 rows=0.00 loops=7)
+                Index Cond: (incidente_id = p.incidente_id)
+                Filter: (activa AND (institucion = p.institucion))
+                Index Searches: 7
+                Buffers: shared hit=14
+Planning:
+  Buffers: shared hit=37
+Planning Time: 0.504 ms
+Execution Time: 12.240 ms

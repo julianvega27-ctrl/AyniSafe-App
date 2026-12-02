@@ -220,7 +220,7 @@ describe('shell por rol', () => {
     instalarApi((l) =>
       l.ruta === '/api/v1/panel/resumen'
         ? json(200, {
-            rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+            rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, calculadoEn: '2026-11-28T00:00:00.000Z',
             sinTomar: 2, mios: 1, porEstado: { REGISTRADO: 2, EN_REVISION: 1, EN_ATENCION: 3 }, cerrados7d: { ATENDIDO: 4, DESCARTADO: 1 },
             recientes: [{ id: 'i1', referencia: 'INC-AAAA1-BBBBB', estado: 'EN_REVISION', categoria: 'Robo', prioridad: 'ALTA', registradoEn: '2026-11-27T15:00:00.000Z' }],
           })

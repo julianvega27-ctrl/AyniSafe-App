@@ -4,6 +4,15 @@
  * sobre incidentes: la auditoria de organizacion esta pendiente y se declara asi.
  */
 
+import type { CachePort } from '../../../compartido/cache/cache.port';
+
+/** Cache de servidor del resumen y los indicadores (spec `plataforma/cache-aplicacion`). Sin ella se calcula siempre. */
+export interface CacheConsultas {
+  readonly puerto: CachePort;
+  readonly ttlResumenMs: number;
+  readonly ttlIndicadoresMs: number;
+}
+
 export interface AmbitoPanel {
   readonly sedeId: string;
   readonly institucion: string;
@@ -76,6 +85,7 @@ export interface DependenciasPanel {
     operadores(ids: readonly string[]): Promise<ReadonlyMap<string, { readonly nombre: string; readonly institucion: string }>>;
   };
   readonly ahora?: () => Date;
+  readonly cache?: CacheConsultas;
 }
 
 export class SinAmbitoPanelError extends Error {
@@ -117,23 +127,44 @@ export class PanelInstitucional {
     const desde = new Date(ahora.getTime() - 7 * DIA_MS);
     const periodo = { desde: desde.toISOString(), hasta: ahora.toISOString() };
     if (c.rol === 'administrador') {
-      const [area, reasignaciones, org] = await Promise.all([
-        this.d.lectura.conteosArea(desde),
-        this.d.lectura.reasignacionesPendientes(),
-        this.d.organizacion.conteoOperativo(),
-      ]);
-      return {
-        rol: 'administrador' as const,
-        periodo,
-        designacionesPendientes: area.designacionesPendientes,
-        reasignacionesPendientes: reasignaciones,
-        sedesOperativas: org.sedesOperativas,
-        operadoresActivos: org.operadoresActivos,
-        porEstado: area.porEstado,
-        cerrados7d: area.cerrados7d,
-        minutosHastaAsignacion: area.minutosHastaAsignacion,
+      const calcular = async () => {
+        const [area, reasignaciones, org] = await Promise.all([
+          this.d.lectura.conteosArea(desde),
+          this.d.lectura.reasignacionesPendientes(),
+          this.d.organizacion.conteoOperativo(),
+        ]);
+        return this.resumenAdministrador(periodo, ahora, area, reasignaciones, org);
       };
+      // Solo el resumen del administrador se guarda: es el que recorre toda el area. El del operador incluye
+      // sus casos «mios» y se consulta justo despues de actuar, asi que se calcula siempre.
+      const k = this.d.cache;
+      return k ? k.puerto.cargarSiFalta('resumen', 'resumen:administrador:piloto', k.ttlResumenMs, calcular) : calcular();
     }
+    return this.resumenOperador(c, periodo, ahora, desde);
+  }
+
+  private resumenAdministrador(
+    periodo: { desde: string; hasta: string },
+    ahora: Date,
+    area: Awaited<ReturnType<DependenciasPanel['lectura']['conteosArea']>>,
+    reasignaciones: number,
+    org: Awaited<ReturnType<DependenciasPanel['organizacion']['conteoOperativo']>>,
+  ) {
+    return {
+      rol: 'administrador' as const,
+      periodo,
+      calculadoEn: ahora.toISOString(),
+      designacionesPendientes: area.designacionesPendientes,
+      reasignacionesPendientes: reasignaciones,
+      sedesOperativas: org.sedesOperativas,
+      operadoresActivos: org.operadoresActivos,
+      porEstado: area.porEstado,
+      cerrados7d: area.cerrados7d,
+      minutosHastaAsignacion: area.minutosHastaAsignacion,
+    };
+  }
+
+  private async resumenOperador(c: Consultor, periodo: { desde: string; hasta: string }, ahora: Date, desde: Date) {
     const ambito = await this.d.ambito.de(c.usuarioId);
     if (!ambito) throw new SinAmbitoPanelError();
     const [conteos, recientes, categorias] = await Promise.all([
@@ -144,6 +175,7 @@ export class PanelInstitucional {
     return {
       rol: 'operador' as const,
       periodo,
+      calculadoEn: ahora.toISOString(),
       ...conteos,
       recientes: recientes.map((r) => ({
         id: r.incidenteId,

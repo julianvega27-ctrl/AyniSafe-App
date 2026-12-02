@@ -16,7 +16,8 @@ import {
   publicacionDe,
   routerOperaciones,
 } from './composicion';
-import { cargarConfigEvidencias, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
+import { cargarConfigCache, cargarConfigEvidencias, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
+import { crearCacheAplicacion } from './compartido/cache/crear-cache';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto } from './modules/consultas';
 import { crearModuloIdentidadConPrisma } from './modules/identidad';
 import { crearModuloOperacionesConPrisma } from './modules/operaciones';
@@ -31,7 +32,9 @@ async function main(): Promise<void> {
   const entorno = cargarEntorno();
   const secretoSeguimiento = cargarSecretoSeguimiento();
   const configEvidencias = cargarConfigEvidencias(process.env, entorno.nodeEnv);
+  const configCache = cargarConfigCache(process.env);
   const logger = new LoggerConsola();
+  const cache = crearCacheAplicacion(configCache, logger);
   const prisma = crearPrismaClient(entorno.urlBaseDeDatos);
   const operaciones = crearModuloOperacionesConPrisma(prisma);
   // Identidad consume los catalogos de Consultas y Reportes solo por sus fachadas, mediante puertos.
@@ -58,7 +61,11 @@ async function main(): Promise<void> {
     opcionesSeguimiento({ identidad, operaciones, enrutamiento, atencion }, () => reportes!, logger),
     opcionesBandeja(identidad, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger),
-    opcionesPanel(prisma, identidad, enrutamiento, atencion, () => reportes!, logger),
+    opcionesPanel(prisma, identidad, enrutamiento, atencion, () => reportes!, logger, undefined, {
+      puerto: cache,
+      ttlResumenMs: configCache.ttlResumenMs,
+      ttlIndicadoresMs: configCache.ttlIndicadoresMs,
+    }),
     opcionesContactos(identidad, logger),
   );
   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
@@ -138,7 +145,7 @@ async function main(): Promise<void> {
     detenerLimpiezaAlertas();
     detenerConservacion();
     servidor.close(() => {
-      void Promise.all([identidad.gestorEnvios.detener(), procesador.detener(), push?.cerrar()])
+      void Promise.all([identidad.gestorEnvios.detener(), procesador.detener(), push?.cerrar(), cache.cerrar()])
         .then(() => prisma.$disconnect())
         .finally(() => process.exit(0));
     });

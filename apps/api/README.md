@@ -74,7 +74,36 @@ Copia `.env.example` como referencia de variables. `.env` y `.pgdata/` **nunca**
 | `HASH_MAX_CONCURRENCIA`, `HASH_MAX_COLA` | Hashes simultaneos y cola maxima antes de responder 503 (4 y 16 por defecto). |
 | `API_PUBLIC_URL`, `EMAIL_ADAPTER`, `GMAIL_*`, `SMTP_*`, `MAIL_REMITENTE_*`, `EMAIL_DIARIO_MAX`, `RL_RECUP_*`, `RL_TOKEN_IP_MAX`, `ANDROID_*` | Recuperacion y activacion por correo: ver la seccion «Recuperacion de contrasena y activacion de cuentas». |
 
+| `REDIS_URL`, `CACHE_ADAPTADOR`, `CACHE_TTL_RESUMEN_S`, `CACHE_TTL_INDICADORES_S` | Cache de servidor del resumen y los indicadores: ver la seccion «Cache de aplicacion». |
+
 Los mensajes de error de configuracion y conexion no incluyen valores ni credenciales.
+
+## Cache de aplicacion
+
+El resumen del administrador (`GET /panel/resumen`) y los indicadores (`GET /panel/indicadores`) se calculan
+recorriendo incidentes, enrutamientos y asignaciones. Se guardan en una cache de servidor detras del puerto
+`CachePort` (`src/compartido/cache/`); las respuestas siguen llevando `Cache-Control: no-store` y `calculadoEn`
+indica cuando se calcularon.
+
+| Variable | Uso |
+|---|---|
+| `REDIS_URL` | `redis://` o `rediss://`. Con ella la cache usa Redis. Puede llevar credenciales: nunca se imprime ni se registra. |
+| `CACHE_ADAPTADOR` | `memoria` o `redis`. Por defecto `redis` si hay `REDIS_URL` y `memoria` si no. `redis` sin `REDIS_URL` impide el arranque. |
+| `CACHE_TTL_RESUMEN_S` | Vigencia del resumen del administrador (30 por defecto, de 1 a 300). |
+| `CACHE_TTL_INDICADORES_S` | Vigencia de los indicadores (60 por defecto, de 1 a 600). |
+
+- **Una instancia (Render):** `memoria` basta y no necesita servicio externo. Con Redis (por ejemplo Render Key
+  Value) la cache sobrevive a los reinicios y se comparte si algun dia hay mas de una instancia.
+- **Que se guarda:** solo el resumen del administrador y los indicadores, por rol, ambito y periodo, con el umbral
+  de cinco ya aplicado. El resumen del operador **no** se guarda (incluye sus casos «mios»).
+- **Antiguedad maxima:** el valor de los TTL. No hay invalidacion por eventos: una accion nueva se ve al vencer la entrada.
+- **Si Redis falla** (caido, sin respuesta en 200 ms o con una entrada de otra version), la API calcula la consulta
+  directamente y registra `evento: cache, resultado: error` con el nombre del error. Nunca devuelve error por la cache.
+- **Registro:** `evento: cache` con `resultado` (`acierto`, `fallo`, `error`) y `detalle.tipo` (`resumen`, `indicadores`);
+  nunca la clave.
+- **Prueba con Redis real:** `docker run -d -p 127.0.0.1:6380:6379 redis:7-alpine` y
+  `REDIS_TEST_URL=redis://127.0.0.1:6380` al ejecutar `test/integracion/cache-redis.test.ts` por `npm run test:integracion`
+  (sin la variable, esas pruebas se omiten).
 
 ## Estructura
 
@@ -145,6 +174,8 @@ tardaran proporcionalmente mas. Repetir el script en el entorno objetivo antes d
 entorno compartido; si satura, se ajusta la concurrencia o el plan, sin bajar los parametros.
 
 ## Pruebas
+
+Informe para la entrega del Sprint 2: [Jest y cobertura](../../docs/validacion/jest-cobertura.md), con resultados medidos, alcance y artefactos de la ejecución del 01/12/2026.
 
 ```bash
 npm run test:unidad        # validacion y hash; no necesita base de datos
