@@ -305,3 +305,31 @@ export function cargarConfigEvidencias(env: NodeJS.ProcessEnv, nodeEnv: Entorno[
   }
   return { adaptador: 'cloudinary', cloudinary: { cloudName, apiKey, apiSecret }, cuotaBytes, cuotaObjetos };
 }
+
+export type AdaptadorCache = 'memoria' | 'redis';
+
+export interface ConfigCache {
+  readonly adaptador: AdaptadorCache;
+  /** Solo con adaptador redis. Puede llevar credenciales: nunca se imprime ni se registra. */
+  readonly urlRedis?: string;
+  readonly ttlResumenMs: number;
+  readonly ttlIndicadoresMs: number;
+}
+
+/**
+ * Cache de aplicacion (spec `plataforma/cache-aplicacion`). Con `REDIS_URL` usa Redis; sin ella, la memoria
+ * del proceso. `CACHE_ADAPTADOR` fuerza uno (redis exige REDIS_URL). Los errores nombran la variable, nunca su valor.
+ */
+export function cargarConfigCache(env: NodeJS.ProcessEnv): ConfigCache {
+  const url = env.REDIS_URL?.trim() || undefined;
+  const pedido = env.CACHE_ADAPTADOR?.trim() || (url ? 'redis' : 'memoria');
+  if (pedido !== 'memoria' && pedido !== 'redis') {
+    throw new Error('Configuracion invalida: CACHE_ADAPTADOR debe ser memoria o redis');
+  }
+  const ttlResumenMs = entero('CACHE_TTL_RESUMEN_S', env.CACHE_TTL_RESUMEN_S, 30, 1, 300) * 1000;
+  const ttlIndicadoresMs = entero('CACHE_TTL_INDICADORES_S', env.CACHE_TTL_INDICADORES_S, 60, 1, 600) * 1000;
+  if (pedido === 'memoria') return { adaptador: 'memoria', ttlResumenMs, ttlIndicadoresMs };
+  if (!url) throw new Error('Configuracion incompleta: CACHE_ADAPTADOR=redis exige REDIS_URL');
+  if (!/^rediss?:\/\/\S+$/.test(url)) throw new Error('Configuracion invalida: REDIS_URL debe empezar por redis:// o rediss://');
+  return { adaptador: 'redis', urlRedis: url, ttlResumenMs, ttlIndicadoresMs };
+}

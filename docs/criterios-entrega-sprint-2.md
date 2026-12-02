@@ -31,7 +31,8 @@ La columna anterior describe la situación inicial del 23/11/2026 y se conserva 
   - **Criterio 1:** el módulo Análisis de ADR-001 existe desde el 29/11/2026 (cambio `consolidacion-analisis`, [evidencia](validacion/consolidacion-analisis.md)).
   - **Criterio 2:** falta EQ-06.
 - **Criterio 3:** el índice de trazabilidad (RF/HU → especificación → cambio y tareas → prueba → commit → informe) se publicó el 01/12/2026 en [trazabilidad de la entrega](trazabilidad-entrega.md). RF11 y RF13 quedaron implementados el 29/11/2026 (cambios 4 y 5).
-- **Criterio 5 (parcial):** faltan las mediciones de BD y caché de las consultas críticas.
+- **Criterio 5:** el informe de BD y caché (planes reales, índices, mediciones y decisión de caché) se publicó el 01/12/2026 en [bd-cache](validacion/bd-cache.md). Incluye un defecto de rendimiento hallado y su corrección propuesta, no aplicada a la versión congelada.
+- **Criterio 8, parte de EQ-04 y EQ-09:** la matriz usuario × recurso se publicó el 01/12/2026 en [matriz-permisos](validacion/matriz-permisos.md): 368/368 celdas y 14/14 casos por objeto, ejecutada a mano y por rol (límites en el informe).
 - **Criterio 6 (parcial):** falta la prueba de sustitución.
 - **Criterio 8 (pendiente):** faltan la carga progresiva y las medidas de EQ-02 y EQ-07.
 

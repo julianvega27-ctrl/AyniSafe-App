@@ -1,0 +1,93 @@
+Result  (cost=12793126.60..12793126.61 rows=1 width=152) (actual time=15758.564..15758.576 rows=1.00 loops=1)
+  Buffers: shared hit=7124288
+  CTE base
+    ->  Hash Join  (cost=825.34..1631.39 rows=21390 width=59) (actual time=8.362..18.848 rows=21392.00 loops=1)
+          Hash Cond: (i.id = e.incidente_id)
+          Buffers: shared hit=773
+          ->  Seq Scan on incidentes i  (cost=0.00..696.41 rows=21390 width=44) (actual time=0.038..1.978 rows=21392.00 loops=1)
+                Filter: ((principal_id IS NULL) AND (registrado_en >= '2026-11-01 19:29:50.546-05'::timestamp with time zone))
+                Rows Removed by Filter: 1
+                Buffers: shared hit=429
+          ->  Hash  (cost=557.93..557.93 rows=21393 width=31) (actual time=7.177..7.178 rows=21393.00 loops=1)
+                Buckets: 32768  Batches: 1  Memory Usage: 1573kB
+                Buffers: shared hit=344
+                ->  Seq Scan on enrutamientos_incidente e  (cost=0.00..557.93 rows=21393 width=31) (actual time=0.047..4.486 rows=21393.00 loops=1)
+                      Buffers: shared hit=344
+  CTE asig
+    ->  Aggregate  (cost=12787528.16..12787528.17 rows=1 width=12) (actual time=15717.245..15717.245 rows=1.00 loops=1)
+          Buffers: shared hit=7123515
+          ->  Nested Loop  (cost=597.65..12787260.78 rows=21390 width=16) (actual time=6.174..15693.940 rows=21385.00 loops=1)
+                Buffers: shared hit=7123515
+                ->  Nested Loop  (cost=597.37..12778492.95 rows=21390 width=24) (actual time=6.125..15609.368 rows=21385.00 loops=1)
+                      Buffers: shared hit=7059360
+                      ->  CTE Scan on base b  (cost=0.00..427.80 rows=21390 width=16) (actual time=0.000..6.511 rows=21392.00 loops=1)
+                            Storage: Memory  Maximum Storage: 1887kB
+                      ->  Aggregate  (cost=597.37..597.38 rows=1 width=8) (actual time=0.729..0.729 rows=1.00 loops=21392)
+                            Filter: (min(asignaciones_incidente.asignada_en) IS NOT NULL)
+                            Rows Removed by Filter: 0
+                            Buffers: shared hit=7059360
+                            ->  Seq Scan on asignaciones_incidente  (cost=0.00..597.36 rows=1 width=8) (actual time=0.365..0.725 rows=1.00 loops=21392)
+                                  Filter: (incidente_id = b.id)
+                                  Rows Removed by Filter: 21388
+                                  Buffers: shared hit=7059360
+                ->  Index Scan using incidentes_pkey on incidentes i_1  (cost=0.29..0.41 rows=1 width=24) (actual time=0.003..0.003 rows=1.00 loops=21385)
+                      Index Cond: (id = b.id)
+                      Index Searches: 21385
+                      Buffers: shared hit=64155
+  InitPlan 3
+    ->  Aggregate  (cost=481.28..481.29 rows=1 width=8) (actual time=23.946..23.947 rows=1.00 loops=1)
+          Buffers: shared hit=773
+          ->  CTE Scan on base  (cost=0.00..427.80 rows=21390 width=0) (actual time=8.367..23.272 rows=21392.00 loops=1)
+                Storage: Memory  Maximum Storage: 1887kB
+                Buffers: shared hit=773
+  InitPlan 4
+    ->  Aggregate  (cost=534.84..534.85 rows=1 width=32) (actual time=2.934..2.935 rows=1.00 loops=1)
+          ->  HashAggregate  (cost=534.75..534.81 rows=5 width=36) (actual time=2.894..2.895 rows=5.00 loops=1)
+                Group Key: base_1.distrito_id
+                Batches: 1  Memory Usage: 32kB
+                ->  CTE Scan on base base_1  (cost=0.00..427.80 rows=21390 width=32) (actual time=0.001..0.851 rows=21392.00 loops=1)
+                      Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 5
+    ->  Aggregate  (cost=534.93..534.94 rows=1 width=32) (actual time=3.122..3.123 rows=1.00 loops=1)
+          ->  HashAggregate  (cost=534.75..534.88 rows=10 width=36) (actual time=3.110..3.111 rows=10.00 loops=1)
+                Group Key: base_2.categoria_id
+                Batches: 1  Memory Usage: 32kB
+                ->  CTE Scan on base base_2  (cost=0.00..427.80 rows=21390 width=32) (actual time=0.000..0.851 rows=21392.00 loops=1)
+                      Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 6
+    ->  Aggregate  (cost=646.20..646.21 rows=1 width=32) (actual time=4.934..4.936 rows=1.00 loops=1)
+          ->  HashAggregate  (cost=641.70..645.20 rows=200 width=8) (actual time=4.926..4.927 rows=4.00 loops=1)
+                Group Key: (EXTRACT(isodow FROM base_3.local))::integer
+                Batches: 1  Memory Usage: 32kB
+                ->  CTE Scan on base base_3  (cost=0.00..534.75 rows=21390 width=4) (actual time=0.003..3.155 rows=21392.00 loops=1)
+                      Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 7
+    ->  Aggregate  (cost=700.18..700.19 rows=1 width=32) (actual time=4.600..4.601 rows=1.00 loops=1)
+          ->  HashAggregate  (cost=695.18..699.18 rows=200 width=8) (actual time=4.592..4.593 rows=3.00 loops=1)
+                Group Key: ((EXTRACT(hour FROM base_4.local))::integer / 6)
+                Batches: 1  Memory Usage: 32kB
+                ->  CTE Scan on base base_4  (cost=0.00..588.23 rows=21390 width=4) (actual time=0.001..2.982 rows=21392.00 loops=1)
+                      Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 8
+    ->  Aggregate  (cost=534.75..534.76 rows=1 width=8) (actual time=0.886..0.886 rows=1.00 loops=1)
+          ->  CTE Scan on base base_5  (cost=0.00..534.75 rows=1 width=0) (actual time=0.002..0.884 rows=2.00 loops=1)
+                Filter: ((estado = 'CERRADO'::text) AND (resultado = 'ATENDIDO'::text))
+                Rows Removed by Filter: 21390
+                Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 9
+    ->  Aggregate  (cost=534.75..534.76 rows=1 width=8) (actual time=0.870..0.870 rows=1.00 loops=1)
+          ->  CTE Scan on base base_6  (cost=0.00..534.75 rows=1 width=0) (actual time=0.869..0.869 rows=0.00 loops=1)
+                Filter: ((estado = 'CERRADO'::text) AND (resultado = 'DESCARTADO'::text))
+                Rows Removed by Filter: 21392
+                Storage: Memory  Maximum Storage: 1887kB
+  InitPlan 10
+    ->  CTE Scan on asig  (cost=0.00..0.02 rows=1 width=4) (actual time=15717.249..15717.249 rows=1.00 loops=1)
+          Storage: Memory  Maximum Storage: 17kB
+          Buffers: shared hit=7123515
+  InitPlan 11
+    ->  CTE Scan on asig asig_1  (cost=0.00..0.02 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=1)
+          Storage: Memory  Maximum Storage: 17kB
+Planning:
+  Buffers: shared hit=50
+Planning Time: 0.541 ms
+Execution Time: 15759.192 ms

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.18.0
+  version: 0.19.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -2989,8 +2989,9 @@ paths:
       description: |
         Operador: cifras de los incidentes en que participa su sede dentro de su ambito vigente y los 6 mas
         recientes. Administrador: cifras del area piloto, tareas pendientes y tiempo promedio hasta la primera
-        asignacion de los ultimos 7 dias (null sin datos). Calculadas en cada consulta, sin datos de ejemplo,
-        descripciones, telefonos ni datos sanitarios.
+        asignacion de los ultimos 7 dias (null sin datos). Sin datos de ejemplo, descripciones, telefonos ni
+        datos sanitarios. `calculadoEn` indica cuando se calcularon: el resumen del operador se calcula en cada
+        consulta y el del administrador puede venir de la cache de servidor, con hasta 30 s de antiguedad.
       security: [{ cookieAuth: [] }]
       responses:
         '200':
@@ -5307,10 +5308,11 @@ components:
       oneOf:
         - type: object
           additionalProperties: false
-          required: [rol, periodo, sinTomar, mios, porEstado, cerrados7d, recientes]
+          required: [rol, periodo, calculadoEn, sinTomar, mios, porEstado, cerrados7d, recientes]
           properties:
             rol: { const: operador }
             periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+            calculadoEn: { type: string, format: date-time }
             sinTomar: { type: integer, minimum: 0 }
             mios: { type: integer, minimum: 0 }
             porEstado: { $ref: '#/components/schemas/ConteoEstadosAbiertos' }
@@ -5331,10 +5333,11 @@ components:
                   registradoEn: { type: string, format: date-time }
         - type: object
           additionalProperties: false
-          required: [rol, periodo, designacionesPendientes, reasignacionesPendientes, sedesOperativas, operadoresActivos, porEstado, cerrados7d, minutosHastaAsignacion]
+          required: [rol, periodo, calculadoEn, designacionesPendientes, reasignacionesPendientes, sedesOperativas, operadoresActivos, porEstado, cerrados7d, minutosHastaAsignacion]
           properties:
             rol: { const: administrador }
             periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+            calculadoEn: { type: string, format: date-time }
             designacionesPendientes: { type: integer, minimum: 0 }
             reasignacionesPendientes: { type: integer, minimum: 0 }
             sedesOperativas: { type: integer, minimum: 0 }
@@ -5375,7 +5378,7 @@ components:
     IndicadoresPanel:
       type: object
       additionalProperties: false
-      required: [rol, ambito, periodo, total, cerrados, minutosHastaAsignacion, porDistrito, porCategoria, porDiaSemana, porFranja]
+      required: [rol, ambito, periodo, calculadoEn, total, cerrados, minutosHastaAsignacion, porDistrito, porCategoria, porDiaSemana, porFranja]
       properties:
         rol: { enum: [operador, administrador] }
         ambito: { enum: [sede, area] }
@@ -5387,6 +5390,10 @@ components:
             dias: { enum: [7, 30, 90] }
             desde: { type: string, format: date-time }
             hasta: { type: string, format: date-time }
+        calculadoEn:
+          description: Instante en que se calcularon las cifras; una consulta posterior puede recibir las mismas hasta que venza la cache de servidor (indicadores 60 s).
+          type: string
+          format: date-time
         total: { $ref: '#/components/schemas/CeldaIndicador' }
         cerrados:
           description: Incidentes del periodo cerrados por resultado; un descarte no cuenta como atencion.

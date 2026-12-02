@@ -8,6 +8,7 @@ import { PrismaUnidadDeTrabajo } from './compartido/prisma-transaccion';
 import {
   distritosPiloto,
   type AmbitoPanel,
+  type CacheConsultas,
   type ModuloConsultas,
   type OpcionesBandeja,
   type OpcionesContactos,
@@ -637,6 +638,7 @@ export function opcionesPanel(
   obtenerReportes: () => ModuloReportes,
   logger: Logger,
   ahora?: () => Date,
+  cache?: CacheConsultas,
 ): OpcionesPanel {
   const lectura = new PrismaPanelAdapter(prisma);
   const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
@@ -679,6 +681,7 @@ export function opcionesPanel(
     identificar: identidad.identificarSolicitante,
     logger,
     ...(ahora ? { ahora } : {}),
+    ...(cache ? { cache } : {}),
   };
 }
 

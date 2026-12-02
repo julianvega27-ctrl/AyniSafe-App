@@ -1,0 +1,2473 @@
+{
+  "resumen": {
+    "fecha": "2026-12-02T00:50:50.640Z",
+    "base": "http://127.0.0.1:3100",
+    "actores": [
+      "anonimo",
+      "ciudadano",
+      "operador",
+      "administrador"
+    ],
+    "operaciones": 94,
+    "celdas": 376,
+    "celdasConExpectativa": 368,
+    "celdasQueCumplen": 368,
+    "desviaciones": [],
+    "casosPorObjeto": {
+      "total": 14,
+      "cumplen": 14
+    }
+  },
+  "operaciones": [
+    {
+      "metodo": "POST",
+      "ruta": "/auth/ciudadanos/registro",
+      "seguridad": "ninguna",
+      "resumen": "Crear una cuenta de ciudadano",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/ciudadanos/sesiones",
+      "seguridad": "ninguna",
+      "resumen": "Iniciar sesion con correo y contrasena",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/auth/sesion",
+      "seguridad": "bearerAuth",
+      "resumen": "Consultar la sesion actual",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 401,
+        "administrador": 401
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/auth/sesion",
+      "seguridad": "bearerAuth|",
+      "resumen": "Cerrar la sesion actual",
+      "grupo": "4. Cierre de sesión",
+      "esperado": {
+        "anonimo": null,
+        "ciudadano": null,
+        "operador": null,
+        "administrador": null
+      },
+      "observado": {
+        "anonimo": 204,
+        "ciudadano": 204,
+        "operador": 204,
+        "administrador": 204
+      },
+      "cumple": {
+        "anonimo": null,
+        "ciudadano": null,
+        "operador": null,
+        "administrador": null
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/recuperaciones",
+      "seguridad": "ninguna",
+      "resumen": "Solicitar el enlace para restablecer la contrasena",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/tokens/consulta",
+      "seguridad": "ninguna",
+      "resumen": "Consultar el estado de un enlace sin consumirlo",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/contrasena/restablecer",
+      "seguridad": "ninguna",
+      "resumen": "Cambiar la contrasena con un token de recuperacion",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/activaciones",
+      "seguridad": "ninguna",
+      "resumen": "Activar una cuenta invitada y definir su contrasena",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/perfil",
+      "seguridad": "bearerAuth",
+      "resumen": "Consultar el perfil propio",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 401,
+        "administrador": 401
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/perfil",
+      "seguridad": "bearerAuth",
+      "resumen": "Editar nombre, telefono y autorizacion de compartirlo",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 400,
+        "operador": 401,
+        "administrador": 401
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/auth/institucional/sesiones",
+      "seguridad": "ninguna",
+      "resumen": "Iniciar sesion de administrador u operador",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/auth/institucional/sesion",
+      "seguridad": "cookieAuth",
+      "resumen": "Consultar la sesion institucional (restaurar al refrescar)",
+      "grupo": "7. Panel institucional (operador y administrador)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/auth/institucional/sesion",
+      "seguridad": "cookieAuth|",
+      "resumen": "Cerrar la sesion institucional",
+      "grupo": "4. Cierre de sesión",
+      "esperado": {
+        "anonimo": null,
+        "ciudadano": null,
+        "operador": null,
+        "administrador": null
+      },
+      "observado": {
+        "anonimo": 204,
+        "ciudadano": 204,
+        "operador": 204,
+        "administrador": 204
+      },
+      "cumple": {
+        "anonimo": null,
+        "ciudadano": null,
+        "operador": null,
+        "administrador": null
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/panel",
+      "seguridad": "cookieAuth",
+      "resumen": "Panel minimo del administrador",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/panel",
+      "seguridad": "cookieAuth",
+      "resumen": "Panel minimo del operador",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 200,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/organizacion/instituciones",
+      "seguridad": "cookieAuth",
+      "resumen": "Listar las cuatro instituciones",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/organizacion/instituciones/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Editar nombre visible, contacto o estado",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/organizacion/sedes",
+      "seguridad": "cookieAuth",
+      "resumen": "Listar sedes con cobertura y competencias",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/organizacion/sedes",
+      "seguridad": "cookieAuth",
+      "resumen": "Crear sede con su operador inicial (alta atomica)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/organizacion/sedes/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Editar datos, verificacion documental o estado de una sede",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/administrador/organizacion/sedes/{id}/cobertura",
+      "seguridad": "cookieAuth",
+      "resumen": "Reemplazar los distritos de cobertura",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/administrador/organizacion/sedes/{id}/competencias",
+      "seguridad": "cookieAuth",
+      "resumen": "Reemplazar las categorias de competencia",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/organizacion/sedes/{id}/habilitacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Habilitar la sede para atencion",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/administrador/organizacion/sedes/{id}/habilitacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Deshabilitar la sede para atencion",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/organizacion/sedes/{id}/operadores",
+      "seguridad": "cookieAuth",
+      "resumen": "Listar los operadores de una sede",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/organizacion/sedes/{id}/operadores",
+      "seguridad": "cookieAuth",
+      "resumen": "Agregar un operador a una sede",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/organizacion/operadores/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Suspender o reactivar un operador",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/organizacion/operadores/{id}/invitacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Reenviar la invitacion de un operador pendiente",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/organizacion/historial",
+      "seguridad": "cookieAuth",
+      "resumen": "Auditoria de cambios de organizacion (consolidacion 12, RF17)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/ambito",
+      "seguridad": "cookieAuth",
+      "resumen": "Ambito del propio operador",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 200,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/publico/contenido",
+      "seguridad": "ninguna",
+      "resumen": "Contenido publico versionado (sin sesion)",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 200,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/mapa",
+      "seguridad": "cookieAuth",
+      "resumen": "Mapa operativo del operador con puntos exactos de su ambito (P7)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 200,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/publico/mapa",
+      "seguridad": "ninguna",
+      "resumen": "Incidentes publicados y vigentes con su ubicacion exacta (sin sesion, P7)",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 200,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/publico/territorio/distritos",
+      "seguridad": "ninguna",
+      "resumen": "Cinco distritos y estado del catálogo territorial",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 200,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/publico/territorio/limites",
+      "seguridad": "ninguna",
+      "resumen": "Cartografía de referencia de una única versión",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 200,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/publico/territorio/resolver",
+      "seguridad": "ninguna",
+      "resumen": "Resolver un punto sin guardar su ubicación",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 422,
+        "ciudadano": 422,
+        "operador": 422,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/publico/categorias",
+      "seguridad": "ninguna",
+      "resumen": "Catalogo de las 16 categorias (sin sesion)",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 200,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/incidentes",
+      "seguridad": "|bearerAuth",
+      "resumen": "Registrar un incidente como invitado o con cuenta ciudadana",
+      "grupo": "2. Reporte de incidentes y sus fotos",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/incidentes/{referencia}/evidencias",
+      "seguridad": "bearerAuth|permisoEvidencias",
+      "resumen": "Adjuntar una fotografia a un incidente ya registrado (P5.2)",
+      "grupo": "2. Reporte de incidentes y sus fotos",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 404,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/ciudadano/incidentes",
+      "seguridad": "bearerAuth",
+      "resumen": "Historial privado de los incidentes registrados con la propia cuenta",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/ciudadano/incidentes/{referencia}",
+      "seguridad": "bearerAuth",
+      "resumen": "Detalle privado de un incidente propio",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 404,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/ciudadano/incidentes/{referencia}/evidencias/{evidenciaId}/contenido",
+      "seguridad": "bearerAuth",
+      "resumen": "Contenido de una foto propia (P5.2)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 404,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/ciudadano/incidentes/{referencia}/evaluacion",
+      "seguridad": "bearerAuth",
+      "resumen": "Completar o corregir la evaluacion rapida propia",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 404,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/publico/seguimiento",
+      "seguridad": "ninguna",
+      "resumen": "Vista limitada del invitado con referencia y codigo secreto",
+      "grupo": "1. Públicas, sin sesión",
+      "esperado": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 400,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes",
+      "seguridad": "cookieAuth",
+      "resumen": "Bandeja FIFO de los incidentes en que participa la sede del operador",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 200,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Resumen limitado de un incidente de la bandeja",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes/{id}/evidencias/{evidenciaId}/contenido",
+      "seguridad": "cookieAuth",
+      "resumen": "Contenido de una foto para un operador participante (P5.2)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes/{id}/evaluacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Detalle sanitario de la evaluacion para el operador SAMU participante",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/evaluacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Precisar la condicion medica o aclarar la evaluacion",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes/{id}/contacto",
+      "seguridad": "cookieAuth",
+      "resumen": "Telefono de contacto del informante para el responsable de la principal",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/asumir",
+      "seguridad": "cookieAuth",
+      "resumen": "Asumir la participacion de la institucion del operador",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 400,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/transiciones",
+      "seguridad": "cookieAuth",
+      "resumen": "Iniciar atencion o cerrar como atendido o descartado",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/verificacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Registrar o corregir la verificacion del hecho",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/prioridad",
+      "seguridad": "cookieAuth",
+      "resumen": "Confirmar, elevar o reducir la prioridad con motivo",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/categoria",
+      "seguridad": "cookieAuth",
+      "resumen": "Corregir la categoria con motivo (RF11, RF40)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/publicacion",
+      "seguridad": "cookieAuth",
+      "resumen": "Publicar en el mapa un incidente verificado (P7)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/publicacion/retiro",
+      "seguridad": "cookieAuth",
+      "resumen": "Retirar la publicacion con motivo (P7)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/publicacion/reserva",
+      "seguridad": "cookieAuth",
+      "resumen": "Reservar o quitar la reserva de un caso publicado (P7)",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/vinculo",
+      "seguridad": "cookieAuth",
+      "resumen": "Vincular el incidente como duplicado de un principal",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/operador/incidentes/{id}/posibles-duplicados",
+      "seguridad": "cookieAuth",
+      "resumen": "Posibles duplicados del incidente",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 404,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/operador/incidentes/{id}/posibles-duplicados/{sugerenciaId}/descartar",
+      "seguridad": "cookieAuth",
+      "resumen": "Descartar una sugerencia de posible duplicado",
+      "grupo": "6. Operador (/operador/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 400,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/admin/asignaciones",
+      "seguridad": "cookieAuth",
+      "resumen": "Asignaciones activas de incidentes abiertos",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/admin/asignaciones/{id}/candidatos",
+      "seguridad": "cookieAuth",
+      "resumen": "Operadores elegibles para reasignar",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 404
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/admin/asignaciones/{id}/liberar",
+      "seguridad": "cookieAuth",
+      "resumen": "Liberar una asignacion activa con motivo",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/admin/asignaciones/{id}/reasignar",
+      "seguridad": "cookieAuth",
+      "resumen": "Reasignar a otro operador elegible con motivo",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/admin/enrutamientos-pendientes",
+      "seguridad": "cookieAuth",
+      "resumen": "Incidentes en ENRUTAMIENTO_PENDIENTE, del mas antiguo al mas reciente",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/admin/enrutamientos-pendientes/{incidenteId}/designaciones",
+      "seguridad": "cookieAuth",
+      "resumen": "Designar una sede habilitada para una institucion faltante",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/admin/enrutamientos-pendientes/{incidenteId}/reevaluar",
+      "seguridad": "cookieAuth",
+      "resumen": "Reevaluar los faltantes con la configuracion vigente",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/avisos",
+      "seguridad": "bearerAuth|cookieAuth",
+      "resumen": "Avisos vigentes del titular de la sesion (P8)",
+      "grupo": "5. Avisos (cualquier sesión)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/avisos/contador",
+      "seguridad": "bearerAuth|cookieAuth",
+      "resumen": "Avisos no leidos del titular (campana y Drawer, P8)",
+      "grupo": "5. Avisos (cualquier sesión)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/avisos/lectura",
+      "seguridad": "bearerAuth|cookieAuth",
+      "resumen": "Marcar como leidos todos los avisos propios (P8)",
+      "grupo": "5. Avisos (cualquier sesión)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/avisos/{id}/lectura",
+      "seguridad": "bearerAuth|cookieAuth",
+      "resumen": "Marcar como leido un aviso propio (P8)",
+      "grupo": "5. Avisos (cualquier sesión)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 400,
+        "operador": 400,
+        "administrador": 400
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/ciudadano/alertas/preferencias",
+      "seguridad": "bearerAuth",
+      "resumen": "Preferencias de alertas preventivas y seguimiento (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 200,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/ciudadano/alertas/preferencias",
+      "seguridad": "bearerAuth",
+      "resumen": "Reemplazar las preferencias de alertas (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 422,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/ciudadano/alertas/ubicacion",
+      "seguridad": "bearerAuth",
+      "resumen": "Compartir una lectura de ubicacion para alertas por cercania, valida 24 h (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 422,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/ciudadano/alertas/ubicacion",
+      "seguridad": "bearerAuth",
+      "resumen": "Borrar de inmediato la ubicacion compartida (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 204,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/dispositivos",
+      "seguridad": "bearerAuth",
+      "resumen": "Registrar el token push del dispositivo, ligado a la sesion (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 422,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/dispositivos",
+      "seguridad": "bearerAuth",
+      "resumen": "Retirar un token push propio (P8)",
+      "grupo": "3. Ciudadano con cuenta",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": true,
+        "operador": false,
+        "administrador": false
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 415,
+        "operador": 403,
+        "administrador": 403
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/panel/resumen",
+      "seguridad": "cookieAuth",
+      "resumen": "Inicio del panel por rol y ambito (P8)",
+      "grupo": "7. Panel institucional (operador y administrador)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/panel/historial",
+      "seguridad": "cookieAuth",
+      "resumen": "Historial de acciones sobre incidentes por rol y ambito (P8)",
+      "grupo": "7. Panel institucional (operador y administrador)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/panel/indicadores",
+      "seguridad": "cookieAuth",
+      "resumen": "Indicadores agregados por rol y ambito (cambio 9, RF21/RF27)",
+      "grupo": "7. Panel institucional (operador y administrador)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": true,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 200,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/contactos",
+      "seguridad": "cookieAuth",
+      "resumen": "Contactos de emergencia, activos e inactivos, e historial (consolidacion 11, RF25)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/contactos",
+      "seguridad": "cookieAuth",
+      "resumen": "Crear un contacto de emergencia",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/contactos/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Editar, desactivar o reactivar un contacto",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/categorias",
+      "seguridad": "cookieAuth",
+      "resumen": "Categorias con su estado e historial de cambios (RF23)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/categorias/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Activar o desactivar una categoria con motivo",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/reglas/alertas",
+      "seguridad": "cookieAuth",
+      "resumen": "Radio de cercania y antiguedad maxima para alertar (RF24)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/administrador/reglas/alertas",
+      "seguridad": "cookieAuth",
+      "resumen": "Registrar una version nueva de los parametros de alertas",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/reglas/duplicados",
+      "seguridad": "cookieAuth",
+      "resumen": "Parametros de posibles duplicados (RF24, RF13)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/administrador/reglas/duplicados",
+      "seguridad": "cookieAuth",
+      "resumen": "Registrar una version nueva de los parametros de duplicados",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/reglas/enrutamiento",
+      "seguridad": "cookieAuth",
+      "resumen": "Matriz de enrutamiento y tabla de prioridad vigentes (solo lectura)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 403,
+        "operador": 403,
+        "administrador": 200
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/administrador/cuentas",
+      "seguridad": "cookieAuth",
+      "resumen": "Buscar una cuenta ciudadana por correo exacto (RF22)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "PATCH",
+      "ruta": "/administrador/cuentas/{id}",
+      "seguridad": "cookieAuth",
+      "resumen": "Suspender o reactivar una cuenta ciudadana con motivo",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/administrador/administradores",
+      "seguridad": "cookieAuth",
+      "resumen": "Invitar a otro administrador (RF01)",
+      "grupo": "8. Administrador (/administrador/…, /admin/…)",
+      "esperado": {
+        "anonimo": false,
+        "ciudadano": false,
+        "operador": false,
+        "administrador": true
+      },
+      "observado": {
+        "anonimo": 401,
+        "ciudadano": 401,
+        "operador": 403,
+        "administrador": 422
+      },
+      "cumple": {
+        "anonimo": true,
+        "ciudadano": true,
+        "operador": true,
+        "administrador": true
+      }
+    }
+  ],
+  "casos": [
+    {
+      "id": "O-01",
+      "descripcion": "El operador de la sede en alcance ve el detalle de un incidente de su bandeja (robo)",
+      "esperado": "200",
+      "observado": 200,
+      "cumple": true
+    },
+    {
+      "id": "O-02",
+      "descripcion": "PNP de otra sede no ve el detalle de ese incidente",
+      "esperado": "403 o 404 (sin datos)",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "O-03",
+      "descripcion": "Bomberos (sin competencia en la categoría) no ve el detalle de ese incidente",
+      "esperado": "403 o 404 (sin datos)",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "O-04",
+      "descripcion": "El administrador no ve el detalle operativo del incidente",
+      "esperado": "401 o 403",
+      "observado": 403,
+      "cumple": true
+    },
+    {
+      "id": "O-05",
+      "descripcion": "Un operador de una institución sin acceso sanitario (PNP) no lee el detalle de la evaluación de heridos",
+      "esperado": "403 o 404",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "O-06",
+      "descripcion": "Un operador de otra sede no accede al teléfono del invitado de ese incidente",
+      "esperado": "403 o 404",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "O-07",
+      "descripcion": "Un operador de apoyo (Serenazgo) no accede al teléfono del invitado",
+      "esperado": "403 o 404",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "C-01",
+      "descripcion": "El ciudadano A ve su propio incidente",
+      "esperado": "200",
+      "observado": 200,
+      "cumple": true
+    },
+    {
+      "id": "C-02",
+      "descripcion": "El ciudadano B no ve el incidente del ciudadano A",
+      "esperado": "403 o 404",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "C-03",
+      "descripcion": "Sin sesión no se ve un incidente de ciudadano",
+      "esperado": "401",
+      "observado": 401,
+      "cumple": true
+    },
+    {
+      "id": "C-04",
+      "descripcion": "La lista del ciudadano B no contiene el incidente del ciudadano A",
+      "esperado": "200 sin la referencia",
+      "observado": 200,
+      "cumple": true
+    },
+    {
+      "id": "C-05",
+      "descripcion": "El ciudadano B no lee una evidencia de un incidente ajeno",
+      "esperado": "403 o 404",
+      "observado": 404,
+      "cumple": true
+    },
+    {
+      "id": "P-01",
+      "descripcion": "El mapa público no incluye descripción, teléfono, referencia, identificadores internos, evidencias ni institución",
+      "esperado": "200 sin esos campos",
+      "observado": "200; campos: antiguedadHoras, categoria, distrito, elementos, estado, filtros, generadoEn, id, lat, lon, nombre, ocurridoEn, periodo, reservados, ubicacion",
+      "cumple": true
+    },
+    {
+      "id": "P-02",
+      "descripcion": "Una consulta de seguimiento con referencia y código ajenos no revela si el incidente existe",
+      "esperado": "404 o 400, sin datos",
+      "observado": 404,
+      "cumple": true
+    }
+  ]
+}

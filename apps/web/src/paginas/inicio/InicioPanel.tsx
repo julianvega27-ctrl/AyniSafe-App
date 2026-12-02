@@ -83,7 +83,7 @@ export function InicioPanel({ onSesionVencida }: { onSesionVencida?: () => void 
             nota={`Atendidos: ${d.cerrados7d.ATENDIDO} · Descartados: ${d.cerrados7d.DESCARTADO} · últimos 7 días`}
           />
         </div>
-        <p className="map-note">Casos en que participa tu sede dentro de su ámbito · {nota}</p>
+        <p className="map-note">Casos en que participa tu sede dentro de su ámbito · {nota} · Calculado: {fecha(d.calculadoEn)}</p>
         <section className="panel" aria-labelledby="titulo-recientes">
           <div className="panel-heading">
             <div>
@@ -142,7 +142,7 @@ export function InicioPanel({ onSesionVencida }: { onSesionVencida?: () => void 
         />
       </div>
       <p className="map-note">
-        Área piloto · {nota}. Sin datos sanitarios ni descripciones.{' '}
+        Área piloto · {nota} · Calculado: {fecha(d.calculadoEn)}. Sin datos sanitarios ni descripciones.{' '}
         <Boton variante="enlace" onClick={() => setIntento((n) => n + 1)}>
           Actualizar
         </Boton>

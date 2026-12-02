@@ -16,6 +16,10 @@ Ensayo de carga progresiva hasta **1.000 VU** (límite declarado del entorno fre
 | `k6/eq02-registro.js` | EQ-02: 50 registros por minuto durante 10 minutos. |
 | `muestrear.mjs` | CPU, memoria y conexiones de la API, PostgreSQL y k6, cada 5 s, en un CSV. |
 | `verificar-persistencia.mjs` | Comprueba que cada registro confirmado existe en la base y que el Outbox no perdió entregas. |
+| `preparar-medicion-bd.mjs` | Prepara la copia para el [informe de BD y caché](../../../docs/validacion/bd-cache.md): contraseñas de medición, publicaciones sembradas, consumidor de análisis en espera y `auto_explain`. Solo toca la copia. |
+| `medir-consultas.mjs` | Latencia HTTP de las consultas críticas y captura de sus planes reales (`EXPLAIN ANALYZE, BUFFERS`). |
+| `matriz-permisos.mjs` | Matriz usuario × recurso: 94 operaciones del OpenAPI × 4 actores y 14 casos por objeto. Informe: [matriz-permisos](../../../docs/validacion/matriz-permisos.md). |
+| `probar-indices.mjs` | Prueba índices candidatos solo en la copia: plan antes y después, y los elimina. |
 
 Los resultados se guardan en `docs/validacion/carga/`.
 

@@ -77,11 +77,11 @@ export const SECCIONES_OPERADOR = [
 
 /** Resumen del doble de la API (P8): ceros y sin recientes salvo que la prueba instale los suyos. */
 export const resumenOperadorVacio = {
-  rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+  rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, calculadoEn: '2026-11-28T00:00:00.000Z',
   sinTomar: 0, mios: 0, porEstado: { REGISTRADO: 0, EN_REVISION: 0, EN_ATENCION: 0 }, cerrados7d: { ATENDIDO: 0, DESCARTADO: 0 }, recientes: [],
 };
 export const resumenAdminVacio = {
-  rol: 'administrador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' },
+  rol: 'administrador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, calculadoEn: '2026-11-28T00:00:00.000Z',
   designacionesPendientes: 0, reasignacionesPendientes: 0, sedesOperativas: 0, operadoresActivos: 0,
   porEstado: { REGISTRADO: 0, EN_REVISION: 0, EN_ATENCION: 0 }, cerrados7d: { ATENDIDO: 0, DESCARTADO: 0 }, minutosHastaAsignacion: null,
 };
@@ -89,7 +89,7 @@ export const resumenAdminVacio = {
 /** Indicadores del doble (cambio 9): ceros calculados salvo que la prueba instale los suyos. */
 export const indicadoresVacios = (rol: 'operador' | 'administrador') => ({
   rol, ambito: rol === 'operador' ? 'sede' : 'area',
-  periodo: { dias: 30, desde: '2026-10-29T15:00:00.000Z', hasta: '2026-11-28T15:00:00.000Z' },
+  periodo: { dias: 30, desde: '2026-10-29T15:00:00.000Z', hasta: '2026-11-28T15:00:00.000Z' }, calculadoEn: '2026-11-28T15:00:00.000Z',
   total: { valor: 0 }, cerrados: { ATENDIDO: { valor: 0 }, DESCARTADO: { valor: 0 } }, minutosHastaAsignacion: null,
   porDistrito: [], porCategoria: [], porDiaSemana: [], porFranja: [],
 });

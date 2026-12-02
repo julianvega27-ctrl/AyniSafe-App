@@ -1,0 +1,49 @@
+Limit  (cost=3166.62..3591.19 rows=51 width=217) (actual time=22.859..22.954 rows=51.00 loops=1)
+  Buffers: shared hit=1335
+  ->  Result  (cost=3166.62..94366.99 rows=10955 width=217) (actual time=22.858..22.950 rows=51.00 loops=1)
+        Buffers: shared hit=1335
+        ->  Sort  (cost=3166.62..3194.01 rows=10955 width=185) (actual time=22.820..22.826 rows=51.00 loops=1)
+              Sort Key: e.registrado_en, p.incidente_id
+              Sort Method: top-N heapsort  Memory: 46kB
+              Buffers: shared hit=1189
+              ->  Nested Loop Left Join  (cost=1694.36..2801.14 rows=10955 width=185) (actual time=11.940..20.123 rows=15310.00 loops=1)
+                    Buffers: shared hit=1189
+                    ->  Hash Join  (cost=1694.06..2526.45 rows=10955 width=156) (actual time=11.927..16.902 rows=15310.00 loops=1)
+                          Hash Cond: (i.id = e.incidente_id)
+                          Buffers: shared hit=1189
+                          ->  Seq Scan on incidentes i  (cost=0.00..642.93 rows=21393 width=95) (actual time=0.009..0.781 rows=21395.00 loops=1)
+                                Buffers: shared hit=429
+                          ->  Hash  (cost=1557.13..1557.13 rows=10955 width=77) (actual time=11.865..11.867 rows=15310.00 loops=1)
+                                Buckets: 16384  Batches: 1  Memory Usage: 1803kB
+                                Buffers: shared hit=760
+                                ->  Hash Join  (cost=941.24..1557.13 rows=10955 width=77) (actual time=3.670..9.372 rows=15310.00 loops=1)
+                                      Hash Cond: (e.incidente_id = p.incidente_id)
+                                      Join Filter: ((p.origen = 'designacion'::text) OR ((e.distrito_id = ANY ('{DIS-01}'::text[])) AND (e.categoria_id = ANY ('{accidente-transito,acoso,actividad-sospechosa,agresion,asalto,otro-incidente-seguridad,pelea,robo,vandalismo,violencia}'::text[]))))
+                                      Buffers: shared hit=760
+                                      ->  Seq Scan on enrutamientos_incidente e  (cost=0.00..559.55 rows=21455 width=40) (actual time=0.003..0.690 rows=21395.00 loops=1)
+                                            Buffers: shared hit=345
+                                      ->  Hash  (cost=749.86..749.86 rows=15308 width=37) (actual time=3.614..3.615 rows=15310.00 loops=1)
+                                            Buckets: 16384  Batches: 1  Memory Usage: 1145kB
+                                            Buffers: shared hit=415
+                                            ->  Seq Scan on participaciones_incidente p  (cost=0.00..749.86 rows=15308 width=37) (actual time=0.007..2.087 rows=15310.00 loops=1)
+                                                  Filter: ((retirada_en IS NULL) AND (sede_id = '4995101c-cf9c-45e0-9861-bdfafda42c38'::uuid))
+                                                  Rows Removed by Filter: 11481
+                                                  Buffers: shared hit=415
+                    ->  Memoize  (cost=0.30..0.42 rows=1 width=36) (actual time=0.000..0.000 rows=0.00 loops=15310)
+                          Cache Key: i.principal_id
+                          Cache Mode: logical
+                          Hits: 15309  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                          ->  Index Scan using incidentes_pkey on incidentes pr  (cost=0.29..0.41 rows=1 width=36) (actual time=0.006..0.006 rows=0.00 loops=1)
+                                Index Cond: (id = i.principal_id)
+                                Index Searches: 0
+        SubPlan 1
+          ->  Index Scan using asignaciones_incidente_primera on asignaciones_incidente a  (cost=0.29..8.31 rows=1 width=32) (actual time=0.002..0.002 rows=0.86 loops=51)
+                Index Cond: (incidente_id = p.incidente_id)
+                Filter: (activa AND (institucion = p.institucion))
+                Rows Removed by Filter: 0
+                Index Searches: 51
+                Buffers: shared hit=146
+Planning:
+  Buffers: shared hit=37
+Planning Time: 0.499 ms
+Execution Time: 23.265 ms

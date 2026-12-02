@@ -13,6 +13,7 @@ const CON_DATOS: IndicadoresPanel = {
   rol: 'operador',
   ambito: 'sede',
   periodo: { dias: 30, desde: '2026-10-29T15:00:00.000Z', hasta: '2026-11-28T15:00:00.000Z' },
+  calculadoEn: '2026-11-28T15:00:00.000Z',
   total: { valor: 23 },
   cerrados: { ATENDIDO: { valor: 12 }, DESCARTADO: { oculto: true } },
   minutosHastaAsignacion: 18.4,
@@ -46,6 +47,8 @@ describe('seccion Indicadores', () => {
     expect(await screen.findByRole('heading', { name: 'Indicadores', level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/en que participa tu sede dentro de su ámbito/)).toBeInTheDocument();
     expect(await screen.findByText('23', { selector: '.metric strong' })).toBeInTheDocument();
+    // Cache de servidor: el instante de calculo se muestra para que la antiguedad no sea invisible.
+    expect(screen.getByText(/Calculado: /)).toBeInTheDocument();
     expect(screen.getByText('12', { selector: '.metric strong' })).toBeInTheDocument();
     expect(screen.getByText('Menos de 5', { selector: '.metric strong' })).toBeInTheDocument();
     expect(screen.getByText('De los incidentes del periodo, cerrados como atendidos')).toBeInTheDocument();
