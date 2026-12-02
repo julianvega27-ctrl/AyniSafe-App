@@ -1,0 +1,188 @@
+{
+  "fecha": "2026-12-02T00:32:49.988Z",
+  "informe": [
+    {
+      "experimento": "E1-asignaciones-incidente",
+      "ddl": "CREATE INDEX prueba_asignaciones_primera ON asignaciones_incidente (incidente_id, asignada_en)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 116,
+      "caso": "resumen-administrador",
+      "antesMs": 15352.913,
+      "despuesMs": 32.055,
+      "antesBuffers": 7061411,
+      "despuesBuffers": 44508,
+      "medidasAntes": [
+        15352.913
+      ],
+      "medidasDespues": [
+        37.764,
+        32.055,
+        32.623
+      ]
+    },
+    {
+      "experimento": "E1-asignaciones-incidente",
+      "ddl": "CREATE INDEX prueba_asignaciones_primera ON asignaciones_incidente (incidente_id, asignada_en)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 116,
+      "caso": "indicadores-administrador",
+      "antesMs": 15759.192,
+      "despuesMs": 69.977,
+      "antesBuffers": 7124288,
+      "despuesBuffers": 43987,
+      "medidasAntes": [
+        15759.192
+      ],
+      "medidasDespues": [
+        76.803,
+        69.977,
+        72.8
+      ]
+    },
+    {
+      "experimento": "E1-asignaciones-incidente",
+      "ddl": "CREATE INDEX prueba_asignaciones_primera ON asignaciones_incidente (incidente_id, asignada_en)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 116,
+      "caso": "indicadores-operador",
+      "antesMs": 11979.617,
+      "despuesMs": 90.256,
+      "antesBuffers": 5156408,
+      "despuesBuffers": 105211,
+      "medidasAntes": [
+        11979.617
+      ],
+      "medidasDespues": [
+        92.415,
+        93.408,
+        90.256
+      ]
+    },
+    {
+      "experimento": "E1-asignaciones-incidente",
+      "ddl": "CREATE INDEX prueba_asignaciones_primera ON asignaciones_incidente (incidente_id, asignada_en)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 116,
+      "caso": "bandeja-primera-pagina (sin regresion)",
+      "antesMs": 25.555,
+      "despuesMs": 23.344,
+      "antesBuffers": 1334,
+      "despuesBuffers": 1334,
+      "medidasAntes": [
+        26.762,
+        26.078,
+        25.555
+      ],
+      "medidasDespues": [
+        23.344,
+        24.128,
+        29.479
+      ]
+    },
+    {
+      "experimento": "E1-asignaciones-incidente",
+      "ddl": "CREATE INDEX prueba_asignaciones_primera ON asignaciones_incidente (incidente_id, asignada_en)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 116,
+      "caso": "bandeja-sin-tomar (sin regresion)",
+      "antesMs": 18.422,
+      "despuesMs": 17.86,
+      "antesBuffers": 1660,
+      "despuesBuffers": 1660,
+      "medidasAntes": [
+        21.639,
+        18.422,
+        19.276
+      ],
+      "medidasDespues": [
+        21.501,
+        21.646,
+        17.86
+      ]
+    },
+    {
+      "experimento": "E2-enrutamientos-fifo",
+      "ddl": "CREATE INDEX prueba_enrutamientos_fifo ON enrutamientos_incidente (registrado_en, incidente_id)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 54,
+      "caso": "bandeja-primera-pagina",
+      "antesMs": 23.479,
+      "despuesMs": 0.356,
+      "antesBuffers": 1334,
+      "despuesBuffers": 500,
+      "medidasAntes": [
+        24.506,
+        23.479,
+        23.593
+      ],
+      "medidasDespues": [
+        0.536,
+        0.405,
+        0.356
+      ]
+    },
+    {
+      "experimento": "E2-enrutamientos-fifo",
+      "ddl": "CREATE INDEX prueba_enrutamientos_fifo ON enrutamientos_incidente (registrado_en, incidente_id)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 54,
+      "caso": "bandeja-pagina-profunda",
+      "antesMs": 24.589,
+      "despuesMs": 0.425,
+      "antesBuffers": 1341,
+      "despuesBuffers": 560,
+      "medidasAntes": [
+        25.097,
+        26.054,
+        24.589
+      ],
+      "medidasDespues": [
+        0.809,
+        0.491,
+        0.425
+      ]
+    },
+    {
+      "experimento": "E2-enrutamientos-fifo",
+      "ddl": "CREATE INDEX prueba_enrutamientos_fifo ON enrutamientos_incidente (registrado_en, incidente_id)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 54,
+      "caso": "bandeja-mios",
+      "antesMs": 36.465,
+      "despuesMs": 0.518,
+      "antesBuffers": 1799,
+      "despuesBuffers": 702,
+      "medidasAntes": [
+        36.465,
+        38.669,
+        40.28
+      ],
+      "medidasDespues": [
+        0.638,
+        0.518,
+        0.617
+      ]
+    },
+    {
+      "experimento": "E2-enrutamientos-fifo",
+      "ddl": "CREATE INDEX prueba_enrutamientos_fifo ON enrutamientos_incidente (registrado_en, incidente_id)",
+      "tamanoIndice": "864 kB",
+      "construccionMs": 54,
+      "caso": "bandeja-sin-tomar",
+      "antesMs": 19.308,
+      "despuesMs": 48.92,
+      "antesBuffers": 1660,
+      "despuesBuffers": 109593,
+      "medidasAntes": [
+        22.25,
+        20.735,
+        19.308
+      ],
+      "medidasDespues": [
+        48.92,
+        51.174,
+        50.496
+      ]
+    }
+  ]
+}

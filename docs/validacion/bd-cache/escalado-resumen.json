@@ -1,0 +1,35 @@
+{
+  "nota": "Subconsulta de minutos hasta la asignacion, sin indice sobre asignaciones_incidente(incidente_id), variando los incidentes dentro de la ventana",
+  "filas": [
+    {
+      "incidentesEnVentana": 500,
+      "asignacionesTotales": 21389,
+      "ms": 382
+    },
+    {
+      "incidentesEnVentana": 1000,
+      "asignacionesTotales": 21389,
+      "ms": 757
+    },
+    {
+      "incidentesEnVentana": 2000,
+      "asignacionesTotales": 21389,
+      "ms": 1529
+    },
+    {
+      "incidentesEnVentana": 5000,
+      "asignacionesTotales": 21389,
+      "ms": 3668
+    },
+    {
+      "incidentesEnVentana": 10000,
+      "asignacionesTotales": 21389,
+      "ms": 7344
+    },
+    {
+      "incidentesEnVentana": 21000,
+      "asignacionesTotales": 21389,
+      "ms": 15514
+    }
+  ]
+}

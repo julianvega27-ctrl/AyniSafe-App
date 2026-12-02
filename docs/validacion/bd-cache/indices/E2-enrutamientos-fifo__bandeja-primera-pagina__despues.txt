@@ -1,0 +1,36 @@
+Limit  (cost=1.19..501.73 rows=51 width=217) (actual time=0.036..0.311 rows=51.00 loops=1)
+  Buffers: shared hit=500
+  ->  Nested Loop Left Join  (cost=1.19..107519.40 rows=10955 width=217) (actual time=0.036..0.307 rows=51.00 loops=1)
+        Buffers: shared hit=500
+        ->  Nested Loop  (cost=0.89..16181.28 rows=10955 width=156) (actual time=0.025..0.206 rows=51.00 loops=1)
+              Buffers: shared hit=354
+              ->  Nested Loop  (cost=0.60..11691.01 rows=10955 width=77) (actual time=0.020..0.131 rows=51.00 loops=1)
+                    Buffers: shared hit=201
+                    ->  Index Scan using prueba_enrutamientos_fifo on enrutamientos_incidente e  (cost=0.29..1684.87 rows=21393 width=40) (actual time=0.008..0.016 rows=70.00 loops=1)
+                          Index Searches: 1
+                          Buffers: shared hit=10
+                    ->  Index Scan using participaciones_una_por_sede on participaciones_incidente p  (cost=0.31..0.46 rows=1 width=37) (actual time=0.001..0.001 rows=0.73 loops=70)
+                          Index Cond: ((incidente_id = e.incidente_id) AND (sede_id = '4995101c-cf9c-45e0-9861-bdfafda42c38'::uuid))
+                          Filter: ((retirada_en IS NULL) AND ((origen = 'designacion'::text) OR ((e.distrito_id = ANY ('{DIS-01}'::text[])) AND (e.categoria_id = ANY ('{accidente-transito,acoso,actividad-sospechosa,agresion,asalto,otro-incidente-seguridad,pelea,robo,vandalismo,violencia}'::text[])))))
+                          Index Searches: 70
+                          Buffers: shared hit=191
+              ->  Index Scan using incidentes_pkey on incidentes i  (cost=0.29..0.41 rows=1 width=95) (actual time=0.001..0.001 rows=1.00 loops=51)
+                    Index Cond: (id = e.incidente_id)
+                    Index Searches: 51
+                    Buffers: shared hit=153
+        ->  Memoize  (cost=0.30..0.42 rows=1 width=36) (actual time=0.000..0.000 rows=0.00 loops=51)
+              Cache Key: i.principal_id
+              Cache Mode: logical
+              Hits: 50  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              ->  Index Scan using incidentes_pkey on incidentes pr  (cost=0.29..0.41 rows=1 width=36) (actual time=0.003..0.003 rows=0.00 loops=1)
+                    Index Cond: (id = i.principal_id)
+                    Index Searches: 0
+        SubPlan 1
+          ->  Index Scan using asignaciones_una_activa on asignaciones_incidente a  (cost=0.29..8.31 rows=1 width=32) (actual time=0.001..0.001 rows=0.86 loops=51)
+                Index Cond: ((incidente_id = p.incidente_id) AND (institucion = p.institucion))
+                Index Searches: 51
+                Buffers: shared hit=146
+Planning:
+  Buffers: shared hit=37
+Planning Time: 0.570 ms
+Execution Time: 0.356 ms

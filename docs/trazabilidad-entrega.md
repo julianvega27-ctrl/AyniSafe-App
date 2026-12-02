@@ -11,9 +11,10 @@ Este índice **enlaza** artefactos que ya existen, sin duplicarlos ni reescribir
 **RF/HU → especificación → cambio OpenSpec y sus tareas → prueba → commit y PR → informe de validación.**
 
 - Los números RF y HU son los de AyniSafe ([requisitos funcionales](01-analisis-del-sistema/03-requisitos-funcionales.md)); no equivalen a los del proyecto de origen.
-- El estado de cada RF viene del informe de su cambio, no de una nueva ejecución por requisito. La evidencia global es la suite completa: 111 suites y 1.762 pruebas de la API, 273 pruebas web y las pruebas Flutter, todas aprobadas al congelar la versión (con una prueba intermitente de tiempos declarada en [EQ-06](validacion/eq06-mantenibilidad.md)).
+- El estado de cada RF viene del informe de su cambio, no de una nueva ejecución por requisito. La evidencia global es la suite completa: 111 suites y 1.762 pruebas de la API, 274 pruebas web y 396 pruebas Flutter, todas aprobadas el 01/12/2026 (con una prueba intermitente de tiempos declarada en [EQ-06](validacion/eq06-mantenibilidad.md)).
 - Una fila «I» (implementado) significa que el comportamiento existe y tiene pruebas. No significa que se haya validado en producción: el push real y el envío de correo desde Render siguen sin validarse (ver «Límites»).
 - La [revisión de consolidación](revision-consolidacion.md) conserva la matriz del 29/11/2026 como registro histórico. Esta es la versión vigente.
+- El entregable de pruebas automatizadas y cobertura de la API tiene su [informe Jest](validacion/jest-cobertura.md), con la ejecución del 01/12/2026, métricas y artefactos para revisión (criterio 7).
 
 ## 1. Cambios entregados
 
@@ -125,12 +126,14 @@ Los cambios C01 a C05 se hicieron antes de adoptar un PR por cambio; su commit d
 
 | Escenario | Informe | Estado |
 |---|---|---|
-| EQ-04, EQ-05, EQ-09 a EQ-21 | Los informes de la tabla 1 (por ejemplo [p4-enrutamiento](validacion/p4-enrutamiento.md) y [p5-evidencias](validacion/p5-evidencias.md)) | Probados, con pruebas automáticas. |
+| EQ-04, EQ-05, EQ-09 a EQ-21 | Los informes de la tabla 1 (por ejemplo [p4-enrutamiento](validacion/p4-enrutamiento.md) y [p5-evidencias](validacion/p5-evidencias.md)) | Probados, con pruebas automáticas. EQ-04 y EQ-09 añaden la [matriz usuario × recurso](validacion/matriz-permisos.md). |
 | EQ-06 | [eq06-mantenibilidad](validacion/eq06-mantenibilidad.md) | Ejecutado el 01/12/2026: dos cambios de prueba revertidos, con sus diffs. |
 | EQ-01, EQ-02 | [Carga progresiva](validacion/carga-progresiva.md), [EQ-02](validacion/carga-eq02.md) y el [arnés](../apps/api/carga/README.md) | Medidos el 01/12/2026. Progresiva: 1.000 VU alcanzados, 0 errores, p95 de 314,5 ms en la etapa máxima. EQ-02: p95 de 24,9 ms y 0 % de errores. Techo declarado de 1.000 VU, no las 2.000 de la consigna; las demoras externas de EQ-02 no se simularon. |
 | EQ-07, EQ-08, EQ-14 | — | Mecanismo probado; faltan las medidas con meta aprobada (EQ-07: 60 s y 20 tareas en 5 minutos) o sin umbral definido (EQ-14). EQ-08 requiere sesiones con personas. |
 
-La matriz EQ final, con ambiente, umbral, resultado y límites de cada medida, se cierra con el informe de carga.
+La [matriz EQ final](validacion/matriz-eq.md) reúne, para los 21 escenarios, la prueba, el ambiente, el umbral, el resultado, los artefactos y las limitaciones, con los resultados negativos incluidos.
+
+**Base de datos y caché (criterio 5):** el [informe de BD y caché](validacion/bd-cache.md) reúne los planes reales (`EXPLAIN ANALYZE, BUFFERS`) de las consultas críticas con 21.393 incidentes, las pruebas de índices en la copia y la decisión de caché (sin Redis en el MVP). Hallazgo principal: el resumen del administrador y los indicadores tardan de 12 a 21 s por un barrido de `asignaciones_incidente` por incidente; un índice de 864 kB los baja a 32–90 ms. El índice no se aplicó a la versión congelada.
 
 ## 5. Límites y pendientes declarados
 

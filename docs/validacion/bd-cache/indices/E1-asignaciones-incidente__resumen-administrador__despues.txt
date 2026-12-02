@@ -1,0 +1,76 @@
+Result  (cost=95552.52..95552.54 rows=1 width=40) (actual time=32.511..32.518 rows=1.00 loops=1)
+  Buffers: shared hit=44508
+  InitPlan 1
+    ->  Aggregate  (cost=696.43..696.44 rows=1 width=8) (actual time=1.078..1.079 rows=1.00 loops=1)
+          Buffers: shared hit=429
+          ->  Seq Scan on incidentes  (cost=0.00..696.41 rows=7 width=0) (actual time=0.006..1.075 rows=7.00 loops=1)
+                Filter: (estado = 'REGISTRADO'::text)
+                Rows Removed by Filter: 21386
+                Buffers: shared hit=429
+  InitPlan 2
+    ->  Aggregate  (cost=749.87..749.88 rows=1 width=8) (actual time=2.002..2.002 rows=1.00 loops=1)
+          Buffers: shared hit=429
+          ->  Seq Scan on incidentes incidentes_1  (cost=0.00..696.41 rows=21382 width=0) (actual time=0.012..1.370 rows=21382.00 loops=1)
+                Filter: (estado = 'EN_REVISION'::text)
+                Rows Removed by Filter: 11
+                Buffers: shared hit=429
+  InitPlan 3
+    ->  Aggregate  (cost=696.42..696.43 rows=1 width=8) (actual time=1.016..1.016 rows=1.00 loops=1)
+          Buffers: shared hit=429
+          ->  Seq Scan on incidentes incidentes_2  (cost=0.00..696.41 rows=2 width=0) (actual time=0.011..1.009 rows=2.00 loops=1)
+                Filter: (estado = 'EN_ATENCION'::text)
+                Rows Removed by Filter: 21391
+                Buffers: shared hit=429
+  InitPlan 4
+    ->  Aggregate  (cost=12.17..12.18 rows=1 width=8) (actual time=0.015..0.015 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Index Scan using incidentes_cerrado_en on incidentes incidentes_3  (cost=0.13..12.17 rows=1 width=0) (actual time=0.013..0.013 rows=2.00 loops=1)
+                Index Cond: (cerrado_en >= '2026-11-24 19:25:50.921-05'::timestamp with time zone)
+                Filter: ((estado = 'CERRADO'::text) AND (resultado = 'ATENDIDO'::text))
+                Index Searches: 1
+                Buffers: shared hit=2
+  InitPlan 5
+    ->  Aggregate  (cost=12.17..12.18 rows=1 width=8) (actual time=0.010..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=2
+          ->  Index Scan using incidentes_cerrado_en on incidentes incidentes_4  (cost=0.13..12.17 rows=1 width=0) (actual time=0.009..0.009 rows=0.00 loops=1)
+                Index Cond: (cerrado_en >= '2026-11-24 19:25:50.921-05'::timestamp with time zone)
+                Filter: ((estado = 'CERRADO'::text) AND (resultado = 'DESCARTADO'::text))
+                Rows Removed by Filter: 2
+                Index Searches: 1
+                Buffers: shared hit=2
+  InitPlan 6
+    ->  Aggregate  (cost=12.45..12.46 rows=1 width=8) (actual time=0.008..0.010 rows=1.00 loops=1)
+          Buffers: shared hit=1
+          ->  Nested Loop  (cost=0.41..12.45 rows=1 width=0) (actual time=0.008..0.009 rows=0.00 loops=1)
+                Buffers: shared hit=1
+                ->  Index Only Scan using enrutamientos_pendientes_fifo on enrutamientos_incidente e  (cost=0.12..4.14 rows=1 width=16) (actual time=0.007..0.008 rows=0.00 loops=1)
+                      Heap Fetches: 0
+                      Index Searches: 1
+                      Buffers: shared hit=1
+                ->  Index Scan using incidentes_pkey on incidentes i  (cost=0.29..8.31 rows=1 width=16) (never executed)
+                      Index Cond: (id = e.incidente_id)
+                      Filter: (estado <> 'CERRADO'::text)
+                      Index Searches: 0
+  InitPlan 8
+    ->  Aggregate  (cost=93372.92..93372.94 rows=1 width=8) (actual time=28.375..28.376 rows=1.00 loops=1)
+          Buffers: shared hit=43216
+          ->  Nested Loop  (cost=4.30..93212.49 rows=21391 width=16) (actual time=0.031..24.949 rows=21386.00 loops=1)
+                Buffers: shared hit=43216
+                ->  Seq Scan on incidentes i_1  (cost=0.00..696.41 rows=21391 width=24) (actual time=0.006..1.630 rows=21393.00 loops=1)
+                      Filter: (registrado_en >= '2026-11-24 19:25:50.921-05'::timestamp with time zone)
+                      Buffers: shared hit=429
+                ->  Result  (cost=4.30..4.31 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=21393)
+                      One-Time Filter: ((InitPlan 7).col1 IS NOT NULL)
+                      Buffers: shared hit=42787
+                      InitPlan 7
+                        ->  Limit  (cost=0.29..4.30 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=21393)
+                              Buffers: shared hit=42787
+                              ->  Index Only Scan using prueba_asignaciones_primera on asignaciones_incidente  (cost=0.29..4.30 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=21393)
+                                    Index Cond: (incidente_id = i_1.id)
+                                    Heap Fetches: 0
+                                    Index Searches: 21393
+                                    Buffers: shared hit=42787
+Planning:
+  Buffers: shared hit=13
+Planning Time: 0.325 ms
+Execution Time: 32.623 ms

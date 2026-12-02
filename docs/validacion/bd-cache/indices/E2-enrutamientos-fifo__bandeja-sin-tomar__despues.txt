@@ -1,0 +1,44 @@
+Limit  (cost=1.19..1414.50 rows=51 width=217) (actual time=0.069..50.438 rows=7.00 loops=1)
+  Buffers: shared hit=109593
+  ->  Nested Loop Left Join  (cost=1.19..151752.70 rows=5476 width=217) (actual time=0.068..50.436 rows=7.00 loops=1)
+        Buffers: shared hit=109593
+        ->  Nested Loop  (cost=0.89..106095.73 rows=5476 width=156) (actual time=0.057..50.416 rows=7.00 loops=1)
+              Buffers: shared hit=109579
+              ->  Nested Loop  (cost=0.60..103837.05 rows=5477 width=77) (actual time=0.050..50.394 rows=7.00 loops=1)
+                    Buffers: shared hit=109558
+                    ->  Index Scan using prueba_enrutamientos_fifo on enrutamientos_incidente e  (cost=0.29..1684.87 rows=21393 width=40) (actual time=0.011..5.887 rows=21393.00 loops=1)
+                          Index Searches: 1
+                          Buffers: shared hit=20847
+                    ->  Index Scan using participaciones_una_por_sede on participaciones_incidente p  (cost=0.31..4.77 rows=1 width=37) (actual time=0.002..0.002 rows=0.00 loops=21393)
+                          Index Cond: ((incidente_id = e.incidente_id) AND (sede_id = '4995101c-cf9c-45e0-9861-bdfafda42c38'::uuid))
+                          Filter: ((retirada_en IS NULL) AND ((origen = 'designacion'::text) OR ((e.distrito_id = ANY ('{DIS-01}'::text[])) AND (e.categoria_id = ANY ('{accidente-transito,acoso,actividad-sospechosa,agresion,asalto,otro-incidente-seguridad,pelea,robo,vandalismo,violencia}'::text[])))) AND (NOT EXISTS(SubPlan 2)))
+                          Rows Removed by Filter: 1
+                          Index Searches: 21393
+                          Buffers: shared hit=88711
+                          SubPlan 2
+                            ->  Index Only Scan using asignaciones_una_activa on asignaciones_incidente a_1  (cost=0.29..4.31 rows=1 width=0) (actual time=0.001..0.001 rows=1.00 loops=15308)
+                                  Index Cond: ((incidente_id = p.incidente_id) AND (institucion = p.institucion))
+                                  Heap Fetches: 0
+                                  Index Searches: 15308
+                                  Buffers: shared hit=30617
+              ->  Index Scan using incidentes_pkey on incidentes i  (cost=0.29..0.41 rows=1 width=95) (actual time=0.003..0.003 rows=1.00 loops=7)
+                    Index Cond: (id = e.incidente_id)
+                    Filter: ((principal_id IS NULL) AND (estado <> 'CERRADO'::text))
+                    Index Searches: 7
+                    Buffers: shared hit=21
+        ->  Memoize  (cost=0.30..0.42 rows=1 width=36) (actual time=0.001..0.001 rows=0.00 loops=7)
+              Cache Key: i.principal_id
+              Cache Mode: logical
+              Hits: 6  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+              ->  Index Scan using incidentes_pkey on incidentes pr  (cost=0.29..0.41 rows=1 width=36) (actual time=0.003..0.003 rows=0.00 loops=1)
+                    Index Cond: (id = i.principal_id)
+                    Index Searches: 0
+        SubPlan 1
+          ->  Index Scan using asignaciones_una_activa on asignaciones_incidente a  (cost=0.29..8.31 rows=1 width=32) (actual time=0.001..0.001 rows=0.00 loops=7)
+                Index Cond: ((incidente_id = p.incidente_id) AND (institucion = p.institucion))
+                Index Searches: 7
+                Buffers: shared hit=14
+Planning:
+  Buffers: shared hit=37
+Planning Time: 0.570 ms
+Execution Time: 50.496 ms
