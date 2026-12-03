@@ -13,6 +13,7 @@ interface FilaUsuario {
   rol: Usuario['rol'];
   estado: Usuario['estado'];
   createdAt: Date;
+  correoVerificadoEn: Date | null;
 }
 
 /** Fila devuelta por la consulta cruda del alta (rol y estado llegan como texto). */
@@ -27,6 +28,7 @@ function aUsuario(fila: FilaUsuario | FilaCruda): Usuario {
     rol: fila.rol as Usuario['rol'],
     estado: fila.estado as Usuario['estado'],
     createdAt: fila.createdAt,
+    correoVerificadoEn: fila.correoVerificadoEn,
   };
 }
 
@@ -55,7 +57,8 @@ export class PrismaCuentasAdapter implements CuentasPort {
                     password_hash AS "passwordHash",
                     rol::text AS rol,
                     estado::text AS estado,
-                    created_at AS "createdAt"`,
+                    created_at AS "createdAt",
+                    correo_verificado_en AS "correoVerificadoEn"`,
       );
       const fila = filas[0];
       if (!fila) throw new CorreoEnUsoError();

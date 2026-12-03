@@ -79,6 +79,7 @@ export class PrismaSesionesAdapter implements SesionesPort {
           rol: usuario.rol,
           estado: usuario.estado,
           createdAt: usuario.createdAt,
+          correoVerificadoEn: usuario.correoVerificadoEn,
         },
       };
     } catch (error) {

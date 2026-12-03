@@ -24,6 +24,16 @@ import {
 } from './aplicacion/organizacion.use-case';
 import type { CatalogoIdsPort, OrganizacionPort } from './aplicacion/puertos/organizacion.port';
 import { ProcesarEnviosCorreoUseCase, type RedactorCorreo } from './aplicacion/procesar-envios-correo.use-case';
+import {
+  ActualizarPerfilInstitucionalUseCase,
+  CambiarContrasenaInstitucionalUseCase,
+  ConfirmarCambioCorreoUseCase,
+  ConsultarPerfilInstitucionalUseCase,
+  SolicitarCambioCorreoUseCase,
+  type RedactorCambioCorreo,
+} from './aplicacion/perfil-institucional.use-case';
+import type { PerfilInstitucionalPort } from './aplicacion/puertos/perfil-institucional.port';
+import { PrismaPerfilInstitucionalAdapter } from './infraestructura/prisma-perfil-institucional.adapter';
 import { ConsultarSesionInstitucionalUseCase } from './aplicacion/consultar-sesion-institucional.use-case';
 import { IniciarSesionInstitucionalUseCase } from './aplicacion/iniciar-sesion-institucional.use-case';
 import { IniciarSesionUseCase } from './aplicacion/iniciar-sesion.use-case';
@@ -67,7 +77,9 @@ export interface DependenciasIdentidad {
   readonly tokensCuenta: TokensCuentaPort;
   readonly envios: EnviosCorreoPort;
   readonly correo: CorreoPort;
-  readonly redactor: RedactorCorreo;
+  readonly redactor: RedactorCorreo & RedactorCambioCorreo;
+  /** Perfil institucional: nombre, contrasena y cambio de correo verificado. */
+  readonly perfilInstitucional: PerfilInstitucionalPort;
   readonly hash: HashContrasenaPort;
   readonly tokens: TokenPort;
   readonly limitador: LimitadorPort;
@@ -168,6 +180,11 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
   const telefonoAutorizado = new TelefonoAutorizadoUseCase(deps.cuentas);
   const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion, () => deps.reloj.ahora());
   const cuentas = new AdministrarCuentasUseCase(deps.administracionCuentas, invitarCuenta, despertarEnvios, deps.reloj);
+  const consultarPerfilInstitucional = new ConsultarPerfilInstitucionalUseCase(
+    deps.perfilInstitucional,
+    (id) => deps.organizacion.ambitoDeOperador(id),
+    deps.reloj,
+  );
   const router = crearRutasAuth(
     {
       registrar: new RegistrarCiudadanoUseCase(deps.cuentas, deps.hash, deps.limitador, deps.reloj, deps.politicaLimites),
@@ -227,6 +244,38 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
           consultarAmbito: consultarAmbitoOperador,
         },
         cuentas,
+        perfil: {
+          consultar: consultarPerfilInstitucional,
+          actualizar: new ActualizarPerfilInstitucionalUseCase(deps.perfilInstitucional, consultarPerfilInstitucional, deps.reloj),
+          cambiarContrasena: new CambiarContrasenaInstitucionalUseCase(
+            deps.cuentas,
+            deps.perfilInstitucional,
+            deps.hash,
+            deps.tokens,
+            deps.limitador,
+            deps.reloj,
+            deps.politicaLimites,
+          ),
+          solicitarCorreo: new SolicitarCambioCorreoUseCase(
+            deps.cuentas,
+            deps.perfilInstitucional,
+            deps.hash,
+            deps.tokens,
+            deps.limitador,
+            deps.reloj,
+            deps.politicaLimites,
+            deps.correo,
+            deps.redactor,
+            deps.logger,
+          ),
+          confirmarCorreo: new ConfirmarCambioCorreoUseCase(
+            deps.perfilInstitucional,
+            deps.tokens,
+            deps.limitador,
+            deps.reloj,
+            deps.politicaLimites,
+          ),
+        },
       },
     },
     deps.logger,
@@ -279,6 +328,7 @@ export function crearModuloIdentidadConPrisma(
     cuentas: new PrismaCuentasAdapter(prisma),
     sesiones: new PrismaSesionesAdapter(prisma),
     tokensCuenta: new PrismaTokensCuentaAdapter(prisma),
+    perfilInstitucional: new PrismaPerfilInstitucionalAdapter(prisma),
     envios: new PrismaEnviosCorreoAdapter(prisma),
     correo: crearCorreo(entorno.correo),
     redactor: new RedactorCorreoTextoPlano(entorno.urlPublicaApi, entorno.urlPublicaWeb),

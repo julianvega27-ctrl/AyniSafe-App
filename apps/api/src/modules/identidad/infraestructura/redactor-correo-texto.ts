@@ -1,3 +1,4 @@
+import type { RedactorCambioCorreo } from '../aplicacion/perfil-institucional.use-case';
 import type { RedactorCorreo } from '../aplicacion/procesar-envios-correo.use-case';
 import { VIGENCIA_TOKEN_MS, type PropositoToken } from '../dominio/token-cuenta';
 
@@ -17,7 +18,7 @@ function vigenciaEnTexto(proposito: PropositoToken): string {
  * enlace (`#t=`), que no se envia al servidor ni queda en sus registros de acceso, y tambien como
  * codigo para pegarlo a mano si el enlace no abre la app.
  */
-export class RedactorCorreoTextoPlano implements RedactorCorreo {
+export class RedactorCorreoTextoPlano implements RedactorCorreo, RedactorCambioCorreo {
   /**
    * `urlBase` es el origen publico de la API, sin barra final (por ejemplo https://api.ejemplo.pe);
    * `urlBaseWeb`, el de la web. Un administrador u operador recibe un enlace de la web.
@@ -72,6 +73,45 @@ export class RedactorCorreoTextoPlano implements RedactorCorreo {
         d.token,
         '',
         'Solo el enlace más reciente es válido. Si no esperabas esta invitación, ignora este mensaje: nadie podrá entrar con tu correo sin activar la cuenta.',
+        '',
+        'AyniSafe',
+      ].join('\n'),
+    };
+  }
+
+  /** Enlace al correo NUEVO (cambio panel-web-cuenta-historial): abre la web y vale 24 horas. */
+  enlaceCambioCorreo(d: { nombre: string; token: string; expiresAt: Date }): { asunto: string; texto: string } {
+    const enlace = `${this.urlBaseWeb}/confirmar-correo#t=${d.token}`;
+    return {
+      asunto: 'Confirma tu correo nuevo de AyniSafe',
+      texto: [
+        `Hola, ${d.nombre}:`,
+        '',
+        'Pediste usar esta dirección como correo de tu cuenta institucional de AyniSafe. Para confirmarlo, abre este enlace. ' +
+          'Vale 24 horas y solo se puede usar una vez:',
+        enlace,
+        '',
+        'Si el enlace no se abre, copia este código y pégalo en la página de confirmación:',
+        d.token,
+        '',
+        'Hasta que lo confirmes, tu correo actual sigue siendo el mismo. Si no pediste este cambio, ignora este mensaje.',
+        '',
+        'AyniSafe',
+      ].join('\n'),
+    };
+  }
+
+  /** Aviso al correo ANTERIOR: informa de la solicitud, sin la direccion nueva, enlace ni contraseña. */
+  avisoCambioCorreo(d: { nombre: string }): { asunto: string; texto: string } {
+    return {
+      asunto: 'Se pidió cambiar el correo de tu cuenta de AyniSafe',
+      texto: [
+        `Hola, ${d.nombre}:`,
+        '',
+        'Se pidió cambiar el correo de tu cuenta institucional de AyniSafe. Tu correo actual no cambia hasta que se confirme ' +
+          'el enlace enviado a la dirección nueva.',
+        '',
+        'Si no fuiste tú, cambia tu contraseña desde tu perfil y avisa a un administrador.',
         '',
         'AyniSafe',
       ].join('\n'),
