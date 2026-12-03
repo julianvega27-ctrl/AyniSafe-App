@@ -89,11 +89,21 @@ class PushFirebase implements PushPuerto {
   @override
   Stream<String> get recibidos => _unicos(FirebaseMessaging.onMessage);
 
+  /// Incluye la notificación con la que se abrió la app cerrada y las tocadas después.
   @override
-  Stream<String> get abiertos => FirebaseMessaging.onMessageOpenedApp
-      .map(_avisoId)
-      .where((id) => id != null)
-      .cast<String>();
+  Stream<String> get abiertos async* {
+    try {
+      final inicial = await _fcm.getInitialMessage();
+      final id = inicial == null ? null : _avisoId(inicial);
+      if (id != null) yield id;
+    } on Object {
+      // Sin el mensaje inicial se siguen atendiendo los toques posteriores.
+    }
+    yield* FirebaseMessaging.onMessageOpenedApp
+        .map(_avisoId)
+        .where((id) => id != null)
+        .cast<String>();
+  }
 
   @override
   Future<void> desactivar() async {
