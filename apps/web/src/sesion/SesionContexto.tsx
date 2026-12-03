@@ -10,7 +10,7 @@ export type EstadoSesion =
   | { readonly estado: 'cargando' }
   /** `causa: 'cierre'`: la persona cerro sesion a proposito (el guard la lleva a la portada, no al acceso). */
   | { readonly estado: 'anonimo'; readonly causa?: 'cierre' }
-  | { readonly estado: 'autenticado'; readonly usuario: UsuarioInstitucional }
+  | { readonly estado: 'autenticado'; readonly usuario: UsuarioInstitucional; /** Vencimiento absoluto de la sesion (ISO), tal como lo informa la API. */ readonly venceEn?: string }
   /** No se pudo saber si hay sesion (red o servicio): no se asume ni valida ni invalida. */
   | { readonly estado: 'error'; readonly causa: 'red' | 'servicio' };
 
@@ -23,6 +23,8 @@ interface ContextoSesion {
   readonly salir: () => Promise<Resultado<undefined>>;
   /** La API respondio 401 durante el uso: la sesion ya no es valida. */
   readonly expirar: () => void;
+  /** Actualiza en memoria la identidad mostrada (por ejemplo, tras cambiar el nombre) sin recargar. */
+  readonly actualizarUsuario: (cambios: Partial<Pick<UsuarioInstitucional, 'nombre' | 'correo' | 'correoVerificado'>>) => void;
 }
 
 const Contexto = createContext<ContextoSesion | null>(null);
@@ -36,7 +38,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setSesion({ estado: 'cargando' });
     const r = await api.consultarSesion();
     if (mia !== generacion.current) return; // una operacion mas reciente (ingresar/salir) manda
-    if (r.tipo === 'ok') setSesion({ estado: 'autenticado', usuario: r.datos.usuario });
+    if (r.tipo === 'ok') setSesion({ estado: 'autenticado', usuario: r.datos.usuario, venceEn: r.datos.expiresAt });
     else if (r.tipo === 'error' && r.estado === 401) setSesion({ estado: 'anonimo' });
     else if (r.tipo === 'red') setSesion({ estado: 'error', causa: 'red' });
     else setSesion({ estado: 'error', causa: 'servicio' });
@@ -51,7 +53,7 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     const r = await api.iniciarSesion(correo, contrasena);
     if (r.tipo === 'ok') {
       generacion.current++;
-      setSesion({ estado: 'autenticado', usuario: r.datos.usuario });
+      setSesion({ estado: 'autenticado', usuario: r.datos.usuario, venceEn: r.datos.expiresAt });
       return { tipo: 'ok', datos: r.datos.usuario };
     }
     return r;
@@ -72,7 +74,14 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     setSesion({ estado: 'anonimo' });
   }, []);
 
-  const valor = useMemo(() => ({ sesion, restaurar, ingresar, salir, expirar }), [sesion, restaurar, ingresar, salir, expirar]);
+  const actualizarUsuario = useCallback((cambios: Partial<Pick<UsuarioInstitucional, 'nombre' | 'correo' | 'correoVerificado'>>) => {
+    setSesion((actual) => (actual.estado === 'autenticado' ? { ...actual, usuario: { ...actual.usuario, ...cambios } } : actual));
+  }, []);
+
+  const valor = useMemo(
+    () => ({ sesion, restaurar, ingresar, salir, expirar, actualizarUsuario }),
+    [sesion, restaurar, ingresar, salir, expirar, actualizarUsuario],
+  );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }
 

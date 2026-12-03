@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Link, NavLink, useNavigate } from 'react-router';
 import { api, type Aviso, type Rol, type SeccionPanel, type UsuarioInstitucional } from '../api/cliente';
 import { Boton } from './Boton';
+import { Icono } from './iconos';
 
 /**
  * Marco institucional reproducido del origen (DESIGN.md): barra lateral, cabecera con campana y cuenta, y
@@ -175,7 +176,10 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
       {abierto ? (
         <div id={id} className="notification-popover" role="region" aria-label="Avisos sin leer">
           <div className="notification-heading">
-            <strong>Avisos sin leer</strong>
+            <strong>
+              Avisos sin leer
+              {total ? <span className="notification-heading-count">{total}</span> : null}
+            </strong>
             <span className="notification-heading-actions">
               {total ? (
                 <button type="button" onClick={() => void marcarTodos()}>
@@ -197,21 +201,27 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
             <div className="notification-list">
               {avisos.map((a) => (
                 <button type="button" className="notification-entry" key={a.id} onClick={() => void abrir(a)}>
-                  <strong>{a.titulo}</strong>
-                  <span>{a.mensaje}</span>
-                  <small>{fechaAviso(a.creadoEn)}</small>
+                  <span className="notification-dot" aria-hidden="true" />
+                  <span className="notification-entry__texto">
+                    <strong>{a.titulo}</strong>
+                    <span>{a.mensaje}</span>
+                    <small>{fechaAviso(a.creadoEn)}</small>
+                  </span>
                 </button>
               ))}
             </div>
           ) : null}
-          {avisos && !avisos.length ? <p className="notification-empty">No tienes avisos pendientes.</p> : null}
+          {avisos && !avisos.length ? <p className="notification-empty notification-empty--vacio">
+              <Icono nombre="exito" />
+              <span>No tienes avisos pendientes.</span>
+            </p> : null}
         </div>
       ) : null}
     </div>
   );
 }
 
-/** Menu de cuenta del origen: identidad autorizada y cierre de sesion (sin perfil web inventado). */
+/** Menu de cuenta del origen: identidad autorizada, enlace al perfil propio y cierre de sesion. */
 export function MenuCuenta({ usuario, onSalir, saliendo }: { usuario: UsuarioInstitucional; onSalir: () => void; saliendo: boolean }) {
   const { abierto, setAbierto, area, disparador } = useDesplegable();
   const id = useId();
@@ -242,10 +252,18 @@ export function MenuCuenta({ usuario, onSalir, saliendo }: { usuario: UsuarioIns
             <strong>{usuario.nombre}</strong>
             <span>{usuario.correo}</span>
             <span>{ETIQUETA_ROL[usuario.rol]}</span>
+            {usuario.correoVerificado ? null : <span className="account-aviso">Correo sin verificar</span>}
           </p>
-          <Boton variante="enlace" className="account-signout" onClick={onSalir} cargando={saliendo}>
-            {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
-          </Boton>
+          <div className="account-items">
+            <Link className="account-item account-profile" to="/panel/perfil" onClick={() => setAbierto(false)}>
+              <Icono nombre="usuario" />
+              Mi perfil
+            </Link>
+            <Boton variante="enlace" className="account-item account-signout" onClick={onSalir} cargando={saliendo}>
+              <Icono nombre="salir" />
+              {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            </Boton>
+          </div>
         </div>
       ) : null}
     </div>

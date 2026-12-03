@@ -3,6 +3,8 @@ import { BotonEnlace } from './componentes/Boton';
 import { Estructura, MarcoApp, useTitulo } from './componentes/Estructura';
 import { Acceso } from './paginas/Acceso';
 import { Activar } from './paginas/Activar';
+import { ConfirmarCorreo } from './paginas/ConfirmarCorreo';
+import { Perfil } from './paginas/Perfil';
 import { PanelInicio, PanelRol, RutaProtegida } from './paginas/Panel';
 import { Portada } from './paginas/Portada';
 
@@ -25,11 +27,20 @@ export function App() {
       <Route path="/" element={<Portada />} />
       <Route path="/acceso" element={<Acceso />} />
       <Route path="/activar" element={<Activar />} />
+      <Route path="/confirmar-correo" element={<ConfirmarCorreo />} />
       <Route
         path="/panel"
         element={
           <RutaProtegida>
             <PanelInicio />
+          </RutaProtegida>
+        }
+      />
+      <Route
+        path="/panel/perfil"
+        element={
+          <RutaProtegida>
+            <Perfil />
           </RutaProtegida>
         }
       />

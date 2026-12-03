@@ -12,6 +12,22 @@ export interface UsuarioInstitucional {
   readonly nombre: string;
   readonly correo: string;
   readonly rol: Rol;
+  /** Si el correo de la cuenta esta verificado (la fecha solo viene en el perfil). */
+  readonly correoVerificado: boolean;
+}
+
+/** Perfil del propio usuario institucional (`GET /institucional/perfil`). Sin hashes ni tokens. */
+export interface PerfilInstitucional {
+  readonly id: string;
+  readonly nombre: string;
+  readonly correo: string;
+  readonly correoVerificado: boolean;
+  readonly correoVerificadoEn: string | null;
+  readonly rol: Rol;
+  readonly institucion: { readonly id: string; readonly nombre: string } | null;
+  readonly sede: { readonly id: string; readonly nombre: string } | null;
+  /** Hay un cambio de correo sin confirmar (la direccion pendiente no se expone). */
+  readonly cambioCorreoPendiente: boolean;
 }
 
 export interface SeccionPanel {
@@ -815,6 +831,17 @@ export const api = {
 
   activarCuenta: (token: string, contrasena: string) =>
     llamar<undefined>('/api/v1/auth/activaciones', { metodo: 'POST', cuerpo: { token, contrasena } }),
+
+  // Perfil institucional: nombre, contrasena y cambio de correo con verificacion (solo el propio usuario).
+  perfilInstitucional: (senal?: AbortSignal) => llamar<PerfilInstitucional>('/api/v1/institucional/perfil', { senal }),
+  actualizarNombrePerfil: (nombre: string) =>
+    llamar<PerfilInstitucional>('/api/v1/institucional/perfil', { metodo: 'PATCH', cuerpo: { nombre } }),
+  cambiarContrasenaPerfil: (contrasenaActual: string, contrasenaNueva: string) =>
+    llamar<undefined>('/api/v1/institucional/perfil/contrasena', { metodo: 'POST', cuerpo: { contrasenaActual, contrasenaNueva } }),
+  solicitarCambioCorreo: (contrasenaActual: string, correoNuevo: string) =>
+    llamar<{ estado: string }>('/api/v1/institucional/perfil/correo', { metodo: 'POST', cuerpo: { contrasenaActual, correoNuevo } }),
+  confirmarCambioCorreo: (token: string) =>
+    llamar<undefined>('/api/v1/institucional/perfil/correo/confirmaciones', { metodo: 'POST', cuerpo: { token } }),
 
   // Organizacion: la API decide la autorizacion; el cliente solo traduce resultados.
   instituciones: (senal?: AbortSignal) => llamar<{ instituciones: readonly Institucion[] }>(`${ORG}/instituciones`, { senal }),
