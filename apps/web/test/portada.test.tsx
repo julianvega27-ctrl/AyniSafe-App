@@ -65,7 +65,7 @@ describe('portada publica', () => {
 
   it('con sesion vigente la portada sigue siendo publica y ofrece ir al panel sin repetir credenciales', async () => {
     const s = servidorFalso();
-    s.estado.sesion = { id: 'x', nombre: 'Ana', correo: 'ana@ejemplo.com', rol: 'administrador' };
+    s.estado.sesion = { id: 'x', nombre: 'Ana', correo: 'ana@ejemplo.com', rol: 'administrador', correoVerificado: true };
     instalarApi(s.manejador);
     renderizarApp('/');
     expect(await screen.findByText('Finalidad de prueba de AyniSafe.')).toBeInTheDocument();
