@@ -2,7 +2,7 @@
 
 Estado actual: **entrega validada contra FCM real en local, en un dispositivo Android; sin validar en el despliegue (Render)**.
 
-Cambio: `openspec/changes/validacion-push-real`. Rama: `feat/validacion-push-real`. Solo se anotan nombres de variables, nunca valores.
+Cambio: [`validacion-push-real`](../../openspec/changes/archive/2026-12-03-validacion-push-real) (archivado), PR #34. Solo se anotan nombres de variables, nunca valores.
 
 ## Niveles de la especificación
 
