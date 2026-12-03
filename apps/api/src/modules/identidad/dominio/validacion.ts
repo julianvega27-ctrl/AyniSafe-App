@@ -262,3 +262,70 @@ export function validarCambiosPerfil(entrada: unknown): Resultado<CambiosPerfilV
   if (Object.keys(campos).length > 0) return { ok: false, campos };
   return { ok: true, valor: cambios };
 }
+
+// --- Perfil institucional (cambio panel-web-cuenta-historial) -----------------------------
+
+export interface CambioNombreValido {
+  readonly nombre: string;
+}
+
+/** `PATCH /institucional/perfil`: solo el nombre. Rol, correo, estado y cualquier otro campo se rechazan. */
+export function validarCambioNombre(entrada: unknown): Resultado<CambioNombreValido> {
+  const objeto = comoObjeto(entrada);
+  if (!objeto) return { ok: false, campos: { cuerpo: CUERPO_INVALIDO } };
+  const campos: ErroresPorCampo = {};
+  if (hayCamposExtra(objeto, ['nombre'])) campos.cuerpo = CAMPOS_EXTRA;
+  const nombre = validarNombre(objeto.nombre, campos);
+  if (Object.keys(campos).length > 0 || nombre === undefined) return { ok: false, campos };
+  return { ok: true, valor: { nombre } };
+}
+
+export interface CambioContrasenaValido {
+  readonly contrasenaActual: string;
+  readonly contrasenaNueva: string;
+}
+
+/** Exige la contrasena actual (sin recortar) y una nueva que cumpla la politica vigente y sea distinta. */
+export function validarCambioContrasena(entrada: unknown): Resultado<CambioContrasenaValido> {
+  const objeto = comoObjeto(entrada);
+  if (!objeto) return { ok: false, campos: { cuerpo: CUERPO_INVALIDO } };
+  const campos: ErroresPorCampo = {};
+  if (hayCamposExtra(objeto, ['contrasenaActual', 'contrasenaNueva'])) campos.cuerpo = CAMPOS_EXTRA;
+  const actual = objeto.contrasenaActual;
+  if (typeof actual !== 'string' || actual === '') campos.contrasenaActual = 'Ingresa tu contraseña actual.';
+  const errores: ErroresPorCampo = {};
+  const nueva = validarContrasena(objeto.contrasenaNueva, errores);
+  if (errores.contrasena) campos.contrasenaNueva = errores.contrasena.replace('Ingresa tu contraseña.', 'Ingresa la contraseña nueva.');
+  if (nueva !== undefined && typeof actual === 'string' && nueva === actual) {
+    campos.contrasenaNueva = 'La contraseña nueva debe ser distinta de la actual.';
+  }
+  if (Object.keys(campos).length > 0 || nueva === undefined || typeof actual !== 'string') return { ok: false, campos };
+  return { ok: true, valor: { contrasenaActual: actual, contrasenaNueva: nueva } };
+}
+
+export interface SolicitudCambioCorreoValida {
+  readonly contrasenaActual: string;
+  readonly correoNuevoNormalizado: string;
+}
+
+export function validarSolicitudCambioCorreo(entrada: unknown): Resultado<SolicitudCambioCorreoValida> {
+  const objeto = comoObjeto(entrada);
+  if (!objeto) return { ok: false, campos: { cuerpo: CUERPO_INVALIDO } };
+  const campos: ErroresPorCampo = {};
+  if (hayCamposExtra(objeto, ['contrasenaActual', 'correoNuevo'])) campos.cuerpo = CAMPOS_EXTRA;
+  const actual = objeto.contrasenaActual;
+  if (typeof actual !== 'string' || actual === '') campos.contrasenaActual = 'Ingresa tu contraseña actual.';
+  const errores: ErroresPorCampo = {};
+  const correo = validarCorreo(objeto.correoNuevo, errores);
+  if (errores.correo) campos.correoNuevo = errores.correo.replace('Ingresa tu correo.', 'Ingresa el correo nuevo.');
+  if (Object.keys(campos).length > 0 || correo === undefined || typeof actual !== 'string') return { ok: false, campos };
+  return { ok: true, valor: { contrasenaActual: actual, correoNuevoNormalizado: correo } };
+}
+
+export interface ConfirmacionCorreoValida {
+  readonly token: string;
+}
+
+export function validarConfirmacionCorreo(entrada: unknown): Resultado<ConfirmacionCorreoValida> {
+  return validarConsultaToken(entrada);
+}

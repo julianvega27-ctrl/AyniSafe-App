@@ -120,3 +120,19 @@ export class RolNoPermitidoError extends Error {
     this.name = 'RolNoPermitidoError';
   }
 }
+
+/** La contrasena actual enviada para autorizar un cambio de perfil no coincide. Sin mas detalle. */
+export class ContrasenaActualIncorrectaError extends Error {
+  constructor() {
+    super('Contrasena actual incorrecta');
+    this.name = 'ContrasenaActualIncorrectaError';
+  }
+}
+
+/** Al confirmar el cambio de correo, la direccion ya pertenece a otra cuenta: no cambia nada. */
+export class CorreoCambioNoDisponibleError extends Error {
+  constructor() {
+    super('Correo no disponible');
+    this.name = 'CorreoCambioNoDisponibleError';
+  }
+}

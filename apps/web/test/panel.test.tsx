@@ -157,6 +157,35 @@ describe('shell por rol', () => {
     await waitFor(() => expect(llamadas.some((l) => l.ruta.includes('accion=reasignar'))).toBe(true));
   });
 
+  it('Historial: atajos de periodo, resumen de filtros y agrupacion por dia', async () => {
+    const s = servidorFalso({ sesion: operador });
+    const { llamadas } = instalarApi((l) => {
+      if (l.ruta.startsWith('/api/v1/panel/historial')) {
+        const base = { incidenteId: null, referencia: 'INC-AAAA1-BBBBB', distrito: 'Ayacucho', accion: 'prioridad', institucion: 'pnp', actorTipo: 'sistema', actorNombre: null, valorAnterior: null, valorNuevo: null, motivo: null };
+        return json(200, {
+          periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', siguiente: null,
+          datos: [
+            { ...base, id: 'h1', instante: '2026-11-27T15:00:00.000Z' },
+            { ...base, id: 'h2', instante: '2026-11-26T15:00:00.000Z' },
+          ],
+        });
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/operador/historial');
+    expect(await screen.findAllByText(/· 1 acción$/)).toHaveLength(2);
+    expect(screen.getByRole('region', { name: /Cambios realizados, desplazable/ })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Agrupar por'), 'distrito');
+    expect(screen.getByText('Ayacucho · 2 acciones')).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText('Agrupar por'), 'dia');
+    expect(screen.getByTestId('filtros-activos')).toHaveTextContent(/Sin filtros activos/);
+    await userEvent.click(screen.getByRole('button', { name: 'Últimos 7 días' }));
+    await waitFor(() => expect(llamadas.some((l) => l.ruta.includes('desde=') && l.ruta.includes('hasta='))).toBe(true));
+    expect(screen.getByTestId('filtros-activos')).toHaveTextContent(/Filtros activos: Periodo: \d{4}-\d{2}-\d{2} a \d{4}-\d{2}-\d{2}/);
+    await userEvent.selectOptions(screen.getByLabelText('Acción'), 'reasignar');
+    expect(screen.getByTestId('filtros-activos')).toHaveTextContent('Acción: Reasignar');
+  });
+
   it('Historial del administrador: cambios de organizacion con campos sin valores y paginacion', async () => {
     const s = servidorFalso({ sesion: admin });
     const { llamadas } = instalarApi((l) => {
@@ -203,12 +232,20 @@ describe('shell por rol', () => {
     const seccion = (await screen.findByRole('heading', { name: 'Cambios de organización' })).closest('section')!;
     expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
     respuesta = 'invalido';
-    const [desde] = within(seccion).getAllByLabelText('Desde');
-    await userEvent.type(desde!, '2026-10-01');
+    // Un solo control de periodo: se abre el calendario, se elige el inicio y luego el final.
+    const elegirPeriodo = async (inicio: number, final: number) => {
+      await userEvent.click(within(seccion).getByRole('button', { name: /^Periodo/ }));
+      const dialogo = await screen.findByRole('dialog', { name: 'Elegir periodo' });
+      const dias = within(dialogo).getAllByRole('button', { name: /\d{4}$/ });
+      await userEvent.click(dias[inicio]!);
+      expect(within(dialogo).getByText(/Elige la fecha final/)).toBeInTheDocument();
+      await userEvent.click(dias[final]!);
+      expect(screen.queryByRole('dialog', { name: 'Elegir periodo' })).not.toBeInTheDocument();
+    };
+    await elegirPeriodo(0, 2);
     expect(await within(seccion).findByText('Revisa el periodo')).toBeInTheDocument();
     respuesta = 'fallo';
-    const [hasta] = within(seccion).getAllByLabelText('Hasta');
-    await userEvent.type(hasta!, '2026-11-30');
+    await elegirPeriodo(0, 3);
     const reintentar = await within(seccion).findByRole('button', { name: /reintentar/i });
     respuesta = 'vacio';
     await userEvent.click(reintentar);
@@ -290,6 +327,8 @@ describe('shell por rol', () => {
     await userEvent.keyboard('{Enter}');
     expect(cuenta).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('ana@ejemplo.com')).toBeInTheDocument();
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'Mi perfil' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Cerrar sesión' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');

@@ -96,6 +96,21 @@ class _EditarPerfilPantallaState extends State<EditarPerfilPantalla> {
               alCambiar: (_) => c.limpiarError('nombre'),
             ),
             const SizedBox(height: Espaciado.s2),
+            Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Correo', style: Theme.of(context).textTheme.bodySmall),
+                  Text(c.perfil?.correo ?? ''),
+                  Text(
+                    'Solo lectura: no se puede cambiar desde tu perfil.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Espaciado.s2),
             CampoFormulario(
               etiqueta: 'Teléfono (opcional)',
               controlador: _telefono,

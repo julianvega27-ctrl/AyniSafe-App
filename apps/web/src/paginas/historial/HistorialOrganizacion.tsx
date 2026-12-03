@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api, type AccionOrganizacion, type EntradaHistorialOrganizacion } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
-import { Campo } from '../../componentes/Campo';
+import { CampoSeleccion } from '../../componentes/Campo';
+import { SelectorPeriodo } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { INSTITUCION, fecha } from '../incidentes/etiquetas';
-import { instante } from './periodo';
+import { ATAJOS, clasificar, horaDe, instante, periodoDeAtajo } from './periodo';
 
 const ACCIONES: Record<AccionOrganizacion, string> = {
   institucion_actualizada: 'Institución actualizada',
@@ -38,6 +39,30 @@ type Carga =
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' }
   | { readonly estado: 'invalido' };
 
+type Agrupar = 'dia' | 'operador' | 'sede' | 'institucion' | 'accion';
+const AGRUPAR: Record<Agrupar, string> = {
+  dia: 'Día',
+  operador: 'Operador',
+  sede: 'Sede',
+  institucion: 'Institución',
+  accion: 'Acción',
+};
+
+function claveDe(modo: Agrupar, h: EntradaHistorialOrganizacion): string {
+  switch (modo) {
+    case 'operador':
+      return h.operador ? (h.operador.nombre ?? 'Operador sin nombre') : 'Sin operador';
+    case 'sede':
+      return h.sede ? (h.sede.nombre ?? 'Sede sin nombre') : 'Sin sede';
+    case 'institucion':
+      return h.institucion ? INSTITUCION[h.institucion] : 'Sin institución';
+    case 'accion':
+      return ACCIONES[h.accion];
+    default:
+      return '';
+  }
+}
+
 function objeto(h: EntradaHistorialOrganizacion): string {
   const partes = [
     h.operador ? `Operador: ${h.operador.nombre ?? 'sin nombre'}` : null,
@@ -57,6 +82,7 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
   const [cursores, setCursores] = useState<readonly (string | null)[]>([null]);
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' });
   const [intento, setIntento] = useState(0);
+  const [agrupar, setAgrupar] = useState<Agrupar>('dia');
   const cursor = cursores[cursores.length - 1] ?? null;
 
   useEffect(() => {
@@ -79,13 +105,47 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
       <div className="panel-heading">
         <h2 id="titulo-organizacion">Cambios de organización</h2>
       </div>
-      <div className="map-filters">
-        <Campo etiqueta="Desde" type="date" value={desde} onChange={(e) => { setDesde(e.target.value); setCursores([null]); }} />
-        <Campo etiqueta="Hasta" type="date" value={hasta} onChange={(e) => { setHasta(e.target.value); setCursores([null]); }} />
+      <div className="filtros-rejilla">
+        <SelectorPeriodo
+          etiqueta="Periodo"
+          desde={desde}
+          hasta={hasta}
+          maxDias={31}
+          onChange={(d, h) => {
+            setDesde(d);
+            setHasta(h);
+            setCursores([null]);
+          }}
+        />
+        <CampoSeleccion etiqueta="Agrupar por" value={agrupar} onChange={(e) => setAgrupar(e.target.value as Agrupar)}>
+          {Object.entries(AGRUPAR).map(([v, t]) => (
+            <option key={v} value={v}>
+              {t}
+            </option>
+          ))}
+        </CampoSeleccion>
       </div>
-      <p className="map-note">
-        Instituciones, sedes, coberturas, competencias, operadores e invitaciones. Se indica qué campos cambiaron, no sus valores. Sin
-        fechas se muestran los últimos 7 días; el periodo máximo es de 31 días.
+      <div className="filtros-pie">
+        <div className="filtros-acciones" role="group" aria-label="Atajos de periodo de organización">
+          {ATAJOS.map((a) => (
+            <Boton
+              key={a.id}
+              variante="secundario"
+              onClick={() => {
+                const p = periodoDeAtajo(a.dias);
+                setDesde(p.desde);
+                setHasta(p.hasta);
+                setCursores([null]);
+              }}
+            >
+              {a.etiqueta}
+            </Boton>
+          ))}
+        </div>
+      </div>
+      <p className="filtros-resumen">
+        {desde || hasta ? `Periodo: ${desde || 'últimos 7 días'} a ${hasta || 'hoy'}. ` : 'Sin fechas: últimos 7 días (máximo 31). '}
+        Instituciones, sedes, coberturas, competencias, operadores e invitaciones; se indica qué campos cambiaron, no sus valores.
       </p>
       {carga.estado === 'cargando' ? (
         <p role="status" className="pendiente">
@@ -102,29 +162,35 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
       {carga.estado === 'listo' ? (
         <>
           {carga.datos.length ? (
-            <ol className="timeline">
-              {carga.datos.map((h) => (
-                <li key={h.id}>
-                  <strong>{ACCIONES[h.accion]}</strong>
-                  <span>{objeto(h)}</span>
-                  {h.campos.length ? <small>Campos: {h.campos.map((c) => CAMPOS[c] ?? c).join(', ')}</small> : null}
-                  <span>
-                    {h.actorNombre ?? 'Administración'} · {fecha(h.instante)}
-                  </span>
-                </li>
+            <div className="historial-desplazable" role="region" aria-label="Cambios de organización, desplazable" tabIndex={0}>
+              {clasificar(carga.datos, agrupar === 'dia', (h) => claveDe(agrupar, h)).map((g) => (
+                <details key={g.id} className="historial-grupo" open>
+                  <summary>
+                    {g.titulo} · {g.entradas.length} {g.entradas.length === 1 ? 'cambio' : 'cambios'}
+                  </summary>
+                  <ol className="timeline">
+                    {g.entradas.map((h) => (
+                      <li key={h.id}>
+                        <strong>{ACCIONES[h.accion]}</strong>
+                        <span>{objeto(h)}</span>
+                        {h.campos.length ? <small>Campos: {h.campos.map((c) => CAMPOS[c] ?? c).join(', ')}</small> : null}
+                        <span>
+                          {h.actorNombre ?? 'Administración'} · {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
               ))}
-            </ol>
+            </div>
           ) : (
             <p className="empty">No hay cambios de organización en este periodo.</p>
           )}
-          <div className="acciones-tarjeta">
-            <Boton variante="secundario" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
+          <div className="acciones-tarjeta paginacion">
+            <Boton variante="enlace" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
               Anterior
             </Boton>
-            <span>
-              Página {cursores.length} · {carga.datos.length} cambios
-            </span>
-            <Boton variante="secundario" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
+            <Boton variante="enlace" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
               Siguiente
             </Boton>
           </div>

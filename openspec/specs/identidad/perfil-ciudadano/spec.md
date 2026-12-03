@@ -79,7 +79,7 @@ La cuenta MUST registrar si el ciudadano autoriza compartir su teléfono, con la
 - **THEN** la siguiente consulta del responsable a su contacto ya no recibe el número
 
 #### Scenario: Aviso honesto
-- **WHEN** la app muestra la autorización o el teléfono en el perfil
+- **WHEN** el ciudadano abre la edición de sus datos, donde puede autorizar compartir el teléfono
 - **THEN** informa que, si autoriza, solo lo verá el responsable de la institución principal de sus reportes abiertos, que no se publica y que puede revocarlo
 
 ### Requirement: Protección del dato personal y concurrencia

@@ -53,7 +53,8 @@ export class PrismaTokensCuentaAdapter implements TokensCuentaPort {
                used_at AS "usedAt", invalidado_at AS "invalidadoAt"
           FROM tokens_cuenta WHERE token_hash = ${tokenHash}`;
       const fila = filas[0];
-      if (!fila) return { estado: 'invalido' };
+      // Los enlaces de cambio de correo se confirman solo por su propia ruta: aqui no existen.
+      if (!fila || fila.proposito === 'cambio_correo') return { estado: 'invalido' };
       const estado = clasificarToken(fila, ahora);
       if (estado !== 'vigente') return { estado };
       return { estado, proposito: fila.proposito as PropositoToken, expiresAt: fila.expiresAt };
@@ -107,8 +108,10 @@ export class PrismaTokensCuentaAdapter implements TokensCuentaPort {
             UPDATE usuarios SET password_hash = ${c.nuevoPasswordHash}, updated_at = now()
              WHERE id = ${fila.usuarioId}::uuid`;
         } else {
+          // Activar por invitacion demuestra el control del correo: queda verificado.
           await tx.$executeRaw`
-            UPDATE usuarios SET password_hash = ${c.nuevoPasswordHash}, estado = 'activo', updated_at = now()
+            UPDATE usuarios SET password_hash = ${c.nuevoPasswordHash}, estado = 'activo',
+                   correo_verificado_en = COALESCE(correo_verificado_en, ${c.ahora}::timestamptz), updated_at = now()
              WHERE id = ${fila.usuarioId}::uuid`;
         }
         await tx.$executeRaw`

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { Link, NavLink, useNavigate } from 'react-router';
 import { api, type Aviso, type Rol, type SeccionPanel, type UsuarioInstitucional } from '../api/cliente';
 import { Boton } from './Boton';
+import { Icono } from './iconos';
+import { useDesplegable } from './useDesplegable';
 
 /**
  * Marco institucional reproducido del origen (DESIGN.md): barra lateral, cabecera con campana y cuenta, y
@@ -29,36 +31,6 @@ const SIMBOLO: Record<string, string> = {
 /** Ruta de un destino del panel. Inicio es la raiz del rol. */
 export const rutaSeccion = (rol: Rol, id: string): string => (id === 'inicio' ? `/panel/${rol}` : `/panel/${rol}/${id}`);
 
-/** Cierra un desplegable con Escape (devolviendo el foco al disparador) o al pulsar fuera. */
-function useDesplegable() {
-  const [abierto, setAbierto] = useState(false);
-  const area = useRef<HTMLDivElement>(null);
-  const disparador = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!abierto) return;
-    const fuera = (e: PointerEvent) => {
-      if (!area.current?.contains(e.target as Node)) setAbierto(false);
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setAbierto(false);
-      disparador.current?.focus();
-    };
-    const foco = (e: FocusEvent) => {
-      if (e.target instanceof Node && !area.current?.contains(e.target)) setAbierto(false);
-    };
-    document.addEventListener('pointerdown', fuera);
-    document.addEventListener('keydown', escape);
-    document.addEventListener('focusin', foco);
-    return () => {
-      document.removeEventListener('pointerdown', fuera);
-      document.removeEventListener('keydown', escape);
-      document.removeEventListener('focusin', foco);
-    };
-  }, [abierto]);
-  return { abierto, setAbierto, area, disparador };
-}
-
 /** Intervalo de consulta de la campana con la pestana visible (ADR-011, documento 09 paso 6). */
 export const INTERVALO_AVISOS_MS = 30_000;
 
@@ -83,6 +55,7 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
   const navegar = useNavigate();
   const [avisos, setAvisos] = useState<readonly Aviso[] | null>(null);
   const [error, setError] = useState('');
+  const [retirando, setRetirando] = useState(false);
   const [nuevo, setNuevo] = useState('');
   const conocidos = useRef<Set<string> | null>(null);
 
@@ -146,8 +119,16 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
 
   async function marcarTodos() {
     const r = await api.marcarAvisosLeidos();
-    if (r.tipo === 'ok') setAvisos([]);
-    else setError('No se pudieron marcar los avisos como leídos.');
+    if (r.tipo === 'ok') {
+      // La lista se funde y colapsa antes de mostrar el estado vacio (sin espera con movimiento reducido).
+      const reducido = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducido) {
+        setRetirando(true);
+        await new Promise((fin) => window.setTimeout(fin, 180));
+      }
+      setAvisos([]);
+      setRetirando(false);
+    } else setError('No se pudieron marcar los avisos como leídos.');
   }
 
   const total = avisos?.length ?? null;
@@ -175,7 +156,10 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
       {abierto ? (
         <div id={id} className="notification-popover" role="region" aria-label="Avisos sin leer">
           <div className="notification-heading">
-            <strong>Avisos sin leer</strong>
+            <strong>
+              Avisos sin leer
+              {total ? <span className="notification-heading-count">{total}</span> : null}
+            </strong>
             <span className="notification-heading-actions">
               {total ? (
                 <button type="button" onClick={() => void marcarTodos()}>
@@ -194,24 +178,32 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
           ) : null}
           {avisos === null && !error ? <p className="notification-empty">Cargando avisos…</p> : null}
           {avisos && avisos.length ? (
+            <div className={retirando ? 'notification-lista notification-lista--saliendo' : 'notification-lista'}>
             <div className="notification-list">
               {avisos.map((a) => (
                 <button type="button" className="notification-entry" key={a.id} onClick={() => void abrir(a)}>
-                  <strong>{a.titulo}</strong>
-                  <span>{a.mensaje}</span>
-                  <small>{fechaAviso(a.creadoEn)}</small>
+                  <span className="notification-dot" aria-hidden="true" />
+                  <span className="notification-entry__texto">
+                    <strong>{a.titulo}</strong>
+                    <span>{a.mensaje}</span>
+                    <small>{fechaAviso(a.creadoEn)}</small>
+                  </span>
                 </button>
               ))}
             </div>
+            </div>
           ) : null}
-          {avisos && !avisos.length ? <p className="notification-empty">No tienes avisos pendientes.</p> : null}
+          {avisos && !avisos.length ? <p className="notification-empty notification-empty--vacio">
+              <Icono nombre="exito" />
+              <span>No tienes avisos pendientes.</span>
+            </p> : null}
         </div>
       ) : null}
     </div>
   );
 }
 
-/** Menu de cuenta del origen: identidad autorizada y cierre de sesion (sin perfil web inventado). */
+/** Menu de cuenta del origen: identidad autorizada, enlace al perfil propio y cierre de sesion. */
 export function MenuCuenta({ usuario, onSalir, saliendo }: { usuario: UsuarioInstitucional; onSalir: () => void; saliendo: boolean }) {
   const { abierto, setAbierto, area, disparador } = useDesplegable();
   const id = useId();
@@ -242,10 +234,18 @@ export function MenuCuenta({ usuario, onSalir, saliendo }: { usuario: UsuarioIns
             <strong>{usuario.nombre}</strong>
             <span>{usuario.correo}</span>
             <span>{ETIQUETA_ROL[usuario.rol]}</span>
+            {usuario.correoVerificado ? null : <span className="account-aviso">Correo sin verificar</span>}
           </p>
-          <Boton variante="enlace" className="account-signout" onClick={onSalir} cargando={saliendo}>
-            {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
-          </Boton>
+          <div className="account-items">
+            <Link className="account-item account-profile" to="/panel/perfil" onClick={() => setAbierto(false)}>
+              <Icono nombre="usuario" />
+              Mi perfil
+            </Link>
+            <Boton variante="enlace" className="account-item account-signout" onClick={onSalir} cargando={saliendo}>
+              <Icono nombre="salir" />
+              {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+            </Boton>
+          </div>
         </div>
       ) : null}
     </div>

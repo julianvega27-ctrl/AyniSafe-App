@@ -53,6 +53,9 @@ Future<void> abrirPerfil(WidgetTester tester) async {
 }
 
 Future<void> tocar(WidgetTester tester, Finder f) async {
+  // Cierra el teclado antes de desplazar y pulsar acciones fuera del formulario visible.
+  tester.testTextInput.hide();
+  await tester.pumpAndSettle();
   await tester.ensureVisible(f);
   await tester.pumpAndSettle();
   await tester.tap(f);
@@ -344,11 +347,11 @@ void main() {
       await abrirPerfil(tester);
       expect(find.text('Rosa Quispe'), findsOneWidget);
       expect(find.text('rosa@ejemplo.com'), findsOneWidget);
-      expect(find.textContaining('Solo lectura'), findsOneWidget);
+      expect(find.textContaining('Solo lectura'), findsNothing);
       expect(find.textContaining('verificado'), findsNothing);
       expect(find.text('987654321'), findsOneWidget);
       expect(find.text('Autorizado'), findsOneWidget);
-      expect(find.textContaining('solo lo verá el responsable de la institución principal'), findsOneWidget);
+      expect(find.textContaining('solo lo verá el responsable de la institución principal'), findsNothing);
       expect(find.textContaining('no se comparte con ninguna institución'), findsNothing);
       expect(find.byType(TextField), findsNothing, reason: 'el correo no tiene control de edición');
       // Consolidación: Preferencias ofrece el acceso a Alertas, sin declararlas no disponibles.
@@ -419,6 +422,9 @@ void main() {
       expect(find.widgetWithText(TextField, 'Nombre'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Teléfono (opcional)'), findsOneWidget);
       expect(find.widgetWithText(TextField, 'Correo'), findsNothing);
+      expect(find.text('rosa@ejemplo.com'), findsOneWidget);
+      expect(find.textContaining('Solo lectura'), findsOneWidget);
+      expect(find.textContaining('solo lo verá el responsable de la institución principal'), findsOneWidget);
       expect(find.textContaining(RegExp('DNI|Rol', caseSensitive: false)), findsNothing);
     });
 

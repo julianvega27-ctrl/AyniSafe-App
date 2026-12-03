@@ -36,6 +36,12 @@ export function Activar() {
   const [error, setError] = useState<string | undefined>();
   const [enviando, setEnviando] = useState(false);
   const enCurso = useRef(false);
+  const formulario = useRef<HTMLFormElement>(null);
+
+  // El foco va al campo con error para que se corrija sin buscarlo.
+  useEffect(() => {
+    if (error) formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [error]);
 
   const consultar = useCallback(async () => {
     if (token.current === null) {
@@ -131,7 +137,7 @@ export function Activar() {
         {fase.fase === 'consultando' ? <p role="status">Comprobando tu enlace…</p> : null}
 
         {fase.fase === 'sin-codigo' ? (
-          <form onSubmit={usarCodigo} noValidate>
+          <form ref={formulario} onSubmit={usarCodigo} noValidate>
             <Mensaje tipo="info" titulo="Necesitamos tu código">
               Abre el enlace del correo de invitación o pega aquí el código que aparece en él.
             </Mensaje>
@@ -152,8 +158,8 @@ export function Activar() {
         ) : null}
 
         {fase.fase === 'formulario' ? (
-          <form onSubmit={(e) => void activar(e)} noValidate>
-            <p>Elige la contraseña con la que ingresarás al panel.</p>
+          <form ref={formulario} onSubmit={(e) => void activar(e)} noValidate>
+            <p>Elige la contraseña con la que ingresarás al panel. Ni el enlace ni la contraseña se guardan en tu navegador.</p>
             <CampoContrasena
               etiqueta="Contraseña nueva"
               ayuda="Entre 15 y 128 caracteres. Puedes usar espacios."
@@ -193,7 +199,7 @@ export function Activar() {
                     : 'El enlace o el código no es válido'
             }
           >
-            No necesitas escribir una contraseña. Pide a quien administra AyniSafe que te envíe una invitación nueva.
+            No necesitas escribir una contraseña. Pide a un administrador de AyniSafe que te envíe una invitación nueva.
           </Mensaje>
         ) : null}
 
@@ -203,7 +209,7 @@ export function Activar() {
 
         {fase.fase === 'espera' ? (
           <Mensaje tipo="aviso" titulo="Demasiados intentos">
-            {fase.segundos ? `Espera ${fase.segundos} segundos` : 'Espera unos minutos'} antes de volver a intentarlo. No reintentaremos por ti.
+            Alcanzaste el límite de intentos. {fase.segundos ? `Espera ${fase.segundos} segundos` : 'Espera unos minutos'} antes de volver a intentarlo. No reintentaremos por ti.
           </Mensaje>
         ) : null}
       </section>

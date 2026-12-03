@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.19.0
+  version: 0.20.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -73,6 +73,7 @@ tags:
   - name: Perfil
   - name: Contenido publico
   - name: Acceso institucional
+  - name: Perfil institucional
   - name: Paneles
   - name: Territorio
   - name: Organizacion
@@ -425,6 +426,155 @@ paths:
             Set-Cookie: { $ref: '#/components/headers/SetCookieBorrada' }
         '403': { $ref: '#/components/responses/OrigenNoPermitido' }
         '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /institucional/perfil:
+    get:
+      tags: [Perfil institucional]
+      operationId: obtenerPerfilInstitucional
+      summary: Consultar el perfil del propio operador o administrador
+      description: |
+        Solo del titular de la sesion institucional (cookie); no hay ruta ni parametro para elegir otro usuario.
+        Incluye el estado y la fecha de verificacion del correo y, si es operador, su institucion y su sede.
+        `cambioCorreoPendiente` indica que hay un enlace de cambio de correo sin confirmar, sin revelar la direccion.
+        Una sesion ciudadana o ausente recibe 401.
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Perfil del titular.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilInstitucional' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+    patch:
+      tags: [Perfil institucional]
+      operationId: actualizarPerfilInstitucional
+      summary: Cambiar el nombre del propio perfil
+      description: |
+        Solo admite `nombre`. Cualquier otro campo (`rol`, `correo`, `estado`, ...) se rechaza con 400 sin cambiar nada.
+        Exige `Origin` igual al origen web.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioNombreSolicitud' }
+      responses:
+        '200':
+          description: Perfil actualizado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilInstitucional' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/OrigenNoPermitido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /institucional/perfil/contrasena:
+    post:
+      tags: [Perfil institucional]
+      operationId: cambiarContrasenaInstitucional
+      summary: Cambiar la contrasena del propio usuario
+      description: |
+        Exige la contrasena actual y una nueva que cumpla la politica (15 a 128 caracteres, distinta de la actual).
+        Si es correcta guarda la nueva, revoca las demas sesiones de la cuenta y conserva la actual. Una contrasena
+        actual incorrecta responde 422 `INVALID_CURRENT_PASSWORD` sin mas detalle y cuenta para los limites del
+        acceso institucional (429). Exige `Origin` igual al origen web.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioContrasenaSolicitud' }
+      responses:
+        '204':
+          description: Contrasena cambiada; las demas sesiones quedan revocadas. Sin cuerpo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/OrigenNoPermitido' }
+        '422': { $ref: '#/components/responses/ContrasenaActualIncorrecta' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /institucional/perfil/correo:
+    post:
+      tags: [Perfil institucional]
+      operationId: solicitarCambioCorreoInstitucional
+      summary: Solicitar el cambio de correo con verificacion
+      description: |
+        Exige la contrasena actual y un correo nuevo valido. Responde siempre 202 con el mismo cuerpo, este libre u
+        ocupado el correo nuevo (sin enumeracion de cuentas). Solo si esta libre envia a esa direccion un enlace de un
+        solo uso que vence a las 24 horas e informa de la solicitud al correo anterior; un pedido nuevo invalida el
+        pendiente anterior. El correo vigente no cambia hasta confirmar el enlace y las sesiones se mantienen.
+        Los correos salen en segundo plano: un fallo de envio solo se registra con un codigo generico.
+        Exige `Origin` igual al origen web.
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioCorreoSolicitud' }
+      responses:
+        '202':
+          description: Solicitud recibida (uniforme).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecuperacionRespuesta' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/OrigenNoPermitido' }
+        '422': { $ref: '#/components/responses/ContrasenaActualIncorrecta' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /institucional/perfil/correo/confirmaciones:
+    post:
+      tags: [Perfil institucional]
+      operationId: confirmarCambioCorreoInstitucional
+      summary: Confirmar el enlace de cambio de correo
+      description: |
+        El token del enlace es la credencial: no exige cookie porque el enlace puede abrirse en otro navegador. Aplica
+        el correo nuevo, lo marca verificado con su fecha, invalida el enlace y conserva las sesiones. Un enlace
+        desconocido o de otro proposito responde 404; usado, reemplazado o vencido, 410; si el correo ya fue tomado,
+        409 `EMAIL_UNAVAILABLE` sin cambiar nada. Exige `Origin` igual al origen web y cuenta para el limite de tokens.
+      parameters:
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenSolicitud' }
+      responses:
+        '204':
+          description: Correo cambiado y verificado. Sin cuerpo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '403': { $ref: '#/components/responses/OrigenNoPermitido' }
+        '404': { $ref: '#/components/responses/TokenInvalido' }
+        '409': { $ref: '#/components/responses/CorreoNoDisponibleAlConfirmar' }
+        '410': { $ref: '#/components/responses/TokenNoVigente' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /administrador/panel:
@@ -3669,18 +3819,61 @@ components:
     UsuarioInstitucional:
       type: object
       additionalProperties: false
-      required: [id, nombre, correo, rol]
+      required: [id, nombre, correo, rol, correoVerificado]
       properties:
         id: { type: string, format: uuid }
         nombre: { type: string }
         correo: { type: string }
         rol: { type: string, enum: [administrador, operador] }
+        correoVerificado: { type: boolean, description: "Si el correo de la cuenta esta verificado. La fecha solo sale por el perfil." }
+    PerfilInstitucional:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, correo, correoVerificado, correoVerificadoEn, rol, institucion, sede, cambioCorreoPendiente]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        correo: { type: string }
+        correoVerificado: { type: boolean }
+        correoVerificadoEn: { type: [string, 'null'], format: date-time }
+        rol: { type: string, enum: [administrador, operador] }
+        institucion:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [id, nombre]
+          properties: { id: { type: string }, nombre: { type: string } }
+        sede:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [id, nombre]
+          properties: { id: { type: string }, nombre: { type: string } }
+        cambioCorreoPendiente: { type: boolean }
+    CambioNombreSolicitud:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 100 }
+    CambioContrasenaSolicitud:
+      type: object
+      additionalProperties: false
+      required: [contrasenaActual, contrasenaNueva]
+      properties:
+        contrasenaActual: { type: string, writeOnly: true }
+        contrasenaNueva: { type: string, minLength: 15, maxLength: 128, writeOnly: true }
+    CambioCorreoSolicitud:
+      type: object
+      additionalProperties: false
+      required: [contrasenaActual, correoNuevo]
+      properties:
+        contrasenaActual: { type: string, writeOnly: true }
+        correoNuevo: { type: string, maxLength: 254 }
     SesionInstitucionalRespuesta:
       type: object
       additionalProperties: false
       required: [usuario, expiresAt]
       description: "Sin token, la sesion viaja solo en la cookie."
-      example: { usuario: { id: "5482bbd9-ef53-4049-a095-19a9d0144eeb", nombre: "Ana Torres", correo: "ana@ejemplo.com", rol: administrador }, expiresAt: "2026-11-22T13:48:50.555Z" }
+      example: { usuario: { id: "5482bbd9-ef53-4049-a095-19a9d0144eeb", nombre: "Ana Torres", correo: "ana@ejemplo.com", rol: administrador, correoVerificado: true }, expiresAt: "2026-11-22T13:48:50.555Z" }
       properties:
         usuario: { $ref: '#/components/schemas/UsuarioInstitucional' }
         expiresAt: { type: string, format: date-time }
@@ -5771,6 +5964,8 @@ components:
                 - ULTIMA_CATEGORIA_ACTIVA
                 - LIMITE_CONTACTOS
                 - CORREO_NO_DISPONIBLE
+                - INVALID_CURRENT_PASSWORD
+                - EMAIL_UNAVAILABLE
             message: { type: string }
             estadoActual:
               description: Solo en conflictos de atencion (P6). Estado vigente del incidente.
@@ -6015,6 +6210,22 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: { code: INTERNAL_ERROR, message: "Ocurrió un error inesperado. Si persiste, indica el código de la solicitud.", requestId: "2adb1a23-ba50-4f5b-a4bc-5ba5a478e614" } }
+    ContrasenaActualIncorrecta:
+      description: La contrasena actual no coincide. Sin mas detalle; el intento cuenta para los limites.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: INVALID_CURRENT_PASSWORD, message: "No se pudo completar el cambio. Revisa tu contraseña actual.", requestId: "2adb1a23-ba50-4f5b-a4bc-5ba5a478e614" } }
+    CorreoNoDisponibleAlConfirmar:
+      description: El correo nuevo ya pertenece a otra cuenta al confirmar; no cambia nada.
+      headers:
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: EMAIL_UNAVAILABLE, message: "Este correo ya no está disponible. Solicita el cambio con otro.", requestId: "2adb1a23-ba50-4f5b-a4bc-5ba5a478e614" } }
     TokenInvalido:
       description: Token desconocido, alterado, de otro proposito o de una cuenta que ya no puede usarlo.
       headers:

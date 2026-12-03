@@ -177,7 +177,7 @@ class _Datos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget fila(String etiqueta, String valor, {String? nota}) => Padding(
+    Widget fila(String etiqueta, String valor) => Padding(
       padding: const EdgeInsets.only(bottom: Espaciado.s2),
       child: Semantics(
         container: true,
@@ -192,14 +192,6 @@ class _Datos extends StatelessWidget {
               ),
             ),
             Text(valor),
-            if (nota != null)
-              Text(
-                nota,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colores.textoSecundario,
-                ),
-              ),
           ],
         ),
       ),
@@ -213,16 +205,11 @@ class _Datos extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             fila('Nombre', perfil.nombre),
-            fila(
-              'Correo',
-              perfil.correo,
-              nota: 'Solo lectura: no se puede cambiar desde tu perfil.',
-            ),
+            fila('Correo', perfil.correo),
             fila('Teléfono', perfil.telefono ?? 'No registrado'),
             fila(
               'Compartir teléfono',
               perfil.compartirTelefono ? 'Autorizado' : 'No autorizado',
-              nota: 'Si lo autorizas, solo lo verá el responsable de la institución principal de tus reportes abiertos.',
             ),
             OutlinedButton(
               onPressed: alEditar,

@@ -11,6 +11,8 @@ export interface Usuario {
   readonly rol: Rol;
   readonly estado: EstadoUsuario;
   readonly createdAt: Date;
+  /** Fecha de verificacion del correo (cuentas institucionales). Nulo = no verificado. */
+  readonly correoVerificadoEn: Date | null;
 }
 
 /** Identidad basica que puede salir en respuestas de acceso. Sin hash ni datos internos. */
@@ -58,6 +60,8 @@ export interface UsuarioInstitucional {
   readonly nombre: string;
   readonly correo: string;
   readonly rol: RolInstitucional;
+  /** Indicador del estado de verificacion del correo; la fecha solo sale por el perfil. */
+  readonly correoVerificado: boolean;
 }
 
 /** Cuenta que puede usar el acceso institucional: administrador u operador en estado activo. */
@@ -72,5 +76,6 @@ export function aUsuarioInstitucional(usuario: Usuario): UsuarioInstitucional {
     nombre: usuario.nombre,
     correo: usuario.correoNormalizado,
     rol: usuario.rol === 'administrador' ? 'administrador' : 'operador',
+    correoVerificado: usuario.correoVerificadoEn !== null,
   };
 }

@@ -1790,6 +1790,96 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     verificar(AD, 'post', await Cc.post(V(AD), { nombre: 'Otra', correo: 'otra-admin@ejemplo.com' })); // 503
   });
 
+  it('perfil institucional (panel-web-cuenta-historial): cada estado documentado coincide con la respuesta real', async () => {
+    const arnes = crearArnes({ prisma });
+    const { app, correo, reloj } = arnes;
+    const P = '/institucional/perfil';
+    const PC = '/institucional/perfil/contrasena';
+    const PM = '/institucional/perfil/correo';
+    const PF = '/institucional/perfil/correo/confirmaciones';
+    const V = (r: string) => `/api/v1${r}`;
+    const origen = { Origin: ORIGEN_WEB_PRUEBA };
+    const NUEVA = 'una-clave-nueva-de-contrato-9z';
+    const op = await ingresarInstitucional(app, prisma, 'operador');
+    const O = pedirComo(app, op.cookie);
+    const correoDe = async (id: string) => (await prisma.usuario.findUniqueOrThrow({ where: { id } })).correoNormalizado;
+    const cuerpoActual = (extra: object) => ({ contrasenaActual: CLAVE, ...extra });
+
+    // GET /institucional/perfil
+    verificar(P, 'get', await O.get(V(P))); // 200
+    verificar(P, 'get', await request(app).get(V(P))); // 401
+    // PATCH /institucional/perfil
+    verificar(P, 'patch', await O.patch(V(P), { nombre: 'Nombre de contrato' })); // 200
+    verificar(P, 'patch', await O.patch(V(P), { nombre: 'Otro', rol: 'administrador' })); // 400
+    verificar(P, 'patch', await request(app).patch(V(P)).set(origen).send({ nombre: 'Otro' })); // 401
+    verificar(P, 'patch', await request(app).patch(V(P)).set('Cookie', op.cookie).send({ nombre: 'Otro' })); // 403 sin Origin
+
+    // POST /institucional/perfil/correo
+    verificar(PM, 'post', await O.post(V(PM), cuerpoActual({ correoNuevo: 'nuevo-contrato@ejemplo.com' }))); // 202
+    verificar(PM, 'post', await O.post(V(PM), cuerpoActual({ correoNuevo: 'no-es-correo' }))); // 400
+    verificar(PM, 'post', await request(app).post(V(PM)).set(origen).send(cuerpoActual({ correoNuevo: 'a@ejemplo.com' }))); // 401
+    verificar(PM, 'post', await request(app).post(V(PM)).set('Cookie', op.cookie).send(cuerpoActual({ correoNuevo: 'a@ejemplo.com' }))); // 403
+    verificar(PM, 'post', await O.post(V(PM), { contrasenaActual: 'incorrecta-incorrecta', correoNuevo: 'otro@ejemplo.com' })); // 422
+    for (let i = 0; i < 100 && correo.enviados.length < 2; i++) await new Promise((r) => setTimeout(r, 10));
+    const enlace = correo.enviados.find((m) => m.para === 'nuevo-contrato@ejemplo.com')!;
+    const token = /#t=(\S+)/.exec(enlace.texto)![1]!;
+
+    // POST /institucional/perfil/correo/confirmaciones
+    const confirmar = (cuerpo: unknown) => request(app).post(V(PF)).set(origen).send(cuerpo as object);
+    verificar(PF, 'post', await confirmar({})); // 400
+    verificar(PF, 'post', await request(app).post(V(PF)).send({ token })); // 403
+    verificar(PF, 'post', await confirmar({ token: 'desconocido' })); // 404
+    const ocupado = await crearCuentaDePrueba(prisma, { rol: 'ciudadano', correo: 'ocupado-contrato@ejemplo.com' });
+    await O.post(V(PM), cuerpoActual({ correoNuevo: 'disputado-contrato@ejemplo.com' }));
+    for (let i = 0; i < 100 && correo.enviados.length < 4; i++) await new Promise((r) => setTimeout(r, 10));
+    const tokenDisputado = /#t=(\S+)/.exec(correo.enviados.find((m) => m.para === 'disputado-contrato@ejemplo.com')!.texto)![1]!;
+    await prisma.usuario.update({ where: { id: ocupado.id }, data: { correoNormalizado: 'disputado-contrato@ejemplo.com' } });
+    verificar(PF, 'post', await confirmar({ token: tokenDisputado })); // 409
+    verificar(PF, 'post', await confirmar({ token })); // 410 reemplazado por el pedido posterior
+    await prisma.usuario.update({ where: { id: ocupado.id }, data: { correoNormalizado: 'libre-contrato@ejemplo.com' } });
+    await O.post(V(PM), cuerpoActual({ correoNuevo: 'final-contrato@ejemplo.com' }));
+    for (let i = 0; i < 100 && correo.enviados.length < 6; i++) await new Promise((r) => setTimeout(r, 10));
+    const tokenFinal = /#t=(\S+)/.exec(correo.enviados.find((m) => m.para === 'final-contrato@ejemplo.com')!.texto)![1]!;
+    verificar(PF, 'post', await confirmar({ token: tokenFinal })); // 204
+    expect(await correoDe(op.id)).toBe('final-contrato@ejemplo.com');
+    await O.post(V(PM), cuerpoActual({ correoNuevo: 'vencido-contrato@ejemplo.com' }));
+    for (let i = 0; i < 100 && correo.enviados.length < 8; i++) await new Promise((r) => setTimeout(r, 10));
+    const tokenVencido = /#t=(\S+)/.exec(correo.enviados.find((m) => m.para === 'vencido-contrato@ejemplo.com')!.texto)![1]!;
+    reloj.avanzar(25 * 60 * 60 * 1000);
+    verificar(PF, 'post', await confirmar({ token: tokenVencido })); // 410 vencido
+    reloj.avanzar(-25 * 60 * 60 * 1000);
+
+    // POST /institucional/perfil/contrasena
+    const otra = await ingresarInstitucional(app, prisma, 'administrador');
+    const OA = pedirComo(app, otra.cookie);
+    verificar(PC, 'post', await OA.post(V(PC), cuerpoActual({ contrasenaNueva: 'corta' }))); // 400
+    verificar(PC, 'post', await request(app).post(V(PC)).set(origen).send(cuerpoActual({ contrasenaNueva: NUEVA }))); // 401
+    verificar(PC, 'post', await request(app).post(V(PC)).set('Cookie', otra.cookie).send(cuerpoActual({ contrasenaNueva: NUEVA }))); // 403
+    verificar(PC, 'post', await OA.post(V(PC), { contrasenaActual: 'incorrecta-incorrecta', contrasenaNueva: NUEVA })); // 422
+    verificar(PC, 'post', await OA.post(V(PC), cuerpoActual({ contrasenaNueva: NUEVA }))); // 204
+
+    // 429: contadores propios del acceso institucional y del limite de tokens
+    const limitado = crearArnes({ prisma, politica: { loginInstPorCorreoIp: 1, tokenPorIp: 1 } });
+    const lim = await ingresarInstitucional(limitado.app, prisma, 'operador');
+    const L = pedirComo(limitado.app, lim.cookie);
+    await L.post(V(PC), { contrasenaActual: 'incorrecta-incorrecta', contrasenaNueva: NUEVA });
+    verificar(PC, 'post', await L.post(V(PC), cuerpoActual({ contrasenaNueva: NUEVA }))); // 429
+    verificar(PM, 'post', await L.post(V(PM), cuerpoActual({ correoNuevo: 'x-contrato@ejemplo.com' }))); // 429
+    await request(limitado.app).post(V(PF)).set(origen).send({ token: 'uno' });
+    verificar(PF, 'post', await request(limitado.app).post(V(PF)).set(origen).send({ token: 'dos' })); // 429
+
+    // 503 y 500: el puerto del perfil institucional falla tras validar la sesion
+    for (const [fallo, estado] of [[noDisponible, 503], [reventada, 500]] as const) {
+      const caido = crearArnes({ prisma, sobrescribir: { perfilInstitucional: new Proxy({}, { get: () => fallo }) as never } });
+      const sesion = pedirComo(caido.app, (await ingresarInstitucional(caido.app, prisma, 'operador')).cookie);
+      verificar(P, 'get', await sesion.get(V(P)));
+      verificar(P, 'patch', await sesion.patch(V(P), { nombre: 'Nombre' }));
+      verificar(PC, 'post', await sesion.post(V(PC), cuerpoActual({ contrasenaNueva: NUEVA })));
+      verificar(PM, 'post', await sesion.post(V(PM), cuerpoActual({ correoNuevo: `caido${estado}@ejemplo.com` })));
+      verificar(PF, 'post', await request(caido.app).post(V(PF)).set(origen).send({ token: 'cualquiera' }));
+    }
+  });
+
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {
     const documentados = new Set<string>();
     for (const [ruta, metodos] of Object.entries(api.paths)) {

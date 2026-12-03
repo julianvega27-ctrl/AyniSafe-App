@@ -36,6 +36,7 @@ import { CorreoPruebaAdapter } from '../../src/modules/identidad/infraestructura
 import { PrismaEnviosCorreoAdapter } from '../../src/modules/identidad/infraestructura/prisma-envios-correo.adapter';
 import { RedactorCorreoTextoPlano } from '../../src/modules/identidad/infraestructura/redactor-correo-texto';
 import { PrismaSesionesAdapter } from '../../src/modules/identidad/infraestructura/prisma-sesiones.adapter';
+import { PrismaPerfilInstitucionalAdapter } from '../../src/modules/identidad/infraestructura/prisma-perfil-institucional.adapter';
 import { PrismaTokensCuentaAdapter } from '../../src/modules/identidad/infraestructura/prisma-tokens-cuenta.adapter';
 import { TokenOpacoAdapter } from '../../src/modules/identidad/infraestructura/token-opaco.adapter';
 import { MemoriaEvidenciasAdapter } from '../../src/modules/reportes/infraestructura/memoria-evidencias.adapter';
@@ -168,6 +169,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     cuentas: new PrismaCuentasAdapter(prisma),
     sesiones: new PrismaSesionesAdapter(prisma),
     tokensCuenta: new PrismaTokensCuentaAdapter(prisma),
+    perfilInstitucional: new PrismaPerfilInstitucionalAdapter(prisma),
     envios: new PrismaEnviosCorreoAdapter(prisma),
     correo,
     redactor: new RedactorCorreoTextoPlano(URL_PUBLICA_PRUEBA, ORIGEN_WEB_PRUEBA),
@@ -314,7 +316,15 @@ export async function crearCuentaDePrueba(
   const passwordHash =
     estado === 'pendiente_activacion' ? null : await new Argon2idHashAdapter().hash(datos.contrasena ?? CLAVE);
   const u = await prisma.usuario.create({
-    data: { nombre: 'Cuenta de prueba', correoNormalizado: correo, passwordHash, rol: datos.rol, estado },
+    data: {
+      nombre: 'Cuenta de prueba',
+      correoNormalizado: correo,
+      passwordHash,
+      rol: datos.rol,
+      estado,
+      // Invariante de la migracion: una cuenta institucional activa tiene su correo verificado.
+      ...(datos.rol !== 'ciudadano' && estado === 'activo' ? { correoVerificadoEn: new Date() } : {}),
+    },
   });
   return { id: u.id, correo };
 }

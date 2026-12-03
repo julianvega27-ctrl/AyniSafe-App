@@ -26,7 +26,7 @@ export function MarcoApp() {
   const [completa, setCompleta] = useState(false);
   const { pathname } = useLocation();
   const publica = pathname === '/';
-  const cuenta = pathname === '/acceso' || pathname === '/activar';
+  const cuenta = pathname === '/acceso' || pathname === '/activar' || pathname === '/confirmar-correo';
   // El panel institucional dibuja su propio marco (lateral, cabecera y area de trabajo del origen).
   const institucional = pathname === '/panel' || pathname.startsWith('/panel/');
   const principal = useRef<HTMLElement>(null);

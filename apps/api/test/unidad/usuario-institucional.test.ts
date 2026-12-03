@@ -17,6 +17,7 @@ const base: Usuario = {
   rol: 'administrador',
   estado: 'activo',
   createdAt: new Date('2026-11-21T00:00:00Z'),
+  correoVerificadoEn: new Date('2026-11-21T00:00:00Z'),
 };
 
 describe('dominio institucional', () => {
@@ -34,7 +35,8 @@ describe('dominio institucional', () => {
   });
 
   it('la proyeccion no incluye hash ni estado', () => {
-    expect(aUsuarioInstitucional(base)).toEqual({ id: base.id, nombre: 'Ana', correo: 'ana@ejemplo.com', rol: 'administrador' });
+    expect(aUsuarioInstitucional(base)).toEqual({ id: base.id, nombre: 'Ana', correo: 'ana@ejemplo.com', rol: 'administrador', correoVerificado: true });
+    expect(aUsuarioInstitucional({ ...base, correoVerificadoEn: null }).correoVerificado).toBe(false);
   });
 
   it('las secciones de cada panel siguen la guia; disponibles organizacion, Inicio, Incidentes, Mapa, Indicadores (cambio 9) e Historial (P8)', () => {

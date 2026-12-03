@@ -43,8 +43,8 @@ export function instalarApi(manejador: Manejador): { llamadas: Llamada[] } {
   return { llamadas };
 }
 
-export const admin: UsuarioInstitucional = { id: '5482bbd9-ef53-4049-a095-19a9d0144eeb', nombre: 'Ana Torres', correo: 'ana@ejemplo.com', rol: 'administrador' };
-export const operador: UsuarioInstitucional = { id: '6e7a1d55-1c61-4d3a-9d2a-0f4b5d1c2a11', nombre: 'Omar Quispe', correo: 'omar@ejemplo.com', rol: 'operador' };
+export const admin: UsuarioInstitucional = { id: '5482bbd9-ef53-4049-a095-19a9d0144eeb', nombre: 'Ana Torres', correo: 'ana@ejemplo.com', rol: 'administrador', correoVerificado: true };
+export const operador: UsuarioInstitucional = { id: '6e7a1d55-1c61-4d3a-9d2a-0f4b5d1c2a11', nombre: 'Omar Quispe', correo: 'omar@ejemplo.com', rol: 'operador', correoVerificado: true };
 
 export const contenido = (extra: Partial<ContenidoPublico> = {}): ContenidoPublico => ({
   version: 2,
