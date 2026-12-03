@@ -48,6 +48,7 @@ describe('migracion desde base vacia', () => {
       'accesos_evidencia',
       'asignaciones_incidente',
       'avisos',
+      'cambios_correo_pendientes',
       'cambios_enrutamiento',
       'categorias',
       'coberturas_sede',

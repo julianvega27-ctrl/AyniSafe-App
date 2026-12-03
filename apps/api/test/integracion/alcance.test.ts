@@ -5,7 +5,7 @@ import { crearArnes } from './arnes';
 
 /**
  * Revision de alcance: ninguna ruta crea administradores; los operadores y sedes solo se crean por
- * la organizacion institucional (P3.2) y no existe verificacion de correo.
+ * la organizacion institucional (P3.2); la verificacion de correo existe solo para cuentas institucionales.
  */
 const { prisma, modulo } = crearArnes();
 const consultas = crearModuloConsultas();
@@ -69,6 +69,11 @@ describe('11.4 alcance de la entrega', () => {
         'GET /administrador/cuentas', '_ALL /administrador/cuentas',
         'PATCH /administrador/cuentas/:id', '_ALL /administrador/cuentas/:id',
         'POST /administrador/administradores', '_ALL /administrador/administradores',
+        // panel-web-cuenta-historial: perfil de la cuenta institucional (nombre, contrasena y cambio de correo verificado).
+        'GET /institucional/perfil', 'PATCH /institucional/perfil',
+        'POST /institucional/perfil/contrasena',
+        'POST /institucional/perfil/correo',
+        'POST /institucional/perfil/correo/confirmaciones',
       ].sort(),
     );
     const CUENTAS = /^(GET|PATCH|POST|_ALL) \/administrador\/(cuentas(\/:id)?|administradores)$/;
@@ -94,8 +99,12 @@ describe('11.4 alcance de la entrega', () => {
 
   it('el modulo Consultas solo publica el contenido, de solo lectura, y ninguna ruta cambia el correo', () => {
     expect(rutasDe(consultas.router)).toEqual(['GET /publico/contenido', '_ALL /publico/contenido'].sort());
-    for (const ruta of [...rutasDe(modulo.router), ...rutasDe(consultas.router)]) {
+    for (const ruta of rutasDe(consultas.router)) {
       expect(ruta).not.toMatch(/correo|email|mail/i);
+    }
+    // El cambio de correo es solo de la cuenta institucional y siempre pasa por su perfil (panel-web-cuenta-historial).
+    for (const ruta of rutasDe(modulo.router)) {
+      if (/correo|email|mail/i.test(ruta)) expect(ruta).toMatch(/^(POST|_ALL) \/institucional\/perfil\/correo(\/confirmaciones)?$/);
     }
   });
 
@@ -110,8 +119,12 @@ describe('11.4 alcance de la entrega', () => {
       `SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'`,
     );
     // La verificacion documental de sedes (P3.2) no es verificacion de correo: se revisa la tabla de cuentas.
-    expect(columnas.filter((c) => c.table_name === 'usuarios' && /verif|confirm/i.test(c.column_name))).toEqual([]);
-    expect(columnas.filter((c) => /correo.*verif|verif.*correo|email/i.test(c.column_name))).toEqual([]);
+    // Unica excepcion (panel-web-cuenta-historial): la verificacion de correo es solo institucional y se guarda en
+    // usuarios.correo_verificado_en; no hay otra columna ni un estado de cuenta nuevo.
+    expect(columnas.filter((c) => c.table_name === 'usuarios' && /verif|confirm/i.test(c.column_name))).toEqual([
+      { table_name: 'usuarios', column_name: 'correo_verificado_en' },
+    ]);
+    expect(columnas.filter((c) => /correo.*verif|verif.*correo|email/i.test(c.column_name) && c.column_name !== 'correo_verificado_en')).toEqual([]);
     const estados = await prisma.$queryRawUnsafe<{ e: string }[]>(
       `SELECT unnest(enum_range(NULL::"EstadoUsuario"))::text AS e`,
     );

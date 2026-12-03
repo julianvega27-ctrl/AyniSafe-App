@@ -53,7 +53,7 @@ describe('POST /auth/institucional/sesiones', () => {
       const r = await login(cuenta.correo);
       expect(r.status).toBe(200);
       expect(r.headers['cache-control']).toBe('no-store');
-      expect(r.body.usuario).toEqual({ id: cuenta.id, nombre: 'Cuenta de prueba', correo: cuenta.correo, rol });
+      expect(r.body.usuario).toEqual({ id: cuenta.id, nombre: 'Cuenta de prueba', correo: cuenta.correo, rol, correoVerificado: true });
       expect(Object.keys(r.body).sort()).toEqual(['expiresAt', 'usuario']);
       const token = cookieDe(r) as string;
       expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
@@ -191,6 +191,7 @@ describe('GET/DELETE /auth/institucional/sesion', () => {
       nombre: 'Cuenta de prueba',
       correo: cuenta.correo,
       rol: 'administrador',
+      correoVerificado: true,
     });
     expect(r.headers['cache-control']).toBe('no-store');
   });
@@ -393,6 +394,7 @@ describe('paneles minimos y permisos por rol', () => {
       nombre: 'Cuenta de prueba',
       correo: cuenta.correo,
       rol: 'administrador',
+      correoVerificado: true,
     });
     expect(ok.body.secciones.map((s: { titulo: string }) => s.titulo)).toEqual([
       'Inicio',
