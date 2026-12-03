@@ -6,6 +6,8 @@ import type { RolInstitucional } from '../dominio/usuario';
 import { leerCookie, type ConfigCookie } from './cookies';
 import type { Logger } from '../../../compartido/logger';
 import {
+  ContrasenaActualIncorrectaError,
+  CorreoCambioNoDisponibleError,
   CorreoEnUsoError,
   CuotaCorreoAgotadaError,
   CredencialesInvalidasError,
@@ -65,7 +67,9 @@ export type CodigoError =
   | 'SEDE_HABILITADA'
   | 'INVITACION_NO_APLICABLE'
   | 'SIN_CAMBIOS'
-  | 'CORREO_NO_DISPONIBLE';
+  | 'CORREO_NO_DISPONIBLE'
+  | 'INVALID_CURRENT_PASSWORD'
+  | 'EMAIL_UNAVAILABLE';
 
 /**
  * Extrae el token de `Authorization: Bearer <token>`. Es el unico lugar desde el que se acepta
@@ -272,6 +276,14 @@ export function manejadorDeErrores(logger: Logger): ErrorRequestHandler {
     }
     if (error instanceof RecursoNoEncontradoError) {
       responderError(res, 404, 'NOT_FOUND', 'El recurso no existe.');
+      return;
+    }
+    if (error instanceof ContrasenaActualIncorrectaError) {
+      responderError(res, 422, 'INVALID_CURRENT_PASSWORD', 'No se pudo completar el cambio. Revisa tu contraseña actual.');
+      return;
+    }
+    if (error instanceof CorreoCambioNoDisponibleError) {
+      responderError(res, 409, 'EMAIL_UNAVAILABLE', 'Este correo ya no está disponible. Solicita el cambio con otro.');
       return;
     }
     if (error instanceof CorreoEnUsoError) {

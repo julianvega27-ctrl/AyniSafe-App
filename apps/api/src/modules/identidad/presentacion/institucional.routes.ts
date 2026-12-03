@@ -17,6 +17,7 @@ import {
 } from './middlewares';
 import { registrarRutasOrganizacion, type CasosDeUsoOrganizacion } from './organizacion.routes';
 import { registrarRutasCuentas } from './administracion-cuentas.routes';
+import { registrarRutasPerfilInstitucional, type CasosDeUsoPerfilInstitucional } from './perfil-institucional.routes';
 import type { AdministrarCuentasUseCase } from '../aplicacion/administracion-cuentas.use-case';
 
 export interface CasosDeUsoInstitucionales {
@@ -25,6 +26,7 @@ export interface CasosDeUsoInstitucionales {
   readonly cerrarSesion: CerrarSesionUseCase;
   readonly organizacion: CasosDeUsoOrganizacion;
   readonly cuentas: AdministrarCuentasUseCase;
+  readonly perfil: CasosDeUsoPerfilInstitucional;
 }
 
 export interface ConfigInstitucional {
@@ -76,4 +78,5 @@ export function registrarRutasInstitucionales(
 
   registrarRutasOrganizacion(router, casos.organizacion, autenticar, origen);
   registrarRutasCuentas(router, casos.cuentas, autenticar, origen);
+  registrarRutasPerfilInstitucional(router, casos.perfil, autenticar, origen, config.cookie);
 }
