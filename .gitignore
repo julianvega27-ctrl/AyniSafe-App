@@ -6,6 +6,10 @@ node_modules/
 .env
 .env.*
 !.env.example
+# Firebase (no deben estar en el repositorio)
+google-services.json
+cuenta-servicio.json
+*firebase-adminsdk*.json
 
 # Compilaciones
 dist/

@@ -125,6 +125,18 @@ describe('entrega push (C4)', () => {
     expect((await prisma.aviso.findFirstOrThrow({ where: { usuarioId: d.id } })).pushEstado).toBe('sin_dispositivo');
   });
 
+  it('rechazo de credenciales: el aviso queda fallido sin reintento y el token se conserva', async () => {
+    const c = await ciudadano();
+    await dispositivo(c.token, { token: TOKEN_A, plataforma: 'android' });
+    proveedor.respuestas = [{ exito: false, invalidos: [], transitorio: false }];
+    await incidenteDe(c.token);
+    await procesarTodo();
+    expect((await prisma.aviso.findFirstOrThrow({ where: { usuarioId: c.id } })).pushEstado).toBe('fallido');
+    expect(await prisma.dispositivoPush.count({ where: { token: TOKEN_A } })).toBe(1);
+    expect(proveedor.enviados).toHaveLength(1);
+    expect((await request(app).get('/api/v1/avisos').set('Authorization', `Bearer ${c.token}`)).status).toBe(200);
+  });
+
   it('cerrar sesion retira el token; un aviso de mas de 24 h no se envia', async () => {
     const c = await ciudadano();
     await dispositivo(c.token, { token: TOKEN_A, plataforma: 'android' });
