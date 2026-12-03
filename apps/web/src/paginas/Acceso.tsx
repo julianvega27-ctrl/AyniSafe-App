@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { Boton, BotonEnlace } from '../componentes/Boton';
 import { Campo, CampoContrasena } from '../componentes/Campo';
@@ -15,9 +15,9 @@ type Aviso =
   | { readonly tipo: 'inesperado' };
 
 function textoEspera(segundos?: number): string {
-  if (!segundos) return 'Espera unos minutos antes de volver a intentarlo.';
-  if (segundos < 90) return `Espera ${segundos} segundos antes de volver a intentarlo.`;
-  return `Espera unos ${Math.ceil(segundos / 60)} minutos antes de volver a intentarlo.`;
+  if (!segundos) return 'Alcanzaste el límite de intentos. Espera unos minutos antes de volver a intentarlo.';
+  if (segundos < 90) return `Alcanzaste el límite de intentos. Espera ${segundos} segundos antes de volver a intentarlo.`;
+  return `Alcanzaste el límite de intentos. Espera unos ${Math.ceil(segundos / 60)} minutos antes de volver a intentarlo.`;
 }
 
 /**
@@ -38,6 +38,12 @@ export function Acceso() {
   const [enviando, setEnviando] = useState(false);
   // Un solo envio en curso, aunque se pulse varias veces antes de que React repinte.
   const enCurso = useRef(false);
+  const formulario = useRef<HTMLFormElement>(null);
+
+  // Tras validar, el foco va al primer campo con error: quien usa teclado o lector de pantalla no lo busca.
+  useEffect(() => {
+    if (Object.keys(campos).length > 0) formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [campos]);
 
   if (sesion.estado === 'autenticado') return <Navigate to="/panel" replace />;
 
@@ -81,7 +87,11 @@ export function Acceso() {
         <BotonEnlace to="/" variante="enlace"><span aria-hidden="true">←</span> Volver a la portada</BotonEnlace>
         <p className="login-identity">AyniSafe</p>
         <h1 id="titulo-acceso">Acceso institucional</h1>
-        <p>Para administradores y operadores. Las cuentas se crean por invitación.</p>
+        <p>Para administradores y operadores.</p>
+        <p className="campo__ayuda">
+          Las cuentas se crean por invitación: busca en tu correo el mensaje para activarla. Esta pantalla no recupera contraseñas; si no puedes
+          ingresar, pide a un administrador de AyniSafe que revise tu cuenta.
+        </p>
 
         {motivo === 'sesion' && aviso === null ? (
           <Mensaje tipo="info" titulo="Tu sesión no es válida o venció">
@@ -120,7 +130,7 @@ export function Acceso() {
           </Mensaje>
         ) : null}
 
-        <form onSubmit={(e) => void enviar(e)} noValidate>
+        <form ref={formulario} onSubmit={(e) => void enviar(e)} noValidate>
           <Campo
             etiqueta="Correo"
             type="email"
