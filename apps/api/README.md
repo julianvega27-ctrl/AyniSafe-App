@@ -105,6 +105,51 @@ indica cuando se calcularon.
   `REDIS_TEST_URL=redis://127.0.0.1:6380` al ejecutar `test/integracion/cache-redis.test.ts` por `npm run test:integracion`
   (sin la variable, esas pruebas se omiten).
 
+## Push (FCM)
+
+Los avisos siempre estan en la app y en el panel. El push es opcional (ADR-008) y se activa solo si al arrancar
+se cumplen las dos variables:
+
+| Variable | Uso |
+|---|---|
+| `FCM_PROJECT_ID` | Identificador del proyecto de Firebase. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Ruta del JSON de la cuenta de servicio **del mismo proyecto**, fuera del repositorio. Es un secreto: no se versiona ni se copia a una variable de entorno. |
+
+**Preparar Firebase (una vez):** crear el proyecto, registrar la app Android `pe.edu.unsch.ayni_safe`, comprobar
+que *Firebase Cloud Messaging API (V1)* esta habilitada y generar la clave en *Configuracion del proyecto >
+Cuentas de servicio*.
+
+**Local:** guardar el JSON fuera del repositorio y definir ambas variables en `.env` (en Windows, la ruta con `/`).
+
+**Render:** en el servicio, *Environment > Secret Files*, crear `cuenta-servicio.json` con el contenido del JSON y
+definir `GOOGLE_APPLICATION_CREDENTIALS=/etc/secrets/cuenta-servicio.json` y `FCM_PROJECT_ID`.
+
+**App Android:** se compila con la configuracion publica de `google-services.json`, que no se incluye en el
+repositorio. Se puede reunir en un archivo local y pasarlo con `--dart-define-from-file=<ruta>`:
+
+| `--dart-define` | Campo de `google-services.json` |
+|---|---|
+| `FIREBASE_API_KEY` | `client[].api_key[].current_key` |
+| `FIREBASE_APP_ID` | `client[].client_info.mobilesdk_app_id` |
+| `FIREBASE_SENDER_ID` | `project_info.project_number` |
+| `FIREBASE_PROJECT_ID` | `project_info.project_id` |
+
+**Comprobar el arranque:** el registro muestra `"evento":"arranque","resultado":"push_fcm"`, o
+`push_deshabilitado` con `detalle.motivo`:
+
+| Motivo | Causa |
+|---|---|
+| `sin_configurar` | Falta `FCM_PROJECT_ID`. |
+| `proyecto_invalido` | `FCM_PROJECT_ID` no tiene forma de identificador de proyecto. |
+| `sin_credenciales` | Falta `GOOGLE_APPLICATION_CREDENTIALS`. |
+| `credenciales_ilegibles` | El archivo no existe o no se puede leer. |
+| `credenciales_invalidas` | No es un JSON de cuenta de servicio utilizable. |
+| `proyecto_distinto` | La cuenta de servicio es de otro proyecto. |
+
+La comprobacion es local: una clave revocada se detecta al enviar. Se registra `"resultado":"push_rechazado"` con
+el codigo del error, el aviso queda con push `fallido` sin reintentos y los tokens se conservan. Los fallos de red,
+cuota o proveedor se reintentan con la politica del Outbox.
+
 ## Estructura
 
 ```text
