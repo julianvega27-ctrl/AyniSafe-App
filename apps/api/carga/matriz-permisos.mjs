@@ -94,7 +94,7 @@ function esperado({ metodo, ruta, seguridad }) {
   if (seguridad === 'cookieAuth') {
     if (ruta.startsWith('/administrador') || ruta.startsWith('/admin/')) return { anonimo: false, ciudadano: false, operador: false, administrador: true };
     if (ruta.startsWith('/operador')) return { anonimo: false, ciudadano: false, operador: true, administrador: false };
-    if (ruta.startsWith('/panel') || ruta === '/auth/institucional/sesion') return { anonimo: false, ciudadano: false, operador: true, administrador: true };
+    if (ruta.startsWith('/panel') || ruta.startsWith('/institucional/perfil') || ruta === '/auth/institucional/sesion') return { anonimo: false, ciudadano: false, operador: true, administrador: true };
   }
   throw new Error(`Sin regla esperada para ${metodo} ${ruta} (${seguridad})`);
 }
@@ -105,7 +105,7 @@ function grupo({ metodo, ruta, seguridad }) {
   if (seguridad === 'bearerAuth') return '3. Ciudadano con cuenta';
   if (seguridad === 'bearerAuth|cookieAuth') return '5. Avisos (cualquier sesión)';
   if (ruta.startsWith('/operador')) return '6. Operador (/operador/…)';
-  if (ruta.startsWith('/panel') || ruta === '/auth/institucional/sesion') return '7. Panel institucional (operador y administrador)';
+  if (ruta.startsWith('/panel') || ruta.startsWith('/institucional/perfil') || ruta === '/auth/institucional/sesion') return '7. Panel institucional (operador y administrador)';
   return '8. Administrador (/administrador/…, /admin/…)';
 }
 const UUID_FICTICIO = '00000000-0000-4000-8000-000000000001';
