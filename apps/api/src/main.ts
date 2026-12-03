@@ -70,15 +70,20 @@ async function main(): Promise<void> {
   );
   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
   // registro. Los avisos por usuario de P8 se registraran aqui sobre EnrutamientoResuelto.
-  // P8: push solo con proveedor configurado (FCM_PROJECT_ID y GOOGLE_APPLICATION_CREDENTIALS).
-  const push = crearProveedorFcm(process.env) ?? undefined;
+  // P8: push solo con FCM_PROJECT_ID y una cuenta de servicio legible del mismo proyecto.
+  const fcm = crearProveedorFcm(process.env, logger);
+  const push = fcm.proveedor ?? undefined;
   const alertas = alertasDe(
     prisma,
     { identidad, operaciones, enrutamiento, publicaciones: publicacion.lectura, obtenerReportes: () => reportes!, atencion },
     // Consolidacion 11: el radio y la antiguedad para alertar se leen de `parametros_alertas` (ya no de ALERTAS_RADIO_M).
     { logger, despertarEntregas: despertar, ...(push ? { push } : {}) },
   );
-  logger.registrar({ evento: 'arranque', resultado: push ? 'push_fcm' : 'push_deshabilitado' });
+  logger.registrar(
+    fcm.proveedor
+      ? { evento: 'arranque', resultado: 'push_fcm' }
+      : { evento: 'arranque', resultado: 'push_deshabilitado', detalle: { motivo: fcm.motivo } },
+  );
   // Consolidacion 5: posibles duplicados (Analisis). Al registrarse procesa tambien los eventos anteriores.
   const analisis = analisisDe(prisma, { identidad, operaciones, enrutamiento, obtenerReportes: () => reportes! }, logger);
   const procesador = new ProcesadorEntregas(prisma, [enrutamiento.consumidor(), ...alertas.consumidores(), analisis.consumidor()], logger);
