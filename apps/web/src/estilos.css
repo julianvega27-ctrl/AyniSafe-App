@@ -607,3 +607,78 @@ input.campo__entrada[data-vacio='true']::-webkit-datetime-edit {
 .app-shell .notification-empty--vacio { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px 16px; color: var(--color-texto-suave); }
 .notification-empty--vacio .icono { width: 1.25rem; height: 1.25rem; color: var(--color-exito-texto); flex-shrink: 0; }
 .app-shell .notification-error { margin: 0 0 6px; border-radius: 8px; padding: 10px 12px; }
+
+/* Movimiento (acordado el 02/12/2026): solo opacity/transform; entrada 160 ms con --ease-out; la salida de los menus es inmediata. */
+.app-shell .account-options,
+.app-shell .notification-popover {
+  transform-origin: top right;
+  transition:
+    opacity var(--dur-rapida) var(--ease-out),
+    transform var(--dur-rapida) var(--ease-out);
+}
+@starting-style {
+  .app-shell .account-options,
+  .app-shell .notification-popover {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@media (max-width: 900px) {
+  .app-shell .notification-popover { transform-origin: top left; }
+}
+
+/* Filas pulsables: color con ease en hover y confirmacion al pulsar. */
+.app-shell .account-options .account-item,
+.app-shell .notification-entry,
+.app-shell .notification-heading button {
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    transform 120ms var(--ease-out);
+}
+.app-shell .account-options .account-item:active,
+.app-shell .notification-entry:active,
+.app-shell .notification-heading button:active {
+  transform: scale(0.98);
+}
+
+/* Historial: al llegar resultados nuevos la lista entra con un fundido breve y un desenfoque minimo. */
+.historial-desplazable {
+  transition:
+    opacity 160ms ease,
+    filter 160ms ease;
+}
+@starting-style {
+  .historial-desplazable {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+/* Avisos: al marcar todos como leidos la lista se funde y colapsa antes de mostrar el estado vacio. */
+.notification-lista {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 180ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+}
+.notification-lista > .notification-list { min-height: 0; overflow: hidden; }
+.notification-lista--saliendo { grid-template-rows: 0fr; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .account-options,
+  .app-shell .notification-popover,
+  .historial-desplazable,
+  .notification-lista { transition: opacity 120ms linear; }
+  .app-shell .account-options .account-item:active,
+  .app-shell .notification-entry:active,
+  .app-shell .notification-heading button:active,
+  .boton:active { transform: none; }
+  .notification-lista--saliendo { grid-template-rows: 1fr; }
+  @starting-style {
+    .app-shell .account-options,
+    .app-shell .notification-popover { transform: none; }
+    .historial-desplazable { filter: none; }
+  }
+}

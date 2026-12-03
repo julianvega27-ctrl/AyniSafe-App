@@ -84,6 +84,7 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
   const navegar = useNavigate();
   const [avisos, setAvisos] = useState<readonly Aviso[] | null>(null);
   const [error, setError] = useState('');
+  const [retirando, setRetirando] = useState(false);
   const [nuevo, setNuevo] = useState('');
   const conocidos = useRef<Set<string> | null>(null);
 
@@ -147,8 +148,16 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
 
   async function marcarTodos() {
     const r = await api.marcarAvisosLeidos();
-    if (r.tipo === 'ok') setAvisos([]);
-    else setError('No se pudieron marcar los avisos como leídos.');
+    if (r.tipo === 'ok') {
+      // La lista se funde y colapsa antes de mostrar el estado vacio (sin espera con movimiento reducido).
+      const reducido = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducido) {
+        setRetirando(true);
+        await new Promise((fin) => window.setTimeout(fin, 180));
+      }
+      setAvisos([]);
+      setRetirando(false);
+    } else setError('No se pudieron marcar los avisos como leídos.');
   }
 
   const total = avisos?.length ?? null;
@@ -198,6 +207,7 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
           ) : null}
           {avisos === null && !error ? <p className="notification-empty">Cargando avisos…</p> : null}
           {avisos && avisos.length ? (
+            <div className={retirando ? 'notification-lista notification-lista--saliendo' : 'notification-lista'}>
             <div className="notification-list">
               {avisos.map((a) => (
                 <button type="button" className="notification-entry" key={a.id} onClick={() => void abrir(a)}>
@@ -209,6 +219,7 @@ export function Campana({ rol, onSesionVencida }: { rol: Rol; onSesionVencida?: 
                   </span>
                 </button>
               ))}
+            </div>
             </div>
           ) : null}
           {avisos && !avisos.length ? <p className="notification-empty notification-empty--vacio">
