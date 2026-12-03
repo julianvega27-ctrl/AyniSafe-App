@@ -15,7 +15,8 @@ export NODE_ENV=development
 # Cada solicitud simula un cliente con IP propia (cabecera X-Forwarded-For): sin esto, los VU saldrian de una sola IP
 # y el control de abuso «10 registros de invitado por hora y por IP» frenaria la carga. Solo en el entorno de carga.
 export TRUST_PROXY_HOPS=1
-unset FCM_PROJECT_ID GOOGLE_APPLICATION_CREDENTIALS PUSH_PROVEEDOR
+# Se definen vacias (no `unset`): dotenv volveria a cargarlas desde .env y no sobrescribe las ya definidas.
+export FCM_PROJECT_ID= GOOGLE_APPLICATION_CREDENTIALS=
 
 echo "Compilando ..."
 npm run build --silent
