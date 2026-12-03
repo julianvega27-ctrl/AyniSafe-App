@@ -67,6 +67,7 @@ enum EstadoUsuario {
 enum PropositoToken {
   recuperacion
   activacion
+  cambio_correo
 }
 
 enum EstadoEnvio {
@@ -90,9 +91,12 @@ model Usuario {
   telefono          String?
   /// Fecha en que el titular autorizo compartir su telefono. Nulo = no autorizado; exige telefono.
   telefonoCompartirConsentidoAt DateTime? @map("telefono_compartir_consentido_at") @db.Timestamptz(3)
+  /// Fecha en que se verifico el correo (cuentas institucionales). Nulo = no verificado.
+  correoVerificadoEn DateTime? @map("correo_verificado_en") @db.Timestamptz(3)
   createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   sesiones          Sesion[]
+  cambioCorreoPendiente CambioCorreoPendiente?
   tokensCuenta      TokenCuenta[]
   enviosCorreo      EnvioCorreo[]
   sedesCreadas      Sede[]
@@ -100,6 +104,18 @@ model Usuario {
   historialEstado   HistorialEstadoCuenta[]
 
   @@map("usuarios")
+}
+
+/// Cambio de correo en espera de confirmacion (un pendiente por usuario). El token vive en tokens_cuenta.
+model CambioCorreoPendiente {
+  usuarioId             String   @id @map("usuario_id") @db.Uuid
+  correoNuevoNormalizado String  @map("correo_nuevo_normalizado")
+  tokenHash             String   @unique @map("token_hash")
+  createdAt             DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt             DateTime @map("expires_at") @db.Timestamptz(3)
+  usuario               Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("cambios_correo_pendientes")
 }
 
 model Sesion {
