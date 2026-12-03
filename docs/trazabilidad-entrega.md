@@ -13,7 +13,7 @@ Este índice **enlaza** artefactos que ya existen, sin duplicarlos ni reescribir
 - Los números RF y HU son los de AyniSafe ([requisitos funcionales](01-analisis-del-sistema/03-requisitos-funcionales.md)); no equivalen a los del proyecto de origen.
 - El estado de cada RF viene del informe de su cambio, no de una nueva ejecución por requisito. La evidencia global es la suite completa: 111 suites y 1.762 pruebas de la API, 274 pruebas web y 396 pruebas Flutter, todas aprobadas el 01/12/2026 (con una prueba intermitente de tiempos declarada en [EQ-06](validacion/eq06-mantenibilidad.md)).
 - **Cambio `panel-web-cuenta-historial` (02/12/2026, posterior a la etiqueta):** perfil institucional, cambio de correo verificado, ayudas de acceso e Historial clasificado. Evidencia en [panel-web-cuenta-historial](validacion/panel-web-cuenta-historial.md): API con 1.816 pruebas (cobertura de sentencias 90,08 %) y web con 304 de 305 en la última pasada. La cifra de la línea anterior corresponde al 01/12/2026 y no se actualizó. Sin ejecutar: matriz usuario × recurso para las rutas nuevas y la revisión visual.
-- Una fila «I» (implementado) significa que el comportamiento existe y tiene pruebas. No significa que se haya validado en producción: el push real y el envío de correo desde Render siguen sin validarse (ver «Límites»).
+- Una fila «I» (implementado) significa que el comportamiento existe y tiene pruebas. No significa que se haya validado en producción: el push desde el despliegue y el envío de correo desde Render siguen sin validarse (ver «Límites»).
 - La [revisión de consolidación](revision-consolidacion.md) conserva la matriz del 29/11/2026 como registro histórico. Esta es la versión vigente.
 - El entregable de pruebas automatizadas y cobertura de la API tiene su [informe Jest](validacion/jest-cobertura.md), con la ejecución del 01/12/2026, métricas y artefactos para revisión (criterio 7).
 
@@ -73,7 +73,7 @@ Los cambios C01 a C05 se hicieron antes de adoptar un PR por cambio; su commit d
 | RF15 | HU09 | I | operaciones/duplicados | C13 | duplicados | Desvincular está fuera de alcance. |
 | RF16 | HU07 | I | operaciones/atencion-institucional | C13 | atencion | Cierre «descartado». |
 | RF17 | HU10 | I | consultas/historial-auditoria, identidad/organizacion-institucional | C15, **C23** | atencion, panel, avisos-identidad | Auditoría de organización desde el 01/12/2026. Las actuaciones libres están fuera de alcance. |
-| RF18 | HU06/25 | I | alertas/alertas-preventivas | C15, C21 | avisos | Push real sin validar (proveedor doble). |
+| RF18 | HU06/25 | I | alertas/alertas-preventivas | C15, C21 | avisos | Push con FCM real validado solo en local (03/12/2026, [validacion-push-real](validacion/validacion-push-real.md)). |
 | RF19 | HU13 | I | alertas/avisos | C15 | avisos | Ídem. |
 | RF20 | HU05 | I | consultas/mapa-publico, movil/mapa-publico, web/mapa-operativo | C14 | publicacion; `web:` mapa; `movil:` mapa_publico | El mapa público es solo de la app, por decisión. |
 | **RF21** | HU12 | **I** | consultas/indicadores | **C20** | indicadores (integración y unidad); `web:` indicadores | Antes pendiente. |
@@ -138,7 +138,7 @@ La [matriz EQ final](validacion/matriz-eq.md) reúne, para los 21 escenarios, la
 
 ## 5. Límites y pendientes declarados
 
-- **Push real (FCM):** implementado detrás de un puerto y probado con un proveedor doble; no validado con Firebase. Aplazado después de la exposición (cambio 13).
+- **Push real (FCM):** el 03/12/2026, posterior a la etiqueta, se validó la entrega en local en un dispositivo Android ([validacion-push-real](validacion/validacion-push-real.md)). También se comprobó el borrado del token tras desinstalar la app. Sin validar: la entrega desde Render.
 - **Correo real desde Render:** no verificado (RF03).
 - **Parciales sin código:** apoyo local de Serenazgo (RF33), sustitución de PNP por Serenazgo (RF57), transferencia solicitada por el operador (RF56) y actuaciones propias de cada institución (RF39).
 - **Tareas sin completar en cambios archivados** (se explican en el `tasks.md` de cada uno): C01 (1), C02 (3), C03 (1), C04 (4), C15 (1) y C21 (2). Son, en general, verificaciones manuales en dispositivo o en el despliegue.
