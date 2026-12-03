@@ -16,7 +16,7 @@ import { Mensaje } from '../../componentes/Mensaje';
 import { rutaSeccion } from '../../componentes/MarcoInstitucional';
 import { INSTITUCION, fecha, textoHistorial } from '../incidentes/etiquetas';
 import { HistorialOrganizacion } from './HistorialOrganizacion';
-import { instante } from './periodo';
+import { ATAJOS, clasificar, horaDe, instante, periodoDeAtajo } from './periodo';
 
 const ACCIONES: Record<AccionHistorial, string> = {
   asumir: 'Tomar o asignar caso',
@@ -45,6 +45,14 @@ interface Filtros {
   readonly institucion: TipoInstitucion | '';
   readonly distritoId: string;
 }
+type Agrupar = 'dia' | 'distrito' | 'actor' | 'institucion' | 'accion';
+const AGRUPAR: Record<Agrupar, string> = {
+  dia: 'Día',
+  distrito: 'Distrito',
+  actor: 'Operador o actor',
+  institucion: 'Institución',
+  accion: 'Acción',
+};
 const VACIOS: Filtros = { desde: '', hasta: '', accion: '', institucion: '', distritoId: '' };
 
 type Carga =
@@ -52,6 +60,21 @@ type Carga =
   | { readonly estado: 'listo'; readonly datos: readonly EntradaHistorialPanel[]; readonly siguiente: string | null }
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' }
   | { readonly estado: 'invalido' };
+
+function claveDe(modo: Agrupar, h: EntradaHistorialPanel): string {
+  switch (modo) {
+    case 'distrito':
+      return h.distrito ?? 'Sin distrito';
+    case 'actor':
+      return h.actorNombre ?? ACTOR[h.actorTipo];
+    case 'institucion':
+      return INSTITUCION[h.institucion];
+    case 'accion':
+      return ACCIONES[h.accion];
+    default:
+      return '';
+  }
+}
 
 /**
  * Historial del panel (P8): composicion de History del origen con `GET /panel/historial`, acciones sobre
@@ -62,6 +85,7 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
   const [cursores, setCursores] = useState<readonly (string | null)[]>([null]);
   const [carga, setCarga] = useState<Carga>({ estado: 'cargando' });
   const [intento, setIntento] = useState(0);
+  const [agrupar, setAgrupar] = useState<Agrupar>('dia');
   const [distritos, setDistritos] = useState<readonly DistritoCatalogo[]>([]);
   // Consolidacion 4: nombres de categorias para las correcciones (un fallo muestra identificadores).
   const [categorias, setCategorias] = useState<ReadonlyMap<string, string>>(new Map());
@@ -114,6 +138,18 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
     setCursores([null]);
   };
 
+  const aplicarAtajo = (dias: number) => {
+    setFiltros((f) => ({ ...f, ...periodoDeAtajo(dias) }));
+    setCursores([null]);
+  };
+
+  const activos = [
+    filtros.desde || filtros.hasta ? `Periodo: ${filtros.desde || 'últimos 7 días'} a ${filtros.hasta || 'hoy'}` : null,
+    filtros.accion ? `Acción: ${ACCIONES[filtros.accion]}` : null,
+    filtros.institucion ? `Institución: ${INSTITUCION[filtros.institucion]}` : null,
+    filtros.distritoId ? `Distrito: ${distritos.find((d) => d.id === filtros.distritoId)?.nombre ?? 'seleccionado'}` : null,
+  ].filter((t): t is string => t !== null);
+
   return (
     <div className="page-stack">
       <Mensaje tipo="info" titulo="Alcance del historial">
@@ -125,11 +161,11 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
         <div className="panel-heading">
           <h2 id="titulo-filtros-historial">Periodo y filtros</h2>
         </div>
-        <div className="map-filters">
+        <div className="filtros-rejilla">
           <Campo etiqueta="Desde" type="date" value={filtros.desde} onChange={(e) => cambiar('desde', e.target.value)} />
           <Campo etiqueta="Hasta" type="date" value={filtros.hasta} onChange={(e) => cambiar('hasta', e.target.value)} />
           <CampoSeleccion etiqueta="Acción" value={filtros.accion} onChange={(e) => cambiar('accion', e.target.value as Filtros['accion'])}>
-            <option value="">Todas las acciones</option>
+            <option value="">Todas</option>
             {Object.entries(ACCIONES).map(([v, t]) => (
               <option key={v} value={v}>
                 {t}
@@ -152,16 +188,34 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
               </option>
             ))}
           </CampoSeleccion>
+          <CampoSeleccion etiqueta="Agrupar por" value={agrupar} onChange={(e) => setAgrupar(e.target.value as Agrupar)}>
+            {Object.entries(AGRUPAR).map(([v, t]) => (
+              <option key={v} value={v}>
+                {t}
+              </option>
+            ))}
+          </CampoSeleccion>
         </div>
-        <p className="map-note">Sin fechas se muestran los últimos 7 días; el periodo máximo es de 31 días. Hora de Perú.</p>
-        <div className="acciones-tarjeta">
-          <Boton variante="secundario" onClick={() => { setFiltros(VACIOS); setCursores([null]); }}>
-            Limpiar filtros
-          </Boton>
-          <Boton variante="secundario" onClick={() => { setCursores([null]); setIntento((n) => n + 1); }}>
-            Actualizar historial
-          </Boton>
+        <div className="filtros-pie">
+          <div className="filtros-acciones" role="group" aria-label="Atajos de periodo">
+            {ATAJOS.map((a) => (
+              <Boton key={a.id} variante="secundario" onClick={() => aplicarAtajo(a.dias)}>
+                {a.etiqueta}
+              </Boton>
+            ))}
+          </div>
+          <div className="filtros-acciones">
+            <Boton variante="secundario" onClick={() => { setFiltros(VACIOS); setCursores([null]); }}>
+              Limpiar
+            </Boton>
+            <Boton variante="secundario" onClick={() => { setCursores([null]); setIntento((n) => n + 1); }}>
+              Actualizar
+            </Boton>
+          </div>
         </div>
+        <p className="filtros-resumen" data-testid="filtros-activos">
+          {activos.length ? `Filtros activos: ${activos.join(' · ')}` : 'Sin filtros activos. Se muestran los últimos 7 días (máximo 31, hora de Perú).'}
+        </p>
       </section>
       <section className="panel" aria-labelledby="titulo-cambios">
         <div className="panel-heading">
@@ -182,22 +236,31 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
         {carga.estado === 'listo' ? (
           <>
             {carga.datos.length ? (
-              <ol className="timeline">
-                {carga.datos.map((h) => (
-                  <li key={h.id}>
-                    <strong>
-                      {ACCIONES[h.accion]} · {h.referencia}
-                    </strong>
-                    <span>{textoHistorial(h, categorias)}</span>
-                    <span>
-                      {h.actorNombre ?? ACTOR[h.actorTipo]} · {fecha(h.instante)}
-                    </span>
-                    <small>{[INSTITUCION[h.institucion], h.distrito].filter(Boolean).join(' · ')}</small>
-                    {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
-                    {h.incidenteId ? <Link to={`${rutaSeccion('operador', 'incidentes')}/${h.incidenteId}`}>Abrir caso</Link> : null}
-                  </li>
+              <div className="historial-desplazable" role="region" aria-label="Cambios realizados, desplazable" tabIndex={0}>
+                {clasificar(carga.datos, agrupar === 'dia', (h) => claveDe(agrupar, h)).map((g) => (
+                  <details key={g.id} className="historial-grupo" open>
+                    <summary>
+                      {g.titulo} · {g.entradas.length} {g.entradas.length === 1 ? 'acción' : 'acciones'}
+                    </summary>
+                    <ol className="timeline">
+                      {g.entradas.map((h) => (
+                        <li key={h.id}>
+                          <strong>
+                            {ACCIONES[h.accion]} · {h.referencia}
+                          </strong>
+                          <span>{textoHistorial(h, categorias)}</span>
+                          <span>
+                            {h.actorNombre ?? ACTOR[h.actorTipo]} · {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                          </span>
+                          <small>{[INSTITUCION[h.institucion], h.distrito].filter(Boolean).join(' · ')}</small>
+                          {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
+                          {h.incidenteId ? <Link to={`${rutaSeccion('operador', 'incidentes')}/${h.incidenteId}`}>Abrir caso</Link> : null}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
                 ))}
-              </ol>
+              </div>
             ) : (
               <p className="empty">No hay acciones para estos filtros.</p>
             )}
