@@ -682,3 +682,148 @@ input.campo__entrada[data-vacio='true']::-webkit-datetime-edit {
     .historial-desplazable { filter: none; }
   }
 }
+
+/* Selector de periodo con calendario (acordado el 03/12/2026): un control que despliega el calendario; el filtro se aplica al elegir el final. Mismos tokens y radios del panel. */
+.selector-periodo { position: relative; }
+.selector-periodo__boton { display: flex; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; cursor: pointer; font-size: 0.875rem; }
+.selector-periodo__boton .icono { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: var(--color-accion); }
+.selector-periodo__vacio { color: var(--color-texto-suave); }
+.selector-periodo__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2000;
+  width: min(21.5rem, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid var(--color-divisor);
+  border-radius: 12px;
+  background: var(--color-superficie);
+  box-shadow: 0 14px 38px #143b4350;
+  transform-origin: top left;
+  transition:
+    opacity var(--dur-rapida) var(--ease-out),
+    transform var(--dur-rapida) var(--ease-out);
+}
+@starting-style {
+  .selector-periodo__panel { opacity: 0; transform: scale(0.97); }
+}
+.selector-periodo__mes { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; text-transform: capitalize; }
+.selector-periodo__nav, .selector-periodo__limpiar {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms var(--ease-out);
+}
+.selector-periodo__nav { font-size: 1.25rem; }
+.selector-periodo__limpiar { width: 100%; margin-top: 4px; font-size: 0.875rem; color: var(--color-enlace); }
+.selector-periodo__nav:active, .selector-periodo__limpiar:active { transform: scale(0.98); }
+.selector-periodo__rejilla { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.selector-periodo__rejilla th { padding: 4px 0; font-size: 0.75rem; font-weight: 700; color: var(--color-texto-suave); }
+.selector-periodo__rejilla td { padding: 1px 0; text-align: center; }
+.selector-periodo__dia {
+  width: 100%;
+  min-height: 2.5rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms var(--ease-out);
+}
+.selector-periodo__dia:active { transform: scale(0.96); }
+.selector-periodo__dia--hoy { box-shadow: inset 0 0 0 1px var(--color-accion); }
+.selector-periodo__dia--rango { background: var(--color-info-fondo); color: var(--color-info-texto); border-radius: 0; }
+.selector-periodo__dia--extremo { background: var(--color-accion); color: var(--color-superficie); font-weight: 700; }
+.selector-periodo__dia[aria-disabled='true'] { color: var(--color-texto-suave); opacity: 0.45; cursor: not-allowed; }
+@media (hover: hover) {
+  .selector-periodo__nav:hover, .selector-periodo__limpiar:hover, .selector-periodo__dia:not(.selector-periodo__dia--extremo):not([aria-disabled='true']):hover { background: var(--color-fondo); }
+  .selector-periodo__dia--rango:hover { background: var(--color-info-fondo); }
+}
+.selector-periodo__estado { margin: 8px 4px 0; font-size: 0.8125rem; color: var(--color-texto-suave); }
+@media (prefers-reduced-motion: reduce) {
+  .selector-periodo__panel { transition: opacity 120ms linear; }
+  .selector-periodo__dia:active, .selector-periodo__nav:active, .selector-periodo__limpiar:active { transform: none; }
+  @starting-style { .selector-periodo__panel { transform: none; } }
+}
+
+/* Texto del panel un paso mas pequeno (03/12/2026, a pedido del responsable): misma escala, sin tocar fuentes ni el escalado del navegador (todo sigue en rem). */
+.app-shell { font-size: 0.9375rem; }
+.app-shell .page-intro h1 { font-size: 1.75rem; }
+.app-shell h2 { font-size: 1.125rem; }
+.app-shell .panel-heading h2 { font-size: 1.0625rem; }
+.app-shell h3 { font-size: 1rem; }
+.app-shell .metric strong { font-size: 1.5rem; }
+.app-shell .perfil-cabecera h1 { font-size: 1.5rem; }
+
+/* Listas desplegables de los selectores: filas limpias, con espacio, marca de la opcion elegida y movimiento de los menus.
+   Solo en navegadores con `appearance: base-select` (Chromium); en el resto se conserva la lista nativa, que no admite estilos. */
+@supports (appearance: base-select) {
+  .campo select.campo__entrada,
+  .campo select.campo__entrada::picker(select) {
+    appearance: base-select;
+  }
+  .campo select.campo__entrada { cursor: pointer; }
+  .campo select.campo__entrada::picker-icon {
+    color: var(--color-texto-suave);
+    transition: rotate 160ms var(--ease-out);
+  }
+  .campo select.campo__entrada:open::picker-icon { rotate: 180deg; }
+  .campo select.campo__entrada::picker(select) {
+    box-sizing: border-box;
+    min-width: anchor-size(width);
+    max-height: min(20rem, 60vh);
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--color-divisor);
+    border-radius: 12px;
+    background: var(--color-superficie);
+    box-shadow: 0 14px 38px #143b4350;
+    opacity: 1;
+    transform: scale(1);
+    transform-origin: top center;
+    transition:
+      opacity var(--dur-rapida) var(--ease-out),
+      transform var(--dur-rapida) var(--ease-out),
+      display var(--dur-rapida) allow-discrete,
+      overlay var(--dur-rapida) allow-discrete;
+  }
+  @starting-style {
+    .campo select.campo__entrada::picker(select) { opacity: 0; transform: scale(0.97); }
+  }
+  .campo select.campo__entrada option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--color-texto);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  .campo select.campo__entrada option:hover,
+  .campo select.campo__entrada option:focus-visible { background: var(--color-fondo); }
+  .campo select.campo__entrada option:checked { background: var(--color-info-fondo); color: var(--color-info-texto); font-weight: 600; }
+  .campo select.campo__entrada option::checkmark { order: 1; margin-left: auto; color: var(--color-accion); }
+  .campo select.campo__entrada option:disabled { color: var(--color-texto-suave); cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    .campo select.campo__entrada::picker(select) { transition: opacity 120ms linear; }
+    .campo select.campo__entrada::picker-icon { transition: none; }
+    @starting-style { .campo select.campo__entrada::picker(select) { transform: none; } }
+  }
+}
+
+/* Paginacion de los historiales: «Anterior» y «Siguiente» como enlaces, juntos y sin recuadro (03/12/2026). */
+.app-shell .paginacion { gap: 20px; margin-top: 12px; }
+.app-shell .paginacion .boton--enlace { padding-inline: 4px; font-size: 0.875rem; }
+.app-shell .paginacion .boton--enlace[disabled] { text-decoration: none; }

@@ -2,6 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { api, type ContactoAdministracion, type ContactosAdministracion, type DatosContacto, type DistritoCatalogo, type InstitucionContacto } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
+import { SelectorFecha } from '../../componentes/SelectorPeriodo';
 import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
@@ -301,7 +302,7 @@ function FormularioContacto({
           error={errores.fuente}
           maxLength={200}
         />
-        <Campo etiqueta="Fecha de verificación" type="date" value={v.verificadoEn} onChange={campo('verificadoEn')} error={errores.verificadoEn} />
+        <SelectorFecha etiqueta="Fecha de verificación" valor={v.verificadoEn} onChange={(valor) => setV((x) => ({ ...x, verificadoEn: valor }))} error={errores.verificadoEn} />
         <div className="acciones-tarjeta form-grid__completo">
           <Boton type="submit" cargando={enviando}>
             {contacto ? 'Guardar cambios' : 'Guardar contacto'}

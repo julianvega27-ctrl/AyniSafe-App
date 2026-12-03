@@ -232,12 +232,20 @@ describe('shell por rol', () => {
     const seccion = (await screen.findByRole('heading', { name: 'Cambios de organización' })).closest('section')!;
     expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
     respuesta = 'invalido';
-    const [desde] = within(seccion).getAllByLabelText('Desde');
-    await userEvent.type(desde!, '2026-10-01');
+    // Un solo control de periodo: se abre el calendario, se elige el inicio y luego el final.
+    const elegirPeriodo = async (inicio: number, final: number) => {
+      await userEvent.click(within(seccion).getByRole('button', { name: /^Periodo/ }));
+      const dialogo = await screen.findByRole('dialog', { name: 'Elegir periodo' });
+      const dias = within(dialogo).getAllByRole('button', { name: /\d{4}$/ });
+      await userEvent.click(dias[inicio]!);
+      expect(within(dialogo).getByText(/Elige la fecha final/)).toBeInTheDocument();
+      await userEvent.click(dias[final]!);
+      expect(screen.queryByRole('dialog', { name: 'Elegir periodo' })).not.toBeInTheDocument();
+    };
+    await elegirPeriodo(0, 2);
     expect(await within(seccion).findByText('Revisa el periodo')).toBeInTheDocument();
     respuesta = 'fallo';
-    const [hasta] = within(seccion).getAllByLabelText('Hasta');
-    await userEvent.type(hasta!, '2026-11-30');
+    await elegirPeriodo(0, 3);
     const reintentar = await within(seccion).findByRole('button', { name: /reintentar/i });
     respuesta = 'vacio';
     await userEvent.click(reintentar);

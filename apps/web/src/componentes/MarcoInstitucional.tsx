@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router';
 import { api, type Aviso, type Rol, type SeccionPanel, type UsuarioInstitucional } from '../api/cliente';
 import { Boton } from './Boton';
 import { Icono } from './iconos';
+import { useDesplegable } from './useDesplegable';
 
 /**
  * Marco institucional reproducido del origen (DESIGN.md): barra lateral, cabecera con campana y cuenta, y
@@ -29,36 +30,6 @@ const SIMBOLO: Record<string, string> = {
 
 /** Ruta de un destino del panel. Inicio es la raiz del rol. */
 export const rutaSeccion = (rol: Rol, id: string): string => (id === 'inicio' ? `/panel/${rol}` : `/panel/${rol}/${id}`);
-
-/** Cierra un desplegable con Escape (devolviendo el foco al disparador) o al pulsar fuera. */
-function useDesplegable() {
-  const [abierto, setAbierto] = useState(false);
-  const area = useRef<HTMLDivElement>(null);
-  const disparador = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!abierto) return;
-    const fuera = (e: PointerEvent) => {
-      if (!area.current?.contains(e.target as Node)) setAbierto(false);
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setAbierto(false);
-      disparador.current?.focus();
-    };
-    const foco = (e: FocusEvent) => {
-      if (e.target instanceof Node && !area.current?.contains(e.target)) setAbierto(false);
-    };
-    document.addEventListener('pointerdown', fuera);
-    document.addEventListener('keydown', escape);
-    document.addEventListener('focusin', foco);
-    return () => {
-      document.removeEventListener('pointerdown', fuera);
-      document.removeEventListener('keydown', escape);
-      document.removeEventListener('focusin', foco);
-    };
-  }, [abierto]);
-  return { abierto, setAbierto, area, disparador };
-}
 
 /** Intervalo de consulta de la campana con la pestana visible (ADR-011, documento 09 paso 6). */
 export const INTERVALO_AVISOS_MS = 30_000;

@@ -9,7 +9,7 @@ function Base({ children, clase = 'icono' }: { children: ReactNode; clase?: stri
   );
 }
 
-export type NombreIcono = 'info' | 'exito' | 'aviso' | 'error' | 'reloj' | 'candado' | 'ojo' | 'ojo-tachado' | 'usuario' | 'salir';
+export type NombreIcono = 'info' | 'exito' | 'aviso' | 'error' | 'reloj' | 'candado' | 'ojo' | 'ojo-tachado' | 'usuario' | 'salir' | 'calendario';
 
 export function Icono({ nombre, clase }: { nombre: NombreIcono; clase?: string }) {
   switch (nombre) {
@@ -57,6 +57,15 @@ export function Icono({ nombre, clase }: { nombre: NombreIcono; clase?: string }
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <path d="M16 17l5-5-5-5" />
           <path d="M21 12H9" />
+        </Base>
+      );
+    case 'calendario':
+      return (
+        <Base clase={clase}>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M8 3v4" />
+          <path d="M16 3v4" />
+          <path d="M3 10h18" />
         </Base>
       );
     case 'usuario':

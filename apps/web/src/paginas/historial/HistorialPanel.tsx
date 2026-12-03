@@ -9,7 +9,8 @@ import {
   type TipoInstitucion,
 } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
-import { Campo, CampoSeleccion } from '../../componentes/Campo';
+import { CampoSeleccion } from '../../componentes/Campo';
+import { SelectorPeriodo } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
@@ -162,8 +163,16 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
           <h2 id="titulo-filtros-historial">Periodo y filtros</h2>
         </div>
         <div className="filtros-rejilla">
-          <Campo etiqueta="Desde" type="date" value={filtros.desde} onChange={(e) => cambiar('desde', e.target.value)} />
-          <Campo etiqueta="Hasta" type="date" value={filtros.hasta} onChange={(e) => cambiar('hasta', e.target.value)} />
+          <SelectorPeriodo
+            etiqueta="Periodo"
+            desde={filtros.desde}
+            hasta={filtros.hasta}
+            maxDias={31}
+            onChange={(desde, hasta) => {
+              setFiltros((f) => ({ ...f, desde, hasta }));
+              setCursores([null]);
+            }}
+          />
           <CampoSeleccion etiqueta="Acción" value={filtros.accion} onChange={(e) => cambiar('accion', e.target.value as Filtros['accion'])}>
             <option value="">Todas</option>
             {Object.entries(ACCIONES).map(([v, t]) => (
@@ -264,14 +273,11 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
             ) : (
               <p className="empty">No hay acciones para estos filtros.</p>
             )}
-            <div className="acciones-tarjeta">
-              <Boton variante="secundario" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
+            <div className="acciones-tarjeta paginacion">
+              <Boton variante="enlace" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
                 Anterior
               </Boton>
-              <span>
-                Página {cursores.length} · {carga.datos.length} acciones
-              </span>
-              <Boton variante="secundario" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
+              <Boton variante="enlace" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
                 Siguiente
               </Boton>
             </div>

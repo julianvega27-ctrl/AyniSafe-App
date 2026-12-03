@@ -14,6 +14,7 @@ import {
 import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton, BotonEnlace } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
+import { SelectorFecha } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono, type NombreIcono } from '../../componentes/iconos';
 import { Mensaje, type TipoMensaje } from '../../componentes/Mensaje';
@@ -775,32 +776,6 @@ function ConfiguracionSede({ sede, distritos, categorias, alCambiar }: { sede: S
   return (
     <>
       <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
-      <PanelTarjeta titulo="Verificación documental">
-        <p className="campo__ayuda">Verificar la sede no la habilita para atención.</p>
-        <form
-          className="form-grid compact"
-          noValidate
-          aria-label="Verificación documental"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ejecutar('verificar', () => api.actualizarSede(sede.id, { verificacion: { estado: 'verificada', fuente, fecha } }), 'Verificación registrada');
-          }}
-        >
-          <Campo etiqueta="Fuente del contraste" value={fuente} onChange={(e) => setFuente(e.target.value)} error={errores['verificacion.fuente'] ?? errores.verificacion} maxLength={300} />
-          <Campo etiqueta="Fecha del contraste" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} error={errores['verificacion.fecha']} />
-          <div className="acciones-tarjeta">
-            <Boton type="submit" cargando={ocupado === 'verificar'}>
-              Registrar verificación
-            </Boton>
-            {sede.verificacion.estado === 'verificada' ? (
-              <Boton variante="secundario" cargando={ocupado === 'quitar'} onClick={() => void ejecutar('quitar', () => api.actualizarSede(sede.id, { verificacion: { estado: 'sin_verificar' } }), 'Verificación retirada')}>
-                Quitar verificación
-              </Boton>
-            ) : null}
-          </div>
-        </form>
-      </PanelTarjeta>
-
       <PanelTarjeta
         titulo="Distritos de cobertura"
         accion={
@@ -839,6 +814,32 @@ function ConfiguracionSede({ sede, distritos, categorias, alCambiar }: { sede: S
       >
         <p>{sede.habilitadaAtencion ? 'La sede está habilitada para atención.' : 'La sede está deshabilitada para atención.'}</p>
         <p className="campo__ayuda">Requiere sede activa y verificada, al menos un distrito, una categoría y un operador activo.</p>
+      </PanelTarjeta>
+
+      <PanelTarjeta titulo="Verificación documental">
+        <p className="campo__ayuda">Verificar la sede no la habilita para atención.</p>
+        <form
+          className="form-grid compact"
+          noValidate
+          aria-label="Verificación documental"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ejecutar('verificar', () => api.actualizarSede(sede.id, { verificacion: { estado: 'verificada', fuente, fecha } }), 'Verificación registrada');
+          }}
+        >
+          <Campo etiqueta="Fuente del contraste" value={fuente} onChange={(e) => setFuente(e.target.value)} error={errores['verificacion.fuente'] ?? errores.verificacion} maxLength={300} />
+          <SelectorFecha etiqueta="Fecha del contraste" valor={fecha} onChange={setFecha} error={errores['verificacion.fecha']} />
+          <div className="acciones-tarjeta">
+            <Boton type="submit" cargando={ocupado === 'verificar'}>
+              Registrar verificación
+            </Boton>
+            {sede.verificacion.estado === 'verificada' ? (
+              <Boton variante="secundario" cargando={ocupado === 'quitar'} onClick={() => void ejecutar('quitar', () => api.actualizarSede(sede.id, { verificacion: { estado: 'sin_verificar' } }), 'Verificación retirada')}>
+                Quitar verificación
+              </Boton>
+            ) : null}
+          </div>
+        </form>
       </PanelTarjeta>
     </>
   );

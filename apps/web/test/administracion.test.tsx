@@ -32,6 +32,16 @@ const categorias = (vandalismoActiva = true): CategoriaCatalogo[] => [
   { id: 'vandalismo', nombre: 'Vandalismo', orden: 15, activa: vandalismoActiva },
 ];
 
+/** Abre el calendario de «Fecha de verificación» y elige su primer día; devuelve la fecha elegida (yyyy-mm-dd). */
+async function elegirFecha(): Promise<string> {
+  await userEvent.click(screen.getByRole('button', { name: /^Fecha de verificación/ }));
+  const calendario = await screen.findByRole('dialog', { name: 'Elegir fecha de verificación' });
+  const dia = within(calendario).getAllByRole('button', { name: /\d{4}$/ })[0]!;
+  const iso = dia.getAttribute('data-dia')!;
+  await userEvent.click(dia);
+  return iso;
+}
+
 describe('Categorías', () => {
   it('desactivar con motivo: la fila queda «Inactiva» y el cambio aparece en el historial', async () => {
     let activa = true;
@@ -169,15 +179,26 @@ describe('Reglas', () => {
     expect(screen.getByText(/matriz-09-v1/)).toBeInTheDocument();
   });
 
-  it('antiguedad de 48 h: el campo indica el rango y no se envia', async () => {
+  it('los parámetros se eligen de una lista: horas de 1 a 24, distancia en km, y sin cambios no se envía', async () => {
     const { llamadas } = instalarApi(servidorReglas());
     await abrir('reglas', 'Reglas');
-    const campo = await screen.findByLabelText(/^Antigüedad máxima \(h\)/);
-    await userEvent.clear(campo);
-    await userEvent.type(campo, '48');
+    const antiguedad = await screen.findByLabelText(/^Antigüedad máxima/);
+    const horas = within(antiguedad).getAllByRole('option').map((o) => o.textContent);
+    expect(horas).toHaveLength(24);
+    expect(horas[0]).toBe('1 h');
+    expect(horas[23]).toBe('24 h');
+    expect(horas).not.toContain('48 h');
+    expect(antiguedad).toHaveValue('24');
+    const radio = screen.getByLabelText(/^Radio de cercanía/);
+    const distancias = within(radio).getAllByRole('option').map((o) => o.textContent);
+    expect(distancias[0]).toMatch(/^0[.,]1 km$/);
+    expect(distancias).toContain('1 km');
+    expect(distancias[distancias.length - 1]).toBe('10 km');
+    expect(radio).toHaveValue('1000');
     const formulario = screen.getByRole('form', { name: 'Parámetros de alertas' });
+    expect(within(formulario).getByText('De 1 h a 24 h.')).toBeInTheDocument();
     await userEvent.click(within(formulario).getByRole('button', { name: 'Cambiar' }));
-    expect(within(formulario).getByText(/de 1 a 24 h/)).toBeInTheDocument();
+    expect(within(formulario).getByText('Los valores son iguales a los vigentes.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(llamadas.some((l) => l.metodo === 'PUT')).toBe(false);
   });
@@ -191,12 +212,10 @@ describe('Reglas', () => {
       ),
     );
     await abrir('reglas', 'Reglas');
-    const radio = await screen.findByLabelText(/^Radio de cercanía \(m\)/);
-    await userEvent.clear(radio);
-    await userEvent.type(radio, '1500');
-    const antiguedad = screen.getByLabelText(/^Antigüedad máxima \(h\)/);
-    await userEvent.clear(antiguedad);
-    await userEvent.type(antiguedad, '12');
+    const radio = await screen.findByLabelText(/^Radio de cercanía/);
+    await userEvent.selectOptions(radio, '1.5 km');
+    const antiguedad = screen.getByLabelText(/^Antigüedad máxima/);
+    await userEvent.selectOptions(antiguedad, '12 h');
     await userEvent.click(within(screen.getByRole('form', { name: 'Parámetros de alertas' })).getByRole('button', { name: 'Cambiar' }));
     const dialogo = await escribirMotivo();
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Guardar cambio' }));
@@ -213,9 +232,8 @@ describe('Reglas', () => {
       ),
     );
     await abrir('reglas', 'Reglas');
-    const distancia = await screen.findByLabelText(/^Distancia máxima \(m\)/);
-    await userEvent.clear(distancia);
-    await userEvent.type(distancia, '500');
+    const distancia = await screen.findByLabelText(/^Distancia máxima/);
+    await userEvent.selectOptions(distancia, '500');
     await userEvent.click(within(screen.getByRole('form', { name: 'Parámetros de duplicados' })).getByRole('button', { name: 'Cambiar' }));
     const dialogo = await escribirMotivo();
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Guardar cambio' }));
@@ -270,12 +288,12 @@ describe('Contactos', () => {
     await userEvent.type(screen.getByLabelText(/^Nombre visible/), 'Central PNP');
     await userEvent.type(screen.getByLabelText(/^Número/), '105');
     await userEvent.type(screen.getByLabelText(/^Fuente de verificación/), 'Directorio oficial');
-    await userEvent.type(screen.getByLabelText(/^Fecha de verificación/), '2026-11-28');
+    const fechaElegida = await elegirFecha();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar contacto' }));
     expect(await screen.findByText('«Central PNP» agregado')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(llamadas.find((l) => l.metodo === 'POST')?.cuerpo).toEqual({
-      institucion: 'pnp', nombre: 'Central PNP', numero: '105', distritoId: null, fuente: 'Directorio oficial', verificadoEn: '2026-11-28',
+      institucion: 'pnp', nombre: 'Central PNP', numero: '105', distritoId: null, fuente: 'Directorio oficial', verificadoEn: fechaElegida,
     });
     const grupo = await screen.findByRole('list', { name: 'Contactos de Todo el piloto' });
     expect(grupo).toHaveTextContent('Central PNP');
@@ -293,7 +311,7 @@ describe('Contactos', () => {
     await userEvent.type(screen.getByLabelText(/^Nombre visible/), 'Central PNP');
     await userEvent.type(screen.getByLabelText(/^Número/), '10a5');
     await userEvent.type(screen.getByLabelText(/^Fuente de verificación/), 'Directorio oficial');
-    await userEvent.type(screen.getByLabelText(/^Fecha de verificación/), '2026-11-28');
+    await elegirFecha();
     await userEvent.click(screen.getByRole('button', { name: 'Guardar contacto' }));
     expect(await screen.findByText('Escribe de 3 a 15 dígitos, con + inicial opcional.', { selector: 'span' })).toBeInTheDocument();
     expect(screen.getByLabelText(/^Nombre visible/)).toHaveValue('Central PNP');

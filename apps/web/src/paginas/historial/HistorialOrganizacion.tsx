@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { api, type AccionOrganizacion, type EntradaHistorialOrganizacion } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
-import { Campo, CampoSeleccion } from '../../componentes/Campo';
+import { CampoSeleccion } from '../../componentes/Campo';
+import { SelectorPeriodo } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
@@ -105,8 +106,17 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
         <h2 id="titulo-organizacion">Cambios de organización</h2>
       </div>
       <div className="filtros-rejilla">
-        <Campo etiqueta="Desde" type="date" value={desde} onChange={(e) => { setDesde(e.target.value); setCursores([null]); }} />
-        <Campo etiqueta="Hasta" type="date" value={hasta} onChange={(e) => { setHasta(e.target.value); setCursores([null]); }} />
+        <SelectorPeriodo
+          etiqueta="Periodo"
+          desde={desde}
+          hasta={hasta}
+          maxDias={31}
+          onChange={(d, h) => {
+            setDesde(d);
+            setHasta(h);
+            setCursores([null]);
+          }}
+        />
         <CampoSeleccion etiqueta="Agrupar por" value={agrupar} onChange={(e) => setAgrupar(e.target.value as Agrupar)}>
           {Object.entries(AGRUPAR).map(([v, t]) => (
             <option key={v} value={v}>
@@ -176,14 +186,11 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
           ) : (
             <p className="empty">No hay cambios de organización en este periodo.</p>
           )}
-          <div className="acciones-tarjeta">
-            <Boton variante="secundario" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
+          <div className="acciones-tarjeta paginacion">
+            <Boton variante="enlace" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
               Anterior
             </Boton>
-            <span>
-              Página {cursores.length} · {carga.datos.length} cambios
-            </span>
-            <Boton variante="secundario" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
+            <Boton variante="enlace" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
               Siguiente
             </Boton>
           </div>
