@@ -776,6 +776,8 @@ model HistorialOrganizacion {
   sedeId         String?  @map("sede_id") @db.Uuid
   operadorId     String?  @map("operador_id") @db.Uuid
   campos         String[] @default([])
+  /// Solo en `restablecimiento_enviado` (CHECK en la migracion).
+  motivo         String?
   actorUsuarioId String   @map("actor_usuario_id") @db.Uuid
   creadoEn       DateTime @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
   @@index([creadoEn(sort: Desc), id(sort: Desc)], map: "historial_organizacion_orden")

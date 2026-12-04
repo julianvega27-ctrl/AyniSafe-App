@@ -16,6 +16,7 @@ export const ACCIONES_ORGANIZACION = [
   'operador_suspendido',
   'operador_reactivado',
   'invitacion_reenviada',
+  'restablecimiento_enviado',
 ] as const;
 export type AccionOrganizacion = (typeof ACCIONES_ORGANIZACION)[number];
 
@@ -26,6 +27,8 @@ export interface EntradaAuditoriaOrganizacion {
   readonly sedeId?: string | null;
   readonly operadorId?: string | null;
   readonly campos?: readonly string[];
+  /** Solo el restablecimiento de contrasena lo lleva. */
+  readonly motivo?: string;
 }
 
 /** Fila leida del historial, con los nombres resueltos por Identidad. */
@@ -39,6 +42,7 @@ export interface FilaHistorialOrganizacion {
   readonly operadorNombre: string | null;
   readonly campos: readonly string[];
   readonly actorNombre: string | null;
+  readonly motivo: string | null;
   readonly creadoEn: Date;
 }
 
@@ -51,6 +55,7 @@ export interface EntradaHistorialOrganizacion {
   readonly sede: { readonly id: string; readonly nombre: string | null } | null;
   readonly operador: { readonly nombre: string | null } | null;
   readonly actorNombre: string | null;
+  readonly motivo: string | null;
 }
 
 /** Nombres de los campos presentes en un cambio validado, en orden estable. Nunca sus valores. */
@@ -120,5 +125,6 @@ export function vistaHistorialOrganizacion(f: FilaHistorialOrganizacion): Entrad
     sede: f.sedeId ? { id: f.sedeId, nombre: f.sedeNombre } : null,
     operador: f.operadorId ? { nombre: f.operadorNombre } : null,
     actorNombre: f.actorNombre,
+    motivo: f.motivo,
   };
 }

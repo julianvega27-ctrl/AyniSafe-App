@@ -55,6 +55,11 @@ export interface TransaccionOrganizacion {
    * Devuelve su estado, o nulo si el ID no es un operador con sede.
    */
   prepararReenvio(usuarioId: string): Promise<EstadoOperador | null>;
+  /**
+   * Bloquea la cuenta de un operador con sede y, si esta activo, invalida sus enlaces de restablecimiento sin
+   * usar. Devuelve su estado, o nulo si el ID no es un operador con sede.
+   */
+  prepararRestablecimiento(usuarioId: string): Promise<EstadoOperador | null>;
   /** Consolidacion 12: registra el cambio en la auditoria de organizacion, en esta transaccion. */
   auditar(entrada: EntradaAuditoriaOrganizacion, actorUsuarioId: string): Promise<void>;
 }

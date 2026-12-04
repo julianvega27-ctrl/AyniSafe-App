@@ -1015,6 +1015,53 @@ paths:
         '415': { $ref: '#/components/responses/TipoNoSoportado' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /administrador/organizacion/operadores/{id}/restablecimiento:
+    post:
+      tags: [Organizacion]
+      operationId: restablecerContrasenaOperador
+      summary: Enviar a un operador activo un enlace para restablecer su contrasena
+      description: |
+        Invalida los enlaces de restablecimiento anteriores sin usar, encola un correo (sin duplicar un envio
+        activo) y audita con el motivo. No cambia la contrasena ni cierra sesiones: ocurre al usar el enlace en
+        `POST /auth/contrasena/restablecer` (30 minutos, un solo uso). Una cuenta pendiente o suspendida responde
+        409 `RESTABLECIMIENTO_NO_APLICABLE`. Nunca devuelve el enlace ni el token.
+      security:
+        - cookieAuth: []
+      parameters:
+        - { name: id, in: path, required: true, description: 'Identificador (UUID) del operador. Una cuenta que no es operador con sede responde 404.', schema: { type: string } }
+        - $ref: '#/components/parameters/OrigenWeb'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [motivo]
+              properties:
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '202':
+          description: Correo de restablecimiento encolado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [estado]
+                properties:
+                  estado: { const: restablecimiento_encolado }
+        '400': { $ref: '#/components/responses/ValidacionInvalida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ProhibidoOrganizacion' }
+        '404': { $ref: '#/components/responses/RecursoNoEncontrado' }
+        '409': { $ref: '#/components/responses/ConflictoOrganizacion' }
+        '413': { $ref: '#/components/responses/CuerpoDemasiadoGrande' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
   /administrador/organizacion/historial:
     get:
       tags: [Organizacion]
@@ -4085,11 +4132,12 @@ components:
     EntradaHistorialOrganizacion:
       type: object
       additionalProperties: false
-      required: [id, accion, instante, campos, institucion, sede, operador, actorNombre]
+      required: [id, accion, instante, campos, institucion, sede, operador, actorNombre, motivo]
       properties:
         id: { type: string, format: uuid }
         accion:
-          enum: [institucion_actualizada, sede_creada, sede_actualizada, cobertura_reemplazada, competencias_reemplazadas, sede_habilitada, sede_deshabilitada, operador_agregado, operador_suspendido, operador_reactivado, invitacion_reenviada]
+          enum: [institucion_actualizada, sede_creada, sede_actualizada, cobertura_reemplazada, competencias_reemplazadas, sede_habilitada, sede_deshabilitada, operador_agregado, operador_suspendido, operador_reactivado, invitacion_reenviada, restablecimiento_enviado]
+        motivo: { type: [string, 'null'], description: 'Solo en `restablecimiento_enviado`.' }
         instante: { type: string, format: date-time }
         campos:
           type: array
@@ -5930,6 +5978,7 @@ components:
                 - ULTIMO_OPERADOR_ACTIVO
                 - SEDE_HABILITADA
                 - INVITACION_NO_APLICABLE
+                - RESTABLECIMIENTO_NO_APLICABLE
                 - IDEMPOTENCY_KEY_REQUIRED
                 - IDEMPOTENCY_CONFLICT
                 - TRACKING_NOT_FOUND
@@ -6088,7 +6137,7 @@ components:
     ConflictoOrganizacion:
       description: |
         La operacion romperia una invariante: `SEDE_EXISTENTE`, `EMAIL_IN_USE`, `REQUISITOS_HABILITACION`
-        (con `faltantes`), `SEDE_HABILITADA`, `ULTIMO_OPERADOR_ACTIVO` o `INVITACION_NO_APLICABLE`. No hay
+        (con `faltantes`), `SEDE_HABILITADA`, `ULTIMO_OPERADOR_ACTIVO`, `INVITACION_NO_APLICABLE` o `RESTABLECIMIENTO_NO_APLICABLE`. No hay
         cambios parciales y no se revelan datos de otras cuentas.
       headers:
         Cache-Control: { $ref: '#/components/headers/NoStore' }

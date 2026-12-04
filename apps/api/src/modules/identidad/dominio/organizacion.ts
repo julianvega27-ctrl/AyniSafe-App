@@ -150,7 +150,8 @@ export class RequisitosHabilitacionError extends Error {
 export type CodigoConflictoOrganizacion =
   | 'ULTIMO_OPERADOR_ACTIVO'
   | 'SEDE_HABILITADA'
-  | 'INVITACION_NO_APLICABLE';
+  | 'INVITACION_NO_APLICABLE'
+  | 'RESTABLECIMIENTO_NO_APLICABLE';
 
 /** Operacion que romperia una invariante de la organizacion. */
 export class ConflictoOrganizacionError extends Error {

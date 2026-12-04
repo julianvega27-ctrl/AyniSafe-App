@@ -38,6 +38,7 @@ export class RedactorCorreoTextoPlano implements RedactorCorreo, RedactorCambioC
     if (d.tipo === 'activacion' && (d.rol === 'administrador' || d.rol === 'operador')) {
       return this.activacionInstitucional(d);
     }
+    if (d.tipo === 'recuperacion' && d.rol === 'operador') return this.restablecimientoInstitucional(d);
     const enlace = `${this.urlBase}${RUTA_ENLACE[d.tipo]}#t=${d.token}`;
     const vigencia = vigenciaEnTexto(d.tipo);
     if (d.tipo === 'recuperacion') {
@@ -112,6 +113,29 @@ export class RedactorCorreoTextoPlano implements RedactorCorreo, RedactorCambioC
           'el enlace enviado a la dirección nueva.',
         '',
         'Si no fuiste tú, cambia tu contraseña desde tu perfil y avisa a un administrador.',
+        '',
+        'AyniSafe',
+      ].join('\n'),
+    };
+  }
+
+  /** Restablecimiento de un operador, pedido por un administrador: enlace de la web, sin el motivo. */
+  private restablecimientoInstitucional(d: { nombre: string; token: string }): { asunto: string; texto: string } {
+    const enlace = `${this.urlBaseWeb}/restablecer#t=${d.token}`;
+    return {
+      asunto: 'Restablece la contraseña de tu cuenta institucional de AyniSafe',
+      texto: [
+        `Hola, ${d.nombre}:`,
+        '',
+        'Un administrador de AyniSafe te envió este enlace para que elijas una contraseña nueva. Abre la página web de ' +
+          `AyniSafe. Vale ${vigenciaEnTexto('recuperacion')} y solo se puede usar una vez:`,
+        enlace,
+        '',
+        'Si el enlace no se abre, copia este código y pégalo en la página para restablecer la contraseña:',
+        d.token,
+        '',
+        'Tu contraseña actual sigue sirviendo hasta que uses el enlace; al cambiarla se cierran tus sesiones. ' +
+          'Si no pediste este cambio, no uses el enlace y avisa a un administrador.',
         '',
         'AyniSafe',
       ].join('\n'),

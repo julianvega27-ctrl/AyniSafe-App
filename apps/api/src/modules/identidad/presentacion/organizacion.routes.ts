@@ -6,6 +6,7 @@ import type {
   ConsultarAmbitoOperadorUseCase,
   CrearSedeConOperadorUseCase,
   ReenviarInvitacionUseCase,
+  RestablecerContrasenaOperadorUseCase,
 } from '../aplicacion/organizacion.use-case';
 import { exigirJson, exigirJsonSiHayContenido, exigirRol, leerJson, responderError } from './middlewares';
 
@@ -14,6 +15,7 @@ export interface CasosDeUsoOrganizacion {
   readonly crearSede: CrearSedeConOperadorUseCase;
   readonly agregarOperador: AgregarOperadorUseCase;
   readonly reenviarInvitacion: ReenviarInvitacionUseCase;
+  readonly restablecerContrasena: RestablecerContrasenaOperadorUseCase;
   readonly consultarAmbito: ConsultarAmbitoOperadorUseCase;
 }
 
@@ -120,6 +122,14 @@ export function registrarRutasOrganizacion(
     .post(...mutacion, exigirJsonSiHayContenido, async (req, res) => {
       await casos.reenviarInvitacion.ejecutar(param(req.params.id), sesionDe(res).usuario.id);
       res.status(202).json({ estado: 'invitacion_encolada' });
+    })
+    .all(noPermitido('POST'));
+
+  router
+    .route(`${base}/operadores/:id/restablecimiento`)
+    .post(...mutacion, exigirJson, leerJson, async (req, res) => {
+      await casos.restablecerContrasena.ejecutar(param(req.params.id), req.body, sesionDe(res).usuario.id);
+      res.status(202).json({ estado: 'restablecimiento_encolado' });
     })
     .all(noPermitido('POST'));
 

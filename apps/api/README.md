@@ -347,6 +347,10 @@ categorias es publico en `GET /publico/categorias`. Detalle de estados en `opena
 - Catalogo cerrado de cuatro instituciones (PNP, Bomberos, SAMU, Serenazgo) sembrado por la migracion; sin ruta de alta.
 - La sede, la cuenta del operador inicial, su pertenencia y la invitacion se confirman en una transaccion o no queda
   nada; el correo sale tras el commit. Reintentos: `409 SEDE_EXISTENTE` o `409 EMAIL_IN_USE`, sin duplicados.
+- Restablecimiento de contrasena (`POST /operadores/{id}/restablecimiento` con `motivo`): solo para operadores
+  activos. Encola un enlace `WEB_PUBLIC_URL/restablecer#t=<token>` (30 min, un solo uso) y audita el motivo; la
+  contrasena y las sesiones no cambian hasta usarlo. La recuperacion publica sigue siendo solo ciudadana y el
+  administrador se recupera con `admin:reiniciar`. Requiere la migracion `20261211100000_restablecimiento_operador`.
 - Toda sede nace deshabilitada; habilitarla exige sede activa y verificada, distrito, categoria y operador activo
   (`409 REQUISITOS_HABILITACION` con `faltantes`).
 - Suspender un operador revoca sus sesiones y sus enlaces de activacion sin usar; reactivarlo lo devuelve a activo o,

@@ -136,9 +136,9 @@ async function bloquearSedeExclusiva(tx: Cliente, id: string): Promise<{ habilit
 /** Consolidacion 12 (D3): entrada de auditoria en la transaccion del cambio. Solo nombres de campos. */
 async function auditar(tx: Cliente, e: EntradaAuditoriaOrganizacion, actor: string): Promise<void> {
   await tx.$executeRaw`
-    INSERT INTO historial_organizacion (accion, institucion_id, sede_id, operador_id, campos, actor_usuario_id)
+    INSERT INTO historial_organizacion (accion, institucion_id, sede_id, operador_id, campos, motivo, actor_usuario_id)
     VALUES (${e.accion}, ${e.institucionId ?? null}, ${e.sedeId ?? null}::uuid, ${e.operadorId ?? null}::uuid,
-            ${[...(e.campos ?? [])]}::text[], ${actor}::uuid)`;
+            ${[...(e.campos ?? [])]}::text[], ${e.motivo ?? null}, ${actor}::uuid)`;
 }
 
 /** Consolidacion 12 (D1): eventos de Identidad al retirar la disponibilidad de atencion. */
@@ -196,14 +196,29 @@ class TransaccionPrisma implements TransaccionOrganizacion {
     return auditar(this.tx, entrada, actorUsuarioId);
   }
 
-  async prepararReenvio(usuarioId: string): Promise<EstadoOperador | null> {
+  private async bloquearOperador(usuarioId: string): Promise<EstadoOperador | null> {
     const filas = await this.tx.$queryRaw<{ estado: EstadoOperador }[]>`
       SELECT u.estado::text AS estado
         FROM usuarios u JOIN pertenencias_operador p ON p.usuario_id = u.id
        WHERE u.id = ${usuarioId}::uuid AND u.rol = 'operador'
          FOR UPDATE OF u`;
-    const estado = filas[0]?.estado;
-    if (estado === undefined) return null;
+    return filas[0]?.estado ?? null;
+  }
+
+  async prepararRestablecimiento(usuarioId: string): Promise<EstadoOperador | null> {
+    const estado = await this.bloquearOperador(usuarioId);
+    if (estado === 'activo') {
+      await this.tx.$executeRaw`
+        UPDATE tokens_cuenta SET invalidado_at = now()
+         WHERE usuario_id = ${usuarioId}::uuid AND proposito = 'recuperacion'
+           AND used_at IS NULL AND invalidado_at IS NULL`;
+    }
+    return estado;
+  }
+
+  async prepararReenvio(usuarioId: string): Promise<EstadoOperador | null> {
+    const estado = await this.bloquearOperador(usuarioId);
+    if (estado === null) return null;
     if (estado === 'pendiente_activacion') {
       await this.tx.$executeRaw`
         UPDATE tokens_cuenta SET invalidado_at = now()
@@ -438,10 +453,10 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
         await tx.$executeRaw`
           UPDATE sesiones SET revoked_at = ${ahora}::timestamptz
            WHERE usuario_id = ${id}::uuid AND revoked_at IS NULL`;
-        // Una invitacion pendiente queda revocada: al reactivar hara falta reenviarla.
+        // Invitaciones y restablecimientos sin usar quedan revocados: al reactivar hara falta enviar otro.
         await tx.$executeRaw`
           UPDATE tokens_cuenta SET invalidado_at = ${ahora}::timestamptz
-           WHERE usuario_id = ${id}::uuid AND proposito = 'activacion'
+           WHERE usuario_id = ${id}::uuid AND proposito IN ('activacion', 'recuperacion')
              AND used_at IS NULL AND invalidado_at IS NULL`;
         await auditar(tx, { accion: 'operador_suspendido', institucionId: sede.institucion, sedeId, operadorId: id }, actor);
         // Consolidacion 12 (C5): sus asignaciones activas pasan a requerir reasignacion.
@@ -600,12 +615,13 @@ export class PrismaOrganizacionAdapter implements OrganizacionPort {
         : Prisma.empty;
       const filas = await this.prisma.$queryRaw<{
         id: string; accion: string; institucionId: TipoInstitucion | null; sedeId: string | null; sedeNombre: string | null;
-        operadorId: string | null; operadorNombre: string | null; campos: string[]; actorNombre: string | null; creadoEn: Date;
+        operadorId: string | null; operadorNombre: string | null; campos: string[]; motivo: string | null;
+        actorNombre: string | null; creadoEn: Date;
       }[]>`
         SELECT h.id::text AS id, h.accion, h.institucion_id AS "institucionId",
                h.sede_id::text AS "sedeId", s.nombre AS "sedeNombre",
                h.operador_id::text AS "operadorId", o.nombre AS "operadorNombre",
-               h.campos, a.nombre AS "actorNombre", h.creado_en AS "creadoEn"
+               h.campos, h.motivo, a.nombre AS "actorNombre", h.creado_en AS "creadoEn"
           FROM historial_organizacion h
           LEFT JOIN sedes s ON s.id = h.sede_id
           LEFT JOIN usuarios o ON o.id = h.operador_id

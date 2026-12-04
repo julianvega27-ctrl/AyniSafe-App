@@ -67,7 +67,8 @@ export class ProcesarEnviosCorreoUseCase {
     const apta =
       cuenta !== null &&
       (envio.tipo === 'recuperacion'
-        ? cuenta.rol === 'ciudadano' && cuenta.estado === 'activo'
+        ? // La solicitud publica solo encola ciudadanos; a un operador solo le encola un administrador.
+          (cuenta.rol === 'ciudadano' || cuenta.rol === 'operador') && cuenta.estado === 'activo'
         : cuenta.estado === 'pendiente_activacion');
     if (!apta || cuenta === null) {
       // La cuenta cambio desde que se encolo (suspension, ya activada): no se envia nada.

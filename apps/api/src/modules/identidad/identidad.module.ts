@@ -21,6 +21,7 @@ import {
   SedesEnrutamientoUseCase,
   CrearSedeConOperadorUseCase,
   ReenviarInvitacionUseCase,
+  RestablecerContrasenaOperadorUseCase,
 } from './aplicacion/organizacion.use-case';
 import type { CatalogoIdsPort, OrganizacionPort } from './aplicacion/puertos/organizacion.port';
 import { ProcesarEnviosCorreoUseCase, type RedactorCorreo } from './aplicacion/procesar-envios-correo.use-case';
@@ -241,6 +242,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
           crearSede: new CrearSedeConOperadorUseCase(deps.organizacion, invitarCuenta, deps.catalogoDistritos, despertarEnvios),
           agregarOperador: new AgregarOperadorUseCase(deps.organizacion, invitarCuenta, despertarEnvios),
           reenviarInvitacion: new ReenviarInvitacionUseCase(deps.organizacion, invitarCuenta, despertarEnvios),
+          restablecerContrasena: new RestablecerContrasenaOperadorUseCase(deps.organizacion, deps.envios, deps.reloj, despertarEnvios),
           consultarAmbito: consultarAmbitoOperador,
         },
         cuentas,
