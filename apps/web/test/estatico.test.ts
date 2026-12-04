@@ -26,9 +26,8 @@ describe('vercel.json: mismo origen y cabeceras de seguridad', () => {
     expect(vercel.rewrites[1]?.source).toContain('(?!api/)');
   });
 
-  it('el destino de la API es un marcador no valido hasta fijarlo tras el spike (no apunta a un tercero)', () => {
-    // Debe reemplazarse por el host real de Render al desplegar (ver README de la web).
-    expect(vercel.rewrites[0]?.destination).toContain('.invalid');
+  it('el destino de la API es el servicio propio desplegado (no apunta a un tercero)', () => {
+    expect(vercel.rewrites[0]?.destination).toBe('https://aynisafe-api.onrender.com/api/:path*');
   });
 
   it('la politica de contenido impide scripts y estilos de terceros y la incrustacion', () => {

@@ -48,8 +48,8 @@ tokens ni contraseñas. Variable opcional: `CHROME_PATH`.
 ## Despliegue (pendiente de verificar)
 
 `vercel.json` define la reescritura `/api/*` → API, el respaldo del SPA y las cabeceras de seguridad (CSP sin terceros,
-`frame-ancestors 'none'`, `nosniff`, sin referrer). El destino de la API es el marcador **no válido**
-`api-render-pendiente.invalid`: hay que sustituirlo por el host real de Render **después** de los spikes del cambio:
+`frame-ancestors 'none'`, `nosniff`, sin referrer). La API está desplegada en `aynisafe-api.onrender.com` (Render,
+Virginia; base en Neon). Una vez publicada la web, quedan por comprobar:
 
 1. ¿La reescritura de Vercel tolera el arranque en frío de Render (~1 min) o devuelve 502/504? (la web ya trata 5xx y
    tiempos de espera como «servicio no disponible» con «Reintentar»).
