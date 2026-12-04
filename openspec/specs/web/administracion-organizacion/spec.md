@@ -33,7 +33,7 @@ El formulario de nueva sede MUST pedir institución, nombre, distrito de ubicaci
 - **THEN** se informa que el resultado es incierto y se ofrece recargar la lista antes de reintentar
 
 ### Requirement: Gestión de operadores de la sede
-La sección «Operadores» MUST listar los operadores por sede con su estado (pendiente de activación, activo o suspendido) y permitir agregar operador, reenviar invitación a pendientes, suspender y reactivar.
+La sección «Operadores» MUST listar los operadores por sede con su estado (pendiente de activación, activo o suspendido) y permitir agregar operador, reenviar invitación a pendientes, enviar a los activos un enlace para restablecer la contraseña (con motivo y confirmación), suspender y reactivar.
 
 #### Scenario: Suspensión rechazada
 - **WHEN** la API rechaza suspender al último operador activo de una sede habilitada
@@ -42,6 +42,14 @@ La sección «Operadores» MUST listar los operadores por sede con su estado (pe
 #### Scenario: Reenvío de invitación
 - **WHEN** el administrador reenvía la invitación de un pendiente
 - **THEN** se confirma el reenvío sin mostrar el enlace ni el token
+
+#### Scenario: Restablecimiento de un operador activo
+- **WHEN** el administrador elige «Restablecer contraseña», escribe el motivo y confirma
+- **THEN** se confirma el envío sin mostrar enlace, token ni contraseña, y se advierte que la contraseña actual vale hasta usar el enlace
+
+#### Scenario: Operador no activo
+- **WHEN** el operador está pendiente o suspendido
+- **THEN** la acción de restablecer no se ofrece
 
 ### Requirement: Coberturas y competencias de la sede
 La sección «Coberturas» MUST permitir elegir, por sede, distritos del catálogo territorial y categorías del catálogo de categorías mediante controles de selección múltiple, y habilitar o deshabilitar la atención mostrando los requisitos faltantes devueltos por la API.
