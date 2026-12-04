@@ -64,3 +64,9 @@ de vista previa de Vercel tiene otro origen y no podrá iniciar sesión: es espe
 
 - Revisión con lector de pantalla (manual). Se midió contraste, se comprobó axe y el reflujo al 200 % en Chrome.
 - Creación y gestión de operadores (Spec 06) y las funciones de cada sección del panel.
+
+## Página de inicio: descarga y contacto
+
+- `VITE_APK_URL` (al compilar; en Vercel, variable de entorno): enlace `https` de la APK. Previsto: el recurso `aynisafe.apk` del último release de GitHub. Sin él, los botones muestran «Aún no disponible». Antes de publicarla, compilar la APK con `API_BASE_URL` de la API desplegada y firmarla con una clave propia.
+- El formulario usa `POST /api/v1/publico/contacto`; en local, configurar `CONTACTO_DESTINO` en la API (con `EMAIL_ADAPTER=archivo` el correo queda en `.correos-dev/`).
+- Textos en `src/paginas/Portada.tsx`; datos de contacto en `src/paginas/portada/datos.ts`; imágenes en `public/portada/`. Términos y privacidad: contenido público de la API.

@@ -152,6 +152,11 @@ export interface ModuloIdentidad {
    * historiales del panel del administrador en otros modulos.
    */
   readonly cuentasInstitucionales: { readonly nombres: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>> };
+  /**
+   * Envio directo de un correo de texto plano (formulario de contacto de la portada): sin cola ni
+   * persistencia. Un fallo lanza; nunca se registran destinatario ni cuerpo.
+   */
+  readonly enviarAviso: (mensaje: { readonly para: string; readonly asunto: string; readonly texto: string }) => Promise<void>;
 }
 
 /**
@@ -300,6 +305,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
     return identificar.ejecutar(credenciales);
   };
   return {
+    enviarAviso: (mensaje) => deps.correo.enviar(mensaje),
     router,
     routerPublico: crearRutasCuenta(deps.android),
     purgarCaducados: new PurgarCaducadosUseCase(deps.purga, deps.reloj),

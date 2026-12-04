@@ -1,0 +1,127 @@
+{
+  "referencia": "docs/05-diseno-ui/mockup-portada.png",
+  "comando": "node e2e/publica-visual.mjs",
+  "fichas": [
+    {
+      "archivo": "destino-portada-1440.png",
+      "variante": "portada",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "escalaTexto": 1,
+      "medidas": {
+        "ancho": 1440,
+        "alto": 900,
+        "escala": 1,
+        "anchoDocumento": 1440,
+        "fuentes": [
+          "DM Sans",
+          "Manrope"
+        ],
+        "titulo": "Reporta incidentes en tu localidad, rápido y seguro",
+        "h1": "Manrope, sans-serif",
+        "cuerpo": "\"DM Sans\", sans-serif"
+      },
+      "api": "interceptada, contenido versionado real; sesión/token de prueba",
+      "axe": []
+    },
+    {
+      "archivo": "destino-terminos-768.png",
+      "variante": "terminos",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "escalaTexto": 1,
+      "medidas": {
+        "ancho": 768,
+        "alto": 1024,
+        "escala": 1,
+        "anchoDocumento": 768,
+        "fuentes": [
+          "DM Sans",
+          "Manrope"
+        ],
+        "titulo": "Términos y condiciones",
+        "h1": "Manrope, sans-serif",
+        "cuerpo": "\"DM Sans\", sans-serif"
+      },
+      "api": "interceptada, contenido versionado real; sesión/token de prueba",
+      "axe": []
+    },
+    {
+      "archivo": "destino-portada-360.png",
+      "variante": "portada",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "escalaTexto": 1,
+      "medidas": {
+        "ancho": 360,
+        "alto": 800,
+        "escala": 1,
+        "anchoDocumento": 360,
+        "fuentes": [
+          "DM Sans",
+          "Manrope"
+        ],
+        "titulo": "Reporta incidentes en tu localidad, rápido y seguro",
+        "h1": "Manrope, sans-serif",
+        "cuerpo": "\"DM Sans\", sans-serif"
+      },
+      "api": "interceptada, contenido versionado real; sesión/token de prueba",
+      "axe": []
+    },
+    {
+      "archivo": "destino-privacidad-360.png",
+      "variante": "privacidad",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "escalaTexto": 1,
+      "medidas": {
+        "ancho": 360,
+        "alto": 800,
+        "escala": 1,
+        "anchoDocumento": 360,
+        "fuentes": [
+          "DM Sans",
+          "Manrope"
+        ],
+        "titulo": "Política de privacidad",
+        "h1": "Manrope, sans-serif",
+        "cuerpo": "\"DM Sans\", sans-serif"
+      },
+      "api": "interceptada, contenido versionado real; sesión/token de prueba",
+      "axe": []
+    },
+    {
+      "archivo": "destino-portada-320-texto200.png",
+      "variante": "portada",
+      "viewport": {
+        "width": 320,
+        "height": 700
+      },
+      "escalaTexto": 2,
+      "medidas": {
+        "ancho": 320,
+        "alto": 700,
+        "escala": 1,
+        "anchoDocumento": 320,
+        "fuentes": [
+          "DM Sans",
+          "Manrope"
+        ],
+        "titulo": "Reporta incidentes en tu localidad, rápido y seguro",
+        "h1": "Manrope, sans-serif",
+        "cuerpo": "\"DM Sans\", sans-serif"
+      },
+      "api": "interceptada, contenido versionado real; sesión/token de prueba",
+      "axe": []
+    }
+  ],
+  "nota": "La ejecución produjo 40 capturas; aquí se conservan la muestra y sus fichas."
+}

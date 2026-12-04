@@ -33,6 +33,8 @@ export interface ContenidoPublico {
   readonly desarrolladores: { readonly estado: EstadoAprobacion; readonly personas?: readonly Persona[] };
   readonly privacidad: { readonly estado: EstadoAprobacion; readonly secciones?: readonly SeccionTexto[] };
   readonly contactos: { readonly estado: EstadoAprobacion; readonly items: readonly ContactoEmergencia[] };
+  /** Terminos y condiciones de la pagina publica `/terminos`; aprobacion propia. */
+  readonly terminos: { readonly estado: EstadoAprobacion; readonly secciones?: readonly SeccionTexto[] };
   /**
    * Guia de uso para la portada web (cambio portada-pasos-emergencia): aviso de emergencia, cuatro pasos
    * y nota del piloto. Aprobacion propia; los clientes que no la conocen la ignoran.
@@ -93,7 +95,7 @@ function lista(o: Obj, campo: string, donde: string, errores: string[]): unknown
 export function validarContenido(entrada: unknown): ResultadoContenido {
   const errores: string[] = [];
   if (!esObjeto(entrada)) return { ok: false, errores: ['el contenido debe ser un objeto'] };
-  claves(entrada, ['version', 'actualizadoAt', 'app', 'piloto', 'desarrolladores', 'privacidad', 'contactos', 'guia'], 'contenido', errores);
+  claves(entrada, ['version', 'actualizadoAt', 'app', 'piloto', 'desarrolladores', 'privacidad', 'terminos', 'contactos', 'guia'], 'contenido', errores);
 
   if (!Number.isInteger(entrada.version) || (entrada.version as number) < 1) errores.push('version: entero >= 1 obligatorio');
   if (!fechaValida(entrada.actualizadoAt)) errores.push('actualizadoAt: fecha AAAA-MM-DD obligatoria');
@@ -136,19 +138,22 @@ export function validarContenido(entrada: unknown): ResultadoContenido {
     if (estado === 'pendiente' && personas.length > 0) errores.push('desarrolladores: pendiente no lleva personas');
   }
 
-  // privacidad
-  const priv = entrada.privacidad;
-  if (!esObjeto(priv)) errores.push('privacidad: obligatoria');
-  else {
-    claves(priv, ['estado', 'secciones'], 'privacidad', errores);
-    const estado = estadoDe(priv, 'privacidad', errores);
-    const secciones = lista(priv, 'secciones', 'privacidad', errores);
+  // privacidad y terminos: documentos legales por secciones.
+  for (const nombre of ['privacidad', 'terminos'] as const) {
+    const doc = entrada[nombre];
+    if (!esObjeto(doc)) {
+      errores.push(`${nombre}: obligatoria`);
+      continue;
+    }
+    claves(doc, ['estado', 'secciones'], nombre, errores);
+    const estado = estadoDe(doc, nombre, errores);
+    const secciones = lista(doc, 'secciones', nombre, errores);
     secciones.forEach((s, i) => {
-      if (!esObjeto(s) || !textoNoVacio(s.titulo) || !textoNoVacio(s.texto)) errores.push(`privacidad.secciones[${i}]: exige titulo y texto`);
-      else claves(s, ['titulo', 'texto'], `privacidad.secciones[${i}]`, errores);
+      if (!esObjeto(s) || !textoNoVacio(s.titulo) || !textoNoVacio(s.texto)) errores.push(`${nombre}.secciones[${i}]: exige titulo y texto`);
+      else claves(s, ['titulo', 'texto'], `${nombre}.secciones[${i}]`, errores);
     });
-    if (estado === 'aprobado' && secciones.length === 0) errores.push('privacidad: aprobada exige al menos una seccion con texto');
-    if (estado === 'pendiente' && secciones.length > 0) errores.push('privacidad: pendiente no lleva texto');
+    if (estado === 'aprobado' && secciones.length === 0) errores.push(`${nombre}: aprobada exige al menos una seccion con texto`);
+    if (estado === 'pendiente' && secciones.length > 0) errores.push(`${nombre}: pendiente no lleva texto`);
   }
 
   // contactos

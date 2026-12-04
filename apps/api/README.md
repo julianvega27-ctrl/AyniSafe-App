@@ -73,6 +73,7 @@ Copia `.env.example` como referencia de variables. `.env` y `.pgdata/` **nunca**
 | `RL_REGISTRO_IP_MAX`, `RL_LOGIN_IP_MAX`, `RL_LOGIN_CORREO_IP_MAX` | Umbrales por ventana de 15 min (5, 30 y 5 por defecto). |
 | `HASH_MAX_CONCURRENCIA`, `HASH_MAX_COLA` | Hashes simultaneos y cola maxima antes de responder 503 (4 y 16 por defecto). |
 | `API_PUBLIC_URL`, `EMAIL_ADAPTER`, `GMAIL_*`, `SMTP_*`, `MAIL_REMITENTE_*`, `EMAIL_DIARIO_MAX`, `RL_RECUP_*`, `RL_TOKEN_IP_MAX`, `ANDROID_*` | Recuperacion y activacion por correo: ver la seccion «Recuperacion de contrasena y activacion de cuentas». |
+| `CONTACTO_DESTINO` | Opcional. Correo que recibe el formulario de contacto de la portada (`POST /publico/contacto`): sin persistencia, 3 mensajes por hora y origen y 50 al día. Sin él, responde 503. |
 
 | `REDIS_URL`, `CACHE_ADAPTADOR`, `CACHE_TTL_RESUMEN_S`, `CACHE_TTL_INDICADORES_S` | Cache de servidor del resumen y los indicadores: ver la seccion «Cache de aplicacion». |
 

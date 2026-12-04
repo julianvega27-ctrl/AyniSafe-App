@@ -19,28 +19,19 @@ describe('accesibilidad automatizada (axe-core)', () => {
   it('portada', async () => {
     instalarApi(servidorFalso().manejador);
     const { container } = renderizarApp('/');
-    await screen.findByText('Finalidad de prueba de AyniSafe.');
+    await screen.findByRole('heading', { name: 'Contáctanos' });
     expect(await auditar(container)).toEqual([]);
-    // Jerarquia de encabezados: un h1 y secciones h2.
+    // Jerarquia de encabezados: un h1 y cuatro secciones h2.
     expect(container.querySelectorAll('h1')).toHaveLength(1);
-    expect(container.querySelectorAll('h2').length).toBe(4);
+    expect(container.querySelectorAll('h2')).toHaveLength(4);
   });
 
-  it('portada con franja de emergencia y pasos (portada-pasos-emergencia)', async () => {
-    const guia = {
-      estado: 'aprobado' as const,
-      aviso: 'Aviso de prueba.',
-      pasos: [1, 2, 3, 4].map((n) => ({ titulo: `Paso ${n}`, texto: `Texto ${n}.` })),
-      notaPiloto: 'Nota de prueba.',
-    };
-    const contactos = { estado: 'aprobado' as const, items: [{ institucion: 'PNP', nombre: 'Central de la PNP', numero: '105', distritoId: null }] };
-    instalarApi(servidorFalso({ contenido: contenido({ guia, contactos }) }).manejador);
-    const { container } = renderizarApp('/');
-    await screen.findByText('Finalidad de prueba de AyniSafe.');
+  it('terminos y condiciones', async () => {
+    const terminos = { estado: 'aprobado' as const, secciones: [{ titulo: 'Sección de prueba', texto: 'Texto.' }] };
+    instalarApi(servidorFalso({ contenido: contenido({ terminos }) }).manejador);
+    const { container } = renderizarApp('/terminos');
+    await screen.findByRole('heading', { name: 'Sección de prueba' });
     expect(await auditar(container)).toEqual([]);
-    // La franja suma su encabezado (solo para lectores): cinco secciones h2 y los pasos como h3.
-    expect(container.querySelectorAll('h2').length).toBe(5);
-    expect(container.querySelectorAll('.welcome-steps h3')).toHaveLength(4);
   });
 
   it('acceso con etiquetas persistentes y controles con nombre accesible', async () => {

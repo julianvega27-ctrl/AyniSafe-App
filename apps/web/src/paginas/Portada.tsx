@@ -1,261 +1,152 @@
-import { useCallback, useEffect, useState } from 'react';
-import { api, type ContactoPublico, type ContenidoPublico } from '../api/cliente';
-import { BotonEnlace } from '../componentes/Boton';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router';
+import { DescargaApk } from '../componentes/DescargaApk';
 import { Estructura, useTitulo } from '../componentes/Estructura';
-import { FalloDeConexion } from '../componentes/FalloDeConexion';
-import { Icono } from '../componentes/iconos';
+import { IconoSitio } from '../componentes/iconosSitio';
 import { useSesion } from '../sesion/SesionContexto';
+import { Contacto } from './portada/Contacto';
+import { NUMEROS_EMERGENCIA } from './portada/datos';
 
-type Carga =
-  | { readonly estado: 'cargando' }
-  | { readonly estado: 'listo'; readonly contenido: ContenidoPublico }
-  | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' | 'respuesta' };
+const BENEFICIOS = [
+  { icono: '06-icono-rapidez', titulo: 'Atención más rápida', texto: 'Tu reporte se dirige según tu distrito y el tipo de incidente.' },
+  { icono: '07-icono-comunidad', titulo: 'Comunidad más segura', texto: 'Participa activamente en la prevención de incidentes.' },
+  { icono: '08-icono-confianza', titulo: 'Información confiable', texto: 'Reportes georreferenciados y verificados.' },
+  { icono: '09-icono-coordinacion', titulo: 'Respuesta coordinada', texto: 'Pensada para coordinar con PNP, Bomberos, SAMU y Serenazgo.' },
+] as const;
 
-/** Secciones sin texto aprobado: se declara que aun no estan disponibles, nunca un texto de reemplazo. */
-function NoDisponible() {
-  return (
-    <p className="pendiente">
-      <Icono nombre="reloj" />
-      <span>Aún no disponible</span>
-    </p>
-  );
-}
+const PASOS = [
+  { imagen: '02-reporte-ciudadano', ancho: 600, alto: 603, alt: 'Ilustración de una ciudadana reportando desde su teléfono', titulo: 'Reporta', texto: 'Selecciona el tipo de incidente, registra la ubicación y envía tu reporte.' },
+  { imagen: '03-operador-atencion', ancho: 640, alto: 424, alt: 'Ilustración de un operador revisando reportes en su computadora', titulo: 'Se atiende', texto: 'Un operador valida y coordina la atención con la institución correspondiente.' },
+  { imagen: '04-personal-respuesta', ancho: 640, alto: 415, alt: 'Ilustración de personal policial, de bomberos y de salud', titulo: 'Se resuelve', texto: 'El operador registra la atención y el cierre; tú sigues el estado.' },
+] as const;
 
-/**
- * Capacidades de codigo implementadas en esta version (spec web/portada-publica, «Estado de la
- * plataforma fiel a las capacidades implementadas»). Solo cambian con un despliegue: cada cambio que
- * incorpore o retire una capacidad ciudadana MUST revisar esta lista y su prueba.
- */
-const CAPACIDADES: readonly string[] = [
-  'Cuenta y perfil ciudadano',
-  'Reporte de incidentes desde la app',
-  'Seguimiento de reportes',
-  'Mapa de incidentes en la app',
-  'Alertas y avisos en la app',
-  'Acceso institucional y panel',
-];
-
-type FilaEstado = { readonly texto: string; readonly disponible: boolean };
+const FUNCIONES_PANEL = [
+  'Visualización de reportes en tiempo real',
+  'Asignación y seguimiento de casos',
+  'Mapa de incidentes georreferenciados',
+  'Indicadores y reportes de atención',
+] as const;
 
 /**
- * Los contactos dependen de un dato publicable, no de codigo: se derivan del contenido cargado. Sin
- * contenido (cargando o fallo) se omiten, para no afirmar un estado que no se conoce.
- */
-function filasEstado(contenido: ContenidoPublico | null): readonly FilaEstado[] {
-  const filas: FilaEstado[] = CAPACIDADES.map((texto) => ({ texto, disponible: true }));
-  if (contenido?.contactos) {
-    filas.push({ texto: 'Contactos de emergencia', disponible: (contenido.contactos.items?.length ?? 0) > 0 });
-  }
-  return filas;
-}
-
-/** Estado de la plataforma en rejilla compacta (portada-pasos-emergencia), con «En esta versión» en cada fila. */
-function EstadoActual({ contenido }: { readonly contenido: ContenidoPublico | null }) {
-  return (
-    <aside className="estado" aria-labelledby="titulo-estado">
-      <p id="titulo-estado" className="estado__titulo">
-        Estado de la plataforma
-      </p>
-      <ul className="estado__lista">
-        {filasEstado(contenido).map((e) => (
-          <li key={e.texto} className="estado__fila">
-            <Icono nombre={e.disponible ? 'exito' : 'reloj'} />
-            <span className="estado__texto">{e.texto}</span>
-            <span className="estado__marca">{e.disponible ? 'En esta versión' : 'Aún no disponible'}</span>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  );
-}
-
-const guiaAprobada = (c: ContenidoPublico) => (c.guia?.estado === 'aprobado' ? c.guia : null);
-
-/**
- * Franja de emergencia (portada-pasos-emergencia): el aviso aprobado de la guia y los contactos publicados
- * de todo el piloto, cada uno con un enlace para llamar. Sin aviso ni contactos no se muestra.
- */
-function FranjaEmergencia({ contenido }: { readonly contenido: ContenidoPublico }) {
-  const aviso = guiaAprobada(contenido)?.aviso;
-  const contactos: readonly ContactoPublico[] =
-    contenido.contactos?.estado === 'aprobado' ? (contenido.contactos.items ?? []).filter((c) => c.distritoId === null) : [];
-  if (!aviso && contactos.length === 0) return null;
-  return (
-    <section className="franja-emergencia" aria-labelledby="titulo-emergencia">
-      <h2 id="titulo-emergencia" className="solo-lectores">
-        En una emergencia
-      </h2>
-      {aviso ? (
-        <p className="franja-emergencia__aviso">
-          <Icono nombre="aviso" />
-          <span>{aviso}</span>
-        </p>
-      ) : null}
-      {contactos.length ? (
-        <ul className="franja-emergencia__contactos" aria-label="Contactos de emergencia de todo el piloto">
-          {contactos.map((c) => (
-            <li key={`${c.institucion}-${c.numero}`}>
-              <a className="contacto-emergencia" href={`tel:${c.numero}`}>
-                <span className="solo-lectores">Llamar a </span>
-                <span className="contacto-emergencia__institucion">{c.institucion}</span>
-                <span className="solo-lectores"> al </span>
-                <span className="contacto-emergencia__numero">{c.numero}</span>
-                <span className="contacto-emergencia__nombre">{c.nombre}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
-
-/**
- * «Cómo funciona» (portada-pasos-emergencia): con la guia aprobada, cuatro pasos en lista ordenada y la nota
- * del piloto; si no, el parrafo de funcionamiento aprobado. El alcance del piloto va como linea compacta.
- */
-function ComoFunciona({ contenido }: { readonly contenido: ContenidoPublico }) {
-  const guia = guiaAprobada(contenido);
-  const { app, piloto } = contenido;
-  return (
-    <section className="welcome-how como-funciona" aria-labelledby="funcionamiento">
-      <h2 id="funcionamiento">Cómo funciona</h2>
-      {guia?.pasos ? (
-        <>
-          <ol className="welcome-steps welcome-steps--cuatro" aria-label="Pasos para usar AyniSafe">
-            {guia.pasos.map((p, i) => (
-              <li key={p.titulo}>
-                <span className="paso-numero" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3>{p.titulo}</h3>
-                <p>{p.texto}</p>
-              </li>
-            ))}
-          </ol>
-          {guia.notaPiloto ? <p className="como-funciona__nota">{guia.notaPiloto}</p> : null}
-        </>
-      ) : app.estado === 'aprobado' && app.funcionamiento ? (
-        <p className="como-funciona__parrafo">{app.funcionamiento}</p>
-      ) : (
-        <NoDisponible />
-      )}
-      <article className="portada-alcance" aria-labelledby="piloto">
-        <h3 id="piloto">Alcance del piloto</h3>
-        {piloto.estado === 'aprobado' && piloto.texto ? <p>{piloto.texto}</p> : <NoDisponible />}
-      </article>
-    </section>
-  );
-}
-
-/**
- * Portada publica (RF38): accesible sin sesion y separada del panel. Todo su texto de finalidad,
- * funcionamiento, guia, alcance del piloto y desarrolladores sale de `GET /publico/contenido`; los unicos
- * numeros son los contactos publicados.
+ * Pagina de inicio publica (RF38), segun el mockup registrado en DESIGN.md. Sus textos son propios
+ * de la web: se muestra completa sin depender de la API.
  */
 export function Portada() {
   useTitulo('');
   const { sesion } = useSesion();
-  const [carga, setCarga] = useState<Carga>({ estado: 'cargando' });
-  const [intento, setIntento] = useState(0);
+  const { hash } = useLocation();
+  const panel = sesion.estado === 'autenticado' ? '/panel' : '/acceso';
 
-  const cargar = useCallback(() => {
-    setCarga({ estado: 'cargando' });
-    setIntento((n) => n + 1);
-  }, []);
-
+  // Al llegar desde una pagina legal con ancla (`/#contacto`), la seccion aun no existia al cargar.
   useEffect(() => {
-    const control = new AbortController();
-    api
-      .contenidoPublico(control.signal)
-      .then((r) => {
-        if (r.tipo === 'ok') setCarga({ estado: 'listo', contenido: r.datos });
-        else if (r.tipo === 'red') setCarga({ estado: 'fallo', causa: 'red' });
-        else if (r.tipo === 'servicio') setCarga({ estado: 'fallo', causa: 'servicio' });
-        else setCarga({ estado: 'fallo', causa: 'respuesta' });
-      })
-      .catch(() => {
-        /* cancelada al salir de la pagina */
-      });
-    return () => control.abort();
-  }, [intento]);
-
-  const autenticado = sesion.estado === 'autenticado';
-  const acciones = autenticado ? (
-    <BotonEnlace to="/panel">Ir a mi panel</BotonEnlace>
-  ) : (
-    <BotonEnlace to="/acceso">Acceso institucional</BotonEnlace>
-  );
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView?.();
+  }, [hash]);
 
   return (
-    <Estructura completa acciones={acciones}>
-      <section className="welcome-hero" aria-labelledby="titulo-portada">
-        <div className="welcome-copy">
-          <span className="welcome-tag">AYNISAFE · AYACUCHO</span>
-          <h1 id="titulo-portada">AyniSafe<br /><em>Cuidarnos es tarea de todos</em></h1>
-          <h2 id="finalidad" className="solo-lectores">Finalidad</h2>
-          {carga.estado === 'listo' ? (
-            carga.contenido.app.estado === 'aprobado' && carga.contenido.app.finalidad
-              ? <p>{carga.contenido.app.finalidad}</p> : <NoDisponible />
-          ) : null}
-          {/* El acceso institucional queda en la cabecera y en el bloque final. */}
-          <div className="welcome-actions">
-            <a className="boton" href="#funcionamiento">Conocer la plataforma <span aria-hidden="true">↓</span></a>
+    <Estructura completa>
+      <section id="inicio" className="sitio-hero" aria-labelledby="titulo-portada">
+        <img className="sitio-hero__fondo" src="/portada/00-fondo-hero.webp" alt="" width={1672} height={941} />
+        <div className="sitio-ancho sitio-hero__rejilla">
+          <div className="sitio-hero__texto">
+            <p className="sitio-etiqueta"><IconoSitio nombre="escudo" /> Seguridad ciudadana colaborativa</p>
+            <h1 id="titulo-portada">Reporta incidentes en tu localidad, <br />
+              <em>rápido y seguro</em></h1>
+            <p className="sitio-hero__descripcion">
+              <strong>AyniSafe</strong> es la aplicación móvil que te permite reportar asaltos, accidentes, incendios y otros incidentes desde tu celular, para facilitar una atención coordinada.
+            </p>
+            <div className="sitio-hero__acciones">
+              <DescargaApk texto="Descargar la app" clase="sitio-boton--verde" icono="telefono-movil" />
+              <Link className="sitio-boton sitio-boton--borde" to={panel}>
+                <IconoSitio nombre="monitor" />
+                <span>Ir al panel operador</span>
+              </Link>
+            </div>
+            <p className="sitio-insignia">APK para Android · GitHub Releases</p>
+            <p className="sitio-emergencia">
+              AyniSafe no reemplaza al{' '}
+              {NUMEROS_EMERGENCIA.map((n, i) => (
+                <span key={n}>
+                  <a href={`tel:${n}`}>{n}</a>
+                  {i === 0 ? ', ' : i === 1 ? ' ni ' : ''}
+                </span>
+              ))}
+              . En una emergencia, llama.
+            </p>
+          </div>
+          <figure className="sitio-hero__arte">
+            <img
+              src="/portada/01-hero-app-y-panel.webp"
+              alt="Imagen ilustrativa: la app AyniSafe en un teléfono y el panel de operadores en un portátil, con datos de ejemplo"
+              width={1300}
+              height={920}
+              fetchPriority="high"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section id="beneficios" className="sitio-seccion" aria-labelledby="titulo-beneficios">
+        <div className="sitio-ancho">
+          <h2 id="titulo-beneficios" className="sitio-titulo">¿Por qué usar AyniSafe?</h2>
+          <ul className="sitio-beneficios">
+            {BENEFICIOS.map((b) => (
+              <li key={b.titulo}>
+                <img src={`/portada/${b.icono}.webp`} alt="" width={64} height={64} />
+                <h3>{b.titulo}</h3>
+                <p>{b.texto}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="como-funciona" className="sitio-seccion" aria-labelledby="titulo-funcionamiento">
+        <div className="sitio-ancho">
+          <h2 id="titulo-funcionamiento" className="sitio-titulo">¿Cómo funciona?</h2>
+          <ol className="sitio-pasos">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo}>
+                <img src={`/portada/${p.imagen}.webp`} alt={p.alt} width={p.ancho} height={p.alto} loading="lazy" />
+                <div className="sitio-pasos__texto">
+                  <span className="sitio-pasos__numero" aria-hidden="true">{i + 1}</span>
+                  <div>
+                    <h3>{p.titulo}</h3>
+                    <p>{p.texto}</p>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="sitio-seccion" aria-labelledby="titulo-panel">
+        <div className="sitio-ancho">
+          <div className="sitio-panel">
+            <img src="/portada/05-panel-operador.webp" alt="Imagen ilustrativa del panel de operadores con datos de ejemplo" width={1100} height={688} loading="lazy" />
+            <div className="sitio-panel__texto">
+              <h2 id="titulo-panel">
+                <span className="sitio-panel__icono"><IconoSitio nombre="monitor" /></span> Panel web para operadores
+              </h2>
+              <p>Gestiona, coordina y da seguimiento a los incidentes de tu localidad en un solo lugar.</p>
+              <ul>
+                {FUNCIONES_PANEL.map((f) => (
+                  <li key={f}>
+                    <span className="sitio-panel__check"><IconoSitio nombre="check" /></span>
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <Link className="sitio-boton sitio-boton--borde sitio-panel__accion" to={panel}>
+                <span>Conocer el panel</span>
+                <IconoSitio nombre="flecha" />
+              </Link>
+            </div>
           </div>
         </div>
-        <figure className="welcome-art">
-          <img src="/community-hero.png" alt="Ilustración de una ciudadana y equipos médicos, de bomberos y municipales en una plaza de Ayacucho" fetchPriority="high" width="1536" height="1024" />
-          <figcaption><Icono nombre="info" /> Cuidarnos es tarea de todos</figcaption>
-        </figure>
       </section>
 
-      {carga.estado === 'cargando' ? (
-        <div className="estado-carga">
-          <p role="status" className="pendiente">
-            <Icono nombre="reloj" />
-            <span>Cargando información…</span>
-          </p>
-          <div className="esqueleto" aria-hidden="true" />
-        </div>
-      ) : null}
-
-      {carga.estado === 'fallo' ? (
-        <div className="estado-carga">
-          {carga.causa === 'respuesta' ? (
-            <FalloDeConexion tipo="servicio" onReintentar={cargar} />
-          ) : (
-            <FalloDeConexion tipo={carga.causa} onReintentar={cargar} />
-          )}
-        </div>
-      ) : null}
-
-      {carga.estado === 'listo' ? (
-        <>
-          <FranjaEmergencia contenido={carga.contenido} />
-          <ComoFunciona contenido={carga.contenido} />
-        </>
-      ) : null}
-      <EstadoActual contenido={carga.estado === 'listo' ? carga.contenido : null} />
-      <section className="welcome-access" aria-labelledby="titulo-institucional">
-        <div><h2 id="titulo-institucional">Acceso institucional</h2><p>Para administradores y operadores. Las cuentas se crean por invitación.</p></div>
-        <BotonEnlace to={autenticado ? '/panel' : '/acceso'}>{autenticado ? 'Continuar a mi panel' : 'Iniciar sesión'} <span aria-hidden="true">→</span></BotonEnlace>
-      </section>
-      {carga.estado === 'listo' ? (
-        <section className="portada-desarrolladores" aria-labelledby="desarrolladores">
-          <h2 id="desarrolladores">Desarrolladores</h2>
-          {carga.contenido.desarrolladores.estado === 'aprobado' && (carga.contenido.desarrolladores.personas?.length ?? 0) > 0 ? (
-            <ul className="lista-simple">
-              {carga.contenido.desarrolladores.personas?.map((p) => (
-                <li key={`${p.nombre}-${p.rol}`}>
-                  {p.nombre} — {p.rol}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <NoDisponible />
-          )}
-        </section>
-      ) : null}
+      <Contacto />
     </Estructura>
   );
 }

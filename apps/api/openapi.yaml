@@ -1120,6 +1120,62 @@ paths:
         '403': { $ref: '#/components/responses/RolNoPermitido' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
         '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /publico/contacto:
+    post:
+      tags: [Contenido publico]
+      operationId: enviarContactoPublico
+      summary: Mensaje del formulario de contacto de la portada (sin sesion)
+      description: |
+        Envia por correo el mensaje al destinatario que fija el servidor (`CONTACTO_DESTINO`) y no guarda nada.
+        Limites por instancia: 3 mensajes por hora y origen y 50 al dia en total. Si el campo trampa `sitio`
+        llega relleno, responde 202 sin enviar.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [nombre, correo, mensaje]
+              properties:
+                nombre: { type: string, minLength: 2, maxLength: 100 }
+                correo: { type: string, format: email, maxLength: 254 }
+                mensaje: { type: string, minLength: 10, maxLength: 2000 }
+                sitio: { type: string, description: Campo trampa; debe ir vacio o ausente. }
+      responses:
+        '202':
+          description: Mensaje aceptado para su envio.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [recibido]
+                properties:
+                  recibido: { type: boolean, const: true }
+        '400':
+          description: VALIDATION_ERROR (cuerpo que no es JSON valido).
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '413':
+          description: PAYLOAD_TOO_LARGE (mas de 16 KiB).
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '415':
+          description: UNSUPPORTED_MEDIA_TYPE.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '422':
+          description: VALIDATION_ERROR con `fields`.
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '429':
+          description: RATE_LIMITED.
+          headers:
+            Retry-After: { schema: { type: integer, minimum: 1 } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '503':
+          description: SERVICE_UNAVAILABLE (sin destinatario configurado o fallo del envio).
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
   /publico/contenido:
     get:
       tags: [Contenido publico]
@@ -4311,7 +4367,7 @@ components:
     ContenidoPublico:
       type: object
       additionalProperties: false
-      required: [version, actualizadoAt, app, piloto, desarrolladores, privacidad, contactos, guia]
+      required: [version, actualizadoAt, app, piloto, desarrolladores, privacidad, terminos, contactos, guia]
       properties:
         version: { type: integer, minimum: 1 }
         guia:
@@ -4370,6 +4426,22 @@ components:
                   rol: { type: string }
         privacidad:
           type: object
+          additionalProperties: false
+          required: [estado]
+          properties:
+            estado: { $ref: '#/components/schemas/EstadoAprobacion' }
+            secciones:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                required: [titulo, texto]
+                properties:
+                  titulo: { type: string }
+                  texto: { type: string }
+        terminos:
+          type: object
+          description: Terminos y condiciones de la pagina publica. Pendiente, sin texto. La app movil la ignora.
           additionalProperties: false
           required: [estado]
           properties:

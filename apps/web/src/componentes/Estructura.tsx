@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation } from 'react-router';
 import { Logo } from './Logo';
+import { MarcoSitio, RUTAS_SITIO } from './MarcoSitio';
 
 /** Titulo de la pestana por pagina (ayuda a lectores de pantalla y al historial). */
 export function useTitulo(titulo: string): void {
@@ -26,7 +27,7 @@ export function MarcoApp() {
   const [conAcciones, setConAcciones] = useState(false);
   const [completa, setCompleta] = useState(false);
   const { pathname } = useLocation();
-  const publica = pathname === '/';
+  const publica = RUTAS_SITIO.includes(pathname);
   const cuenta = pathname === '/acceso' || pathname === '/activar' || pathname === '/restablecer' || pathname === '/confirmar-correo';
   // El panel institucional dibuja su propio marco (lateral, cabecera y area de trabajo del origen).
   const institucional = pathname === '/panel' || pathname.startsWith('/panel/');
@@ -56,28 +57,37 @@ export function MarcoApp() {
     );
   }
 
+  if (publica) {
+    return (
+      <ContextoMarco.Provider value={marco}>
+        <MarcoSitio principal={principal}>
+          <Outlet />
+        </MarcoSitio>
+      </ContextoMarco.Provider>
+    );
+  }
+
   return (
     <ContextoMarco.Provider value={marco}>
-      <div className={publica ? 'welcome-page' : cuenta ? 'account-page' : 'app-pendiente'}>
+      <div className={cuenta ? 'account-page' : 'app-pendiente'}>
       <a className="saltar" href="#contenido">
         Saltar al contenido
       </a>
-      {!cuenta ? <header className={publica ? 'welcome-header' : 'cabecera'}>
-        <div className={publica ? 'welcome-header__interior' : 'contenedor cabecera__interior'}>
-          <Link to="/" className={publica ? 'welcome-brand marca' : 'marca'} aria-label={publica ? undefined : 'AyniSafe, ir a la portada'}>
+      {!cuenta ? <header className="cabecera">
+        <div className="contenedor cabecera__interior">
+          <Link to="/" className="marca" aria-label="AyniSafe, ir a la portada">
             <Logo />
-            <span>AyniSafe{publica ? <small>Cuidarnos es tarea de todos</small> : null}</span>
+            <span>AyniSafe</span>
           </Link>
-          <div className={publica ? 'welcome-header__nav' : undefined}>
-            {publica ? <a className="welcome-header__anchor" href="#funcionamiento">Cómo funciona</a> : null}
+          <div>
             <nav className="cabecera__acciones" aria-label="Acciones de la cuenta" hidden={!conAcciones} ref={setRanura} />
           </div>
         </div>
       </header> : null}
-      <main id="contenido" tabIndex={-1} ref={principal} className={publica ? 'principal--completa' : cuenta ? 'login-page' : completa ? 'principal--completa' : undefined}>
+      <main id="contenido" tabIndex={-1} ref={principal} className={cuenta ? 'login-page' : completa ? 'principal--completa' : undefined}>
         <Outlet />
       </main>
-      {!cuenta ? <footer className={publica ? 'welcome-footer pie' : 'pie'}>
+      {!cuenta ? <footer className="pie">
         <div className="contenedor">
           <p className="pie__marca">AyniSafe</p>
           <p className="pie__lema">Cuidarnos es tarea de todos</p>

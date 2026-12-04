@@ -25,6 +25,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   5: '22025654aa1a808b347c8eb3fa673024',
   // portada-pasos-emergencia: seccion guia (aviso, 4 pasos y nota del piloto) aprobada el 01/12/2026.
   6: '5115aef39f33f9c56cc62ff5799d63c6',
+  // portada-landing-descarga-apk: terminos y condiciones y privacidad ampliada (formulario, panel, derechos).
+  7: 'b76a97858d1ee2c549cd8e02a9cbb121',
 };
 
 function huella(): string {
@@ -148,6 +150,22 @@ describe('validarContenido', () => {
     const sinNota = copia();
     sinNota.guia = { ...guia, notaPiloto: '' };
     expect(errores(sinNota)).toContain('guia: aprobada exige nota del piloto');
+  });
+
+  it('terminos: aprobados con secciones; pendiente con texto, aprobados sin texto o ausentes son invalidos', () => {
+    expect(fuente.terminos.estado).toBe('aprobado');
+    const pendiente = copia();
+    pendiente.terminos = { estado: 'pendiente' };
+    expect(errores(pendiente)).toEqual([]);
+    const conTexto = copia();
+    conTexto.terminos = { estado: 'pendiente', secciones: [{ titulo: 'a', texto: 'b' }] };
+    expect(errores(conTexto)).toContain('terminos: pendiente no lleva texto');
+    const sinTexto = copia();
+    sinTexto.terminos = { estado: 'aprobado' };
+    expect(errores(sinTexto)).toContain('terminos: aprobada exige al menos una seccion con texto');
+    const ausente = copia();
+    delete ausente.terminos;
+    expect(errores(ausente)).toContain('terminos: obligatoria');
   });
 
   it('guia: pendiente sin texto es valida; pendiente con texto o ausente no lo son', () => {

@@ -9,6 +9,7 @@ import {
   dependenciasRegistro,
   enrutamientoDe,
   opcionesBandeja,
+  opcionesContactoPublico,
   opcionesContactos,
   opcionesMapaPublico,
   opcionesPanel,
@@ -16,7 +17,7 @@ import {
   publicacionDe,
   routerOperaciones,
 } from './composicion';
-import { cargarConfigCache, cargarConfigEvidencias, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
+import { cargarConfigCache, cargarConfigEvidencias, cargarDestinoContacto, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
 import { crearCacheAplicacion } from './compartido/cache/crear-cache';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto } from './modules/consultas';
 import { crearModuloIdentidadConPrisma } from './modules/identidad';
@@ -67,6 +68,7 @@ async function main(): Promise<void> {
       ttlIndicadoresMs: configCache.ttlIndicadoresMs,
     }),
     opcionesContactos(identidad, logger),
+    opcionesContactoPublico(identidad, cargarDestinoContacto(), logger),
   );
   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
   // registro. Los avisos por usuario de P8 se registraran aqui sobre EnrutamientoResuelto.

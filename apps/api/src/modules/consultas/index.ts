@@ -23,6 +23,11 @@ import { AdministrarContactos, contactosPublicos, type CatalogoDistritos, type C
 import { PrismaContactosAdapter } from './infraestructura/prisma-contactos.adapter';
 import { crearRouterContactos } from './presentacion/contactos.routes';
 import type { AccesoAdministrador } from '../../compartido/http/administrador';
+import { EnviarContactoPublico, type AvisoContactoPort } from './aplicacion/contacto-publico.use-case';
+import { LimitadorContacto } from './infraestructura/limitador-contacto';
+import { crearRouterContactoPublico } from './presentacion/contacto-publico.routes';
+
+export type { AvisoContactoPort } from './aplicacion/contacto-publico.use-case';
 
 export type { TerritorioRepositorio } from './aplicacion/territorio.use-case';
 export type { SnapshotTerritorial, ResultadoTerritorial, Distrito } from './dominio/territorio';
@@ -114,6 +119,13 @@ export interface OpcionesTerritorio {
   readonly mapaPublico?: OpcionesMapaPublico;
   readonly panel?: OpcionesPanel;
   readonly contactos?: OpcionesContactosConRepositorio;
+  readonly contactoPublico?: OpcionesContactoPublico;
+}
+
+/** Formulario de contacto de la portada. `aviso` nulo (sin destinatario configurado) responde 503. */
+export interface OpcionesContactoPublico {
+  readonly aviso: AvisoContactoPort | null;
+  readonly logger: Logger;
 }
 
 /**
@@ -188,6 +200,10 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
     const admin = new AdministrarContactos(contactos.repositorio, catalogo, contactos.nombres, contactos.ahora ?? (() => new Date()));
     router.use(crearRouterContactos(admin, contactos.acceso, contactos.logger));
   }
+  if (opciones?.contactoPublico) {
+    const limite = new LimitadorContacto(opciones.secretoLimitador, opciones.ahora);
+    router.use(crearRouterContactoPublico(new EnviarContactoPublico(opciones.contactoPublico.aviso, limite), opciones.contactoPublico.logger));
+  }
   const territorio = new ConsultarTerritorio(opciones?.repositorio ?? { leer: async () => null });
   router.use('/publico/territorio', crearRouterTerritorial(territorio,
     new LimitadorTerritorial(opciones?.secretoLimitador ?? randomBytes(32).toString('hex'), opciones?.ahora)));
@@ -228,6 +244,7 @@ export function crearModuloConsultasConPrisma(
   mapaPublico?: OpcionesMapaPublico,
   panel?: OpcionesPanel,
   gestionContactos?: OpcionesContactos,
+  contactoPublico?: OpcionesContactoPublico,
 ): ModuloConsultas {
   return crearModuloConsultas(fuente, {
     ...(gestionContactos ? { contactos: { ...gestionContactos, repositorio: new PrismaContactosAdapter(prisma) } } : {}),
@@ -237,5 +254,6 @@ export function crearModuloConsultasConPrisma(
     ...(bandeja ? { bandeja } : {}),
     ...(mapaPublico ? { mapaPublico } : {}),
     ...(panel ? { panel } : {}),
+    ...(contactoPublico ? { contactoPublico } : {}),
   });
 }

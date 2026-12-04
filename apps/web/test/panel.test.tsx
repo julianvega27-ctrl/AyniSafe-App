@@ -384,13 +384,13 @@ describe('cierre de sesion', () => {
     await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
     await userEvent.click(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
-    expect(await screen.findByRole('heading', { name: 'Finalidad' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Reporta incidentes/ })).toBeInTheDocument();
     expect(llamadas.some((l) => l.metodo === 'DELETE' && l.ruta === '/api/v1/auth/institucional/sesion')).toBe(true);
     expect(s.estado.sesion).toBeNull();
     expect(screen.queryByText('Instituciones y sedes')).not.toBeInTheDocument();
     expect(screen.queryByText('Ana Torres')).not.toBeInTheDocument();
     // «Atrás» (volver a la ruta protegida): el guard envia al acceso y no se muestra nada privado.
-    await userEvent.click(await screen.findByRole('link', { name: 'Acceso institucional' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Ir al panel operador' }));
     expect(await screen.findByLabelText('Correo')).toBeInTheDocument();
   });
 
@@ -407,6 +407,6 @@ describe('cierre de sesion', () => {
     expect(screen.getByRole('heading', { name: 'Panel del administrador' })).toBeInTheDocument();
     sinRed = false;
     await userEvent.click(within(alerta).getByRole('button', { name: 'Reintentar' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Finalidad' })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('heading', { name: /Reporta incidentes/ })).toBeInTheDocument());
   });
 });

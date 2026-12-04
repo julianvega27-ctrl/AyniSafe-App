@@ -11,6 +11,7 @@ import {
   type CacheConsultas,
   type ModuloConsultas,
   type OpcionesBandeja,
+  type OpcionesContactoPublico,
   type OpcionesContactos,
   type OpcionesMapaPublico,
   type OpcionesPanel,
@@ -694,6 +695,11 @@ export function accesoAdministrador(identidad: ModuloIdentidad): AccesoAdministr
 }
 
 /** Consolidacion 11: contactos de emergencia (Consultas) con los nombres de actores de Identidad. */
+/** Formulario de contacto de la portada: Consultas envia por el correo de Identidad al destino configurado. */
+export function opcionesContactoPublico(identidad: ModuloIdentidad, destino: string | null, logger: Logger): OpcionesContactoPublico {
+  return { aviso: destino ? { enviar: (asunto, texto) => identidad.enviarAviso({ para: destino, asunto, texto }) } : null, logger };
+}
+
 export function opcionesContactos(identidad: ModuloIdentidad, logger: Logger): OpcionesContactos {
   return { acceso: accesoAdministrador(identidad), nombres: identidad.cuentasInstitucionales.nombres, logger };
 }

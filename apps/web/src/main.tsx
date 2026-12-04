@@ -7,6 +7,7 @@ import './estilos.css';
 import './diseno/referencia-publica.css';
 import './diseno/adaptacion-publica.css';
 import './diseno/referencia-institucional.css';
+import './diseno/portada.css';
 
 const raiz = document.getElementById('raiz');
 if (!raiz) throw new Error('Falta el elemento raiz');
