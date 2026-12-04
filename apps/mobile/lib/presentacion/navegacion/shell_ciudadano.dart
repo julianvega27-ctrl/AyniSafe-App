@@ -386,18 +386,22 @@ class _ShellCiudadanoState extends State<ShellCiudadano>
                       colors: [Colores.cabecera, Colores.semilla],
                     ),
                   ),
-                  child: const Column(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ExcludeSemantics(
-                        child: Icon(
-                          Icons.health_and_safety_rounded,
-                          size: 42,
-                          color: Color(0xFF9FF0D5),
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Image.asset('assets/logo.png'),
                         ),
                       ),
-                      SizedBox(height: 12),
-                      Text(
+                      const SizedBox(height: 12),
+                      const Text(
                         'AyniSafe',
                         style: TextStyle(
                           color: Colors.white,
@@ -405,7 +409,7 @@ class _ShellCiudadanoState extends State<ShellCiudadano>
                           fontSize: 24,
                         ),
                       ),
-                      Text(
+                      const Text(
                         'Cuidarnos es tarea de todos',
                         style: TextStyle(color: Colors.white),
                       ),
