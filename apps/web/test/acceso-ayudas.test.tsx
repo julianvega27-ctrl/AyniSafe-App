@@ -31,6 +31,7 @@ describe('/acceso: ayudas (panel-web-cuenta-historial)', () => {
     await screen.findByLabelText('Correo');
     expect(screen.getByText(/Las cuentas se crean por invitación/)).toBeInTheDocument();
     expect(screen.getByText(/no recupera contraseñas/)).toBeInTheDocument();
+    expect(screen.getByText(/te envíe un enlace para restablecerla/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /olvid/i })).not.toBeInTheDocument();
   });
 

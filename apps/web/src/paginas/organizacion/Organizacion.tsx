@@ -19,6 +19,7 @@ import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono, type NombreIcono } from '../../componentes/iconos';
 import { Mensaje, type TipoMensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
+import { DialogoMotivo } from '../administracion/comun';
 
 /**
  * Organizacion institucional (P3.2): Instituciones y sedes, Operadores y Coberturas. Reproduce la
@@ -48,6 +49,7 @@ const CONFLICTO: Record<string, string> = {
   SEDE_HABILITADA: 'La sede está habilitada para atención: deshabilítala antes de este cambio.',
   ULTIMO_OPERADOR_ACTIVO: 'Es el único operador activo de una sede habilitada. Activa a otro operador o deshabilita la sede antes de suspenderlo.',
   INVITACION_NO_APLICABLE: 'Solo se puede reenviar la invitación de una cuenta pendiente de activación.',
+  RESTABLECIMIENTO_NO_APLICABLE: 'Solo se puede restablecer la contraseña de un operador activo. Recarga la lista.',
   SEDE_EXISTENTE: 'Ya existe una sede con ese nombre en esta institución.',
   EMAIL_IN_USE: 'Este correo ya pertenece a otra cuenta.',
   NOT_FOUND: 'El registro ya no existe. Recarga la lista.',
@@ -562,6 +564,7 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
   const [version, setVersion] = useState(0);
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
+  const [restablecer, setRestablecer] = useState<OperadorSede | null>(null);
   const [nuevo, setNuevo] = useState({ nombre: '', correo: '' });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
@@ -606,6 +609,22 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
       });
       recargar();
     } else if (c.tipo === 'aviso') setAviso(c.aviso);
+  }
+
+  /** El administrador solo pide el envio: nunca ve el enlace ni la contrasena. */
+  async function enviarRestablecimiento(op: OperadorSede, motivo: string): Promise<string | null> {
+    setAviso(null);
+    const c = clasificar(await api.restablecerContrasenaOperador(op.id, motivo));
+    if (c.tipo === 'aviso') return c.aviso.texto ?? c.aviso.titulo;
+    setRestablecer(null);
+    if (c.tipo === 'ok') {
+      setAviso({
+        tipo: 'exito',
+        titulo: `Enviamos el enlace a ${op.correo}`,
+        texto: 'Vale 30 minutos. Su contraseña actual sigue sirviendo hasta que lo use.',
+      });
+    }
+    return null;
   }
 
   async function agregar(e: FormEvent) {
@@ -659,6 +678,11 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
                     Reenviar invitación
                   </button>
                 ) : null}
+                {op.estado === 'activo' ? (
+                  <button type="button" className="text-button" disabled={ocupado === op.id} onClick={() => setRestablecer(op)}>
+                    Restablecer contraseña
+                  </button>
+                ) : null}
                 {op.estado === 'suspendido' ? (
                   <button type="button" className="text-button" disabled={ocupado === op.id} onClick={() => void accion(op, 'reactivar')}>
                     Reactivar
@@ -672,6 +696,15 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
             </li>
           ))}
         </ul>
+      ) : null}
+      {restablecer ? (
+        <DialogoMotivo
+          titulo={`Restablecer la contraseña de ${restablecer.nombre}`}
+          descripcion={`Confirma antes su identidad por un canal conocido. Enviaremos a ${restablecer.correo} un enlace de un solo uso; tú no verás la contraseña.`}
+          accion="Enviar enlace"
+          onConfirmar={(motivo) => enviarRestablecimiento(restablecer, motivo)}
+          onCancelar={() => setRestablecer(null)}
+        />
       ) : null}
       <form className="form-grid compact" onSubmit={(e) => void agregar(e)} aria-label="Agregar operador a esta sede" noValidate>
         <Campo etiqueta="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo((x) => ({ ...x, nombre: e.target.value }))} error={errores.nombre} maxLength={100} autoComplete="off" />

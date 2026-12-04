@@ -629,7 +629,7 @@ export interface HistorialPanel {
 export type AccionOrganizacion =
   | 'institucion_actualizada' | 'sede_creada' | 'sede_actualizada' | 'cobertura_reemplazada' | 'competencias_reemplazadas'
   | 'sede_habilitada' | 'sede_deshabilitada' | 'operador_agregado' | 'operador_suspendido' | 'operador_reactivado'
-  | 'invitacion_reenviada';
+  | 'invitacion_reenviada' | 'restablecimiento_enviado';
 
 export interface EntradaHistorialOrganizacion {
   readonly id: string;
@@ -641,6 +641,8 @@ export interface EntradaHistorialOrganizacion {
   readonly sede: { readonly id: string; readonly nombre: string | null } | null;
   readonly operador: { readonly nombre: string | null } | null;
   readonly actorNombre: string | null;
+  /** Solo en `restablecimiento_enviado`. */
+  readonly motivo: string | null;
 }
 
 export interface HistorialOrganizacion {
@@ -864,6 +866,10 @@ export const api = {
   cambiarEstadoOperador: (id: string, estado: 'activo' | 'suspendido') =>
     llamar<{ operador: OperadorSede }>(`${ORG}/operadores/${enc(id)}`, { metodo: 'PATCH', cuerpo: { estado } }),
   reenviarInvitacion: (id: string) => llamar<{ estado: 'invitacion_encolada' }>(`${ORG}/operadores/${enc(id)}/invitacion`, { metodo: 'POST' }),
+  restablecerContrasenaOperador: (id: string, motivo: string) =>
+    llamar<{ estado: 'restablecimiento_encolado' }>(`${ORG}/operadores/${enc(id)}/restablecimiento`, { metodo: 'POST', cuerpo: { motivo } }),
+  restablecerContrasena: (token: string, contrasena: string) =>
+    llamar<undefined>('/api/v1/auth/contrasena/restablecer', { metodo: 'POST', cuerpo: { token, contrasena } }),
   distritos: (senal?: AbortSignal) =>
     llamar<{ distritos: readonly DistritoCatalogo[] }>('/api/v1/publico/territorio/distritos', { senal }),
   categorias: (senal?: AbortSignal) => llamar<{ categorias: readonly CategoriaCatalogo[] }>('/api/v1/publico/categorias', { senal }),

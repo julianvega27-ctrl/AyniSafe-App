@@ -195,6 +195,45 @@ describe('Operadores', () => {
     expect(llamadas.some((l) => l.metodo === 'POST' && l.ruta.endsWith('/invitacion'))).toBe(true);
   });
 
+  it('restablecer contraseña: solo a activos, exige motivo y confirma sin mostrar enlace ni contraseña', async () => {
+    const s = servidorOrganizacion({
+      sedes: [sedeBase()],
+      operadores: [OP_ACTIVO, OP_PENDIENTE],
+      sobre: (l) => (l.ruta === `${ORG}/operadores/${OP_ACTIVO.id}/restablecimiento` ? json(202, { estado: 'restablecimiento_encolado' }) : undefined),
+    });
+    const { llamadas } = instalarApi(s.manejador);
+    await abrir('operadores');
+    const pendiente = (await screen.findByText('pia@ejemplo.com')).closest('li')!;
+    expect(within(pendiente).queryByRole('button', { name: 'Restablecer contraseña' })).not.toBeInTheDocument();
+    const tarjeta = screen.getByText('omar@ejemplo.com').closest('li')!;
+    await userEvent.click(within(tarjeta).getByRole('button', { name: 'Restablecer contraseña' }));
+    const dialogo = await screen.findByRole('dialog');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Enviar enlace' }));
+    expect(within(dialogo).getByText(/Escribe un motivo de 10 a 500/)).toBeInTheDocument();
+    expect(llamadas.some((l) => l.ruta.endsWith('/restablecimiento'))).toBe(false);
+    await userEvent.type(within(dialogo).getByLabelText(/Motivo/), 'Olvidó su contraseña y llamó.');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Enviar enlace' }));
+    expect(await screen.findByText('Enviamos el enlace a omar@ejemplo.com')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(llamadas.find((l) => l.ruta.endsWith('/restablecimiento'))?.cuerpo).toEqual({ motivo: 'Olvidó su contraseña y llamó.' });
+    expect(document.body.textContent).not.toMatch(/#t=|token/i);
+  });
+
+  it('restablecer contraseña rechazado: el motivo del fallo queda dentro del diálogo', async () => {
+    const s = servidorOrganizacion({
+      sedes: [sedeBase()],
+      operadores: [OP_ACTIVO],
+      sobre: (l) => (l.ruta.endsWith('/restablecimiento') ? json(409, { error: { code: 'RESTABLECIMIENTO_NO_APLICABLE' } }) : undefined),
+    });
+    instalarApi(s.manejador);
+    await abrir('operadores');
+    await userEvent.click(await screen.findByRole('button', { name: 'Restablecer contraseña' }));
+    const dialogo = await screen.findByRole('dialog');
+    await userEvent.type(within(dialogo).getByLabelText(/Motivo/), 'Olvidó su contraseña y llamó.');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Enviar enlace' }));
+    expect(await within(dialogo).findByText(/Solo se puede restablecer la contraseña de un operador activo/)).toBeInTheDocument();
+  });
+
   it('sin sedes indica que primero se cree una', async () => {
     instalarApi(servidorOrganizacion().manejador);
     await abrir('operadores');
