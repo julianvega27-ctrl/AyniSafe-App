@@ -54,7 +54,7 @@ La web mantiene una portada pública y un panel protegido, con navegación segú
 
 | Superficie | Organización acordada |
 |---|---|
-| Portada pública | Finalidad, funcionamiento, alcance del piloto, desarrolladores y acceso institucional visible. |
+| Portada pública | Presentación del producto, descarga de la app, contacto, términos, privacidad y acceso institucional visible. |
 | Panel del operador | Inicio/resumen, Incidentes, Mapa, Indicadores e Historial autorizado; campana y cuenta en cabecera. Actuaciones y derivaciones en el detalle; sin ingreso telefónico de incidentes. P7: «Mapa» del operador muestra con Leaflet el punto exacto solo de los incidentes de su ámbito, con filtros y lista equivalente si falla el mapa; el bloque «Publicación» del control del caso publica, retira y reserva. |
 | Panel del administrador | Inicio/resumen administrativo, Instituciones y sedes, Operadores, Coberturas, Categorías, Reglas, Contactos, Cuentas, Indicadores del área piloto e Historial autorizado; campana y cuenta. Sin permisos de atención. |
 
@@ -146,7 +146,8 @@ clase ni versión ciudadana completa para el navegador.
 
 | Vista | Contenido y comportamiento |
 |---|---|
-| Portada (`/`) | Pública, sin sesión. Finalidad, funcionamiento, alcance del piloto y desarrolladores **salen de `GET /publico/contenido`**; la web no escribe texto propio de contenido ni números de emergencia. Una sección pendiente (hoy, el alcance del piloto) se declara «Aún no disponible» con icono. Acceso institucional visible; con sesión vigente ofrece «Ir a mi panel». Errores de red o servicio con «Reintentar». |
+| Portada (`/`) | Pública, sin sesión, según la maqueta (DESIGN.md, «Portada pública»); no depende de la API. Beneficios, pasos, panel, descarga de APK («Aún no disponible» sin enlace), formulario de contacto (éxito, errores por campo, límite y fallo sin perder lo escrito) y acceso al panel. |
+| Privacidad y términos (`/privacidad`, `/terminos`) | Públicas; el texto sale de `GET /publico/contenido` (versión 7). Carga, «Aún no disponible» y error con «Reintentar». |
 | Acceso (`/acceso`) | Correo y contraseña con Mostrar/Ocultar, pegado y gestores de contraseñas. Credenciales incorrectas, de un ciudadano o de una cuenta no activa reciben el **mismo mensaje general**. Estados de espera (429), solicitud no admitida (403), sin conexión y servicio no disponible, con texto e icono y «Reintentar», sin afirmar que se inició sesión. Un solo envío en curso; la contraseña no se guarda. |
 | Activación (`/activar`) | Cuenta invitada: lee el código del enlace del correo (fragmento `#t=`), lo quita de la dirección y del historial y lo guarda solo en memoria; si falta, permite pegar el código. Nueva contraseña de 15 a 128 caracteres (misma ayuda que la app). Éxito → vuelve al acceso **sin iniciar sesión**; enlace usado, vencido o inválido sin pedir contraseña. |
 | Panel (`/panel/administrador`, `/panel/operador`) | Cabecera con nombre, rol y «Cerrar sesión». Navegación con las secciones de la sección 2.3 (operador: Reportes, Mapa, Indicadores; administrador: Instituciones y sedes, Operadores, Coberturas, Categorías, Reglas, Contactos y Cuentas). Desde el 29/11/2026 todas son operativas; una sección que la API marque no disponible se declara «Aún no disponible», sin datos, mapas ni cifras de ejemplo. Lo que se muestra depende solo de la respuesta de la API para ese rol (rol ajeno → 403 → «No tienes permiso»). |

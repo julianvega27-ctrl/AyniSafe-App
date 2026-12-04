@@ -66,6 +66,10 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
 - Reglas de producto con impacto visual: evaluación SAMU con botones y «No sé» visible, sin preselección; mapa público con zonas aproximadas, sin descripciones, fotos ni datos personales. Punto obligatorio para enviar, mediante GPS autorizado o selección manual; conservar formulario si no se puede elegirlo. Teléfono obligatorio para invitado y opcional en perfil con cuenta, con uso restringido y explicado. Se conserva PostgreSQL. Los contactos de emergencia solo se publican con fuente y fecha verificadas; hoy ninguno está aprobado. Desde el 29/11/2026 (consolidación 11) el administrador los crea desde el panel (sección «Contactos») y la app los muestra agrupados con «Llamar al <número>»; los textos públicos cambian con cada versión del software.
 - Dirección visual elegida el 23/11/2026: reproducir íntegramente apariencia web/móvil del proyecto de origen, sin mejoras durante la integración; referencia y extracción en DESIGN.md. Web conserva DM Sans/Manrope y móvil su tema Material de origen. Recursos y adaptación del nombre AyniSafe se concretan al portar; fidelidad renderizada y accesibilidad aún no verificadas.
 
+## Página pública (04/12/2026)
+
+La portada web sigue la maqueta elegida (DESIGN.md, «Portada pública»), con textos propios. Excepciones acordadas por el responsable: muestra 105, 106 y 116 como aviso de emergencia sin pasar por los contactos verificados; conserva «en tiempo real» y «reportes verificados»; usa pantallas y cifras ilustrativas dentro de las imágenes; publica su correo institucional y teléfono. Incluye formulario de contacto (sin guardar mensajes), `/privacidad` y `/terminos`. La app se descargará como APK desde GitHub Releases; todavía no hay APK publicada.
+
 ## Brand Commitments
 
 - Nombre **«AyniSafe»**, tal cual está escrito (confirmado como intocable).

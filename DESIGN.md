@@ -153,6 +153,17 @@ No cambian: paleta y colores por superficie, familias tipográficas, radios, ele
 
 Cada ajuste se verifica renderizado en pantalla estrecha, con teclado y con texto ampliado, y se declara qué se verificó.
 
+## Portada pública
+
+Estado: **elegida por el responsable el 04/12/2026** con la maqueta [mockup-portada.png](docs/05-diseno-ui/mockup-portada.png) (cambio OpenSpec `portada-landing-descarga-apk`). Es la excepción a la réplica del origen y solo alcanza a `/`, `/privacidad` y `/terminos`; panel, acceso y móvil no cambian.
+
+- Composición: cabecera verde, hero con imagen, cuatro beneficios, tres pasos, panel para operadores, contacto y pie. Estilos en `apps/web/src/diseno/portada.css`, acotados a `.sitio`.
+- Color (roles `--color-sitio-*` en `colores.ts`): verde `#0F4F3E`, títulos `#0E3B30`, dorado `#E4A632`, fondo crema `#FAF8F2`, menta `#DCEBE1`. Fuentes DM Sans y Manrope locales.
+- Textos de la maqueta, salvo las frases de despacho y convenio, más «AyniSafe no reemplaza al 105, 106 ni 116. En una emergencia, llama». «En tiempo real» y «verificados» quedan literales por decisión del responsable.
+- Descarga: APK desde GitHub Releases; sin enlace, «Aún no disponible». Sin insignias de tiendas ni redes sociales.
+- Imágenes ilustrativas en `apps/web/public/portada/` (alta resolución del 04/12/2026; el paisaje del hero se funde hacia el texto); logo claro `public/logo-blanco.svg`.
+- Las descripciones anteriores de la portada (franja de emergencia, estado de la plataforma, alcance del piloto y desarrolladores) quedan sin efecto.
+
 ## Do's and Don'ts
 
 - Reproducir la referencia, sin ofrecer mejoras visuales en esta primera integración.
