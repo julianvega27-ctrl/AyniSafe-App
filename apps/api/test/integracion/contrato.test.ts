@@ -1891,6 +1891,30 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     }
   });
 
+  it('contacto publico: cada estado documentado coincide con la respuesta real', async () => {
+    const CT = '/publico/contacto';
+    const cuerpo = { nombre: 'Rosa', correo: 'rosa@ejemplo.com', mensaje: 'Mensaje de prueba del contrato.' };
+    const montar = (aviso: { enviar: () => Promise<void> } | null) => {
+      const app = express();
+      app.use('/api/v1', crearModuloConsultas(undefined, {
+        repositorio: { leer: async () => null }, secretoLimitador: 'solo-pruebas',
+        contactoPublico: { aviso, logger: { registrar: () => undefined } },
+      }).router);
+      return app;
+    };
+    const app = montar({ enviar: async () => undefined });
+    const post = (c: object) => request(app).post(`/api/v1${CT}`).send(c);
+    verificar(CT, 'post', await post(cuerpo)); // 202
+    verificar(CT, 'post', await post({ ...cuerpo, correo: 'mal' })); // 422
+    verificar(CT, 'post', await request(app).post(`/api/v1${CT}`).type('json').send('{mal')); // 400
+    verificar(CT, 'post', await request(app).post(`/api/v1${CT}`).type('form').send('a=1')); // 415
+    verificar(CT, 'post', await post({ mensaje: 'a'.repeat(20000) })); // 413
+    await post(cuerpo);
+    await post(cuerpo);
+    verificar(CT, 'post', await post(cuerpo)); // 429
+    verificar(CT, 'post', await request(montar(null)).post(`/api/v1${CT}`).send(cuerpo)); // 503
+  });
+
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {
     const documentados = new Set<string>();
     for (const [ruta, metodos] of Object.entries(api.paths)) {

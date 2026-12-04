@@ -232,6 +232,18 @@ export function cargarSecretoSeguimiento(env: NodeJS.ProcessEnv = process.env): 
   return valor;
 }
 
+/**
+ * Destinatario del formulario de contacto de la portada. Opcional: sin el, el formulario responde 503.
+ */
+export function cargarDestinoContacto(env: NodeJS.ProcessEnv = process.env): string | null {
+  const valor = env.CONTACTO_DESTINO?.trim();
+  if (!valor) return null;
+  if (!tieneSintaxisDeCorreo(textoSinSaltos('CONTACTO_DESTINO', valor))) {
+    throw new Error('Configuracion invalida: CONTACTO_DESTINO no es una direccion de correo valida');
+  }
+  return valor;
+}
+
 /** Lee y valida la configuracion. Los mensajes de error nunca incluyen valores. */
 export function cargarEntorno(env: NodeJS.ProcessEnv = process.env): Entorno {
   const nodeEnv = env.NODE_ENV ?? 'development';

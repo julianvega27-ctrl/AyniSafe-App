@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "actualizadoAt": "2026-12-01",
+  "version": 7,
+  "actualizadoAt": "2026-12-04",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
@@ -21,6 +21,10 @@
   "privacidad": {
     "estado": "aprobado",
     "secciones": [
+      {
+        "titulo": "Quién es responsable",
+        "texto": "AyniSafe es un proyecto académico en desarrollo de la Universidad Nacional de San Cristóbal de Huamanga (UNSCH), en Ayacucho. Responde por el tratamiento de tus datos su desarrollador, Julián Anthony Vega Salvatierra. Puedes escribir a julian.vega.27@unsch.edu.pe. Esta política se aplica a la app móvil, al panel web y a la página pública."
+      },
       {
         "titulo": "Qué datos guardamos",
         "texto": "Guardamos tu nombre, tu correo, tu contraseña protegida (nunca en texto legible), la sesión de tu dispositivo y, solo si lo registras, tu teléfono."
@@ -43,11 +47,11 @@
       },
       {
         "titulo": "Alertas y ubicación",
-        "texto": "Las alertas requieren una cuenta y empiezan desactivadas. Si compartes tu ubicación para alertas de cercanía, guardamos una sola lectura durante 24 horas y puedes borrarla cuando quieras. Las alertas muestran categoría, distrito y antigüedad, sin coordenadas. «Mi ubicación» en el mapa calcula distancias solo en tu teléfono y no la envía. Las notificaciones push aún no están activas: los avisos se consultan dentro de la app."
+        "texto": "Las alertas requieren una cuenta y empiezan desactivadas. Si compartes tu ubicación para alertas de cercanía, guardamos una sola lectura durante 24 horas y puedes borrarla cuando quieras. Las alertas muestran categoría, distrito y antigüedad, sin coordenadas. «Mi ubicación» en el mapa calcula distancias solo en tu teléfono y no la envía. Los avisos se consultan dentro de la app. Si la versión que instalaste tiene notificaciones push y las permites, guardamos un identificador de tu dispositivo para enviártelas mediante Firebase Cloud Messaging, de Google; se elimina al cerrar sesión."
       },
       {
         "titulo": "Tu correo",
-        "texto": "Lo usamos para identificar tu cuenta y enviarte los enlaces de recuperación. En esta versión no se verifica que el buzón sea tuyo y no se puede cambiar desde tu perfil."
+        "texto": "Lo usamos para identificar tu cuenta y enviarte los enlaces de recuperación. En la app, en esta versión, no se verifica que el buzón sea tuyo y no se puede cambiar desde tu perfil. En el panel web, los administradores y operadores pueden cambiar su correo confirmándolo con un enlace."
       },
       {
         "titulo": "Lo que no pedimos",
@@ -56,6 +60,83 @@
       {
         "titulo": "Conservación y eliminación",
         "texto": "Guardamos tus datos solo el tiempo necesario, contado desde que se cierra el caso. Mientras el caso sigue abierto, no se elimina nada. A los 30 días eliminamos las respuestas sobre heridos y la evaluación médica. Si el reporte se descartó, ese mismo día eliminamos también su descripción, ubicación, teléfono, código de seguimiento y fotos. A los 90 días eliminamos las fotos. A los 12 meses eliminamos el caso completo. Si se restaura una copia de seguridad, lo que ya había vencido se vuelve a eliminar en la siguiente revisión."
+      },
+      {
+        "titulo": "Cuentas institucionales y panel web",
+        "texto": "De administradores y operadores guardamos nombre, correo, contraseña protegida, rol, sede y el registro de las acciones que realizan sobre los casos y la configuración. El panel usa una sola cookie, necesaria para mantener la sesión iniciada. No usamos cookies publicitarias ni herramientas de analítica."
+      },
+      {
+        "titulo": "Formulario de contacto de la web",
+        "texto": "Si nos escribes desde la página pública, usamos tu nombre, tu correo y tu mensaje solo para responderte. Se envían por correo electrónico al responsable y no se guardan en la base de datos de AyniSafe; permanecen en esa bandeja de correo el tiempo necesario para atender tu consulta, y puedes pedir que se borren. Para frenar abusos, el servidor lleva por un momento un contador derivado de tu dirección IP, sin guardarla en claro."
+      },
+      {
+        "titulo": "Servicios de terceros",
+        "texto": "Para funcionar, AyniSafe puede apoyarse en proveedores que tratan datos por su cuenta técnica: alojamiento del servidor, la web y la base de datos; envío de correo (Google); almacenamiento privado de fotografías (Cloudinary) cuando está activado; notificaciones push (Google Firebase) cuando están activadas; e imágenes de mapas (OpenStreetMap), que reciben la dirección IP de tu dispositivo al mostrar un mapa. Algunos pueden procesar datos fuera del Perú. No vendemos tus datos ni los usamos para publicidad."
+      },
+      {
+        "titulo": "Tus derechos",
+        "texto": "De acuerdo con la Ley N.° 29733, de Protección de Datos Personales, puedes pedir acceder a tus datos, rectificarlos, cancelarlos u oponerte a su tratamiento. Escribe a julian.vega.27@unsch.edu.pe indicando el correo de tu cuenta o lo que necesitas; podremos pedirte que acredites que eres la persona titular. Si consideras que no se atendió tu pedido, puedes acudir a la Autoridad Nacional de Protección de Datos Personales."
+      },
+      {
+        "titulo": "Cambios en esta política",
+        "texto": "Si cambia la forma en que tratamos tus datos, actualizaremos este texto junto con la versión del software."
+      }
+    ]
+  },
+  "terminos": {
+    "estado": "aprobado",
+    "secciones": [
+      {
+        "titulo": "Qué es AyniSafe",
+        "texto": "AyniSafe es un proyecto académico en desarrollo de la UNSCH para reportar, gestionar y prevenir de forma colaborativa incidentes de seguridad ciudadana en el área metropolitana de Ayacucho. Comprende una app móvil, un panel web institucional y esta página pública. Al usar cualquiera de ellos aceptas estos términos. Contacto: julian.vega.27@unsch.edu.pe."
+      },
+      {
+        "titulo": "No es un servicio de emergencia",
+        "texto": "AyniSafe no reemplaza a las centrales de emergencia ni despacha ayuda. Registrar un reporte, recibir un aviso o ver un cambio de estado no garantiza que una institución acuda ni en cuánto tiempo. Ante un peligro actual, llama directamente a los servicios de emergencia."
+      },
+      {
+        "titulo": "Participación de las instituciones",
+        "texto": "La mención de la PNP, Bomberos, SAMU o Serenazgo describe a qué institución se dirige un reporte según su categoría y distrito. Durante el piloto no está confirmada su participación ni existe un convenio que estos textos acrediten. Las imágenes, pantallas y cifras de la página pública son ilustrativas."
+      },
+      {
+        "titulo": "Cuentas y acceso",
+        "texto": "Puedes reportar con una cuenta ciudadana o como invitado. Las cuentas de administradores y operadores se crean solo por invitación. Debes dar datos verdaderos, cuidar tu contraseña y tu código de seguimiento, y avisarnos si crees que alguien los usa sin permiso."
+      },
+      {
+        "titulo": "Uso permitido",
+        "texto": "Reporta solo hechos que consideres reales. No envíes reportes falsos o repetidos a propósito, contenido ofensivo o ilegal, ni datos o fotografías de otras personas más allá de lo necesario para describir el incidente. No intentes acceder a información ajena, saltarte los controles ni sobrecargar el servicio. Un aviso falso a las autoridades puede tener consecuencias legales."
+      },
+      {
+        "titulo": "Revisión de los reportes",
+        "texto": "La categoría que eliges es una propuesta. Un operador puede corregirla, cambiar la prioridad, verificar el caso, vincularlo con otro, descartarlo o cerrarlo, dejando registro. La evaluación rápida sobre heridos recoge lo que observas; no es un diagnóstico."
+      },
+      {
+        "titulo": "Mapa y alertas",
+        "texto": "El mapa y las alertas son informativos y pueden estar incompletos, retrasados o equivocados. Que no aparezca un incidente no significa que una zona sea segura."
+      },
+      {
+        "titulo": "Lo que envías",
+        "texto": "Sigues siendo titular de lo que escribes y de las fotos que adjuntas. Nos autorizas a tratarlo solo para gestionar el reporte, mostrar lo que corresponda según la Política de privacidad y conservarlo durante los plazos allí indicados."
+      },
+      {
+        "titulo": "Descarga de la aplicación",
+        "texto": "La app para Android se distribuye, cuando está disponible, como archivo APK enlazado desde esta página, fuera de Google Play. Descárgala solo desde ese enlace. Instalar un APK requiere permitirlo en tu dispositivo, y las actualizaciones no son automáticas. No hay versión publicada en App Store."
+      },
+      {
+        "titulo": "Disponibilidad del servicio",
+        "texto": "AyniSafe usa infraestructura gratuita y está en desarrollo: puede fallar, tardar en responder, suspenderse o cambiar sin aviso previo, y no se garantiza que funcione de forma continua. Se ofrece sin costo y tal como está."
+      },
+      {
+        "titulo": "Responsabilidad",
+        "texto": "En la medida que lo permita la ley, el proyecto no responde por daños derivados de la falta de disponibilidad, de información incorrecta enviada por usuarios o de haber confiado en AyniSafe en lugar de pedir ayuda por los canales de emergencia. Nada de lo anterior limita derechos que la ley no permita limitar."
+      },
+      {
+        "titulo": "Suspensión",
+        "texto": "Podemos suspender una cuenta que incumpla estos términos o ponga en riesgo a otras personas o al servicio."
+      },
+      {
+        "titulo": "Cambios y ley aplicable",
+        "texto": "Estos términos pueden actualizarse junto con la versión del software; el uso posterior implica aceptar la versión vigente. Se rigen por las leyes de la República del Perú. Para consultas, escribe a julian.vega.27@unsch.edu.pe."
       }
     ]
   },
