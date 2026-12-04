@@ -39,6 +39,7 @@ const MENSAJES_CONFLICTO: Record<ConflictoOrganizacionError['codigo'], string> =
   ULTIMO_OPERADOR_ACTIVO: 'No se puede suspender al único operador activo de una sede habilitada para atención.',
   SEDE_HABILITADA: 'La sede está habilitada para atención: deshabilítala antes de este cambio.',
   INVITACION_NO_APLICABLE: 'Solo se puede reenviar la invitación de una cuenta pendiente de activación.',
+  RESTABLECIMIENTO_NO_APLICABLE: 'Solo se puede restablecer la contraseña de un operador activo.',
 };
 
 /** Limite del cuerpo JSON de autenticacion: 8 KiB. */
@@ -66,6 +67,7 @@ export type CodigoError =
   | 'ULTIMO_OPERADOR_ACTIVO'
   | 'SEDE_HABILITADA'
   | 'INVITACION_NO_APLICABLE'
+  | 'RESTABLECIMIENTO_NO_APLICABLE'
   | 'SIN_CAMBIOS'
   | 'CORREO_NO_DISPONIBLE'
   | 'INVALID_CURRENT_PASSWORD'

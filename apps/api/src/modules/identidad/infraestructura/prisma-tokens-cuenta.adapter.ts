@@ -98,7 +98,8 @@ export class PrismaTokensCuentaAdapter implements TokensCuentaPort {
 
         const apta =
           c.proposito === 'recuperacion'
-            ? cuenta.rol === 'ciudadano' && cuenta.estado === 'activo'
+            ? // Ciudadano (solicitud publica) u operador (enlace enviado por un administrador).
+              (cuenta.rol === 'ciudadano' || cuenta.rol === 'operador') && cuenta.estado === 'activo'
             : cuenta.estado === 'pendiente_activacion';
         // No se distingue la causa: una cuenta suspendida o inadecuada es un token invalido.
         if (!apta) throw new RevertirConResultado({ resultado: 'invalido' });

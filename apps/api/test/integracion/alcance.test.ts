@@ -62,6 +62,8 @@ describe('11.4 alcance de la entrega', () => {
         `GET ${ORG}/sedes/:id/operadores`, `POST ${ORG}/sedes/:id/operadores`, `_ALL ${ORG}/sedes/:id/operadores`,
         `PATCH ${ORG}/operadores/:id`, `_ALL ${ORG}/operadores/:id`,
         `POST ${ORG}/operadores/:id/invitacion`, `_ALL ${ORG}/operadores/:id/invitacion`,
+        // restablecimiento-contrasena-operador: enlace enviado por el administrador a un operador activo.
+        `POST ${ORG}/operadores/:id/restablecimiento`, `_ALL ${ORG}/operadores/:id/restablecimiento`,
         // Consolidacion 12 (RF17): auditoria de organizacion, solo lectura del administrador.
         `GET ${ORG}/historial`, `_ALL ${ORG}/historial`,
         'GET /operador/ambito', '_ALL /operador/ambito',

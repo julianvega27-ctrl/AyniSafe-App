@@ -562,8 +562,19 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     await v(INV, 'post', invitacion, conOp, 403);
     await v(INV, 'post', `${ORG}/operadores/${NADA}/invitacion`, conAdmin, 404);
     await v(INV, 'post', invitacion, conAdmin, 415, 'x', 'text/plain');
+    const RES = `${ORG}/operadores/{id}/restablecimiento`;
+    const restablecimiento = `${ORG}/operadores/${operadorId}/restablecimiento`;
+    const motivo = { motivo: 'Olvidó su contraseña y lo pidió.' };
+    await v(RES, 'post', restablecimiento, conAdmin, 409, motivo); // aun pendiente de activacion
     await activar('opc1@ejemplo.com');
     await v(INV, 'post', invitacion, conAdmin, 409);
+    await v(RES, 'post', restablecimiento, conAdmin, 202, motivo);
+    await v(RES, 'post', restablecimiento, conAdmin, 400, { motivo: 'corto' });
+    await v(RES, 'post', restablecimiento, {}, 401, motivo);
+    await v(RES, 'post', restablecimiento, conOp, 403, motivo);
+    await v(RES, 'post', `${ORG}/operadores/${NADA}/restablecimiento`, conAdmin, 404, motivo);
+    await v(RES, 'post', restablecimiento, conAdmin, 413, grande);
+    await v(RES, 'post', restablecimiento, conAdmin, 415, 'x', 'text/plain');
 
     await v(HAB, 'post', habilitacion, conAdmin, 200);
     await v(SID, 'patch', sede, conAdmin, 409, { verificacion: { estado: 'sin_verificar' } });
@@ -611,7 +622,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
         [HAB, 'post', habilitacion], [HAB, 'delete', habilitacion],
         [OPS, 'get', `${sede}/operadores`], [OPS, 'post', `${sede}/operadores`, { nombre: 'Z', correo: 'z@ejemplo.com' }],
         [OP, 'patch', operador, { estado: 'activo' }], [INV, 'post', invitacion],
-        [HIS, 'get', HIS],
+        [HIS, 'get', HIS], [RES, 'post', restablecimiento, motivo],
       ];
       for (const [doc, metodo, ruta, cuerpo] of casos) {
         const r = request(rota)[metodo](U(ruta)).set(conAdmin);

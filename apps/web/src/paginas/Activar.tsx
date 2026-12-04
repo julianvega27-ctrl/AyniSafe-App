@@ -23,13 +23,44 @@ type Fase =
   | { readonly fase: 'conexion'; readonly causa: 'red' | 'servicio' }
   | { readonly fase: 'espera'; readonly segundos?: number };
 
+/** Lo unico que cambia entre activar una cuenta invitada y restablecer una contrasena. */
+const MODOS = {
+  activacion: {
+    titulo: 'Activa tu cuenta',
+    idTitulo: 'titulo-activar',
+    consumir: (token: string, contrasena: string) => api.activarCuenta(token, contrasena),
+    sinCodigo: 'Abre el enlace del correo de invitación o pega aquí el código que aparece en él.',
+    intro: 'Elige la contraseña con la que ingresarás al panel. Ni el enlace ni la contraseña se guardan en tu navegador.',
+    accion: 'Activar cuenta',
+    enCurso: 'Activando…',
+    exitoTitulo: 'Tu cuenta quedó activa',
+    exito: 'Ya puedes iniciar sesión con tu correo y la contraseña que elegiste. No iniciamos sesión automáticamente.',
+    otroProposito: 'Este enlace no sirve para activar una cuenta',
+    pedirOtro: 'No necesitas escribir una contraseña. Pide a un administrador de AyniSafe que te envíe una invitación nueva.',
+  },
+  recuperacion: {
+    titulo: 'Restablece tu contraseña',
+    idTitulo: 'titulo-restablecer',
+    consumir: (token: string, contrasena: string) => api.restablecerContrasena(token, contrasena),
+    sinCodigo: 'Abre el enlace del correo para restablecer tu contraseña o pega aquí el código que aparece en él.',
+    intro: 'Elige tu contraseña nueva. Al cambiarla se cierran tus sesiones abiertas. Ni el enlace ni la contraseña se guardan en tu navegador.',
+    accion: 'Cambiar contraseña',
+    enCurso: 'Cambiando…',
+    exitoTitulo: 'Tu contraseña cambió',
+    exito: 'Cerramos tus sesiones abiertas. Inicia sesión con la contraseña nueva; no iniciamos sesión automáticamente.',
+    otroProposito: 'Este enlace no sirve para restablecer una contraseña',
+    pedirOtro: 'No necesitas escribir una contraseña. Pide a un administrador de AyniSafe que te envíe un enlace nuevo.',
+  },
+} as const;
+
 /**
- * Activacion de cuenta invitada. El token llega en el fragmento (#t=...), que no viaja al servidor: se
+ * Pagina de un enlace de cuenta. El token llega en el fragmento (#t=...), que no viaja al servidor: se
  * lee, se quita de la barra de direcciones y del historial y se conserva SOLO en memoria. Ni el token
- * ni la contrasena se guardan en el navegador ni se envian a terceros. La activacion no inicia sesion.
+ * ni la contrasena se guardan en el navegador ni se envian a terceros. Usar el enlace no inicia sesion.
  */
-export function Activar() {
-  useTitulo('Activa tu cuenta');
+function EnlaceDeCuenta({ proposito }: { proposito: keyof typeof MODOS }) {
+  const modo = MODOS[proposito];
+  useTitulo(modo.titulo);
   const token = useRef<string | null>(null);
   const [fase, setFase] = useState<Fase>({ fase: 'consultando' });
   const [codigo, setCodigo] = useState('');
@@ -52,7 +83,7 @@ export function Activar() {
     setFase({ fase: 'consultando' });
     const r = await api.consultarToken(token.current);
     if (r.tipo === 'ok') {
-      setFase(r.datos.proposito === 'activacion' ? { fase: 'formulario' } : { fase: 'enlace', motivo: 'otro-proposito' });
+      setFase(r.datos.proposito === proposito ? { fase: 'formulario' } : { fase: 'enlace', motivo: 'otro-proposito' });
     } else if (r.tipo === 'red' || r.tipo === 'servicio') {
       setFase({ fase: 'conexion', causa: r.tipo });
     } else if (r.estado === 410) {
@@ -62,7 +93,7 @@ export function Activar() {
     } else {
       setFase({ fase: 'enlace', motivo: 'invalido' });
     }
-  }, []);
+  }, [proposito]);
 
   useEffect(() => {
     const coincide = TOKEN_EN_FRAGMENTO.exec(window.location.hash);
@@ -100,7 +131,7 @@ export function Activar() {
     enCurso.current = true;
     setEnviando(true);
     try {
-      const r = await api.activarCuenta(token.current, contrasena);
+      const r = await modo.consumir(token.current, contrasena);
       if (r.tipo === 'ok') {
         token.current = null;
         setContrasena('');
@@ -130,17 +161,17 @@ export function Activar() {
 
   return (
     <Estructura>
-      <section className="tarjeta tarjeta--formulario login-card" aria-labelledby="titulo-activar">
+      <section className="tarjeta tarjeta--formulario login-card" aria-labelledby={modo.idTitulo}>
         {volver}
         <p className="login-identity"><Logo />AyniSafe</p>
-        <h1 id="titulo-activar">Activa tu cuenta</h1>
+        <h1 id={modo.idTitulo}>{modo.titulo}</h1>
 
         {fase.fase === 'consultando' ? <p role="status">Comprobando tu enlace…</p> : null}
 
         {fase.fase === 'sin-codigo' ? (
           <form ref={formulario} onSubmit={usarCodigo} noValidate>
             <Mensaje tipo="info" titulo="Necesitamos tu código">
-              Abre el enlace del correo de invitación o pega aquí el código que aparece en él.
+              {modo.sinCodigo}
             </Mensaje>
             <Campo
               etiqueta="Código del correo"
@@ -160,7 +191,7 @@ export function Activar() {
 
         {fase.fase === 'formulario' ? (
           <form ref={formulario} onSubmit={(e) => void activar(e)} noValidate>
-            <p>Elige la contraseña con la que ingresarás al panel. Ni el enlace ni la contraseña se guardan en tu navegador.</p>
+            <p>{modo.intro}</p>
             <CampoContrasena
               etiqueta="Contraseña nueva"
               ayuda="Entre 15 y 128 caracteres. Puedes usar espacios."
@@ -171,15 +202,15 @@ export function Activar() {
               error={error}
             />
             <Boton type="submit" bloque cargando={enviando}>
-              {enviando ? 'Activando…' : 'Activar cuenta'}
+              {enviando ? modo.enCurso : modo.accion}
             </Boton>
           </form>
         ) : null}
 
         {fase.fase === 'exito' ? (
           <>
-            <Mensaje tipo="exito" titulo="Tu cuenta quedó activa">
-              Ya puedes iniciar sesión con tu correo y la contraseña que elegiste. No iniciamos sesión automáticamente.
+            <Mensaje tipo="exito" titulo={modo.exitoTitulo}>
+              {modo.exito}
             </Mensaje>
             <BotonEnlace to="/acceso" bloque>
               Ir al acceso institucional
@@ -196,11 +227,11 @@ export function Activar() {
                 : fase.motivo === 'vencido'
                   ? 'Este enlace venció'
                   : fase.motivo === 'otro-proposito'
-                    ? 'Este enlace no sirve para activar una cuenta'
+                    ? modo.otroProposito
                     : 'El enlace o el código no es válido'
             }
           >
-            No necesitas escribir una contraseña. Pide a un administrador de AyniSafe que te envíe una invitación nueva.
+            {modo.pedirOtro}
           </Mensaje>
         ) : null}
 
@@ -216,4 +247,14 @@ export function Activar() {
       </section>
     </Estructura>
   );
+}
+
+/** Activacion de una cuenta invitada. */
+export function Activar() {
+  return <EnlaceDeCuenta key="activacion" proposito="activacion" />;
+}
+
+/** Restablecimiento de contrasena con el enlace que envia un administrador. */
+export function Restablecer() {
+  return <EnlaceDeCuenta key="recuperacion" proposito="recuperacion" />;
 }

@@ -78,6 +78,8 @@ La pantalla de inicio de sesión incluye correo, contraseña con control Mostrar
 
 La recuperación utiliza correo con token de un solo uso y vencimiento (30 minutos), conforme a las reglas existentes. Desde el acceso, el enlace «Olvidé mi contraseña» abre la solicitud del enlace; la contraseña se cambia con un enlace que abre la app o con un código pegado a mano («Tengo un código»). Al cambiarla se cierran **todas** las sesiones de la cuenta y no se inicia sesión automáticamente: se vuelve al acceso con un aviso.
 
+Cuentas institucionales (cambio `restablecimiento-contrasena-operador`): no tienen recuperación pública. Para un operador activo, el administrador usa «Restablecer contraseña» en «Operadores», confirma antes su identidad y escribe un motivo; el operador recibe un enlace de 30 minutos a `/restablecer`, elige la contraseña nueva y se cierran sus sesiones. La contraseña anterior sirve hasta usar el enlace. Un administrador se recupera por terminal (`admin:reiniciar`).
+
 Vistas de la recuperación (entrega `correo-recuperacion-activacion`):
 
 | Vista | Contenido y comportamiento |

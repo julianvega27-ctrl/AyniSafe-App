@@ -177,7 +177,7 @@ describe('auditoria de organizacion (D3, D4)', () => {
     expect(r.status).toBe(200);
     expect(r.body.datos).toHaveLength(9);
     expect(r.body.datos[0]).toMatchObject({ accion: 'operador_reactivado', institucion: 'pnp', sede: { id: sedeId, nombre: 'Comisaria Norte' }, operador: { nombre: 'Rosa Quispe' } });
-    expect(Object.keys(r.body.datos[0]).sort()).toEqual(['accion', 'actorNombre', 'campos', 'id', 'instante', 'institucion', 'operador', 'sede']);
+    expect(Object.keys(r.body.datos[0]).sort()).toEqual(['accion', 'actorNombre', 'campos', 'id', 'instante', 'institucion', 'motivo', 'operador', 'sede']);
     const texto = JSON.stringify(r.body);
     for (const privado of ['066-111111', '066-222222', 'rosa.auditada@ejemplo.com', 'ana.auditada@ejemplo.com', a.id]) expect(texto).not.toContain(privado);
   });

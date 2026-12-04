@@ -90,8 +90,8 @@ export function Acceso() {
         <h1 id="titulo-acceso">Acceso institucional</h1>
         <p>Para administradores y operadores.</p>
         <p className="campo__ayuda">
-          Las cuentas se crean por invitación: busca en tu correo el mensaje para activarla. Esta pantalla no recupera contraseñas; si no puedes
-          ingresar, pide a un administrador de AyniSafe que revise tu cuenta.
+          Las cuentas se crean por invitación: busca en tu correo el mensaje para activarla. Esta pantalla no recupera contraseñas; si olvidaste
+          la tuya, pide a un administrador de AyniSafe que te envíe un enlace para restablecerla.
         </p>
 
         {motivo === 'sesion' && aviso === null ? (

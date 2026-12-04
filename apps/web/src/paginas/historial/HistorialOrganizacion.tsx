@@ -21,6 +21,7 @@ const ACCIONES: Record<AccionOrganizacion, string> = {
   operador_suspendido: 'Operador suspendido',
   operador_reactivado: 'Operador reactivado',
   invitacion_reenviada: 'Invitación reenviada',
+  restablecimiento_enviado: 'Restablecimiento de contraseña enviado',
 };
 
 /** Nombres legibles de los campos cambiados (la API nunca envia sus valores). */
@@ -174,6 +175,7 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
                         <strong>{ACCIONES[h.accion]}</strong>
                         <span>{objeto(h)}</span>
                         {h.campos.length ? <small>Campos: {h.campos.map((c) => CAMPOS[c] ?? c).join(', ')}</small> : null}
+                        {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
                         <span>
                           {h.actorNombre ?? 'Administración'} · {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
                         </span>

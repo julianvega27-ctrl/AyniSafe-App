@@ -167,6 +167,7 @@ function doble(opciones: { sedeExiste?: boolean; correoLibre?: boolean; instituc
     insertarSede: async () => { pasos.push('insertar-sede'); return opciones.sedeExiste === false ? null : SEDE.id; },
     insertarOperadorPendiente: async () => { pasos.push('insertar-operador'); return opciones.correoLibre === false ? null : '22222222-2222-4222-8222-222222222222'; },
     prepararReenvio: async () => { pasos.push('preparar-reenvio'); return opciones.estado === undefined ? 'pendiente_activacion' : opciones.estado; },
+    prepararRestablecimiento: async () => { pasos.push('preparar-restablecimiento'); return opciones.estado === undefined ? 'activo' : opciones.estado; },
     auditar: async (e, actor) => { pasos.push(`auditar:${e.accion}:${actor}`); },
   };
   const sinUso = async () => { throw new Error('no se esperaba esta llamada'); };
@@ -325,10 +326,10 @@ describe('auditoria de organizacion (consolidacion 12)', () => {
     const base = {
       id: '44444444-4444-4444-8444-444444444444', accion: 'operador_suspendido' as const, institucionId: 'pnp' as const,
       sedeId: SEDE.id, sedeNombre: 'Sede', operadorId: '22222222-2222-4222-8222-222222222222', operadorNombre: 'Ana',
-      campos: [], actorNombre: 'Admin', creadoEn: ahora,
+      campos: [], motivo: null, actorNombre: 'Admin', creadoEn: ahora,
     };
     const v = vistaHistorialOrganizacion(base);
-    expect(Object.keys(v).sort()).toEqual(['accion', 'actorNombre', 'campos', 'id', 'instante', 'institucion', 'operador', 'sede']);
+    expect(Object.keys(v).sort()).toEqual(['accion', 'actorNombre', 'campos', 'id', 'instante', 'institucion', 'motivo', 'operador', 'sede']);
     expect(v.operador).toEqual({ nombre: 'Ana' });
     expect(vistaHistorialOrganizacion({ ...base, sedeId: null, operadorId: null }).sede).toBeNull();
   });
@@ -337,7 +338,7 @@ describe('auditoria de organizacion (consolidacion 12)', () => {
     const d = doble();
     const filas = Array.from({ length: 51 }, (_, i) => ({
       id: `55555555-5555-4555-8555-${String(i).padStart(12, '0')}`, accion: 'sede_actualizada' as const, institucionId: 'pnp' as const,
-      sedeId: SEDE.id, sedeNombre: 'Sede', operadorId: null, operadorNombre: null, campos: ['nombre'], actorNombre: 'Admin',
+      sedeId: SEDE.id, sedeNombre: 'Sede', operadorId: null, operadorNombre: null, campos: ['nombre'], motivo: null, actorNombre: 'Admin',
       creadoEn: new Date(ahora.getTime() - i * 60_000),
     }));
     let limitePedido = 0;

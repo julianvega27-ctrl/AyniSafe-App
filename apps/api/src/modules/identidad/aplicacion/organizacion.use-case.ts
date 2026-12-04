@@ -28,8 +28,11 @@ import {
   validarCambiosInstitucion,
   validarCambiosSede,
   validarConjunto,
+  validarRestablecimiento,
 } from '../dominio/validacion-organizacion';
+import { PLAZO_ENVIO_MS } from '../dominio/envio-correo';
 import type { InvitarCuentaUseCase } from './invitar-cuenta.use-case';
+import type { EnviosCorreoPort } from './puertos/envios-correo.port';
 import type { CatalogoIdsPort, OperadorAtencionVista, OrganizacionPort } from './puertos/organizacion.port';
 import type { RelojPort } from './puertos/reloj.port';
 
@@ -277,6 +280,37 @@ export class AdministrarOrganizacionUseCase {
  * Contrato interno de ambito del operador para P4/P6. Se lee en cada llamada (sin cache): un cambio
  * de cobertura se refleja en la siguiente consulta.
  */
+/**
+ * El administrador envia a un operador activo un enlace para restablecer su contrasena. No la cambia ni cierra
+ * sesiones: eso ocurre al usar el enlace. El administrador nunca recibe el enlace ni conoce la contrasena.
+ */
+export class RestablecerContrasenaOperadorUseCase {
+  constructor(
+    private readonly organizacion: OrganizacionPort,
+    private readonly envios: EnviosCorreoPort,
+    private readonly reloj: RelojPort,
+    private readonly despertarEnvios: () => void,
+  ) {}
+
+  async ejecutar(operadorIdCrudo: string, cuerpo: unknown, administradorId: string): Promise<void> {
+    const operadorId = idDeRecurso(operadorIdCrudo);
+    const { motivo } = exigir(validarRestablecimiento(cuerpo));
+    await this.organizacion.enTransaccion(async (tx) => {
+      const estado = await tx.prepararRestablecimiento(operadorId);
+      if (estado === null) throw new RecursoNoEncontradoError();
+      if (estado !== 'activo') throw new ConflictoOrganizacionError('RESTABLECIMIENTO_NO_APLICABLE');
+      const ahora = this.reloj.ahora();
+      // Si ya hay un envio en cola, `encolar` no lo duplica: ese envio generara el enlace.
+      await this.envios.encolar(
+        { usuarioId: operadorId, tipo: 'recuperacion', creadoAt: ahora, venceAt: new Date(ahora.getTime() + PLAZO_ENVIO_MS.recuperacion) },
+        tx.contexto,
+      );
+      await tx.auditar({ accion: 'restablecimiento_enviado', operadorId, motivo }, administradorId);
+    });
+    this.despertarEnvios();
+  }
+}
+
 export class ConsultarAmbitoOperadorUseCase {
   constructor(private readonly organizacion: OrganizacionPort) {}
 

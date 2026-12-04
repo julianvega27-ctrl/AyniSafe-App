@@ -2,7 +2,7 @@ import { Route, Routes } from 'react-router';
 import { BotonEnlace } from './componentes/Boton';
 import { Estructura, MarcoApp, useTitulo } from './componentes/Estructura';
 import { Acceso } from './paginas/Acceso';
-import { Activar } from './paginas/Activar';
+import { Activar, Restablecer } from './paginas/Activar';
 import { ConfirmarCorreo } from './paginas/ConfirmarCorreo';
 import { Perfil } from './paginas/Perfil';
 import { PanelInicio, PanelRol, RutaProtegida } from './paginas/Panel';
@@ -27,6 +27,7 @@ export function App() {
       <Route path="/" element={<Portada />} />
       <Route path="/acceso" element={<Acceso />} />
       <Route path="/activar" element={<Activar />} />
+      <Route path="/restablecer" element={<Restablecer />} />
       <Route path="/confirmar-correo" element={<ConfirmarCorreo />} />
       <Route
         path="/panel"

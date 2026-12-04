@@ -1,3 +1,4 @@
+import { validarMotivo } from './administracion-cuentas';
 /**
  * Validacion estricta de las entradas de organizacion: listas cerradas de campos, tipos exactos y
  * longitudes en puntos de codigo. Los mensajes nunca repiten el valor enviado. La existencia de
@@ -317,4 +318,16 @@ export function validarCambioOperador(entrada: unknown): Resultado<{ readonly es
     return { ok: false, campos };
   }
   return resultado(campos, { estado: objeto.estado });
+}
+
+/** Cuerpo del restablecimiento de contrasena: solo el motivo. */
+export function validarRestablecimiento(entrada: unknown): Resultado<{ readonly motivo: string }> {
+  if (typeof entrada !== 'object' || entrada === null || Array.isArray(entrada)) {
+    return { ok: false, campos: { cuerpo: 'El cuerpo debe ser un objeto JSON.' } };
+  }
+  const campos: ErroresPorCampo = {};
+  if (Object.keys(entrada).some((k) => k !== 'motivo')) campos.cuerpo = 'Hay campos no admitidos.';
+  const motivo = validarMotivo((entrada as Record<string, unknown>).motivo, campos);
+  if (Object.keys(campos).length > 0 || motivo === undefined) return { ok: false, campos };
+  return { ok: true, valor: { motivo } };
 }
