@@ -125,3 +125,18 @@ lib/
 test/                       unidad y widgets (dobles de API y de almacenamiento)
 integration_test/           pruebas en dispositivo
 ```
+
+## Firma de la APK
+
+La APK publicada se firma con una clave propia. El almacén (`.jks`) se guarda fuera del repositorio, con copia de
+respaldo: si se pierde, no se puede actualizar la app ya instalada. Crear `android/key.properties` (ignorado por Git):
+
+```properties
+storeFile=C:/ruta/fuera/del/repositorio/aynisafe-release.jks
+storePassword=...
+keyAlias=aynisafe
+keyPassword=...
+```
+
+Sin ese archivo, `release` se firma con la clave de depuración y no debe publicarse. La huella SHA-256 del
+certificado (`keytool -list -v -keystore <ruta> -alias aynisafe`) va en `ANDROID_CERT_SHA256` de la API.

@@ -6,6 +6,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firma propia de publicación: android/key.properties (ignorado por Git). El almacén de claves vive
+// fuera del repositorio. Ver README, «Firma de la APK».
+val firma = Properties().apply {
+    val archivo = rootProject.file("key.properties")
+    if (archivo.exists()) archivo.inputStream().use { load(it) }
+}
+val conFirmaPropia = !firma.isEmpty
+
 android {
     namespace = "pe.edu.unsch.ayni_safe"
     compileSdk = flutter.compileSdkVersion
@@ -43,11 +51,25 @@ android {
                 ?: "api.ayinisafe.invalid"
     }
 
+    signingConfigs {
+        if (conFirmaPropia) {
+            create("release") {
+                fun dato(nombre: String) =
+                    firma.getProperty(nombre) ?: error("Falta `$nombre` en android/key.properties")
+                storeFile = file(dato("storeFile"))
+                storePassword = dato("storePassword")
+                keyAlias = dato("keyAlias")
+                keyPassword = dato("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sin key.properties se firma con la clave de depuración para que `flutter run --release`
+            // siga funcionando; esa APK no se publica.
+            if (!conFirmaPropia) logger.warn("AVISO: sin android/key.properties; release firmado con la clave de depuración.")
+            signingConfig = signingConfigs.getByName(if (conFirmaPropia) "release" else "debug")
         }
     }
 }
