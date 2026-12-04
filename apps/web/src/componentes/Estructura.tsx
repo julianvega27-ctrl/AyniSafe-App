@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation } from 'react-router';
+import { Logo } from './Logo';
 
 /** Titulo de la pestana por pagina (ayuda a lectores de pantalla y al historial). */
 export function useTitulo(titulo: string): void {
@@ -64,6 +65,7 @@ export function MarcoApp() {
       {!cuenta ? <header className={publica ? 'welcome-header' : 'cabecera'}>
         <div className={publica ? 'welcome-header__interior' : 'contenedor cabecera__interior'}>
           <Link to="/" className={publica ? 'welcome-brand marca' : 'marca'} aria-label={publica ? undefined : 'AyniSafe, ir a la portada'}>
+            <Logo />
             <span>AyniSafe{publica ? <small>Cuidarnos es tarea de todos</small> : null}</span>
           </Link>
           <div className={publica ? 'welcome-header__nav' : undefined}>

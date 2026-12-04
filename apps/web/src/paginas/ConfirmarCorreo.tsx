@@ -4,6 +4,7 @@ import { Boton, BotonEnlace } from '../componentes/Boton';
 import { Campo } from '../componentes/Campo';
 import { Estructura, useTitulo } from '../componentes/Estructura';
 import { FalloDeConexion } from '../componentes/FalloDeConexion';
+import { Logo } from '../componentes/Logo';
 import { Mensaje } from '../componentes/Mensaje';
 import { useSesion } from '../sesion/SesionContexto';
 
@@ -99,7 +100,7 @@ export function ConfirmarCorreo() {
   return (
     <Estructura>
       <section className="tarjeta tarjeta--formulario login-card" aria-labelledby="titulo-confirmar-correo">
-        <p className="login-identity">AyniSafe</p>
+        <p className="login-identity"><Logo />AyniSafe</p>
         <h1 id="titulo-confirmar-correo">Confirma tu correo</h1>
 
         {fase.fase === 'confirmando' ? <p role="status">Confirmando tu correo nuevo…</p> : null}

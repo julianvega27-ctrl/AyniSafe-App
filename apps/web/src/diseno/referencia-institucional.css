@@ -8,9 +8,9 @@
 .sidebar :focus-visible, .sidebar-footer :focus-visible { outline-color: #7ad8ab; }
 .brand { display: flex; gap: 12px; align-items: center; color: #fff; padding: 4px 14px 34px; min-height: var(--altura-minima); }
 .brand:hover { text-decoration: none; }
-/* AyniSafe: el logo del origen es el símbolo Flutter; se conserva su contenedor blanco (sobrescritura final del
-   origen) con la inicial tipográfica en el verde de marca, sin inventar otro símbolo. */
-.brand-symbol { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: #fff; color: #177571; font: 800 1.375rem/1 Manrope, sans-serif; }
+/* AyniSafe: contenedor blanco del origen (sobrescritura final) con el símbolo propio (componentes/Logo.tsx). */
+.brand-symbol { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; background: #fff; }
+.brand-symbol .brand-symbol__logo { width: 100%; height: 100%; object-fit: contain; }
 .brand strong { display: block; font: 800 0.9375rem/1.2 Manrope, sans-serif; }
 .brand small { display: block; font-size: 0.75rem; color: #9fc5c5; margin-top: 5px; }
 .sidebar-label { font-size: 0.625rem; letter-spacing: .18em; color: #86a6a8; font-weight: 700; margin: 10px 16px; }

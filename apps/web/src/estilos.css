@@ -144,6 +144,7 @@ a {
 .marca {
   display: inline-flex;
   align-items: center;
+  gap: 12px;
   min-height: var(--altura-minima);
   color: var(--color-azul);
   font-size: 1.25rem;

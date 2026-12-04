@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router';
 import { Boton, BotonEnlace } from '../componentes/Boton';
 import { Campo, CampoContrasena } from '../componentes/Campo';
 import { Estructura, useTitulo } from '../componentes/Estructura';
+import { Logo } from '../componentes/Logo';
 import { Mensaje } from '../componentes/Mensaje';
 import { useSesion } from '../sesion/SesionContexto';
 
@@ -85,7 +86,7 @@ export function Acceso() {
     <Estructura>
       <section className="tarjeta tarjeta--formulario login-card" aria-labelledby="titulo-acceso">
         <BotonEnlace to="/" variante="enlace"><span aria-hidden="true">←</span> Volver a la portada</BotonEnlace>
-        <p className="login-identity">AyniSafe</p>
+        <p className="login-identity"><Logo />AyniSafe</p>
         <h1 id="titulo-acceso">Acceso institucional</h1>
         <p>Para administradores y operadores.</p>
         <p className="campo__ayuda">
