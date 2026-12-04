@@ -173,11 +173,11 @@ describe('/acceso', () => {
     await escribir(usuario, admin.correo, 'contraseña-que-no-debe-quedar');
     expect(almacenamiento()).toBe('');
     await usuario.click(screen.getByRole('link', { name: 'Volver a la portada' }));
-    await screen.findByRole('heading', { name: 'Finalidad' });
+    await screen.findByRole('heading', { name: /Reporta incidentes/ });
     expect(document.body.innerHTML).not.toContain('contraseña-que-no-debe-quedar');
     expect(almacenamiento()).toBe('');
     // Al volver al acceso el formulario esta vacio.
-    await usuario.click(await screen.findByRole('link', { name: 'Acceso institucional' }));
+    await usuario.click(await screen.findByRole('link', { name: 'Ir al panel operador' }));
     expect(await screen.findByLabelText('Contraseña')).toHaveValue('');
   });
 

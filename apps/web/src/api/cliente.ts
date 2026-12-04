@@ -497,8 +497,16 @@ export type ContactoInformante =
   | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: string; readonly motivo: null }
   | { readonly modalidad: 'invitado' | 'cuenta'; readonly telefono: null; readonly motivo: 'no_compartido' };
 
+export interface DocumentoLegal {
+  readonly estado: EstadoAprobacion;
+  readonly secciones?: readonly { readonly titulo: string; readonly texto: string }[];
+}
+
 export interface ContenidoPublico {
   readonly version: number;
+  readonly actualizadoAt?: string;
+  readonly privacidad?: DocumentoLegal;
+  readonly terminos?: DocumentoLegal;
   readonly app: { readonly estado: EstadoAprobacion; readonly finalidad?: string; readonly funcionamiento?: string };
   readonly piloto: { readonly estado: EstadoAprobacion; readonly texto?: string };
   readonly desarrolladores: {
@@ -810,6 +818,10 @@ export const api = {
   },
 
   contenidoPublico: (senal?: AbortSignal) => llamar<ContenidoPublico>('/api/v1/publico/contenido', { senal }),
+
+  /** Formulario de contacto de la portada; `sitio` es el campo trampa. */
+  enviarContacto: (cuerpo: { readonly nombre: string; readonly correo: string; readonly mensaje: string; readonly sitio?: string }) =>
+    llamar<{ recibido: true }>('/api/v1/publico/contacto', { metodo: 'POST', cuerpo }),
 
   iniciarSesion: (correo: string, contrasena: string) =>
     llamar<{ usuario: UsuarioInstitucional; expiresAt: string }>('/api/v1/auth/institucional/sesiones', {

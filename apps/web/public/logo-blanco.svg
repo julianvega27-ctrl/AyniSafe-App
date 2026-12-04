@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="AyniSafe">
+  <defs><clipPath id="ribbonClip"><path d="M55 270 Q105 211 174 201 Q226 191 268 215 L281 241 Q285 247 277 254 Q231 300 173 325 Q158 332 144 326 Q93 304 55 270 Z M99 261 Q90 268 106 279 Q133 295 152 300 Q160 303 168 298 Q201 282 226 263 Q233 259 228 251 L210 216 Q143 225 99 261 Z" clip-rule="evenodd"/></clipPath><linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="96" y1="252" x2="106" y2="309"><stop offset="0" stop-color="#E4A632"/><stop offset="0.38" stop-color="#E4A632"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+  
+  <g transform="translate(59.750 49.750) scale(1.25)">
+    <path d="M0 82 Q0 56 23 47 L144 3 Q157 -2 170 3 L291 46 Q314 54 314 82 L312 150 Q310 195 291 228 L276 204 Q287 177 287 146 L287 86 Q287 72 274 67 L164 27 Q157 24 150 27 L42 67 Q26 72 26 88 L27 147 Q27 180 38 204 L23 230 Q3 198 1 152 Z" fill="#FFFFFF"/>
+    <path d="M32 245 L130 73 Q139 58 153 58 L165 58 Q179 58 187 72 L258 198 Q226 184 195 185 L158 115 L113 200 Q78 218 44 258 Z" fill="#FFFFFF"/>
+    <path d="M55 270 Q105 211 174 201 Q226 191 268 215 L281 241 Q285 247 277 254 Q231 300 173 325 Q158 332 144 326 Q93 304 55 270 Z M99 261 Q90 268 106 279 Q133 295 152 300 Q160 303 168 298 Q201 282 226 263 Q233 259 228 251 L210 216 Q143 225 99 261 Z" fill="#FFFFFF" fill-rule="evenodd"/>
+    <path d="M55 270 Q105 210 174 201 Q226 191 268 215 Q207 208 146 233 Q116 246 99 261 Q90 268 106 279 L116 287 L98 309 Q75 290 55 270 Z" fill="url(#gold)" clip-path="url(#ribbonClip)"/>
+  </g>
+</svg>

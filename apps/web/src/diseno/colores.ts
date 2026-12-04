@@ -39,6 +39,16 @@ export const COLORES = {
   '--color-portada-fondo': '#FAFBF7',
   '--color-portada-texto': '#183E41',
   '--color-portada-suave': '#58716C',
+  '--color-sitio-fondo': '#FAF8F2',
+  '--color-sitio-tarjeta': '#FDFBF6',
+  '--color-sitio-texto': '#1F332E',
+  '--color-sitio-titulo': '#0E3B30',
+  '--color-sitio-verde': '#0F4F3E',
+  '--color-sitio-oro': '#E4A632',
+  '--color-sitio-oro-suave': '#FBE7B6',
+  '--color-sitio-menta': '#DCEBE1',
+  '--color-sitio-panel': '#E4EEE5',
+  '--color-sitio-borde-suave': '#E3E1D6',
 } as const;
 
 export interface ParDeColor {
@@ -51,6 +61,16 @@ export interface ParDeColor {
 
 /** Combinaciones realmente usadas en la web. */
 export const PARES_DE_COLOR: readonly ParDeColor[] = [
+  { nombre: 'texto de la pagina publica', texto: '--color-sitio-texto', fondo: '--color-sitio-fondo', minimo: 4.5 },
+  { nombre: 'texto en tarjeta publica', texto: '--color-sitio-texto', fondo: '--color-sitio-tarjeta', minimo: 4.5 },
+  { nombre: 'texto en la seccion del panel', texto: '--color-sitio-texto', fondo: '--color-sitio-panel', minimo: 4.5 },
+  { nombre: 'titulos de la pagina publica', texto: '--color-sitio-titulo', fondo: '--color-sitio-fondo', minimo: 4.5 },
+  { nombre: 'titulo resaltado', texto: '--color-sitio-titulo', fondo: '--color-sitio-oro-suave', minimo: 4.5 },
+  { nombre: 'etiqueta del hero', texto: '--color-sitio-titulo', fondo: '--color-sitio-menta', minimo: 4.5 },
+  { nombre: 'boton dorado', texto: '--color-sitio-titulo', fondo: '--color-sitio-oro', minimo: 4.5 },
+  { nombre: 'texto en el degradado del hero', texto: '--color-sitio-texto', fondo: '--color-sitio-menta', minimo: 4.5 },
+  { nombre: 'cabecera, pie y boton verde', texto: '--color-superficie', fondo: '--color-sitio-verde', minimo: 4.5 },
+  { nombre: 'lema del pie publico', texto: '--color-sitio-menta', fondo: '--color-sitio-verde', minimo: 4.5 },
   { nombre: 'prioridad sin evaluar del origen', texto: '--color-prioridad-pendiente-texto', fondo: '--color-prioridad-pendiente-fondo', minimo: 4.5 },
   { nombre: 'prioridad normal del origen', texto: '--color-prioridad-normal-texto', fondo: '--color-prioridad-normal-fondo', minimo: 4.5 },
   { nombre: 'prioridad alta del origen', texto: '--color-prioridad-alta-texto', fondo: '--color-prioridad-alta-fondo', minimo: 4.5 },
