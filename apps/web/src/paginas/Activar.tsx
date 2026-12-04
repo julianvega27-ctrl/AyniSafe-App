@@ -4,6 +4,7 @@ import { Boton, BotonEnlace } from '../componentes/Boton';
 import { Campo, CampoContrasena } from '../componentes/Campo';
 import { Estructura, useTitulo } from '../componentes/Estructura';
 import { FalloDeConexion } from '../componentes/FalloDeConexion';
+import { Logo } from '../componentes/Logo';
 import { Mensaje } from '../componentes/Mensaje';
 
 const CONTRASENA_MIN = 15;
@@ -131,7 +132,7 @@ export function Activar() {
     <Estructura>
       <section className="tarjeta tarjeta--formulario login-card" aria-labelledby="titulo-activar">
         {volver}
-        <p className="login-identity">AyniSafe</p>
+        <p className="login-identity"><Logo />AyniSafe</p>
         <h1 id="titulo-activar">Activa tu cuenta</h1>
 
         {fase.fase === 'consultando' ? <p role="status">Comprobando tu enlace…</p> : null}

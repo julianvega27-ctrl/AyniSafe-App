@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router';
 import { api, type Aviso, type Rol, type SeccionPanel, type UsuarioInstitucional } from '../api/cliente';
 import { Boton } from './Boton';
 import { Icono } from './iconos';
+import { Logo } from './Logo';
 import { useDesplegable } from './useDesplegable';
 
 /**
@@ -269,9 +270,7 @@ export function MarcoInstitucional({ rol, titulo, secciones = [], acciones, chil
       </a>
       <aside className="sidebar">
         <Link className="brand" to="/">
-          <span className="brand-symbol brand-symbol--texto" aria-hidden="true">
-            A
-          </span>
+          <Logo />
           <span className="brand-text">
             <strong>AyniSafe</strong>
             <small>Panel institucional</small>
