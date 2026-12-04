@@ -26,6 +26,10 @@ describe('vercel.json: mismo origen y cabeceras de seguridad', () => {
     expect(vercel.rewrites[1]?.source).toContain('(?!api/)');
   });
 
+  it('no activa cleanUrls: con el, el respaldo a /index.html responde 404 en las rutas del SPA', () => {
+    expect(vercel).not.toHaveProperty('cleanUrls');
+  });
+
   it('el destino de la API es el servicio propio desplegado (no apunta a un tercero)', () => {
     expect(vercel.rewrites[0]?.destination).toBe('https://aynisafe-api.onrender.com/api/:path*');
   });
