@@ -162,6 +162,7 @@ Estado: **elegida por el responsable el 04/12/2026** con la maqueta [mockup-port
 - Textos de la maqueta, salvo las frases de despacho y convenio, más «AyniSafe no reemplaza al 105, 106 ni 116. En una emergencia, llama». «En tiempo real» y «verificados» quedan literales por decisión del responsable.
 - Descarga: APK desde GitHub Releases; sin enlace, «Aún no disponible». Sin insignias de tiendas ni redes sociales.
 - Imágenes ilustrativas en `apps/web/public/portada/` (alta resolución del 04/12/2026; el paisaje del hero se funde hacia el texto); logo claro `public/logo-blanco.svg`.
+- Vista móvil (hasta 560 px), aprobada por el responsable el 04/12/2026: cabecera en una fila con «Menú» desplegable y sin el botón de descarga repetido; hero centrado con la imagen tras el título; beneficios en dos columnas (una con texto ampliado); ilustraciones de pasos menores y pie centrado. Por encima de 560 px no cambia nada.
 - Las descripciones anteriores de la portada (franja de emergencia, estado de la plataforma, alcance del piloto y desarrolladores) quedan sin efecto.
 
 ## Do's and Don'ts

@@ -74,6 +74,25 @@ describe('pagina de inicio publica', () => {
     expect(screen.getByText('APK para Android · GitHub Releases')).toBeInTheDocument();
   });
 
+  it('el menu del telefono declara su estado y se cierra con Escape o al elegir un destino', async () => {
+    instalarApi(servidorFalso().manejador);
+    renderizarApp('/');
+    const u = userEvent.setup();
+    const boton = screen.getByRole('button', { name: 'Menú' });
+    const nav = screen.getByRole('navigation', { name: 'Secciones' });
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(boton).toHaveAttribute('aria-controls', nav.id);
+    await u.click(boton);
+    expect(boton).toHaveAttribute('aria-expanded', 'true');
+    expect(nav).toHaveAttribute('data-abierto');
+    await u.keyboard('{Escape}');
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+    expect(boton).toHaveFocus();
+    await u.click(boton);
+    await u.click(within(nav).getByRole('link', { name: 'Beneficios' }));
+    expect(boton).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('sin sesion los accesos al panel llevan a /acceso', async () => {
     instalarApi(servidorFalso().manejador);
     renderizarApp('/');

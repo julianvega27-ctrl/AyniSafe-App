@@ -1,7 +1,8 @@
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useSesion } from '../sesion/SesionContexto';
 import { DescargaApk } from './DescargaApk';
+import { IconoSitio } from './iconosSitio';
 
 /** Rutas publicas con la cabecera y el pie de la pagina de inicio (DESIGN.md, «Portada pública»). */
 export const RUTAS_SITIO: readonly string[] = ['/', '/privacidad', '/terminos'];
@@ -16,21 +17,49 @@ function Marca() {
 }
 
 export function MarcoSitio({ children, principal }: { readonly children: ReactNode; readonly principal: Ref<HTMLElement> }) {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { sesion } = useSesion();
   const enInicio = pathname === '/';
   // En la portada son anclas de la misma pagina; desde las paginas legales vuelven a ella.
   const ancla = (id: string) => (enInicio ? `#${id}` : `/#${id}`);
   const panel = sesion.estado === 'autenticado' ? '/panel' : '/acceso';
+  // El menu desplegable solo existe en telefonos (portada.css); en pantallas anchas la navegacion va siempre visible.
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const botonMenu = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMenuAbierto(false), [pathname, hash]);
+  function cerrarConEscape(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || !menuAbierto) return;
+    setMenuAbierto(false);
+    botonMenu.current?.focus();
+  }
   return (
     <div className="sitio">
       <a className="saltar" href="#contenido">
         Saltar al contenido
       </a>
-      <header className="sitio-cabecera">
+      <header className="sitio-cabecera" onKeyDown={cerrarConEscape}>
         <div className="sitio-ancho sitio-cabecera__interior">
           <Marca />
-          <nav className="sitio-nav" aria-label="Secciones">
+          <button
+            ref={botonMenu}
+            type="button"
+            className="sitio-menu"
+            aria-expanded={menuAbierto}
+            aria-controls="menu-sitio"
+            onClick={() => setMenuAbierto((a) => !a)}
+          >
+            <IconoSitio nombre={menuAbierto ? 'cerrar' : 'menu'} />
+            <span>Menú</span>
+          </button>
+          <nav
+            id="menu-sitio"
+            className="sitio-nav"
+            aria-label="Secciones"
+            data-abierto={menuAbierto || undefined}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest('a')) setMenuAbierto(false);
+            }}
+          >
             <a href={ancla('inicio')} aria-current={enInicio ? 'page' : undefined}>Inicio</a>
             <a href={ancla('como-funciona')}>Cómo funciona</a>
             <a href={ancla('beneficios')}>Beneficios</a>

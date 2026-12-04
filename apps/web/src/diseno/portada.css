@@ -36,6 +36,8 @@
 .sitio-pie__legal { display: flex; flex-wrap: wrap; gap: 0 24px; }
 .sitio-pie__legal a { display: inline-flex; align-items: center; min-height: var(--altura-minima); color: var(--color-superficie); font-size: 0.875rem; }
 
+.sitio-menu { display: none; }
+
 /* Hero */
 .sitio-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--color-sitio-fondo) 60%, var(--color-sitio-menta)); }
 .sitio-hero::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -80px; height: 110px; border-radius: 50% 50% 0 0; background: var(--color-sitio-fondo); }
@@ -120,11 +122,55 @@
   .sitio-pasos li + li::before { content: none; }
   .sitio-hero__fondo { top: auto; bottom: 0; width: 100%; height: 45%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 55%); mask-image: linear-gradient(180deg, transparent, #000 55%); }
 }
+/* Telefonos (DESIGN.md, «Portada pública», vista móvil). Nada de este bloque afecta a pantallas mas anchas. */
 @media (max-width: 560px) {
-  .sitio-contacto { padding-bottom: 64px; }
-  .sitio-beneficios, .sitio-formulario__par { grid-template-columns: minmax(0, 1fr); }
-  .sitio-nav { gap: 0 18px; }
+  /* Cabecera en una fila: la descarga ya esta en el hero y la navegacion se despliega. */
+  .sitio-cabecera__interior { gap: 0 12px; padding-top: 8px; padding-bottom: 8px; }
+  .sitio-cabecera .sitio-boton { display: none; }
+  .sitio-menu { display: inline-flex; align-items: center; gap: 8px; min-height: var(--altura-minima); margin-left: auto; padding: 8px 14px; border: 1px solid var(--color-superficie); border-radius: 9px; background: transparent; color: var(--color-superficie); font: 700 0.9375rem 'DM Sans', sans-serif; cursor: pointer; }
+  .sitio-menu .icono { width: 1.25rem; height: 1.25rem; }
+  .sitio-nav { display: none; }
+  .sitio-nav[data-abierto] { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding-top: 4px; }
+  .sitio-nav a { border-top: 0; border-bottom: 1px solid #ffffff26; font-size: 1rem; }
+  .sitio-nav a[aria-current='page'], .sitio-nav a:hover { border-bottom-color: var(--color-sitio-oro); }
+
+  /* Hero centrado con la imagen justo despues del titulo. */
+  .sitio-hero__rejilla { gap: 0; padding-top: 18px; padding-bottom: 44px; justify-items: center; text-align: center; }
+  .sitio-hero__texto { display: contents; }
+  .sitio-etiqueta { order: 1; margin: 0 0 8px; }
+  .sitio-hero h1 { order: 2; margin: 4px 0 8px; font-size: 1.75rem; text-wrap: balance; }
+  .sitio-hero h1 em { margin-left: 0; }
+  .sitio-hero__arte { order: 3; position: relative; isolation: isolate; justify-self: stretch; padding: 8px 0; }
+  .sitio-hero__arte::before { content: ''; position: absolute; top: 0; bottom: 0; left: -16px; right: -16px; z-index: -1; background: url('/portada/00-fondo-hero.webp') right bottom / cover; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30% 80%, transparent); mask-image: linear-gradient(180deg, transparent, #000 30% 80%, transparent); }
+  .sitio-hero__fondo { display: none; }
+  .sitio-hero__descripcion { order: 4; margin: 8px 0 0; font-size: 1rem; }
+  .sitio-hero__acciones { order: 5; justify-self: stretch; gap: 10px; margin: 16px 0 10px; }
   .sitio-hero__acciones .sitio-boton { width: 100%; }
+  .sitio-insignia { order: 6; margin-bottom: 10px; }
+  .sitio-emergencia { order: 7; }
+
+  /* Beneficios en dos columnas; con texto ampliado vuelven a una. */
+  .sitio-titulo { margin-bottom: 16px; }
+  .sitio-beneficios { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: 10px; }
+  .sitio-beneficios li { padding: 12px 8px; hyphens: auto; overflow-wrap: break-word; }
+  .sitio-beneficios img { width: 3rem; }
+  .sitio-beneficios h3 { margin-top: 8px; font-size: 0.9375rem; }
+  .sitio-beneficios p { font-size: 0.8125rem; }
+
+  .sitio-pasos { gap: 22px; }
+  .sitio-pasos img { height: 130px; margin-bottom: 8px; }
+
+  .sitio-panel { gap: 14px; }
+  .sitio-panel h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .sitio .sitio-panel__accion { width: 100%; }
+
+  .sitio-contacto { padding-bottom: 64px; }
+  .sitio-contacto__intro { text-align: center; }
+  .sitio-formulario__par { grid-template-columns: minmax(0, 1fr); }
+  .sitio-contacto__datos { justify-items: start; }
+
+  .sitio-pie__interior { flex-direction: column; text-align: center; }
+  .sitio-pie__legal { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sitio-boton { transition: none; }

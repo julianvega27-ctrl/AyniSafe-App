@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export type NombreIconoSitio = 'descarga' | 'telefono-movil' | 'monitor' | 'escudo' | 'flecha' | 'enviar' | 'correo' | 'telefono' | 'lugar' | 'check';
+export type NombreIconoSitio = 'descarga' | 'telefono-movil' | 'monitor' | 'escudo' | 'flecha' | 'enviar' | 'correo' | 'telefono' | 'lugar' | 'check' | 'menu' | 'cerrar';
 
 const TRAZOS: Readonly<Record<NombreIconoSitio, ReactNode>> = {
   descarga: <><path d="M12 4v11" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></>,
@@ -13,6 +13,8 @@ const TRAZOS: Readonly<Record<NombreIconoSitio, ReactNode>> = {
   telefono: <path d="M5 4h4l2 5-3 2a13 13 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />,
   lugar: <><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></>,
   check: <path d="m5 12 5 5 9-10" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  cerrar: <path d="m6 6 12 12M18 6 6 18" />,
 };
 
 /** Iconos decorativos de la pagina publica: el significado va siempre en texto. */

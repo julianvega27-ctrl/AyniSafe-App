@@ -29,3 +29,8 @@ Muestra de capturas en [portada-landing/capturas/](portada-landing/capturas/).
 - Revisión de los textos legales por el responsable (no han pasado revisión jurídica).
 - Lector de pantalla y navegadores distintos de Chromium.
 - A 320 px con texto al 200 % algunas palabras de los títulos se parten a mitad (sin desborde). Se añadió `hyphens: auto`, pero en el Chromium sin interfaz usado aquí no cambió el corte.
+
+
+## Vista móvil (04/12/2026)
+
+Ajuste para pantallas de hasta 560 px. Capturas antes y después a 1440, 768 y 561 px: 0 píxeles distintos. A 360 px la cabecera pasa de 237 a 64 px y la página de 4798 a unos 3950 px de alto. Menú probado con toque y teclado (prueba unitaria) y axe sin violaciones con el menú abierto; 132 comprobaciones de renderizado aprobadas. En la suite completa, una prueba del panel («asume el caso…») falla por tiempo en esta PC y pasa al ejecutar su archivo solo. Falta probar en teléfonos reales y con lector de pantalla.
