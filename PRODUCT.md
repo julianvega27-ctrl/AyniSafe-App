@@ -71,14 +71,14 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
 - Nombre **«AyniSafe»**, tal cual está escrito (confirmado como intocable).
 - Lema **«Cuidarnos es tarea de todos»** (confirmado como intocable).
 - La paleta anterior azul/verde de AyniSafe se sustituirá por la apariencia de las superficies del origen, según DESIGN.md. La dirección ya fue elegida; no proponer otra paleta durante esta integración.
-- No existe logotipo ni otros recursos de marca.
+- Logotipo adoptado el 03/12/2026 por el responsable: letra «A» dentro de un escudo con una cinta dorada (originales en `branding/`; uso en DESIGN.md).
 - La alternativa visual «comunitaria» con motivos geométricos fue descartada en una exploración anterior (ver `DESIGN.md`); reabrirla es una decisión explícita.
 
 ## Evidence on Hand
 
 - Documentación funcional y normativa completa en `docs/`; guía de UI con decisiones aceptadas (navegación, registro, acceso, recuperación, perfil, contenido público) y pendientes (marca, detalle de componentes).
 - Implementación existente: app Flutter (`apps/mobile`, tema en `lib/presentacion/tema.dart`) y web (`apps/web`, tokens en `src/estilos.css`).
-- **No hay**: fotografías propias, logotipo, testimonios, cifras, instituciones participantes confirmadas ni contactos de emergencia aprobados. Nada de esto debe inventarse.
+- **No hay**: fotografías propias, testimonios, cifras, instituciones participantes confirmadas ni contactos de emergencia aprobados. Nada de esto debe inventarse.
 
 ## Product Principles
 
