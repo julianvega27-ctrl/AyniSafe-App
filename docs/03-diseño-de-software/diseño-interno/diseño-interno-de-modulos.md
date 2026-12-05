@@ -127,9 +127,11 @@ La revisión de los `import` debe comprobar estas reglas y que los accesos entre
 
 ## 5. Diagrama de clases
 
-![Diagrama UML de clases del módulo Reportes de AyniSafe](../../../img/aynisafe-clases-modulo-reportes.svg)
+Los diagramas de las secciones 5 y 6 son el diseño propuesto. Lo implementado está en el [modelo C4, nivel 4](../../04-modelo-c4/Nivel4-DiagramadeCodigo.md).
 
-[Explorar las relaciones en Archify](../../../img/diagramas-interactivos/clases-modulo-reportes.html).
+![Diagrama UML de clases del módulo Reportes de AyniSafe](../../../img/aynisafe-clases-modulo-reportes-propuesto.svg)
+
+[Explorar las relaciones en Archify](../../../img/diagramas-interactivos/clases-modulo-reportes-propuesto.html).
 
 La imagen conserva los once tipos y las diez relaciones del diagrama original, con atributos, operaciones y notación UML. Los colores identifican las capas de Presentación, Aplicación, Dominio e Infraestructura. La vista interactiva de Archify representa las mismas relaciones mediante nodos y etiquetas, con el detalle de cada tipo en sus notas.
 
@@ -141,9 +143,9 @@ La composición une el reporte con sus referencias, no con el ciclo de vida fís
 
 Las evidencias se cargan previamente mediante un flujo autorizado. La solicitud de registro incluye sus identificadores, no archivos ni URLs de acceso público.
 
-![Diagrama de secuencia del registro de un reporte en AyniSafe](../../../img/aynisafe-secuencia-registrar-reporte.svg)
+![Diagrama de secuencia del registro de un reporte en AyniSafe](../../../img/aynisafe-secuencia-registrar-reporte-propuesto.svg)
 
-[Abrir la secuencia interactiva en Archify](../../../img/diagramas-interactivos/registrar-reporte.html).
+[Abrir la secuencia interactiva en Archify](../../../img/diagramas-interactivos/registrar-reporte-propuesto.html).
 
 La secuencia ilustra solo el consumidor de Análisis, no todo el enrutamiento institucional. ReporteRegistrado también activa Operaciones de forma independiente para crear la bandeja provisional; Alertas procesa sus destinatarios persistidos sin esperar prioridad, correlación ni publicación.
 

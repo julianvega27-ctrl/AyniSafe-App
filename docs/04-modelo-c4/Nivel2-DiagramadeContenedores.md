@@ -1,7 +1,7 @@
 # Nivel 2 · Diagrama de contenedores
 
 > **Proyecto:** AyniSafe  
-> **Modelo:** C4 · Nivel 2 de 4 · **Versión:** 1.1 · Actualización: 19/11/2026
+> **Modelo:** C4 · Nivel 2 de 4 · **Versión:** 1.2 · Actualización: 04/12/2026 (estado desplegado)
 
 ## 1. Objetivo
 
@@ -13,7 +13,7 @@ Abrir la caja **AyniSafe** del nivel 1 y mostrar las aplicaciones y almacenes de
 | Audiencia | Arquitectos, desarrolladores y responsables de operación. |
 | Qué es un contenedor | Una aplicación o almacén de datos que se ejecuta o despliega por separado; no equivale necesariamente a un contenedor Docker. |
 | Nivel anterior | [Nivel 1: contexto del sistema](Nivel1-DiagramadeContextodelSistema.md). |
-| Siguiente nivel | Nivel 3: componentes internos del backend. |
+| Siguiente nivel | [Nivel 3: componentes de la API](Nivel3-DiagramadeComponentes.md). |
 
 ## 2. Diagrama
 
@@ -21,69 +21,67 @@ Abrir la caja **AyniSafe** del nivel 1 y mostrar las aplicaciones y almacenes de
 
 [Abrir el diagrama interactivo](../../img/diagramas-interactivos/nivel2-contenedores-aynisafe.html).
 
-El límite de AyniSafe agrupa la aplicación móvil, el panel web, la API y los almacenes de datos propios. Las personas y los servicios externos permanecen fuera. Es una **vista del diseño propuesto**, no de servidores o réplicas desplegadas.
+Es la vista **desplegada** al 04/12/2026: una instancia de la API y una base de datos, sin réplicas. Proveedores, configuración y procedimiento en [despliegue](../despliegue.md).
 
-La API incluye el despachador y los consumidores de tareas en segundo plano. El reporte y su evento pendiente se guardan juntos en PostgreSQL antes de responder `201 Created`, sin esperar al análisis ni a las notificaciones. Una cola o un proceso de trabajo independiente se incorporaría si resulta necesario; no se presenta como un contenedor ya definido.
+La API incluye el despachador y los consumidores de eventos y las tareas periódicas. El reporte y su evento pendiente se guardan juntos en PostgreSQL antes de responder `201 Created`, sin esperar al análisis ni a las notificaciones. No hay cola ni proceso de trabajo separado.
 
 ## 3. Contenedores
 
 | Contenedor | Tecnología | Responsabilidad | Datos que maneja |
 |---|---|---|---|
-| **Aplicación móvil** | Flutter + Dart; entrega inicial Android y versión iPhone (iOS) prevista. | Permite al ciudadano registrar reportes, adjuntar evidencias, autorizar su ubicación y consultar seguimiento, mapa y alertas. | Formulario, referencias de evidencias y estado local de la interfaz. |
-| **Panel web** | React + TypeScript. | Ofrece portada pública y panel protegido: organización institucional para administradores, atención para operadores y bandeja individual de avisos por ámbito. | Contenido público, estado de pantalla y resultados autorizados obtenidos de la API. |
-| **API AyniSafe** | Node.js + Express + TypeScript; Prisma para persistencia. | Expone la API REST, aplica permisos y reglas de negocio, coordina integraciones y ejecuta tareas asíncronas. Es un **monolito modular**. | Procesa datos del negocio; persiste en PostgreSQL e integra los servicios externos; caché solo en evolución. |
-| **Base de datos** | PostgreSQL. | Conserva la información del negocio, el historial y los eventos pendientes del outbox. | Usuarios, roles, reportes, incidentes, actuaciones, alertas, auditoría y metadatos de evidencias. |
-| **Caché** | Redis; alternativa de evolución, fuera del MVP. | Reduce consultas repetitivas sobre información consultada frecuentemente. | Copias temporales de consultas; no constituye la fuente persistente del negocio. |
+| **Aplicación móvil** | Flutter + Dart; Android 7.0 o superior, distribuida como APK. iPhone previsto, sin compilar. | Permite registrar reportes, adjuntar fotografías, autorizar la ubicación y consultar seguimiento, mapa y alertas. | Formulario, sesión en almacén seguro y estado de la interfaz. |
+| **Web: portada y panel** | React + TypeScript + Vite; Leaflet. Sitio estático. | Portada pública con descarga y contacto; panel protegido para administradores y operadores; bandeja de avisos. | Contenido público, estado de pantalla y resultados autorizados de la API. |
+| **API AyniSafe** | Node.js + Express + TypeScript; Prisma. | API REST, permisos y reglas de negocio, integraciones y tareas asíncronas. Es un **monolito modular**. | Datos del negocio y, en memoria, copias temporales del resumen del administrador (30 s) y de los indicadores (60 s). |
+| **Base de datos** | PostgreSQL. | Información del negocio, historial y eventos pendientes del outbox. | Usuarios, sesiones, organización, incidentes, actuaciones, avisos, auditoría y metadatos de evidencias. |
 
-**Identidad, Reportes, Análisis, Operaciones, Alertas y Consultas** son módulos internos de la API y se detallan en niveles posteriores. **Storage** se mantiene como servicio externo para archivos de evidencia, sin especificar proveedor en esta vista.
+**Caché:** no es un contenedor aparte. La API la usa a través del puerto `CachePort` con un adaptador en memoria; existe un adaptador Redis opcional (`REDIS_URL`) que **no está desplegado** (ADR-005).
+
+**Identidad, Reportes, Análisis, Operaciones, Alertas y Consultas** son módulos internos de la API y se detallan en el nivel 3.
 
 ## 4. Relaciones
 
 | Origen | Destino | Descripción | Protocolo o mecanismo |
 |---|---|---|---|
-| Ciudadano registrado | Aplicación móvil | Registra reportes y consulta seguimiento, mapa y alertas. | Interacción local en el dispositivo. |
-| Operador autorizado | Panel web | Revisa sugerencias, valida reportes y gestiona incidentes. | Navegador; acceso al panel mediante HTTPS. |
-| Administrador | Panel web | Gestiona cuentas, permisos, categorías y reglas. | Navegador; acceso al panel mediante HTTPS. |
-| Aplicación móvil | API AyniSafe | Envía reportes y consulta información según la identidad y los permisos del ciudadano. | API REST mediante HTTPS/JSON. |
-| Panel web | API AyniSafe | Ejecuta operaciones y consultas autorizadas por rol. | API REST mediante HTTPS/JSON. |
-| API AyniSafe | Base de datos | Lee y escribe datos; registra cambios y eventos pendientes de forma atómica. | SQL sobre TCP, mediante Prisma. |
-| API AyniSafe | Caché | Consulta y actualiza datos temporales cuando se incorpore la caché. | Protocolo de Redis sobre TCP. |
-| API AyniSafe | Servicio de notificaciones push | Solicita en segundo plano la entrega de alertas y cambios relevantes a los dispositivos. | API HTTPS de FCM o SDK del servidor; APNs configurado para iOS. |
-| Aplicación móvil | Mapas y geolocalización | Obtiene cartografía y solicita coordenadas solo con permiso del ciudadano. | API/SDK de mapas y API de ubicación del dispositivo. |
-| API AyniSafe | Storage | Gestiona cargas y consultas autorizadas de evidencias privadas. | API del servicio de almacenamiento mediante HTTPS. |
-
-Mapas y geolocalización agrupa dos capacidades y no presupone un único proveedor. Las coordenadas autorizadas se envían a la API con el reporte. El proveedor push entrega las notificaciones al dispositivo; el diagrama resume esa integración mediante la solicitud del backend.
+| Ciudadano | Aplicación móvil | Registra reportes y consulta seguimiento, mapa y alertas. | Interacción en el dispositivo. |
+| Operador y administrador | Web | Atienden casos y configuran la organización. | Navegador mediante HTTPS. |
+| Aplicación móvil | API AyniSafe | Envía reportes y consulta información según identidad y permisos. | API REST mediante HTTPS/JSON, directa a la API. |
+| Web | API AyniSafe | Operaciones y consultas autorizadas por rol; consulta periódica de la bandeja. | API REST; Vercel reescribe `/api/*` hacia la API. |
+| API AyniSafe | Base de datos | Lee y escribe; registra cambios y eventos pendientes de forma atómica. | SQL sobre TCP con SSL, mediante Prisma. |
+| API AyniSafe | Firebase Cloud Messaging | Solicita en segundo plano la entrega de avisos. | API HTTPS de FCM. |
+| API AyniSafe | Gmail API | Envía correos de cuenta y contacto. | API HTTPS con OAuth. |
+| API AyniSafe | Cloudinary | Sube, obtiene y elimina fotografías. Los clientes no reciben URL del proveedor. | API HTTPS. |
+| Aplicación móvil y web | OpenStreetMap | Obtienen las teselas del mapa. | HTTPS. |
+| Aplicación móvil | Ubicación del dispositivo | Solicita coordenadas solo con permiso. | API de la plataforma. |
 
 ## 5. Decisiones arquitectónicas reflejadas
 
 | Decisión | Referencia | Motivo |
 |---|---|---|
-| Dos clientes independientes con una API compartida. | RC01–RC03 y ADR-003. | Atender el registro ciudadano desde el móvil y la operación desde el panel, con reglas comunes en el backend. |
-| Un backend organizado como monolito modular. | ADR-001 y ADR-002. | Separar responsabilidades y dependencias internas manteniendo una unidad principal de despliegue. |
-| Registro inmediato y procesamiento posterior recuperable. | ADR-004 y diseño interno, sección 6. | Confirmar el reporte persistido sin esperar servicios externos, y recuperar tareas pendientes ante fallos. |
-| PostgreSQL para datos y Storage para evidencias. | ADR-006. | Separar los archivos privados de sus referencias y metadatos transaccionales. |
-| Redis solo como alternativa de evolución. | ADR-005. | ADR-005 no lo incorpora al MVP; evaluar primero consultas, cuotas e invalidación de permisos. |
-| La validación de incidentes permanece en personal autorizado. | RC05. | Las reglas ofrecen resultados orientativos; el operador confirma las decisiones. |
+| Dos clientes independientes con una API compartida. | RC01–RC03 y ADR-003. | Reglas comunes en el backend. |
+| Un backend organizado como monolito modular. | ADR-001 y ADR-002. | Separar responsabilidades manteniendo una unidad de despliegue. |
+| Registro inmediato y procesamiento posterior recuperable. | ADR-004. | Confirmar el reporte sin esperar servicios externos y recuperar tareas pendientes. |
+| PostgreSQL para datos y Cloudinary para fotografías. | ADR-006. | Separar los archivos privados de sus metadatos. |
+| Caché de aplicación en la memoria de la API. | ADR-005. | Evitar recalcular resumen e indicadores sin añadir un servicio; ninguna consulta depende de la caché. |
+| Vercel, Render y Neon en planes gratuitos. | ADR-007. | Coste cero, sin garantía de alta disponibilidad. |
+| La validación de incidentes permanece en personal autorizado. | RC05. | Las reglas sugieren; el operador confirma. |
 
 ## 6. Seguridad entre contenedores
 
-| Comunicación o recurso | Medida prevista |
+| Comunicación o recurso | Medida aplicada |
 |---|---|
-| Clientes → API | HTTPS, autenticación y autorización por rol, propiedad del recurso y operación; el mecanismo de sesión se concretará en el diseño de seguridad. |
-| API → PostgreSQL y Redis | Acceso restringido al backend, credenciales protegidas y permisos mínimos; sin acceso directo desde los clientes. |
-| API → notificaciones | Credenciales del proveedor protegidas en el servidor y envío limitado a datos autorizados. |
-| API → Storage | Archivos privados, comprobación de propiedad y permisos, y acceso temporal autorizado a evidencias. |
-| Móvil → Ubicación | Solicitud explícita de permiso y tratamiento de su denegación. |
-| Consultas del mapa, panel y alertas | Aplicación de filtros de privacidad y permisos antes de entregar información. |
-| Revisiones y cambios de estado | Registro del actor autorizado, la acción y su momento en la auditoría. |
+| Clientes → API | HTTPS; sesión (cookie en web, token en móvil) y autorización por rol, propiedad y ámbito; límites de intentos. |
+| Navegador → web | Cabeceras de seguridad y CSP estricta definidas en `vercel.json`. |
+| API → PostgreSQL | Conexión con SSL; credenciales solo en el servidor; sin acceso desde los clientes. |
+| API → FCM y Gmail | Credenciales como variables y archivo secreto del servidor. |
+| API → Cloudinary | Entrega `authenticated`; la API autoriza, registra el acceso y hace de intermediaria. |
+| Móvil → Ubicación | Permiso explícito y alternativa cuando se deniega. |
+| Mapa, panel y alertas | Filtros de privacidad y permisos antes de entregar información; la caché guarda solo resúmenes e indicadores por rol, ámbito y periodo. |
+| Revisiones y cambios de estado | Registro del actor, la acción y el momento. |
 
-## 7. Alcance actualizado de los contenedores
+## 7. Límites
 
-- App Flutter/Dart: Android inicial, iPhone previsto, seguimiento, mapa por distrito/categoría, reporte, contactos, perfil e información de desarrolladores. Push FCM y permisos de plataforma.
-- Web React: portada pública y rutas protegidas. Administrador crea instituciones, sedes y operadores; operador revisa y atiende según ámbito. Ambos consultan bandeja persistente individual desde la API.
-- API: geometrías distritales propias, enrutamiento provisional, principal/apoyos, condiciones, permisos territoriales y notificaciones; no integra centrales institucionales.
-- PostgreSQL: instituciones, sedes, coberturas, competencias, categorías, distritos/versiones, asignaciones y avisos por usuario, además del negocio/outbox. Redis es evolución, no dependencia del MVP.
+- La API en el plan gratuito se suspende sin tráfico; las tareas periódicas se retoman al volver.
+- Con más de una instancia, la caché en memoria no se compartiría: ahí correspondería activar Redis.
+- El ensayo de carga está en [carga progresiva](../validacion/carga-progresiva.md); sus condiciones son las que declara ese informe y no equivalen a capacidad medida del despliegue.
 
-MapLibre/OpenFreeMap aporta el mapa base a los clientes que lo muestran. Los límites distritales proceden de la API. Filtros web/móvil no amplían permisos. El polling del panel no requiere servicio push externo. Detalle en [especificación](../01-analisis-del-sistema/09-alcance-territorial-e-institucional.md).
-
-Acuerdos de operación: [catálogo de cinco distritos y sedes candidatas](../01-analisis-del-sistema/10-catalogo-territorial-y-sedes.md) y [política de estados, FIFO, publicación, alertas y conservación](../01-analisis-del-sistema/11-operacion-publicacion-y-conservacion.md). La etiqueta de prioridad se asigna manualmente en el MVP; las correlaciones siguen en Análisis. Las sedes documentadas no se consideran integraciones institucionales activas.
+Los límites distritales proceden de la API; el proveedor de teselas es configurable y no interviene en las reglas territoriales (ADR-009). Detalle en [especificación](../01-analisis-del-sistema/09-alcance-territorial-e-institucional.md) y en [política de operación](../01-analisis-del-sistema/11-operacion-publicacion-y-conservacion.md).

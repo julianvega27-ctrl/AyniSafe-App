@@ -2980,7 +2980,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       body { background: #ffffff !important; padding: 0; }
       .container { max-width: none; }
       .toolbar, .diagram-nav, .focus-chip, .archify-toast, .no-print { display: none !important; }
-
+      
       .diagram-container, .card { box-shadow: none; border-color: #e2e8f0; }
       .diagram-container { --archify-nav-reserve: 0px !important; }
       html[data-preset="signal-flow"] .diagram-container,
@@ -3902,24 +3902,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .route-journey-controls button { min-height: 2.75rem; }
       .route-probe-status { padding: 0.05rem 0.48rem 0.38rem; }
       .route-probe-node { max-width: 7.5rem; }
-
-
-
-
-
-
-
-
-
-
-
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
       html[data-embed="true"][data-share-playback="true"] .diagram-container {
         padding-top: 4.25rem;
       }
       html[data-embed="true"][data-share-moment="true"] .diagram-container {
         padding-top: 4.25rem;
       }
-
+      
       .cards {
         grid-template-columns: 1fr;
         margin-top: 1rem;
@@ -3962,7 +3962,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-
+      
       html[data-present="true"]:not([data-embed="true"]) .diagram-container { padding: 0.5rem 0.5rem 3.75rem; }
       html[data-present="true"]:not([data-embed="true"]) .diagram-container[data-wide-diagram="true"] > svg {
         width: 720px;
@@ -4842,7 +4842,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       .semantic-lens,
       .diagram-guide,
       .overview-map-live { animation: none !important; }
-
+      
       .intent-trace-flow {
         animation: none !important;
         stroke-dasharray: none;
@@ -4987,7 +4987,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1220 1248" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+      <svg viewBox="0 0 1230 1648" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
         <title id="archify-diagram-title">AyniSafe · Clases del módulo Reportes</title>
         <desc id="archify-diagram-description">Un diagrama de arquitectura generado por Archify.</desc>
         <!-- Definitions -->
@@ -5017,219 +5017,457 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 580 140 L 580 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="controlador" data-edge-to="caso-uso" data-edge-label="usa" data-edge-key="0" data-edge-id="controlador-caso" data-composition-points="580,140;580,280" data-composition-crossover="halo" data-composition-independent="true" d="M 580 140 L 580 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 90 L 900 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="hmac" data-edge-to="secretos" data-edge-key="0" data-edge-id="hmac-secretos" data-composition-points="990,90;900,90" data-composition-crossover="halo" data-composition-independent="true" d="M 990 90 L 900 90" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 430 350 L 290 350" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="caso-uso" data-edge-to="reporte" data-edge-label="«crea»" data-edge-key="1" data-edge-id="caso-crea-reporte" data-composition-points="430,350;290,350" data-composition-crossover="halo" data-composition-independent="true" d="M 430 350 L 290 350" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 250 L 900 250" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prisma-envios" data-edge-to="envios" data-edge-key="1" data-edge-id="prisma-envios-envios" data-composition-points="990,250;900,250" data-composition-crossover="halo" data-composition-independent="true" d="M 990 250 L 900 250" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 160 280 L 160 140" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="reporte" data-edge-to="ubicacion" data-edge-label="composición 1 : 0..1" data-edge-key="2" data-edge-id="reporte-ubicacion" data-composition-points="160,280;160,140" data-composition-crossover="halo" data-composition-independent="true" d="M 160 280 L 160 140" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 410 L 900 410" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="p-territorio" data-edge-to="territorio" data-edge-key="2" data-edge-id="p-territorio-territorio" data-composition-points="990,410;900,410" data-composition-crossover="halo" data-composition-independent="true" d="M 990 410 L 900 410" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 160 390 L 160 540" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="reporte" data-edge-to="referencia" data-edge-label="referencias 1 : 0..*" data-edge-key="3" data-edge-id="reporte-referencias" data-composition-points="160,390;160,540" data-composition-crossover="halo" data-composition-independent="true" d="M 160 390 L 160 540" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 570 L 900 570" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prisma-eventos" data-edge-to="publicador" data-edge-key="3" data-edge-id="prisma-eventos-publicador" data-composition-points="990,570;900,570" data-composition-crossover="halo" data-composition-independent="true" d="M 990 570 L 900 570" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 573 420 L 573 540" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="caso-uso" data-edge-to="identidad" data-edge-label="autoriza" data-edge-key="4" data-edge-id="caso-identidad" data-composition-points="573,420;573,540" data-composition-crossover="halo" data-composition-independent="true" d="M 573 420 L 573 540" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 730 L 900 730" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prisma-unidad" data-edge-to="unidad" data-edge-key="4" data-edge-id="prisma-unidad-unidad" data-composition-points="990,730;900,730" data-composition-crossover="halo" data-composition-independent="true" d="M 990 730 L 900 730" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 730 343 L 900 343" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="caso-uso" data-edge-to="categorias" data-edge-label="verifica categoría" data-edge-key="5" data-edge-id="caso-categorias" data-composition-points="730,343;900,343" data-composition-crossover="halo" data-composition-independent="true" d="M 730 343 L 900 343" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 890 L 900 890" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="identidad" data-edge-to="limitador" data-edge-key="5" data-edge-id="identidad-limitador" data-composition-points="990,890;900,890" data-composition-crossover="halo" data-composition-independent="true" d="M 990 890 L 900 890" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 430 336 L 414 336 Q 406 336 406 344 L 406 862 Q 406 870 414 870 L 430 870" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="caso-uso" data-edge-to="registro" data-edge-label="guarda con evento" data-edge-key="6" data-edge-id="caso-registro" data-composition-points="430,336;406,336;406,870;430,870" data-composition-crossover="halo" data-composition-independent="true" d="M 430 336 L 414 336 Q 406 336 406 344 L 406 862 Q 406 870 414 870 L 430 870" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 1050 L 900 1050" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="operaciones" data-edge-to="incidentes" data-edge-key="6" data-edge-id="operaciones-incidentes" data-composition-points="990,1050;900,1050" data-composition-crossover="halo" data-composition-independent="true" d="M 990 1050 L 900 1050" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 730 357 L 807 357 Q 815 357 815 365 L 815 582 Q 815 590 823 590 L 900 590" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="caso-uso" data-edge-to="evidencias" data-edge-label="verifica referencias" data-edge-key="7" data-edge-id="caso-evidencias" data-composition-points="730,357;815,357;815,590;900,590" data-composition-crossover="halo" data-composition-independent="true" d="M 730 357 L 807 357 Q 815 357 815 365 L 815 582 Q 815 590 823 590 L 900 590" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 1210 L 900 1210" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="prisma-evid" data-edge-to="evidencias" data-edge-key="7" data-edge-id="prisma-evid-evidencias" data-composition-points="990,1210;900,1210" data-composition-crossover="halo" data-composition-independent="true" d="M 990 1210 L 900 1210" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 580 1080 L 580 920" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="prisma" data-edge-to="registro" data-edge-label="«implementa»" data-edge-key="8" data-edge-id="prisma-registro" data-composition-points="580,1080;580,920" data-composition-crossover="halo" data-composition-independent="true" d="M 580 1080 L 580 920" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 1370 L 900 1370" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="sharp" data-edge-to="procesador" data-edge-key="8" data-edge-id="sharp-procesador" data-composition-points="990,1370;900,1370" data-composition-crossover="halo" data-composition-independent="true" d="M 990 1370 L 900 1370" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1040 820 L 1040 640" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="s3" data-edge-to="evidencias" data-edge-label="«implementa»" data-edge-key="9" data-edge-id="s3-evidencias" data-composition-points="1040,820;1040,640" data-composition-crossover="halo" data-composition-independent="true" d="M 1040 820 L 1040 640" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 990 1530 L 900 1530" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cloudinary" data-edge-to="almacen" data-edge-key="9" data-edge-id="cloudinary-almacen" data-composition-points="990,1530;900,1530" data-composition-crossover="halo" data-composition-independent="true" d="M 990 1530 L 900 1530" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:10">
+          <path data-graph-role="automatic-crossover-underlay" d="M 425 40 L 425 24 Q 425 16 433 16 L 658 16 Q 666 16 666 24 L 666 82 Q 666 90 674 90 L 690 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="secretos" data-edge-label="usa" data-edge-key="10" data-edge-id="caso-registro-secretos" data-composition-points="425,40;425,16;666,16;666,90;690,90" data-composition-crossover="halo" data-composition-independent="true" d="M 425 40 L 425 24 Q 425 16 433 16 L 658 16 Q 666 16 666 24 L 666 82 Q 666 90 674 90 L 690 90" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 542 L 658 542 Q 666 542 666 534 L 666 258 Q 666 250 674 250 L 690 250" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="envios" data-edge-label="persiste" data-edge-key="11" data-edge-id="caso-registro-envios" data-composition-points="540,542;666,542;666,250;690,250" data-composition-crossover="halo" data-composition-independent="true" d="M 540 542 L 658 542 Q 666 542 666 534 L 666 258 Q 666 250 674 250 L 690 250" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 556 L 556 556 Q 564 556 564 548 L 564 418 Q 564 410 572 410 L 690 410" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="territorio" data-edge-label="ubica" data-edge-key="12" data-edge-id="caso-registro-territorio" data-composition-points="540,556;564,556;564,410;690,410" data-composition-crossover="halo" data-composition-independent="true" d="M 540 556 L 556 556 Q 564 556 564 548 L 564 418 Q 564 410 572 410 L 690 410" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 570 L 690 570" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="publicador" data-edge-label="publica" data-edge-key="13" data-edge-id="caso-registro-publicador" data-composition-points="540,570;690,570" data-composition-crossover="halo" data-composition-independent="true" d="M 540 570 L 690 570" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 584 L 607 584 Q 615 584 615 592 L 615 722 Q 615 730 623 730 L 690 730" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="unidad" data-edge-label="agrupa" data-edge-key="14" data-edge-id="caso-registro-unidad" data-composition-points="540,584;615,584;615,730;690,730" data-composition-crossover="halo" data-composition-independent="true" d="M 540 584 L 607 584 Q 615 584 615 592 L 615 722 Q 615 730 623 730 L 690 730" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:15">
+          <path data-graph-role="automatic-crossover-underlay" d="M 411 1100 L 411 1116 Q 411 1124 419 1124 L 658 1124 Q 666 1124 666 1116 L 666 898 Q 666 890 674 890 L 690 890" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="limitador" data-edge-label="limita" data-edge-key="15" data-edge-id="caso-registro-limitador" data-composition-points="411,1100;411,1124;666,1124;666,890;690,890" data-composition-crossover="halo" data-composition-independent="true" d="M 411 1100 L 411 1116 Q 411 1124 419 1124 L 658 1124 Q 666 1124 666 1116 L 666 898 Q 666 890 674 890 L 690 890" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:16">
+          <path data-graph-role="automatic-crossover-underlay" d="M 425 1100 L 425 1149 Q 425 1157 433 1157 L 642 1157 Q 650 1157 650 1149 L 650 984 Q 650 976 658 976 L 787 976 Q 795 976 795 984 L 795 1000" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-registro" data-edge-to="incidentes" data-edge-label="crea" data-edge-key="16" data-edge-id="caso-registro-incidentes" data-composition-points="425,1100;425,1157;650,1157;650,976;795,976;795,1000" data-composition-crossover="halo" data-composition-independent="true" d="M 425 1100 L 425 1149 Q 425 1157 433 1157 L 642 1157 Q 650 1157 650 1149 L 650 984 Q 650 976 658 976 L 787 976 Q 795 976 795 984 L 795 1000" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:17">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 1335 L 650 1335 Q 658 1335 658 1327 L 658 972 Q 658 964 666 964 L 787 964 Q 795 964 795 956 L 795 940" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-foto" data-edge-to="limitador" data-edge-label="limita" data-edge-key="17" data-edge-id="caso-foto-limitador" data-composition-points="540,1335;658,1335;658,964;795,964;795,940" data-composition-crossover="halo" data-composition-independent="true" d="M 540 1335 L 650 1335 Q 658 1335 658 1327 L 658 972 Q 658 964 666 964 L 787 964 Q 795 964 795 956 L 795 940" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:18">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 1349 L 679 1349 Q 687 1349 687 1341 L 687 1132 Q 687 1124 695 1124 L 787 1124 Q 795 1124 795 1116 L 795 1100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-foto" data-edge-to="incidentes" data-edge-label="consulta estado" data-edge-key="18" data-edge-id="caso-foto-incidentes" data-composition-points="540,1349;687,1349;687,1124;795,1124;795,1100" data-composition-crossover="halo" data-composition-independent="true" d="M 540 1349 L 679 1349 Q 687 1349 687 1341 L 687 1132 Q 687 1124 695 1124 L 787 1124 Q 795 1124 795 1116 L 795 1100" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:19">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 1363 L 556 1363 Q 564 1363 564 1355 L 564 1218 Q 564 1210 572 1210 L 690 1210" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-foto" data-edge-to="evidencias" data-edge-label="registra" data-edge-key="19" data-edge-id="caso-foto-evidencias" data-composition-points="540,1363;564,1363;564,1210;690,1210" data-composition-crossover="halo" data-composition-independent="true" d="M 540 1363 L 556 1363 Q 564 1363 564 1355 L 564 1218 Q 564 1210 572 1210 L 690 1210" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:20">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 1377 L 690 1377" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-foto" data-edge-to="procesador" data-edge-label="normaliza" data-edge-key="20" data-edge-id="caso-foto-procesador" data-composition-points="540,1377;690,1377" data-composition-crossover="halo" data-composition-independent="true" d="M 540 1377 L 690 1377" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:21">
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 1391 L 607 1391 Q 615 1391 615 1399 L 615 1522 Q 615 1530 623 1530 L 690 1530" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="caso-foto" data-edge-to="almacen" data-edge-label="sube" data-edge-key="21" data-edge-id="caso-foto-almacen" data-composition-points="540,1391;615,1391;615,1530;690,1530" data-composition-crossover="halo" data-composition-independent="true" d="M 540 1391 L 607 1391 Q 615 1391 615 1399 L 615 1522 Q 615 1530 623 1530 L 690 1530" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:22">
+          <path data-graph-role="automatic-crossover-underlay" d="M 220 570 L 310 570" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="router-inc" data-edge-to="caso-registro" data-edge-label="usa" data-edge-key="22" data-edge-id="router-inc-uso" data-composition-points="220,570;310,570" data-composition-crossover="halo" data-composition-independent="true" d="M 220 570 L 310 570" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:23">
+          <path data-graph-role="automatic-crossover-underlay" d="M 220 1370 L 310 1370" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="router-evi" data-edge-to="caso-foto" data-edge-label="usa" data-edge-key="23" data-edge-id="router-evi-uso" data-composition-points="220,1370;310,1370" data-composition-crossover="halo" data-composition-independent="true" d="M 220 1370 L 310 1370" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-controlador" data-node-id="controlador" data-node-label="ReporteController" tabindex="0" role="button" aria-label="Enfocar ReporteController, Invoca el caso de uso desde HTTP, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Invoca el caso de uso desde HTTP" data-node-tag="«clase» · Presentación" data-node-context="Componente de arquitectura">
-          <title>ReporteController · Invoca el caso de uso desde HTTP · Componente de arquitectura · «clase» · Presentación</title>
-          <rect x="430" y="40" width="300" height="100" rx="6" class="c-mask"/>
-          <rect x="430" y="40" width="300" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 46) scale(0.6875)">
+        <g id="node-caso-registro" data-node-id="caso-registro" data-node-label="RegistrarIncidenteUseCase" tabindex="0" role="button" aria-label="Enfocar RegistrarIncidenteUseCase, Valida, registra y publica, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Valida, registra y publica" data-node-tag="«clase» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>RegistrarIncidenteUseCase · Valida, registra y publica · Componente de arquitectura · «clase» · Aplicación</title>
+          <rect x="310" y="40" width="230" height="1060" rx="6" class="c-mask"/>
+          <rect x="310" y="40" width="230" height="1060" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(316 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ReporteController</text>
-        <text data-detail="context" x="580" y="104" class="t-muted" font-size="9" text-anchor="middle">Invoca el caso de uso desde HTTP</text>
-        <text data-detail="fine" x="580" y="132" class="t-backend" font-size="7" text-anchor="middle">«clase» · Presentación</text>
+          <text data-node-label="" data-detail-anchor="" x="425" y="568" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RegistrarIncidenteUseCase</text>
+        <text data-detail="context" x="425" y="584" class="t-muted" font-size="9" text-anchor="middle">Valida, registra y publica</text>
+        <text data-detail="fine" x="425" y="1092" class="t-backend" font-size="7" text-anchor="middle">«clase» · Aplicación</text>
         </g>
 
-        <g id="node-caso-uso" data-node-id="caso-uso" data-node-label="RegistrarReporteUseCase" tabindex="0" role="button" aria-label="Enfocar RegistrarReporteUseCase, Autoriza, verifica, crea y persiste, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Autoriza, verifica, crea y persiste" data-node-tag="«clase» · Aplicación" data-node-context="Componente de arquitectura">
-          <title>RegistrarReporteUseCase · Autoriza, verifica, crea y persiste · Componente de arquitectura · «clase» · Aplicación</title>
-          <rect x="430" y="280" width="300" height="140" rx="6" class="c-mask"/>
-          <rect x="430" y="280" width="300" height="140" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 286) scale(0.6875)">
+        <g id="node-caso-foto" data-node-id="caso-foto" data-node-label="AdjuntarEvidenciaUseCase" tabindex="0" role="button" aria-label="Enfocar AdjuntarEvidenciaUseCase, Autoriza y adjunta fotos, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Autoriza y adjunta fotos" data-node-tag="«clase» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>AdjuntarEvidenciaUseCase · Autoriza y adjunta fotos · Componente de arquitectura · «clase» · Aplicación</title>
+          <rect x="310" y="1160" width="230" height="420" rx="6" class="c-mask"/>
+          <rect x="310" y="1160" width="230" height="420" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(316 1166) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="348" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RegistrarReporteUseCase</text>
-        <text data-detail="context" x="580" y="364" class="t-muted" font-size="9" text-anchor="middle">Autoriza, verifica, crea y persiste</text>
-        <text data-detail="fine" x="580" y="412" class="t-backend" font-size="7" text-anchor="middle">«clase» · Aplicación</text>
+          <text data-node-label="" data-detail-anchor="" x="425" y="1368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">AdjuntarEvidenciaUseCase</text>
+        <text data-detail="context" x="425" y="1384" class="t-muted" font-size="9" text-anchor="middle">Autoriza y adjunta fotos</text>
+        <text data-detail="fine" x="425" y="1572" class="t-backend" font-size="7" text-anchor="middle">«clase» · Aplicación</text>
         </g>
 
-        <g id="node-reporte" data-node-id="reporte" data-node-label="Reporte" tabindex="0" role="button" aria-label="Enfocar Reporte, Datos del reporte y estado inicial, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Datos del reporte y estado inicial" data-node-tag="«entidad» · Dominio" data-node-context="Componente de arquitectura">
-          <title>Reporte · Datos del reporte y estado inicial · Componente de arquitectura · «entidad» · Dominio</title>
-          <rect x="30" y="280" width="260" height="110" rx="6" class="c-mask"/>
-          <rect x="30" y="280" width="260" height="110" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(36 286) scale(0.6875)">
+        <g id="node-router-inc" data-node-id="router-inc" data-node-label="crearRouterIncidentes" tabindex="0" role="button" aria-label="Enfocar crearRouterIncidentes, Traduce HTTP, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Traduce HTTP" data-node-tag="«función» · Presentación" data-node-context="Componente de arquitectura">
+          <title>crearRouterIncidentes · Traduce HTTP · Componente de arquitectura · «función» · Presentación</title>
+          <rect x="0" y="520" width="220" height="100" rx="6" class="c-mask"/>
+          <rect x="0" y="520" width="220" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(6 526) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="333" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Reporte</text>
-        <text data-detail="context" x="160" y="349" class="t-muted" font-size="9" text-anchor="middle">Datos del reporte y estado inicial</text>
-        <text data-detail="fine" x="160" y="382" class="t-backend" font-size="7" text-anchor="middle">«entidad» · Dominio</text>
+          <text data-node-label="" data-detail-anchor="" x="110" y="568" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crearRouterIncidentes</text>
+        <text data-detail="context" x="110" y="584" class="t-muted" font-size="9" text-anchor="middle">Traduce HTTP</text>
+        <text data-detail="fine" x="110" y="612" class="t-backend" font-size="7" text-anchor="middle">«función» · Presentación</text>
         </g>
 
-        <g id="node-ubicacion" data-node-id="ubicacion" data-node-label="Ubicacion" tabindex="0" role="button" aria-label="Enfocar Ubicacion, Coordenadas válidas y autorizadas, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Coordenadas válidas y autorizadas" data-node-tag="«objeto de valor» · Dominio" data-node-context="Componente de arquitectura">
-          <title>Ubicacion · Coordenadas válidas y autorizadas · Componente de arquitectura · «objeto de valor» · Dominio</title>
-          <rect x="30" y="40" width="260" height="100" rx="6" class="c-mask"/>
-          <rect x="30" y="40" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(36 46) scale(0.6875)">
+        <g id="node-router-evi" data-node-id="router-evi" data-node-label="crearRouterEvidencias" tabindex="0" role="button" aria-label="Enfocar crearRouterEvidencias, Traduce HTTP, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Traduce HTTP" data-node-tag="«función» · Presentación" data-node-context="Componente de arquitectura">
+          <title>crearRouterEvidencias · Traduce HTTP · Componente de arquitectura · «función» · Presentación</title>
+          <rect x="0" y="1320" width="220" height="100" rx="6" class="c-mask"/>
+          <rect x="0" y="1320" width="220" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(6 1326) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ubicacion</text>
-        <text data-detail="context" x="160" y="104" class="t-muted" font-size="9" text-anchor="middle">Coordenadas válidas y autorizadas</text>
-        <text data-detail="fine" x="160" y="132" class="t-backend" font-size="7" text-anchor="middle">«objeto de valor» · Dominio</text>
+          <text data-node-label="" data-detail-anchor="" x="110" y="1368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">crearRouterEvidencias</text>
+        <text data-detail="context" x="110" y="1384" class="t-muted" font-size="9" text-anchor="middle">Traduce HTTP</text>
+        <text data-detail="fine" x="110" y="1412" class="t-backend" font-size="7" text-anchor="middle">«función» · Presentación</text>
         </g>
 
-        <g id="node-referencia" data-node-id="referencia" data-node-label="ReferenciaEvidencia" tabindex="0" role="button" aria-label="Enfocar ReferenciaEvidencia, Referencia privada; no es el archivo, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Referencia privada; no es el archivo" data-node-tag="«interface» · Dominio" data-node-context="Componente de arquitectura">
-          <title>ReferenciaEvidencia · Referencia privada; no es el archivo · Componente de arquitectura · «interface» · Dominio</title>
-          <rect x="30" y="540" width="260" height="100" rx="6" class="c-mask"/>
-          <rect x="30" y="540" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(36 546) scale(0.6875)">
+        <g id="node-secretos" data-node-id="secretos" data-node-label="SecretosPort" tabindex="0" role="button" aria-label="Enfocar SecretosPort, Códigos y huellas HMAC, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Códigos y huellas HMAC" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>SecretosPort · Códigos y huellas HMAC · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="40" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="40" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="160" y="588" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ReferenciaEvidencia</text>
-        <text data-detail="context" x="160" y="604" class="t-muted" font-size="9" text-anchor="middle">Referencia privada; no es el archivo</text>
-        <text data-detail="fine" x="160" y="632" class="t-backend" font-size="7" text-anchor="middle">«interface» · Dominio</text>
+          <text data-node-label="" data-detail-anchor="" x="795" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SecretosPort</text>
+        <text data-detail="context" x="795" y="104" class="t-muted" font-size="9" text-anchor="middle">Códigos y huellas HMAC</text>
+        <text data-detail="fine" x="795" y="132" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
         </g>
 
-        <g id="node-identidad" data-node-id="identidad" data-node-label="IdentidadPort" tabindex="0" role="button" aria-label="Enfocar IdentidadPort, Exige permiso para registrar, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Exige permiso para registrar" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
-          <title>IdentidadPort · Exige permiso para registrar · Componente de arquitectura · «interface» · Aplicación</title>
-          <rect x="430" y="540" width="300" height="100" rx="6" class="c-mask"/>
-          <rect x="430" y="540" width="300" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 546) scale(0.6875)">
+        <g id="node-hmac" data-node-id="hmac" data-node-label="HmacSecretosAdapter" tabindex="0" role="button" aria-label="Enfocar HmacSecretosAdapter, HMAC con secreto del servidor, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="HMAC con secreto del servidor" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
+          <title>HmacSecretosAdapter · HMAC con secreto del servidor · Componente de arquitectura · «adaptador» · Infraestructura</title>
+          <rect x="990" y="40" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="40" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 46) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="588" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">IdentidadPort</text>
-        <text data-detail="context" x="580" y="604" class="t-muted" font-size="9" text-anchor="middle">Exige permiso para registrar</text>
-        <text data-detail="fine" x="580" y="632" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">HmacSecretosAdapter</text>
+        <text data-detail="context" x="1090" y="104" class="t-muted" font-size="9" text-anchor="middle">HMAC con secreto del servidor</text>
+        <text data-detail="fine" x="1090" y="132" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
         </g>
 
-        <g id="node-categorias" data-node-id="categorias" data-node-label="CategoriasPort" tabindex="0" role="button" aria-label="Enfocar CategoriasPort, Exige una categoría habilitada, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Exige una categoría habilitada" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
-          <title>CategoriasPort · Exige una categoría habilitada · Componente de arquitectura · «interface» · Aplicación</title>
-          <rect x="900" y="280" width="280" height="100" rx="6" class="c-mask"/>
-          <rect x="900" y="280" width="280" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(906 286) scale(0.6875)">
+        <g id="node-envios" data-node-id="envios" data-node-label="EnviosRepositorio" tabindex="0" role="button" aria-label="Enfocar EnviosRepositorio, Originales e idempotencia, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Originales e idempotencia" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>EnviosRepositorio · Originales e idempotencia · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="200" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="200" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 206) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1040" y="328" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CategoriasPort</text>
-        <text data-detail="context" x="1040" y="344" class="t-muted" font-size="9" text-anchor="middle">Exige una categoría habilitada</text>
-        <text data-detail="fine" x="1040" y="372" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+          <text data-node-label="" data-detail-anchor="" x="795" y="248" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">EnviosRepositorio</text>
+        <text data-detail="context" x="795" y="264" class="t-muted" font-size="9" text-anchor="middle">Originales e idempotencia</text>
+        <text data-detail="fine" x="795" y="292" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
         </g>
 
-        <g id="node-registro" data-node-id="registro" data-node-label="RegistroReportePort" tabindex="0" role="button" aria-label="Enfocar RegistroReportePort, Contrato de persistencia atómica, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Contrato de persistencia atómica" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
-          <title>RegistroReportePort · Contrato de persistencia atómica · Componente de arquitectura · «interface» · Aplicación</title>
-          <rect x="430" y="820" width="300" height="100" rx="6" class="c-mask"/>
-          <rect x="430" y="820" width="300" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 826) scale(0.6875)">
+        <g id="node-prisma-envios" data-node-id="prisma-envios" data-node-label="PrismaEnviosAdapter" tabindex="0" role="button" aria-label="Enfocar PrismaEnviosAdapter, Persistencia con Prisma, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Persistencia con Prisma" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
+          <title>PrismaEnviosAdapter · Persistencia con Prisma · Componente de arquitectura · «adaptador» · Infraestructura</title>
+          <rect x="990" y="200" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="200" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 206) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="868" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RegistroReportePort</text>
-        <text data-detail="context" x="580" y="884" class="t-muted" font-size="9" text-anchor="middle">Contrato de persistencia atómica</text>
-        <text data-detail="fine" x="580" y="912" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="248" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PrismaEnviosAdapter</text>
+        <text data-detail="context" x="1090" y="264" class="t-muted" font-size="9" text-anchor="middle">Persistencia con Prisma</text>
+        <text data-detail="fine" x="1090" y="292" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
         </g>
 
-        <g id="node-evidencias" data-node-id="evidencias" data-node-label="EvidenciasPort" tabindex="0" role="button" aria-label="Enfocar EvidenciasPort, Verifica existencia y propiedad, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Verifica existencia y propiedad" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
-          <title>EvidenciasPort · Verifica existencia y propiedad · Componente de arquitectura · «interface» · Aplicación</title>
-          <rect x="900" y="540" width="280" height="100" rx="6" class="c-mask"/>
-          <rect x="900" y="540" width="280" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(906 546) scale(0.6875)">
+        <g id="node-territorio" data-node-id="territorio" data-node-label="TerritorioPort" tabindex="0" role="button" aria-label="Enfocar TerritorioPort, Distrito del punto, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Distrito del punto" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>TerritorioPort · Distrito del punto · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="360" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="360" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 366) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1040" y="588" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">EvidenciasPort</text>
-        <text data-detail="context" x="1040" y="604" class="t-muted" font-size="9" text-anchor="middle">Verifica existencia y propiedad</text>
-        <text data-detail="fine" x="1040" y="632" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+          <text data-node-label="" data-detail-anchor="" x="795" y="408" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">TerritorioPort</text>
+        <text data-detail="context" x="795" y="424" class="t-muted" font-size="9" text-anchor="middle">Distrito del punto</text>
+        <text data-detail="fine" x="795" y="452" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
         </g>
 
-        <g id="node-prisma" data-node-id="prisma" data-node-label="PrismaRegistroReporteAdapter" tabindex="0" role="button" aria-label="Enfocar PrismaRegistroReporteAdapter, Persiste reporte y evento pendiente, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Persiste reporte y evento pendiente" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
-          <title>PrismaRegistroReporteAdapter · Persiste reporte y evento pendiente · Componente de arquitectura · «adaptador» · Infraestructura</title>
-          <rect x="430" y="1080" width="300" height="100" rx="6" class="c-mask"/>
-          <rect x="430" y="1080" width="300" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(436 1086) scale(0.6875)">
+        <g id="node-p-territorio" data-node-id="p-territorio" data-node-label="puertoTerritorio" tabindex="0" role="button" aria-label="Enfocar puertoTerritorio, Usa la fachada de Consultas, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Usa la fachada de Consultas" data-node-tag="«función» · Composición" data-node-context="Componente de arquitectura">
+          <title>puertoTerritorio · Usa la fachada de Consultas · Componente de arquitectura · «función» · Composición</title>
+          <rect x="990" y="360" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="360" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 366) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="580" y="1128" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PrismaRegistroReporteAdapter</text>
-        <text data-detail="context" x="580" y="1144" class="t-muted" font-size="9" text-anchor="middle">Persiste reporte y evento pendiente</text>
-        <text data-detail="fine" x="580" y="1172" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="408" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">puertoTerritorio</text>
+        <text data-detail="context" x="1090" y="424" class="t-muted" font-size="9" text-anchor="middle">Usa la fachada de Consultas</text>
+        <text data-detail="fine" x="1090" y="452" class="t-backend" font-size="7" text-anchor="middle">«función» · Composición</text>
         </g>
 
-        <g id="node-s3" data-node-id="s3" data-node-label="S3EvidenciasAdapter" tabindex="0" role="button" aria-label="Enfocar S3EvidenciasAdapter, Verifica evidencias mediante S3, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Verifica evidencias mediante S3" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
-          <title>S3EvidenciasAdapter · Verifica evidencias mediante S3 · Componente de arquitectura · «adaptador» · Infraestructura</title>
-          <rect x="900" y="820" width="280" height="100" rx="6" class="c-mask"/>
-          <rect x="900" y="820" width="280" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(906 826) scale(0.6875)">
+        <g id="node-publicador" data-node-id="publicador" data-node-label="PublicadorEventos" tabindex="0" role="button" aria-label="Enfocar PublicadorEventos, Evento en la transacción, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Evento en la transacción" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>PublicadorEventos · Evento en la transacción · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="520" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="520" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 526) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1040" y="868" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">S3EvidenciasAdapter</text>
-        <text data-detail="context" x="1040" y="884" class="t-muted" font-size="9" text-anchor="middle">Verifica evidencias mediante S3</text>
-        <text data-detail="fine" x="1040" y="912" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
+          <text data-node-label="" data-detail-anchor="" x="795" y="568" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PublicadorEventos</text>
+        <text data-detail="context" x="795" y="584" class="t-muted" font-size="9" text-anchor="middle">Evento en la transacción</text>
+        <text data-detail="fine" x="795" y="612" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-prisma-eventos" data-node-id="prisma-eventos" data-node-label="PrismaPublicadorEventos" tabindex="0" role="button" aria-label="Enfocar PrismaPublicadorEventos, Outbox en PostgreSQL, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Outbox en PostgreSQL" data-node-tag="«adaptador» · Compartido" data-node-context="Componente de arquitectura">
+          <title>PrismaPublicadorEventos · Outbox en PostgreSQL · Componente de arquitectura · «adaptador» · Compartido</title>
+          <rect x="990" y="520" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="520" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 526) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="568" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PrismaPublicadorEventos</text>
+        <text data-detail="context" x="1090" y="584" class="t-muted" font-size="9" text-anchor="middle">Outbox en PostgreSQL</text>
+        <text data-detail="fine" x="1090" y="612" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Compartido</text>
+        </g>
+
+        <g id="node-unidad" data-node-id="unidad" data-node-label="UnidadDeTrabajo" tabindex="0" role="button" aria-label="Enfocar UnidadDeTrabajo, Todo o nada, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Todo o nada" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>UnidadDeTrabajo · Todo o nada · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="680" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="680" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 686) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="728" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">UnidadDeTrabajo</text>
+        <text data-detail="context" x="795" y="744" class="t-muted" font-size="9" text-anchor="middle">Todo o nada</text>
+        <text data-detail="fine" x="795" y="772" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-prisma-unidad" data-node-id="prisma-unidad" data-node-label="PrismaUnidadDeTrabajo" tabindex="0" role="button" aria-label="Enfocar PrismaUnidadDeTrabajo, Transacción de Prisma, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Transacción de Prisma" data-node-tag="«adaptador» · Compartido" data-node-context="Componente de arquitectura">
+          <title>PrismaUnidadDeTrabajo · Transacción de Prisma · Componente de arquitectura · «adaptador» · Compartido</title>
+          <rect x="990" y="680" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="680" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 686) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="728" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PrismaUnidadDeTrabajo</text>
+        <text data-detail="context" x="1090" y="744" class="t-muted" font-size="9" text-anchor="middle">Transacción de Prisma</text>
+        <text data-detail="fine" x="1090" y="772" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Compartido</text>
+        </g>
+
+        <g id="node-limitador" data-node-id="limitador" data-node-label="LimitadorEnviosPort" tabindex="0" role="button" aria-label="Enfocar LimitadorEnviosPort, Límite por origen, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Límite por origen" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>LimitadorEnviosPort · Límite por origen · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="840" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="840" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 846) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="888" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">LimitadorEnviosPort</text>
+        <text data-detail="context" x="795" y="904" class="t-muted" font-size="9" text-anchor="middle">Límite por origen</text>
+        <text data-detail="fine" x="795" y="932" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-identidad" data-node-id="identidad" data-node-label="Limitador de Identidad" tabindex="0" role="button" aria-label="Enfocar Limitador de Identidad, Ventanas persistentes, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Ventanas persistentes" data-node-tag="«módulo» · Identidad" data-node-context="Componente de arquitectura">
+          <title>Limitador de Identidad · Ventanas persistentes · Componente de arquitectura · «módulo» · Identidad</title>
+          <rect x="990" y="840" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="840" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 846) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="888" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Limitador de Identidad</text>
+        <text data-detail="context" x="1090" y="904" class="t-muted" font-size="9" text-anchor="middle">Ventanas persistentes</text>
+        <text data-detail="fine" x="1090" y="932" class="t-backend" font-size="7" text-anchor="middle">«módulo» · Identidad</text>
+        </g>
+
+        <g id="node-incidentes" data-node-id="incidentes" data-node-label="IncidentesPort" tabindex="0" role="button" aria-label="Enfocar IncidentesPort, Incidente y estado, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Incidente y estado" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>IncidentesPort · Incidente y estado · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="1000" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="1000" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 1006) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="1048" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">IncidentesPort</text>
+        <text data-detail="context" x="795" y="1064" class="t-muted" font-size="9" text-anchor="middle">Incidente y estado</text>
+        <text data-detail="fine" x="795" y="1092" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-operaciones" data-node-id="operaciones" data-node-label="Incidentes de Operaciones" tabindex="0" role="button" aria-label="Enfocar Incidentes de Operaciones, Fachada pública, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Fachada pública" data-node-tag="«módulo» · Operaciones" data-node-context="Componente de arquitectura">
+          <title>Incidentes de Operaciones · Fachada pública · Componente de arquitectura · «módulo» · Operaciones</title>
+          <rect x="990" y="1000" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="1000" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 1006) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="1048" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Incidentes de Operaciones</text>
+        <text data-detail="context" x="1090" y="1064" class="t-muted" font-size="9" text-anchor="middle">Fachada pública</text>
+        <text data-detail="fine" x="1090" y="1092" class="t-backend" font-size="7" text-anchor="middle">«módulo» · Operaciones</text>
+        </g>
+
+        <g id="node-evidencias" data-node-id="evidencias" data-node-label="EvidenciasRepositorio" tabindex="0" role="button" aria-label="Enfocar EvidenciasRepositorio, Ranuras, cuota y estado, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Ranuras, cuota y estado" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>EvidenciasRepositorio · Ranuras, cuota y estado · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="1160" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="1160" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 1166) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="1208" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">EvidenciasRepositorio</text>
+        <text data-detail="context" x="795" y="1224" class="t-muted" font-size="9" text-anchor="middle">Ranuras, cuota y estado</text>
+        <text data-detail="fine" x="795" y="1252" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-prisma-evid" data-node-id="prisma-evid" data-node-label="PrismaEvidenciasAdapter" tabindex="0" role="button" aria-label="Enfocar PrismaEvidenciasAdapter, Persistencia con Prisma, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Persistencia con Prisma" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
+          <title>PrismaEvidenciasAdapter · Persistencia con Prisma · Componente de arquitectura · «adaptador» · Infraestructura</title>
+          <rect x="990" y="1160" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="1160" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 1166) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="1208" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PrismaEvidenciasAdapter</text>
+        <text data-detail="context" x="1090" y="1224" class="t-muted" font-size="9" text-anchor="middle">Persistencia con Prisma</text>
+        <text data-detail="fine" x="1090" y="1252" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
+        </g>
+
+        <g id="node-procesador" data-node-id="procesador" data-node-label="ProcesadorImagenPort" tabindex="0" role="button" aria-label="Enfocar ProcesadorImagenPort, Valida y re-codifica, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Valida y re-codifica" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>ProcesadorImagenPort · Valida y re-codifica · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="1320" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="1320" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 1326) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="1368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ProcesadorImagenPort</text>
+        <text data-detail="context" x="795" y="1384" class="t-muted" font-size="9" text-anchor="middle">Valida y re-codifica</text>
+        <text data-detail="fine" x="795" y="1412" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-sharp" data-node-id="sharp" data-node-label="SharpProcesadorAdapter" tabindex="0" role="button" aria-label="Enfocar SharpProcesadorAdapter, Sin metadatos, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Sin metadatos" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
+          <title>SharpProcesadorAdapter · Sin metadatos · Componente de arquitectura · «adaptador» · Infraestructura</title>
+          <rect x="990" y="1320" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="1320" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 1326) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="1368" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SharpProcesadorAdapter</text>
+        <text data-detail="context" x="1090" y="1384" class="t-muted" font-size="9" text-anchor="middle">Sin metadatos</text>
+        <text data-detail="fine" x="1090" y="1412" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
+        </g>
+
+        <g id="node-almacen" data-node-id="almacen" data-node-label="AlmacenEvidenciasPort" tabindex="0" role="button" aria-label="Enfocar AlmacenEvidenciasPort, Almacén privado, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Almacén privado" data-node-tag="«interface» · Aplicación" data-node-context="Componente de arquitectura">
+          <title>AlmacenEvidenciasPort · Almacén privado · Componente de arquitectura · «interface» · Aplicación</title>
+          <rect x="690" y="1480" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="690" y="1480" width="210" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(696 1486) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="795" y="1528" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">AlmacenEvidenciasPort</text>
+        <text data-detail="context" x="795" y="1544" class="t-muted" font-size="9" text-anchor="middle">Almacén privado</text>
+        <text data-detail="fine" x="795" y="1572" class="t-backend" font-size="7" text-anchor="middle">«interface» · Aplicación</text>
+        </g>
+
+        <g id="node-cloudinary" data-node-id="cloudinary" data-node-label="CloudinaryEvidenciasAdapter" tabindex="0" role="button" aria-label="Enfocar CloudinaryEvidenciasAdapter, Entrega autenticada, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Entrega autenticada" data-node-tag="«adaptador» · Infraestructura" data-node-context="Componente de arquitectura">
+          <title>CloudinaryEvidenciasAdapter · Entrega autenticada · Componente de arquitectura · «adaptador» · Infraestructura</title>
+          <rect x="990" y="1480" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="990" y="1480" width="200" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(996 1486) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="1090" y="1528" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CloudinaryEvidenciasAdapter</text>
+        <text data-detail="context" x="1090" y="1544" class="t-muted" font-size="9" text-anchor="middle">Entrega autenticada</text>
+        <text data-detail="fine" x="1090" y="1572" class="t-backend" font-size="7" text-anchor="middle">«adaptador» · Infraestructura</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="controlador" data-edge-to="caso-uso" data-edge-label="usa" data-edge-key="0" data-edge-id="controlador-caso">
-          <rect x="544" y="203" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="559" y="213" class="t-edge-default" font-size="8" text-anchor="middle">usa</text>
+
+
+
+
+
+
+
+
+
+
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="secretos" data-edge-label="usa" data-edge-key="10" data-edge-id="caso-registro-secretos">
+          <rect x="590.75" y="26" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="605.75" y="36" class="t-edge-default" font-size="8" text-anchor="middle">usa</text>
         </g>
-        <g data-detail="context" data-edge-from="caso-uso" data-edge-to="reporte" data-edge-label="«crea»" data-edge-key="1" data-edge-id="caso-crea-reporte">
-          <rect x="340.6" y="330" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="360" y="340" class="t-edge-dashed" font-size="8" text-anchor="middle">«crea»</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="envios" data-edge-label="persiste" data-edge-key="11" data-edge-id="caso-registro-envios">
+          <rect x="641.8" y="376" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="666" y="386" class="t-edge-default" font-size="8" text-anchor="middle">persiste</text>
         </g>
-        <g data-detail="context" data-edge-from="reporte" data-edge-to="ubicacion" data-edge-label="composición 1 : 0..1" data-edge-key="2" data-edge-id="reporte-ubicacion">
-          <rect x="107" y="260" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="160" y="270" class="t-edge-default" font-size="8" text-anchor="middle">composición 1 : 0..1</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="territorio" data-edge-label="ubica" data-edge-key="12" data-edge-id="caso-registro-territorio">
+          <rect x="547" y="463" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="564" y="473" class="t-edge-default" font-size="8" text-anchor="middle">ubica</text>
         </g>
-        <g data-detail="context" data-edge-from="reporte" data-edge-to="referencia" data-edge-label="referencias 1 : 0..*" data-edge-key="3" data-edge-id="reporte-referencias">
-          <rect x="48" y="458" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="101" y="468" class="t-edge-default" font-size="8" text-anchor="middle">referencias 1 : 0..*</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="publicador" data-edge-label="publica" data-edge-key="13" data-edge-id="caso-registro-publicador">
+          <rect x="593.2" y="550" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="615" y="560" class="t-edge-default" font-size="8" text-anchor="middle">publica</text>
         </g>
-        <g data-detail="context" data-edge-from="caso-uso" data-edge-to="identidad" data-edge-label="autoriza" data-edge-key="4" data-edge-id="caso-identidad">
-          <rect x="518.5999999999999" y="473" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="542.8" y="483" class="t-edge-default" font-size="8" text-anchor="middle">autoriza</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="unidad" data-edge-label="agrupa" data-edge-key="14" data-edge-id="caso-registro-unidad">
+          <rect x="595.6" y="637" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="615" y="647" class="t-edge-default" font-size="8" text-anchor="middle">agrupa</text>
         </g>
-        <g data-detail="context" data-edge-from="caso-uso" data-edge-to="categorias" data-edge-label="verifica categoría" data-edge-key="5" data-edge-id="caso-categorias">
-          <rect x="766.8" y="323" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="815" y="333" class="t-edge-default" font-size="8" text-anchor="middle">verifica categoría</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="limitador" data-edge-label="limita" data-edge-key="15" data-edge-id="caso-registro-limitador">
+          <rect x="519.1" y="1104" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="538.5" y="1114" class="t-edge-default" font-size="8" text-anchor="middle">limita</text>
         </g>
-        <g data-detail="context" data-edge-from="caso-uso" data-edge-to="registro" data-edge-label="guarda con evento" data-edge-key="6" data-edge-id="caso-registro">
-          <rect x="308.4" y="596" width="91.6" height="14" rx="3" class="c-mask"/>
-          <text x="354.2" y="606" class="t-edge-default" font-size="8" text-anchor="middle">guarda con evento</text>
+        <g data-detail="context" data-edge-from="caso-registro" data-edge-to="incidentes" data-edge-label="crea" data-edge-key="16" data-edge-id="caso-registro-incidentes">
+          <rect x="522.5" y="1137" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="537.5" y="1147" class="t-edge-default" font-size="8" text-anchor="middle">crea</text>
         </g>
-        <g data-detail="context" data-edge-from="caso-uso" data-edge-to="evidencias" data-edge-label="verifica referencias" data-edge-key="7" data-edge-id="caso-evidencias">
-          <rect x="762" y="453.5" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="815" y="463.5" class="t-edge-default" font-size="8" text-anchor="middle">verifica referencias</text>
+        <g data-detail="context" data-edge-from="caso-foto" data-edge-to="limitador" data-edge-label="limita" data-edge-key="17" data-edge-id="caso-foto-limitador">
+          <rect x="579.6" y="1315" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="599" y="1325" class="t-edge-default" font-size="8" text-anchor="middle">limita</text>
         </g>
-        <g data-detail="context" data-edge-from="prisma" data-edge-to="registro" data-edge-label="«implementa»" data-edge-key="8" data-edge-id="prisma-registro">
-          <rect x="546.2" y="1060" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="580" y="1070" class="t-edge-dashed" font-size="8" text-anchor="middle">«implementa»</text>
+        <g data-detail="context" data-edge-from="caso-foto" data-edge-to="incidentes" data-edge-label="consulta estado" data-edge-key="18" data-edge-id="caso-foto-incidentes">
+          <rect x="693" y="1285.75" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="734" y="1295.75" class="t-edge-default" font-size="8" text-anchor="middle">consulta estado</text>
         </g>
-        <g data-detail="context" data-edge-from="s3" data-edge-to="evidencias" data-edge-label="«implementa»" data-edge-key="9" data-edge-id="s3-evidencias">
-          <rect x="1006.2" y="800" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="1040" y="810" class="t-edge-dashed" font-size="8" text-anchor="middle">«implementa»</text>
+        <g data-detail="context" data-edge-from="caso-foto" data-edge-to="evidencias" data-edge-label="registra" data-edge-key="19" data-edge-id="caso-foto-evidencias">
+          <rect x="539.8" y="1266.5" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="564" y="1276.5" class="t-edge-default" font-size="8" text-anchor="middle">registra</text>
+        </g>
+        <g data-detail="context" data-edge-from="caso-foto" data-edge-to="procesador" data-edge-label="normaliza" data-edge-key="20" data-edge-id="caso-foto-procesador">
+          <rect x="588.4" y="1357" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="615" y="1367" class="t-edge-default" font-size="8" text-anchor="middle">normaliza</text>
+        </g>
+        <g data-detail="context" data-edge-from="caso-foto" data-edge-to="almacen" data-edge-label="sube" data-edge-key="21" data-edge-id="caso-foto-almacen">
+          <rect x="600" y="1440.5" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="615" y="1450.5" class="t-edge-default" font-size="8" text-anchor="middle">sube</text>
+        </g>
+        <g data-detail="context" data-edge-from="router-inc" data-edge-to="caso-registro" data-edge-label="usa" data-edge-key="22" data-edge-id="router-inc-uso">
+          <rect x="250" y="550" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="265" y="560" class="t-edge-default" font-size="8" text-anchor="middle">usa</text>
+        </g>
+        <g data-detail="context" data-edge-from="router-evi" data-edge-to="caso-foto" data-edge-label="usa" data-edge-key="23" data-edge-id="router-evi-uso">
+          <rect x="250" y="1350" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="265" y="1360" class="t-edge-default" font-size="8" text-anchor="middle">usa</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -5237,10 +5475,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="1212" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Clases e interfaces del backend" data-legend-x="40" data-legend-baseline="1232" data-legend-width="197">
-            <rect x="40" y="1223" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="1232" class="t-muted" font-size="10" font-weight="500">Clases e interfaces del backend</text>
+          <text x="40" y="1612" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Clases e interfaces del backend" data-legend-x="40" data-legend-baseline="1632" data-legend-width="197">
+            <rect x="40" y="1623" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="1632" class="t-muted" font-size="10" font-weight="500">Clases e interfaces del backend</text>
           </g>
         </g>
       </svg>
@@ -5425,162 +5663,187 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Alcance y notación</h3>
         </div>
         <ul>
-          <li>Vista explorable de los 11 tipos y las 10 relaciones del diagrama original de la sección 5.2.</li>
-          <li>Propuesta documental; no representa una implementación auditada.</li>
-          <li>La imagen UML del documento conserva compartimentos, rombos y triángulos; en esta vista las etiquetas expresan el tipo de relación.</li>
-          <li>Reporte agrupa sus campos en datos: Readonly&lt;DatosReporte&gt;, conforme al código de la sección 7.1. Resultado abrevia la salida { reporteId, estado }.</li>
+          <li>Registro de incidentes y carga de fotografías tal como están implementados al 04/12/2026.</li>
+          <li>La imagen UML del documento conserva compartimentos y triángulos; en esta vista las etiquetas expresan la relación.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>RegistrarIncidenteUseCase · Aplicación</h3>
+        </div>
+        <ul>
+          <li>«clase»</li>
+          <li>- envios: EnviosRepositorio</li>
+          <li>- incidentes: IncidentesPort</li>
+          <li>- territorio: TerritorioPort</li>
+          <li>- limitador: LimitadorEnviosPort</li>
+          <li>- secretos: SecretosPort</li>
+          <li>- eventos: PublicadorEventos</li>
+          <li>- unidadDeTrabajo: UnidadDeTrabajo</li>
+          <li>+ ejecutar(solicitante, clave, cuerpo)</li>
+          <li>  : Promise&lt;ResultadoRegistro&gt;</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>AdjuntarEvidenciaUseCase · Aplicación</h3>
+        </div>
+        <ul>
+          <li>«clase»</li>
+          <li>- evidencias: EvidenciasRepositorio</li>
+          <li>- procesador: ProcesadorImagenPort</li>
+          <li>- almacen: AlmacenEvidenciasPort</li>
+          <li>- limitador: LimitadorEnviosPort</li>
+          <li>- incidentes: IncidentesPort</li>
+          <li>+ autorizar(solicitante, referencia)</li>
+          <li>+ adjuntar(carga, clave, archivo)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot cyan"></div>
-          <h3>ReporteController · Presentación</h3>
+          <h3>crearRouterIncidentes · Presentación</h3>
         </div>
         <ul>
-          <li>«clase»</li>
-          <li>- registrarReporte: RegistrarReporteUseCase</li>
-          <li>+ registrar(req, res, next): Promise&lt;void&gt;</li>
+          <li>«función»</li>
+          <li>+ POST /incidentes</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot cyan"></div>
+          <h3>crearRouterEvidencias · Presentación</h3>
+        </div>
+        <ul>
+          <li>«función»</li>
+          <li>+ POST /incidentes/</li>
+          <li>  {referencia}/evidencias</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>RegistrarReporteUseCase · Aplicación</h3>
-        </div>
-        <ul>
-          <li>«clase»</li>
-          <li>- registro: RegistroReportePort</li>
-          <li>- identidad: IdentidadPort</li>
-          <li>- categorias: CategoriasPort</li>
-          <li>- evidencias: EvidenciasPort</li>
-          <li>- generarId: () =&gt; string</li>
-          <li>- ahora: () =&gt; string</li>
-          <li>+ ejecutar(autorId, cmd): Promise&lt;Resultado&gt;</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>Reporte · Dominio</h3>
-        </div>
-        <ul>
-          <li>«entidad»</li>
-          <li>+ datos: Readonly&lt;DatosReporte&gt;</li>
-          <li>+ estado: EstadoReporte = REGISTRADO</li>
-          <li>+ crear(datos: DatosReporte): Reporte {static}</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>Ubicacion · Dominio</h3>
-        </div>
-        <ul>
-          <li>«objeto de valor»</li>
-          <li>+ latitud: number</li>
-          <li>+ longitud: number</li>
-          <li>+ crear(latitud, longitud, autorizada)</li>
-          <li>  : Ubicacion {static}</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>ReferenciaEvidencia · Dominio</h3>
+          <h3>SecretosPort · Aplicación</h3>
         </div>
         <ul>
           <li>«interface»</li>
-          <li>+ id: string</li>
+          <li>+ nuevoCodigo()</li>
+          <li>+ huellaCodigo(id, codigo)</li>
+          <li>+ huellaContenido(texto)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>IdentidadPort · Aplicación</h3>
+          <h3>EnviosRepositorio · Aplicación</h3>
         </div>
         <ul>
           <li>«interface»</li>
-          <li>+ exigirPermiso(actorId, permiso)</li>
-          <li>  : Promise&lt;void&gt;</li>
+          <li>+ buscarSolicitud(ambito, clave)</li>
+          <li>+ insertarSolicitud(tx, ...)</li>
+          <li>+ insertarEnvio(tx, nuevo)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>CategoriasPort · Aplicación</h3>
+          <h3>TerritorioPort · Aplicación</h3>
         </div>
         <ul>
           <li>«interface»</li>
-          <li>+ exigirActiva(categoriaId): Promise&lt;void&gt;</li>
+          <li>+ resolver(latitud, longitud)</li>
+          <li>+ nombreDistrito(id)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>RegistroReportePort · Aplicación</h3>
+          <h3>PublicadorEventos · Aplicación</h3>
         </div>
         <ul>
           <li>«interface»</li>
-          <li>+ guardarConEvento(reporte, evento)</li>
-          <li>  : Promise&lt;void&gt;</li>
+          <li>+ publicar(tx, evento)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot emerald"></div>
-          <h3>EvidenciasPort · Aplicación</h3>
+          <h3>UnidadDeTrabajo · Aplicación</h3>
         </div>
         <ul>
           <li>«interface»</li>
-          <li>+ verificarReferencias(autorId, ids)</li>
-          <li>  : Promise&lt;void&gt;</li>
+          <li>+ enTransaccion(trabajo)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-dot violet"></div>
-          <h3>PrismaRegistroReporteAdapter · Infraestructura</h3>
+          <div class="card-dot emerald"></div>
+          <h3>LimitadorEnviosPort · Aplicación</h3>
         </div>
         <ul>
-          <li>«adaptador»</li>
-          <li>- db: PrismaClient</li>
-          <li>+ guardarConEvento(reporte, evento)</li>
-          <li>  : Promise&lt;void&gt;</li>
+          <li>«interface»</li>
+          <li>+ consumir(consumos, ahora)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-dot violet"></div>
-          <h3>S3EvidenciasAdapter · Infraestructura</h3>
+          <div class="card-dot emerald"></div>
+          <h3>IncidentesPort · Aplicación</h3>
         </div>
         <ul>
-          <li>«adaptador»</li>
-          <li>+ verificarReferencias(autorId, ids)</li>
-          <li>  : Promise&lt;void&gt;</li>
+          <li>«interface»</li>
+          <li>+ crear(tx)</li>
+          <li>+ estados(ids)</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div class="card-dot amber"></div>
-          <h3>Composición y permisos</h3>
+          <div class="card-dot emerald"></div>
+          <h3>EvidenciasRepositorio · Aplicación</h3>
         </div>
         <ul>
-          <li>Cada reporte tiene 0..1 ubicación y 0..* referencias de evidencia; la composición se expresa a través de DatosReporte.</li>
-          <li>Las referencias forman parte del reporte; el ciclo de vida físico de los archivos en S3 se administra por separado.</li>
-          <li>El caso de uso exige autorización y verifica categoría y evidencias antes de crear el reporte.</li>
-          <li>Los adaptadores implementan puertos de Aplicación; no se invierte la dirección de dependencia hacia el SDK.</li>
+          <li>«interface»</li>
+          <li>+ bloquearIncidente(tx, id)</li>
+          <li>+ insertarPendiente(tx, nueva)</li>
+          <li>+ confirmar(id, ahora)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>ProcesadorImagenPort · Aplicación</h3>
+        </div>
+        <ul>
+          <li>«interface»</li>
+          <li>+ normalizar(bytes, tipoDeclarado)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-dot emerald"></div>
+          <h3>AlmacenEvidenciasPort · Aplicación</h3>
+        </div>
+        <ul>
+          <li>«interface»</li>
+          <li>+ subir(publicId, bytes, tipo)</li>
+          <li>+ obtener(publicId, tipo)</li>
+          <li>+ eliminar(publicId)</li>
         </ul>
       </div>
     </div>

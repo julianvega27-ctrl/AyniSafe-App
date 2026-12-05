@@ -45,16 +45,17 @@ rechazado → operador en el panel ajeno → cuenta suspendida → reinicio de e
 CORS, mismo origen y texto al 200 %. **No corre en CI** (necesita PostgreSQL y un navegador). No imprime correos,
 tokens ni contraseñas. Variable opcional: `CHROME_PATH`.
 
-## Despliegue (pendiente de verificar)
+## Despliegue
 
-`vercel.json` define la reescritura `/api/*` → API, el respaldo del SPA y las cabeceras de seguridad (CSP sin terceros,
-`frame-ancestors 'none'`, `nosniff`, sin referrer). La API está desplegada en `aynisafe-api.onrender.com` (Render,
-Virginia; base en Neon). Una vez publicada la web, quedan por comprobar:
+Publicada en https://ayni-safe-app.vercel.app (Vercel, directorio raíz `apps/web`). `vercel.json` define la reescritura
+`/api/*` → `aynisafe-api.onrender.com`, el respaldo del SPA y las cabeceras de seguridad (CSP sin scripts de terceros,
+`frame-ancestors 'none'`, `nosniff`, sin referrer). Procedimiento y configuración en [Despliegue](../../docs/despliegue.md).
 
-1. ¿La reescritura de Vercel tolera el arranque en frío de Render (~1 min) o devuelve 502/504? (la web ya trata 5xx y
+Por verificar:
+
+1. El comportamiento de la reescritura durante el arranque en frío de Render (~1 min) (la web ya trata 5xx y
    tiempos de espera como «servicio no disponible» con «Reintentar»).
-2. ¿Conserva `Origin` y las cabeceras `Sec-Fetch-*`?
-3. ¿Qué valor de `TRUST_PROXY_HOPS` entrega la IP real del cliente con dos proxies? Hasta fijarlo, el limitador por IP
+2. Que el valor actual de `TRUST_PROXY_HOPS` entregue la IP real del cliente con dos proxies. Si no, el limitador por IP
    puede agrupar a los clientes.
 
 En producción la API exige `WEB_ORIGIN` y `WEB_PUBLIC_URL` (https, mismo origen) con el dominio de Vercel. Un despliegue
@@ -63,7 +64,6 @@ de vista previa de Vercel tiene otro origen y no podrá iniciar sesión: es espe
 ## Pendiente
 
 - Revisión con lector de pantalla (manual). Se midió contraste, se comprobó axe y el reflujo al 200 % en Chrome.
-- Creación y gestión de operadores (Spec 06) y las funciones de cada sección del panel.
 
 ## Página de inicio: descarga y contacto
 

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1660 1640" width="1660" height="1640" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 2295" width="1900" height="2295" role="img" aria-labelledby="title desc">
 <title id="title">AyniSafe · Diagrama UML de clases del módulo Reportes</title>
-<desc id="desc">Once clases e interfaces del diseño de Reportes. El controlador usa el caso de uso, que crea Reporte y utiliza cuatro puertos. Reporte compone una ubicación opcional y varias referencias de evidencia. Los adaptadores Prisma y S3 realizan sus interfaces de Aplicación.</desc>
+<desc id="desc">Registro de incidentes y carga de fotografías: dos routers usan dos casos de uso, que dependen de diez puertos implementados por adaptadores de Reportes, componentes compartidos, la composición y los módulos Identidad y Operaciones.</desc>
 <defs>
-  <marker id="open-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="var(--line)" stroke-width="1.8" /></marker>
-  <marker id="triangle" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="17" markerHeight="17" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L15 8 L1 15 Z" fill="var(--paper)" stroke="var(--line)" stroke-width="1.8" /></marker>
-  <marker id="diamond" viewBox="0 -7 20 14" refX="0" refY="0" markerWidth="20" markerHeight="14" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 -6 L18 0 L9 6 Z" fill="var(--line)" /></marker>
+  <marker id="open-arrow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="var(--line)" stroke-width="1.8"/></marker>
+  <marker id="triangle" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="17" markerHeight="17" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L15 8 L1 15 Z" fill="var(--paper)" stroke="var(--line)" stroke-width="1.8"/></marker>
+  <marker id="diamond" viewBox="0 -7 20 14" refX="0" refY="0" markerWidth="20" markerHeight="14" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 -6 L18 0 L9 6 Z" fill="var(--line)"/></marker>
 </defs>
 <style>
   svg{--paper:#ffffff;--ink:#142135;--muted:#56677d;--line:#4e627c;--note:#f1f5f9;background:var(--paper);font-family:Segoe UI,Arial,sans-serif;color:var(--ink)}
@@ -13,142 +13,259 @@
   text{fill:var(--ink)}.heading{font-size:28px;font-weight:700}.subtitle{font-size:17px;fill:var(--muted)}.stereotype{font-size:14px;fill:var(--muted)}.class-name{font-size:19px;font-weight:700}.member{font:14px Consolas,monospace}.static{text-decoration:underline}.relation{stroke:var(--line);stroke-width:2;fill:none;stroke-linejoin:round}.dashed{stroke-dasharray:8 6}.relation-label{font-size:15px;paint-order:stroke;stroke:var(--paper);stroke-width:7;stroke-linejoin:round}.cardinality{font-size:16px;font-weight:600}.note{fill:var(--note);stroke:none}.note-title{font-size:17px;font-weight:700}.note-text{font-size:15px;fill:var(--muted)}
   @media(prefers-color-scheme:dark){svg{--paper:#0e1727;--ink:#e8edf7;--muted:#b1c0d4;--line:#b4c4dc;--note:#1a283c}.box{--fill:#112f2a;--head:#174237;--border:#47c59d}.box.domain{--fill:#332a17;--head:#49391a;--border:#d5a74b}.box.presentation{--fill:#172e46;--head:#203e5d;--border:#69a7e0}.box.infrastructure{--fill:#2c2042;--head:#3d2b59;--border:#bb98ef}}
 </style>
-<rect x="0" y="0" width="1660" height="1640" style="fill:var(--paper);stroke:none" />
-<text x="40" y="42" class="heading">AyniSafe · Diagrama de clases del módulo Reportes</text>
-<text x="40" y="74" class="subtitle">Diseño propuesto · Clean Architecture · 11 tipos y 10 relaciones</text>
-<g id="uml-controlador-caso"><title>usa</title><path class="relation" d="M760 270 V430" marker-end="url(#open-arrow)" /><text x="785" y="354" class="relation-label" text-anchor="middle">usa</text></g>
-<g id="uml-caso-crea-reporte"><title>«crea»</title><path class="relation dashed" d="M530 525 H390" marker-end="url(#open-arrow)" /><text x="460" y="504" class="relation-label" text-anchor="middle">«crea»</text></g>
-<g id="uml-reporte-ubicacion"><title>composición 1 : 0..1</title><path class="relation" d="M215 450 V330" marker-start="url(#diamond)" /><text x="275" y="395" class="relation-label" text-anchor="middle">ubicacion</text><text x="195" y="427" class="cardinality">1</text><text x="185" y="354" class="cardinality">0..1</text></g>
-<g id="uml-reporte-referencias"><title>referencias 1 : 0..*</title><path class="relation" d="M215 660 V880" marker-start="url(#diamond)" /><text x="280" y="775" class="relation-label" text-anchor="middle">referencias</text><text x="195" y="690" class="cardinality">1</text><text x="183" y="863" class="cardinality">0..*</text></g>
-<g id="uml-caso-identidad"><title>autoriza</title><path class="relation" d="M730 740 V880" marker-end="url(#open-arrow)" /><text x="765" y="813" class="relation-label" text-anchor="middle">autoriza</text></g>
-<g id="uml-caso-categorias"><title>verifica categoría</title><path class="relation" d="M580 740 H470 V1270 H530" marker-end="url(#open-arrow)" /><text x="455" y="1132" class="relation-label" text-anchor="end">verifica categoría</text></g>
-<g id="uml-caso-registro"><title>guarda con evento</title><path class="relation" d="M990 530 H1200" marker-end="url(#open-arrow)" /><text x="1095" y="510" class="relation-label" text-anchor="middle">guarda con evento</text></g>
-<g id="uml-caso-evidencias"><title>verifica referencias</title><path class="relation" d="M990 680 H1090 V970 H1200" marker-end="url(#open-arrow)" /><text x="1090" y="798" class="relation-label" text-anchor="middle">verifica referencias</text></g>
-<g id="uml-prisma-registro"><title>«implementa»</title><path class="relation dashed" d="M1405 300 V440" marker-end="url(#triangle)" /><text x="1480" y="375" class="relation-label" text-anchor="middle">«implementa»</text></g>
-<g id="uml-s3-evidencias"><title>«implementa»</title><path class="relation dashed" d="M1405 1190 V1060" marker-end="url(#triangle)" /><text x="1480" y="1126" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<rect x="0" y="0" width="1900" height="2295" style="fill:var(--paper);stroke:none"/>
+<text x="40" y="42" class="heading" >AyniSafe · Diagrama de clases del módulo Reportes</text>
+<text x="40" y="74" class="subtitle" >Estado implementado · Clean Architecture · registro de incidentes y fotografías</text>
+<g id="uml-hmac-secretos"><title>«implementa»</title><path class="relation dashed" d="M1540 197 H1440" marker-end="url(#triangle)"/><text x="1490" y="184" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-prisma-envios-envios"><title>«implementa»</title><path class="relation dashed" d="M1540 397 H1440" marker-end="url(#triangle)"/><text x="1490" y="384" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-p-territorio-territorio"><title>«implementa»</title><path class="relation dashed" d="M1540 597 H1440" marker-end="url(#triangle)"/><text x="1490" y="584" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-prisma-eventos-publicador"><title>«implementa»</title><path class="relation dashed" d="M1540 797 H1440" marker-end="url(#triangle)"/><text x="1490" y="784" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-prisma-unidad-unidad"><title>«implementa»</title><path class="relation dashed" d="M1540 997 H1440" marker-end="url(#triangle)"/><text x="1490" y="984" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-identidad-limitador"><title>«implementa»</title><path class="relation dashed" d="M1540 1197 H1440" marker-end="url(#triangle)"/><text x="1490" y="1184" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-operaciones-incidentes"><title>«implementa»</title><path class="relation dashed" d="M1540 1397 H1440" marker-end="url(#triangle)"/><text x="1490" y="1384" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-prisma-evid-evidencias"><title>«implementa»</title><path class="relation dashed" d="M1540 1597 H1440" marker-end="url(#triangle)"/><text x="1490" y="1584" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-sharp-procesador"><title>«implementa»</title><path class="relation dashed" d="M1540 1797 H1440" marker-end="url(#triangle)"/><text x="1490" y="1784" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-cloudinary-almacen"><title>«implementa»</title><path class="relation dashed" d="M1540 1997 H1440" marker-end="url(#triangle)"/><text x="1490" y="1984" class="relation-label" text-anchor="middle">«implementa»</text></g>
+<g id="uml-caso-registro-secretos"><title>usa</title><path class="relation" d="M810 170 H1060" marker-end="url(#open-arrow)"/><text x="965" y="160" class="relation-label" text-anchor="middle">usa</text></g>
+<g id="uml-caso-registro-envios"><title>persiste</title><path class="relation" d="M810 370 H1060" marker-end="url(#open-arrow)"/><text x="965" y="360" class="relation-label" text-anchor="middle">persiste</text></g>
+<g id="uml-caso-registro-territorio"><title>ubica</title><path class="relation" d="M810 570 H1060" marker-end="url(#open-arrow)"/><text x="965" y="560" class="relation-label" text-anchor="middle">ubica</text></g>
+<g id="uml-caso-registro-publicador"><title>publica</title><path class="relation" d="M810 770 H1060" marker-end="url(#open-arrow)"/><text x="965" y="760" class="relation-label" text-anchor="middle">publica</text></g>
+<g id="uml-caso-registro-unidad"><title>agrupa</title><path class="relation" d="M810 970 H1060" marker-end="url(#open-arrow)"/><text x="965" y="960" class="relation-label" text-anchor="middle">agrupa</text></g>
+<g id="uml-caso-registro-limitador"><title>limita</title><path class="relation" d="M810 1170 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1160" class="relation-label" text-anchor="middle">limita</text></g>
+<g id="uml-caso-registro-incidentes"><title>crea</title><path class="relation" d="M810 1370 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1360" class="relation-label" text-anchor="middle">crea</text></g>
+<g id="uml-caso-foto-limitador"><title>limita</title><path class="relation" d="M810 1540 H840 V1225 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1215" class="relation-label" text-anchor="middle">limita</text></g>
+<g id="uml-caso-foto-incidentes"><title>consulta estado</title><path class="relation" d="M810 1565 H870 V1425 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1415" class="relation-label" text-anchor="middle">consulta estado</text></g>
+<g id="uml-caso-foto-evidencias"><title>registra</title><path class="relation" d="M810 1595 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1585" class="relation-label" text-anchor="middle">registra</text></g>
+<g id="uml-caso-foto-procesador"><title>normaliza</title><path class="relation" d="M810 1795 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1785" class="relation-label" text-anchor="middle">normaliza</text></g>
+<g id="uml-caso-foto-almacen"><title>sube</title><path class="relation" d="M810 1995 H1060" marker-end="url(#open-arrow)"/><text x="965" y="1985" class="relation-label" text-anchor="middle">sube</text></g>
+<g id="uml-router-inc-uso"><title>usa</title><path class="relation" d="M360 785 H430" marker-end="url(#open-arrow)"/><text x="395" y="772" class="relation-label" text-anchor="middle">usa</text></g>
+<g id="uml-router-evi-uso"><title>usa</title><path class="relation" d="M360 1785 H430" marker-end="url(#open-arrow)"/><text x="395" y="1772" class="relation-label" text-anchor="middle">usa</text></g>
 
-<g id="uml-controlador" class="box presentation"><title>ReporteController · Presentación</title>
-<rect x="530" y="110" width="460" height="160" rx="5" />
-<path class="head" d="M535 110 H985 Q990 110 990 115 V180 H530 V115 Q530 110 535 110Z" />
-<text x="760" y="134" class="stereotype" text-anchor="middle">«clase» · Presentación</text>
-<text x="760" y="161" class="class-name" text-anchor="middle">ReporteController</text>
-<path class="divider" d="M530 180 H990" />
-<text x="546" y="207" class="member">- registrarReporte: RegistrarReporteUseCase</text>
-<path class="divider" d="M530 222 H990" />
-<text x="546" y="248" class="member">+ registrar(req, res, next): Promise&lt;void&gt;</text>
+<g id="uml-caso-registro" class="box application"><title>RegistrarIncidenteUseCase · Aplicación</title>
+<rect x="430" y="110" width="380" height="1375" rx="5"/>
+<path class="head" d="M435 110 H805 Q810 110 810 115 V180 H430 V115 Q430 110 435 110Z"/>
+<text x="620" y="134" class="stereotype" text-anchor="middle">«clase» · Aplicación</text>
+<text x="620" y="161" class="class-name" text-anchor="middle">RegistrarIncidenteUseCase</text>
+<path class="divider" d="M430 180 H810"/>
+<text x="446" y="207" class="member" >- envios: EnviosRepositorio</text>
+<text x="446" y="230" class="member" >- incidentes: IncidentesPort</text>
+<text x="446" y="253" class="member" >- territorio: TerritorioPort</text>
+<text x="446" y="276" class="member" >- limitador: LimitadorEnviosPort</text>
+<text x="446" y="299" class="member" >- secretos: SecretosPort</text>
+<text x="446" y="322" class="member" >- eventos: PublicadorEventos</text>
+<text x="446" y="345" class="member" >- unidadDeTrabajo: UnidadDeTrabajo</text>
+<path class="divider" d="M430 360 H810"/>
+<text x="446" y="386" class="member" >+ ejecutar(solicitante, clave, cuerpo)</text>
+<text x="446" y="409" class="member" >  : Promise&lt;ResultadoRegistro&gt;</text>
 </g>
-<g id="uml-caso-uso" class="box application"><title>RegistrarReporteUseCase · Aplicación</title>
-<rect x="530" y="430" width="460" height="310" rx="5" />
-<path class="head" d="M535 430 H985 Q990 430 990 435 V500 H530 V435 Q530 430 535 430Z" />
-<text x="760" y="454" class="stereotype" text-anchor="middle">«clase» · Aplicación</text>
-<text x="760" y="481" class="class-name" text-anchor="middle">RegistrarReporteUseCase</text>
-<path class="divider" d="M530 500 H990" />
-<text x="546" y="527" class="member">- registro: RegistroReportePort</text>
-<text x="546" y="550" class="member">- identidad: IdentidadPort</text>
-<text x="546" y="573" class="member">- categorias: CategoriasPort</text>
-<text x="546" y="596" class="member">- evidencias: EvidenciasPort</text>
-<text x="546" y="619" class="member">- generarId: () =&gt; string</text>
-<text x="546" y="642" class="member">- ahora: () =&gt; string</text>
-<path class="divider" d="M530 657 H990" />
-<text x="546" y="683" class="member">+ ejecutar(autorId, cmd): Promise&lt;Resultado&gt;</text>
+<g id="uml-caso-foto" class="box application"><title>AdjuntarEvidenciaUseCase · Aplicación</title>
+<rect x="430" y="1510" width="380" height="575" rx="5"/>
+<path class="head" d="M435 1510 H805 Q810 1510 810 1515 V1580 H430 V1515 Q430 1510 435 1510Z"/>
+<text x="620" y="1534" class="stereotype" text-anchor="middle">«clase» · Aplicación</text>
+<text x="620" y="1561" class="class-name" text-anchor="middle">AdjuntarEvidenciaUseCase</text>
+<path class="divider" d="M430 1580 H810"/>
+<text x="446" y="1607" class="member" >- evidencias: EvidenciasRepositorio</text>
+<text x="446" y="1630" class="member" >- procesador: ProcesadorImagenPort</text>
+<text x="446" y="1653" class="member" >- almacen: AlmacenEvidenciasPort</text>
+<text x="446" y="1676" class="member" >- limitador: LimitadorEnviosPort</text>
+<text x="446" y="1699" class="member" >- incidentes: IncidentesPort</text>
+<path class="divider" d="M430 1714 H810"/>
+<text x="446" y="1740" class="member" >+ autorizar(solicitante, referencia)</text>
+<text x="446" y="1763" class="member" >+ adjuntar(carga, clave, archivo)</text>
 </g>
-<g id="uml-reporte" class="box domain"><title>Reporte · Dominio</title>
-<rect x="40" y="450" width="350" height="210" rx="5" />
-<path class="head" d="M45 450 H385 Q390 450 390 455 V520 H40 V455 Q40 450 45 450Z" />
-<text x="215" y="474" class="stereotype" text-anchor="middle">«entidad» · Dominio</text>
-<text x="215" y="501" class="class-name" text-anchor="middle">Reporte</text>
-<path class="divider" d="M40 520 H390" />
-<text x="56" y="547" class="member">+ datos: Readonly&lt;DatosReporte&gt;</text>
-<text x="56" y="570" class="member">+ estado: EstadoReporte = REGISTRADO</text>
-<path class="divider" d="M40 585 H390" />
-<text x="56" y="611" class="member">+ crear(datos: DatosReporte): Reporte</text>
-<text x="56" y="634" class="member static">  {static}</text>
+<g id="uml-router-inc" class="box presentation"><title>crearRouterIncidentes · Presentación</title>
+<rect x="40" y="705" width="320" height="165" rx="5"/>
+<path class="head" d="M45 705 H355 Q360 705 360 710 V775 H40 V710 Q40 705 45 705Z"/>
+<text x="200" y="729" class="stereotype" text-anchor="middle">«función» · Presentación</text>
+<text x="200" y="756" class="class-name" text-anchor="middle">crearRouterIncidentes</text>
+<path class="divider" d="M40 775 H360"/>
+<path class="divider" d="M40 790 H360"/>
+<text x="56" y="816" class="member" >+ POST /incidentes</text>
 </g>
-<g id="uml-ubicacion" class="box domain"><title>Ubicacion · Dominio</title>
-<rect x="40" y="110" width="350" height="220" rx="5" />
-<path class="head" d="M45 110 H385 Q390 110 390 115 V180 H40 V115 Q40 110 45 110Z" />
-<text x="215" y="134" class="stereotype" text-anchor="middle">«objeto de valor» · Dominio</text>
-<text x="215" y="161" class="class-name" text-anchor="middle">Ubicacion</text>
-<path class="divider" d="M40 180 H390" />
-<text x="56" y="207" class="member">+ latitud: number</text>
-<text x="56" y="230" class="member">+ longitud: number</text>
-<path class="divider" d="M40 245 H390" />
-<text x="56" y="271" class="member">+ crear(latitud, longitud, autorizada)</text>
-<text x="56" y="294" class="member static">  : Ubicacion {static}</text>
+<g id="uml-router-evi" class="box presentation"><title>crearRouterEvidencias · Presentación</title>
+<rect x="40" y="1705" width="320" height="165" rx="5"/>
+<path class="head" d="M45 1705 H355 Q360 1705 360 1710 V1775 H40 V1710 Q40 1705 45 1705Z"/>
+<text x="200" y="1729" class="stereotype" text-anchor="middle">«función» · Presentación</text>
+<text x="200" y="1756" class="class-name" text-anchor="middle">crearRouterEvidencias</text>
+<path class="divider" d="M40 1775 H360"/>
+<path class="divider" d="M40 1790 H360"/>
+<text x="56" y="1816" class="member" >+ POST /incidentes/</text>
+<text x="56" y="1839" class="member" >  {referencia}/evidencias</text>
 </g>
-<g id="uml-referencia" class="box domain"><title>ReferenciaEvidencia · Dominio</title>
-<rect x="40" y="880" width="350" height="140" rx="5" />
-<path class="head" d="M45 880 H385 Q390 880 390 885 V950 H40 V885 Q40 880 45 880Z" />
-<text x="215" y="904" class="stereotype" text-anchor="middle">«interface» · Dominio</text>
-<text x="215" y="931" class="class-name" text-anchor="middle">ReferenciaEvidencia</text>
-<path class="divider" d="M40 950 H390" />
-<text x="56" y="977" class="member">+ id: string</text>
+<g id="uml-secretos" class="box application"><title>SecretosPort · Aplicación</title>
+<rect x="1060" y="110" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 110 H1435 Q1440 110 1440 115 V180 H1060 V115 Q1060 110 1065 110Z"/>
+<text x="1250" y="134" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="161" class="class-name" text-anchor="middle">SecretosPort</text>
+<path class="divider" d="M1060 180 H1440"/>
+<path class="divider" d="M1060 195 H1440"/>
+<text x="1076" y="221" class="member" >+ nuevoCodigo()</text>
+<text x="1076" y="244" class="member" >+ huellaCodigo(id, codigo)</text>
+<text x="1076" y="267" class="member" >+ huellaContenido(texto)</text>
 </g>
-<g id="uml-identidad" class="box application"><title>IdentidadPort · Aplicación</title>
-<rect x="530" y="880" width="400" height="160" rx="5" />
-<path class="head" d="M535 880 H925 Q930 880 930 885 V950 H530 V885 Q530 880 535 880Z" />
-<text x="730" y="904" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
-<text x="730" y="931" class="class-name" text-anchor="middle">IdentidadPort</text>
-<path class="divider" d="M530 950 H930" />
-<path class="divider" d="M530 965 H930" />
-<text x="546" y="991" class="member">+ exigirPermiso(actorId, permiso)</text>
-<text x="546" y="1014" class="member">  : Promise&lt;void&gt;</text>
+<g id="uml-hmac" class="box infrastructure"><title>HmacSecretosAdapter · Infraestructura</title>
+<rect x="1540" y="110" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 110 H1855 Q1860 110 1860 115 V180 H1540 V115 Q1540 110 1545 110Z"/>
+<text x="1700" y="134" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
+<text x="1700" y="161" class="class-name" text-anchor="middle">HmacSecretosAdapter</text>
+<path class="divider" d="M1540 180 H1860"/>
 </g>
-<g id="uml-categorias" class="box application"><title>CategoriasPort · Aplicación</title>
-<rect x="530" y="1190" width="400" height="160" rx="5" />
-<path class="head" d="M535 1190 H925 Q930 1190 930 1195 V1260 H530 V1195 Q530 1190 535 1190Z" />
-<text x="730" y="1214" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
-<text x="730" y="1241" class="class-name" text-anchor="middle">CategoriasPort</text>
-<path class="divider" d="M530 1260 H930" />
-<path class="divider" d="M530 1275 H930" />
-<text x="546" y="1301" class="member">+ exigirActiva(categoriaId): Promise&lt;void&gt;</text>
+<g id="uml-envios" class="box application"><title>EnviosRepositorio · Aplicación</title>
+<rect x="1060" y="310" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 310 H1435 Q1440 310 1440 315 V380 H1060 V315 Q1060 310 1065 310Z"/>
+<text x="1250" y="334" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="361" class="class-name" text-anchor="middle">EnviosRepositorio</text>
+<path class="divider" d="M1060 380 H1440"/>
+<path class="divider" d="M1060 395 H1440"/>
+<text x="1076" y="421" class="member" >+ buscarSolicitud(ambito, clave)</text>
+<text x="1076" y="444" class="member" >+ insertarSolicitud(tx, ...)</text>
+<text x="1076" y="467" class="member" >+ insertarEnvio(tx, nuevo)</text>
 </g>
-<g id="uml-registro" class="box application"><title>RegistroReportePort · Aplicación</title>
-<rect x="1200" y="440" width="410" height="180" rx="5" />
-<path class="head" d="M1205 440 H1605 Q1610 440 1610 445 V510 H1200 V445 Q1200 440 1205 440Z" />
-<text x="1405" y="464" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
-<text x="1405" y="491" class="class-name" text-anchor="middle">RegistroReportePort</text>
-<path class="divider" d="M1200 510 H1610" />
-<path class="divider" d="M1200 525 H1610" />
-<text x="1216" y="551" class="member">+ guardarConEvento(reporte, evento)</text>
-<text x="1216" y="574" class="member">  : Promise&lt;void&gt;</text>
+<g id="uml-prisma-envios" class="box infrastructure"><title>PrismaEnviosAdapter · Infraestructura</title>
+<rect x="1540" y="310" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 310 H1855 Q1860 310 1860 315 V380 H1540 V315 Q1540 310 1545 310Z"/>
+<text x="1700" y="334" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
+<text x="1700" y="361" class="class-name" text-anchor="middle">PrismaEnviosAdapter</text>
+<path class="divider" d="M1540 380 H1860"/>
 </g>
-<g id="uml-evidencias" class="box application"><title>EvidenciasPort · Aplicación</title>
-<rect x="1200" y="880" width="410" height="180" rx="5" />
-<path class="head" d="M1205 880 H1605 Q1610 880 1610 885 V950 H1200 V885 Q1200 880 1205 880Z" />
-<text x="1405" y="904" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
-<text x="1405" y="931" class="class-name" text-anchor="middle">EvidenciasPort</text>
-<path class="divider" d="M1200 950 H1610" />
-<path class="divider" d="M1200 965 H1610" />
-<text x="1216" y="991" class="member">+ verificarReferencias(autorId, ids)</text>
-<text x="1216" y="1014" class="member">  : Promise&lt;void&gt;</text>
+<g id="uml-territorio" class="box application"><title>TerritorioPort · Aplicación</title>
+<rect x="1060" y="510" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 510 H1435 Q1440 510 1440 515 V580 H1060 V515 Q1060 510 1065 510Z"/>
+<text x="1250" y="534" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="561" class="class-name" text-anchor="middle">TerritorioPort</text>
+<path class="divider" d="M1060 580 H1440"/>
+<path class="divider" d="M1060 595 H1440"/>
+<text x="1076" y="621" class="member" >+ resolver(latitud, longitud)</text>
+<text x="1076" y="644" class="member" >+ nombreDistrito(id)</text>
 </g>
-<g id="uml-prisma" class="box infrastructure"><title>PrismaRegistroReporteAdapter · Infraestructura</title>
-<rect x="1200" y="110" width="410" height="190" rx="5" />
-<path class="head" d="M1205 110 H1605 Q1610 110 1610 115 V180 H1200 V115 Q1200 110 1205 110Z" />
-<text x="1405" y="134" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
-<text x="1405" y="161" class="class-name" text-anchor="middle">PrismaRegistroReporteAdapter</text>
-<path class="divider" d="M1200 180 H1610" />
-<text x="1216" y="207" class="member">- db: PrismaClient</text>
-<path class="divider" d="M1200 222 H1610" />
-<text x="1216" y="248" class="member">+ guardarConEvento(reporte, evento)</text>
-<text x="1216" y="271" class="member">  : Promise&lt;void&gt;</text>
+<g id="uml-p-territorio" class="box domain"><title>puertoTerritorio · Composición</title>
+<rect x="1540" y="510" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 510 H1855 Q1860 510 1860 515 V580 H1540 V515 Q1540 510 1545 510Z"/>
+<text x="1700" y="534" class="stereotype" text-anchor="middle">«función» · Composición</text>
+<text x="1700" y="561" class="class-name" text-anchor="middle">puertoTerritorio</text>
+<path class="divider" d="M1540 580 H1860"/>
 </g>
-<g id="uml-s3" class="box infrastructure"><title>S3EvidenciasAdapter · Infraestructura</title>
-<rect x="1200" y="1190" width="410" height="180" rx="5" />
-<path class="head" d="M1205 1190 H1605 Q1610 1190 1610 1195 V1260 H1200 V1195 Q1200 1190 1205 1190Z" />
-<text x="1405" y="1214" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
-<text x="1405" y="1241" class="class-name" text-anchor="middle">S3EvidenciasAdapter</text>
-<path class="divider" d="M1200 1260 H1610" />
-<path class="divider" d="M1200 1275 H1610" />
-<text x="1216" y="1301" class="member">+ verificarReferencias(autorId, ids)</text>
-<text x="1216" y="1324" class="member">  : Promise&lt;void&gt;</text>
+<g id="uml-publicador" class="box application"><title>PublicadorEventos · Aplicación</title>
+<rect x="1060" y="710" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 710 H1435 Q1440 710 1440 715 V780 H1060 V715 Q1060 710 1065 710Z"/>
+<text x="1250" y="734" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="761" class="class-name" text-anchor="middle">PublicadorEventos</text>
+<path class="divider" d="M1060 780 H1440"/>
+<path class="divider" d="M1060 795 H1440"/>
+<text x="1076" y="821" class="member" >+ publicar(tx, evento)</text>
+</g>
+<g id="uml-prisma-eventos" class="box infrastructure"><title>PrismaPublicadorEventos · Compartido</title>
+<rect x="1540" y="710" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 710 H1855 Q1860 710 1860 715 V780 H1540 V715 Q1540 710 1545 710Z"/>
+<text x="1700" y="734" class="stereotype" text-anchor="middle">«adaptador» · Compartido</text>
+<text x="1700" y="761" class="class-name" text-anchor="middle">PrismaPublicadorEventos</text>
+<path class="divider" d="M1540 780 H1860"/>
+</g>
+<g id="uml-unidad" class="box application"><title>UnidadDeTrabajo · Aplicación</title>
+<rect x="1060" y="910" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 910 H1435 Q1440 910 1440 915 V980 H1060 V915 Q1060 910 1065 910Z"/>
+<text x="1250" y="934" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="961" class="class-name" text-anchor="middle">UnidadDeTrabajo</text>
+<path class="divider" d="M1060 980 H1440"/>
+<path class="divider" d="M1060 995 H1440"/>
+<text x="1076" y="1021" class="member" >+ enTransaccion(trabajo)</text>
+</g>
+<g id="uml-prisma-unidad" class="box infrastructure"><title>PrismaUnidadDeTrabajo · Compartido</title>
+<rect x="1540" y="910" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 910 H1855 Q1860 910 1860 915 V980 H1540 V915 Q1540 910 1545 910Z"/>
+<text x="1700" y="934" class="stereotype" text-anchor="middle">«adaptador» · Compartido</text>
+<text x="1700" y="961" class="class-name" text-anchor="middle">PrismaUnidadDeTrabajo</text>
+<path class="divider" d="M1540 980 H1860"/>
+</g>
+<g id="uml-limitador" class="box application"><title>LimitadorEnviosPort · Aplicación</title>
+<rect x="1060" y="1110" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 1110 H1435 Q1440 1110 1440 1115 V1180 H1060 V1115 Q1060 1110 1065 1110Z"/>
+<text x="1250" y="1134" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="1161" class="class-name" text-anchor="middle">LimitadorEnviosPort</text>
+<path class="divider" d="M1060 1180 H1440"/>
+<path class="divider" d="M1060 1195 H1440"/>
+<text x="1076" y="1221" class="member" >+ consumir(consumos, ahora)</text>
+</g>
+<g id="uml-identidad" class="box domain"><title>Limitador de Identidad · Identidad</title>
+<rect x="1540" y="1110" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 1110 H1855 Q1860 1110 1860 1115 V1180 H1540 V1115 Q1540 1110 1545 1110Z"/>
+<text x="1700" y="1134" class="stereotype" text-anchor="middle">«módulo» · Identidad</text>
+<text x="1700" y="1161" class="class-name" text-anchor="middle">Limitador de Identidad</text>
+<path class="divider" d="M1540 1180 H1860"/>
+</g>
+<g id="uml-incidentes" class="box application"><title>IncidentesPort · Aplicación</title>
+<rect x="1060" y="1310" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 1310 H1435 Q1440 1310 1440 1315 V1380 H1060 V1315 Q1060 1310 1065 1310Z"/>
+<text x="1250" y="1334" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="1361" class="class-name" text-anchor="middle">IncidentesPort</text>
+<path class="divider" d="M1060 1380 H1440"/>
+<path class="divider" d="M1060 1395 H1440"/>
+<text x="1076" y="1421" class="member" >+ crear(tx)</text>
+<text x="1076" y="1444" class="member" >+ estados(ids)</text>
+</g>
+<g id="uml-operaciones" class="box domain"><title>Incidentes de Operaciones · Operaciones</title>
+<rect x="1540" y="1310" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 1310 H1855 Q1860 1310 1860 1315 V1380 H1540 V1315 Q1540 1310 1545 1310Z"/>
+<text x="1700" y="1334" class="stereotype" text-anchor="middle">«módulo» · Operaciones</text>
+<text x="1700" y="1361" class="class-name" text-anchor="middle">Incidentes de Operaciones</text>
+<path class="divider" d="M1540 1380 H1860"/>
+</g>
+<g id="uml-evidencias" class="box application"><title>EvidenciasRepositorio · Aplicación</title>
+<rect x="1060" y="1510" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 1510 H1435 Q1440 1510 1440 1515 V1580 H1060 V1515 Q1060 1510 1065 1510Z"/>
+<text x="1250" y="1534" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="1561" class="class-name" text-anchor="middle">EvidenciasRepositorio</text>
+<path class="divider" d="M1060 1580 H1440"/>
+<path class="divider" d="M1060 1595 H1440"/>
+<text x="1076" y="1621" class="member" >+ bloquearIncidente(tx, id)</text>
+<text x="1076" y="1644" class="member" >+ insertarPendiente(tx, nueva)</text>
+<text x="1076" y="1667" class="member" >+ confirmar(id, ahora)</text>
+</g>
+<g id="uml-prisma-evid" class="box infrastructure"><title>PrismaEvidenciasAdapter · Infraestructura</title>
+<rect x="1540" y="1510" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 1510 H1855 Q1860 1510 1860 1515 V1580 H1540 V1515 Q1540 1510 1545 1510Z"/>
+<text x="1700" y="1534" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
+<text x="1700" y="1561" class="class-name" text-anchor="middle">PrismaEvidenciasAdapter</text>
+<path class="divider" d="M1540 1580 H1860"/>
+</g>
+<g id="uml-procesador" class="box application"><title>ProcesadorImagenPort · Aplicación</title>
+<rect x="1060" y="1710" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 1710 H1435 Q1440 1710 1440 1715 V1780 H1060 V1715 Q1060 1710 1065 1710Z"/>
+<text x="1250" y="1734" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="1761" class="class-name" text-anchor="middle">ProcesadorImagenPort</text>
+<path class="divider" d="M1060 1780 H1440"/>
+<path class="divider" d="M1060 1795 H1440"/>
+<text x="1076" y="1821" class="member" >+ normalizar(bytes, tipoDeclarado)</text>
+</g>
+<g id="uml-sharp" class="box infrastructure"><title>SharpProcesadorAdapter · Infraestructura</title>
+<rect x="1540" y="1710" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 1710 H1855 Q1860 1710 1860 1715 V1780 H1540 V1715 Q1540 1710 1545 1710Z"/>
+<text x="1700" y="1734" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
+<text x="1700" y="1761" class="class-name" text-anchor="middle">SharpProcesadorAdapter</text>
+<path class="divider" d="M1540 1780 H1860"/>
+</g>
+<g id="uml-almacen" class="box application"><title>AlmacenEvidenciasPort · Aplicación</title>
+<rect x="1060" y="1910" width="380" height="175" rx="5"/>
+<path class="head" d="M1065 1910 H1435 Q1440 1910 1440 1915 V1980 H1060 V1915 Q1060 1910 1065 1910Z"/>
+<text x="1250" y="1934" class="stereotype" text-anchor="middle">«interface» · Aplicación</text>
+<text x="1250" y="1961" class="class-name" text-anchor="middle">AlmacenEvidenciasPort</text>
+<path class="divider" d="M1060 1980 H1440"/>
+<path class="divider" d="M1060 1995 H1440"/>
+<text x="1076" y="2021" class="member" >+ subir(publicId, bytes, tipo)</text>
+<text x="1076" y="2044" class="member" >+ obtener(publicId, tipo)</text>
+<text x="1076" y="2067" class="member" >+ eliminar(publicId)</text>
+</g>
+<g id="uml-cloudinary" class="box infrastructure"><title>CloudinaryEvidenciasAdapter · Infraestructura</title>
+<rect x="1540" y="1910" width="320" height="175" rx="5"/>
+<path class="head" d="M1545 1910 H1855 Q1860 1910 1860 1915 V1980 H1540 V1915 Q1540 1910 1545 1910Z"/>
+<text x="1700" y="1934" class="stereotype" text-anchor="middle">«adaptador» · Infraestructura</text>
+<text x="1700" y="1961" class="class-name" text-anchor="middle">CloudinaryEvidenciasAdapter</text>
+<path class="divider" d="M1540 1980 H1860"/>
 </g>
 
-<rect class="note" x="40" y="1410" width="1570" height="190" rx="9" />
-<text x="62" y="1440" class="note-title">Notación UML y alcance</text>
-<text x="62" y="1472" class="note-text">→ Asociación: referencia a un colaborador.   ⇢ Dependencia «crea».   △ Realización: línea discontinua y triángulo hueco.   ◆ Composición.</text>
-<text x="62" y="1501" class="note-text">0..1: ubicación opcional.   0..*: referencias de evidencia.   + público / - privado.   {static}: operación de clase.   Resultado: { reporteId, estado }.</text>
-<text x="62" y="1530" class="note-text">DatosReporte reúne id, autorId, categoriaId, descripcion, ocurridoEn, registradoEn, ubicacion y evidencias; EstadoReporte contiene REGISTRADO.</text>
-<text x="62" y="1559" class="note-text">La composición se expresa a través de DatosReporte. Las referencias pertenecen al reporte; el archivo físico en S3 tiene su propio ciclo de vida.</text>
+<rect class="note" x="40" y="2115" width="1820" height="150" rx="9"/>
+<text x="62" y="2145" class="note-title" >Notación UML y alcance</text>
+<text x="62" y="2177" class="note-text" >→ Asociación: referencia a un colaborador.   △ Realización: línea discontinua y triángulo hueco.   + público / - privado.</text>
+<text x="62" y="2206" class="note-text" >Vista parcial: RegistrarIncidenteUseCase usa además ConsultarCategorias, EvaluacionesRepositorio y PermisosEvidenciaRepositorio.</text>
+<text x="62" y="2235" class="note-text" >MemoriaEvidenciasAdapter implementa AlmacenEvidenciasPort en pruebas y desarrollo; no se admite en producción.</text>
 </svg>

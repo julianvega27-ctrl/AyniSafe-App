@@ -4,6 +4,10 @@
 - **Versión entregada:** etiqueta `sprint2-entrega` (commit `2a279db`). El código de producto es el de `main` con el PR #31 fusionado (`dac7dc3`); desde ahí solo se añadió documentación. Después de la etiqueta se agregaron únicamente documentos y herramientas de medición (evidencia de EQ-06, arnés de carga e índice), sin cambios de funcionalidad ni de interfaz.
 - **Para quién es:** quien revise la entrega y necesite seguir un requisito hasta su prueba, o una prueba hasta su requisito (criterios 3 y 4 de la rúbrica, [criterios de entrega](criterios-entrega-sprint-2.md)).
 
+## Actualización del 04/12/2026: despliegue
+
+Posterior a la etiqueta. La web (Vercel), la API (Render), la base de datos (Neon) y la APK `v1.0.0` (GitHub Releases) quedaron publicadas; el detalle y el procedimiento están en [Despliegue](despliegue.md). Comprobado en producción: portada y rutas, web conectada a la API, contenido público, App Links con la huella de firma, descarga e instalación de la APK, envío de un reporte desde un teléfono y visualización de sus fotografías en el panel. **Siguen sin verificar en producción** el correo, el formulario de contacto, el push, la IP real tras los dos proxies y las copias de seguridad. Las filas y cifras siguientes conservan su fecha.
+
 ## Qué es y qué no es
 
 Este índice **enlaza** artefactos que ya existen, sin duplicarlos ni reescribir los cambios archivados. La cadena es:

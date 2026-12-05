@@ -10,6 +10,16 @@ La plataforma permitirá a los ciudadanos reportar situaciones como robos, acoso
 
 El ciudadano seleccionará una categoría y el operador la confirmará o corregirá. El operador asignará etiquetas de prioridad sin alterar el orden de llegada; el sistema aplicará reglas explícitas para detectar posibles relaciones por ubicación, tiempo y categoría, conservando la revisión humana y la trazabilidad.
 
+## Sistema desplegado
+
+| Recurso | Dirección |
+|---|---|
+| Panel web y portada | https://ayni-safe-app.vercel.app |
+| API REST | https://aynisafe-api.onrender.com/api/v1 |
+| APK de Android | [descargar `aynisafe.apk`](https://github.com/julianvega27-ctrl/AyniSafe-App/releases/latest/download/aynisafe.apk) |
+
+Web en Vercel, API en Render, PostgreSQL en Neon, fotografías en Cloudinary, push con Firebase y correo con Gmail API, en planes gratuitos: la primera petición puede tardar alrededor de un minuto. Arquitectura, configuración, procedimiento y pendientes de verificar en [Despliegue](docs/despliegue.md); vistas C4 en [contexto](docs/04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md), [contenedores](docs/04-modelo-c4/Nivel2-DiagramadeContenedores.md), [componentes](docs/04-modelo-c4/Nivel3-DiagramadeComponentes.md) y [código](docs/04-modelo-c4/Nivel4-DiagramadeCodigo.md).
+
 ## Alcance actualizado
 
 La app ciudadana se desarrollará en **Flutter y Dart**, con entrega inicial Android y versión para iPhone prevista. El panel React incluye portada informativa pública y acceso protegido para administradores y operadores. Se contemplan distritos metropolitanos, 16 categorías, sedes de PNP, Bomberos, SAMU y Serenazgo, atención multiinstitucional y notificaciones por ámbito. La evaluación rápida para SAMU utiliza botones y admite información desconocida.
@@ -24,9 +34,9 @@ Desarrollar una plataforma móvil modular y escalable que facilite el reporte, l
 
 Los criterios de revisión y las brechas de preparación del entregable se encuentran en la [matriz del Sprint 2](docs/criterios-entrega-sprint-2.md).
 
-Para trabajar en interfaces, comienza por [AGENTS.md](AGENTS.md). El contexto del producto está en [PRODUCT.md](PRODUCT.md), el sistema visual compartido en [DESIGN.md](DESIGN.md) y los flujos y navegación en la [guía UI](docs/05-diseno-ui/guia-ui.md). La dirección elegida es reproducir la UI del proyecto de origen; falta implementarla y validar su fidelidad. Las exploraciones anteriores no son diseños aprobados.
+Para trabajar en interfaces, comienza por [AGENTS.md](AGENTS.md). El contexto del producto está en [PRODUCT.md](PRODUCT.md), el sistema visual compartido en [DESIGN.md](DESIGN.md) y los flujos y navegación en la [guía UI](docs/05-diseno-ui/guia-ui.md). La dirección elegida es reproducir la UI del proyecto de origen, con los ajustes acotados que registra DESIGN.md; el estado de implementación y verificación está en la [trazabilidad](docs/trazabilidad-entrega.md). Las exploraciones anteriores no son diseños aprobados.
 
-La revisión de la documentación, los vacíos detectados y la propuesta de despliegue gratuito se encuentran en [Revisión de consistencia y costos](docs/revision-consistencia-y-costos.md).
+La revisión previa de la documentación y la propuesta de costos se conservan en [Revisión de consistencia y costos](docs/revision-consistencia-y-costos.md); el despliegue vigente es el de [Despliegue](docs/despliegue.md).
 
 El proyecto se desarrollará utilizando **Scrum**, mediante iteraciones que permitan planificar, implementar, evaluar y entregar incrementos funcionales del sistema.
 
@@ -58,4 +68,4 @@ el seguimiento y sus correcciones se registran en el informe P1.
 La API conserva reportes de cobertura disponibles como artefacto durante 14 días. La evidencia local de P1 y sus límites están en el [informe de validación](openspec/changes/archive/2026-11-24-api-jest-cobertura-arquitectura/informe.md).
 
 Las cuentas de administrador se crean con el procedimiento controlado anterior (sin contraseñas en Git); las de
-operador llegarán con la gestión de cuentas. Ninguna ruta pública crea cuentas privilegiadas.
+operador las crea el administrador desde el panel. Ninguna ruta pública crea cuentas privilegiadas.
