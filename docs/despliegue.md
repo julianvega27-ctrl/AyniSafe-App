@@ -46,7 +46,7 @@ La vista por niveles está en el [modelo C4](04-modelo-c4/Nivel2-DiagramadeConte
 | Variable | Contenido | ¿Secreto? |
 |---|---|---|
 | `NODE_ENV` | `production` | No |
-| `NODE_VERSION` | `22` | No |
+| `NODE_VERSION` | `24` | No |
 | `TRUST_PROXY_HOPS` | `1` | No |
 | `DATABASE_URL` | Cadena de conexión de Neon, con SSL | **Sí** |
 | `RATE_LIMIT_HMAC_SECRET` | Aleatorio, 32 caracteres o más | **Sí** |
@@ -83,7 +83,7 @@ Variables opcionales (límites de intentos, cuotas de evidencias, caché, SMTP):
 
 ## 4. Reproducir el despliegue
 
-Requisitos: Git, Node.js 22 o superior, Flutter 3.47.7 con Android SDK, herramientas de PostgreSQL 18 y cuentas en Neon, Render, Vercel, Cloudinary, Firebase, Google Cloud (Gmail API) y GitHub.
+Requisitos: Git, Node.js 24.9 o superior, Flutter 3.47.7 con Android SDK, herramientas de PostgreSQL 18 y cuentas en Neon, Render, Vercel, Cloudinary, Firebase, Google Cloud (Gmail API) y GitHub.
 
 El orden importa: **base de datos → API → web → APK.**
 

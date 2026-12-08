@@ -5,7 +5,7 @@
   "description": "API REST de AyniSafe: Identidad, contenido público y territorio versionado en un monolito modular.",
   "type": "commonjs",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.9"
   },
   "scripts": {
     "territorio": "tsx scripts/territorio.ts",
