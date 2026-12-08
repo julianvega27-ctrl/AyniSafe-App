@@ -151,7 +151,188 @@ No cambian: paleta y colores por superficie, familias tipográficas, radios, ele
   - Texto del panel y selectores (03/12/2026, a pedido del responsable): dentro de `.app-shell` el texto base baja de 1rem a 0.9375rem; el título de página de 2rem a 1.75rem, los títulos de tarjeta a 1.0625rem, las cifras de métricas a 1.5rem y el título del perfil a 1.5rem. Sigue en rem (el ajuste del navegador sigue funcionando), con las mismas fuentes y los controles de 48 px. Las listas desplegables de los selectores (`CampoSeleccion`) usan `appearance: base-select` donde el navegador lo admite (Chromium): filas de 40 px con radio 8px, la opción elegida con fondo suave y marca, hover suave y la misma entrada animada de los menús; en los demás navegadores se conserva la lista nativa, que no admite estilos.
   - Reglas (parámetros de alertas y de duplicados): los cuatro valores numéricos se eligen de una lista (`CampoSeleccion`) en lugar de escribirse. Antigüedad de 1 a 24 h, una opción por hora; distancias en km (0.1 a 1 km de 0.1 en 0.1 y, hasta 10 km, en pasos mayores); ventana en minutos (5, 10, 15… dentro del rango que informa la API). Siempre se ofrecen los extremos del rango y el valor vigente aunque no esté entre los candidatos. La API sigue recibiendo metros, horas y minutos, y el motivo, el historial y los límites no cambian.
 
+- **Informes e Incidentes del administrador** (cambio `panel-admin-reportes-periodo`, 07/12/2026). Solo componentes y clases existentes; no hay colores, radios ni tipografías nuevos.
+  - Ambas secciones usan `.panel`, la tabla del panel, `.filtros-rejilla`, `CampoSeleccion`, `SelectorPeriodo` (hasta 366 días), `Dialogo` y `Mensaje`.
+  - La advertencia antes de la primera descarga del administrador es un `alertdialog` con «Entiendo, descargar» y «Cancelar».
+  - Una descarga fallida se muestra en línea con «Reintentar».
+  - Restituir y retirar piden el motivo en un diálogo, igual que las demás acciones auditadas.
+  - Las sedes de cada fila van en `.lista-sedes`, una lista sin viñetas con el espacio de 8px de `.lista-faltantes`.
+  - El caso archivado del operador es un `Mensaje` informativo con el enlace a Informes.
+  - Símbolo del lateral para Informes: `▧`.
+  - Pendiente de verificación renderizada: teclado, 390 px y texto al 200 %.
+
+- **Dashboard del administrador** (decisión del responsable, 07/12/2026). Navegación del administrador; el operador no cambia.
+  - «Inicio» pasa a llamarse «Dashboard» (sigue en `/panel/administrador`, id `inicio`) y reúne el resumen y los indicadores.
+  - Composición (propuesta elegida por el responsable el 07/12/2026, sustituye a las siete tarjetas del resumen): ver «Composición del Dashboard» más abajo.
+  - La sección «Indicadores» desaparece del lateral del administrador; `/panel/administrador/indicadores` lleva al Dashboard.
+  - Los bloques «Enrutamiento pendiente» y «Responsables activos» pasan a Incidentes, debajo de los filtros y de la lista «Incidentes registrados». Los avisos de designar o reasignar abren Incidentes.
+  - **Composición del Dashboard** (imagen de propuesta del responsable, 07/12/2026). Solo el contenido del Dashboard: marca AyniSafe, lateral, cabecera y secciones no cambian.
+    - **Cuatro tarjetas** (`TarjetaIndicador`, `.kpi`): Incidentes registrados, Atendidos y En revisión del periodo elegido, con «x % del total» como nota, y Operadores activos (del resumen). Icono decorativo en un recuadro de 12px con `--color-info-fondo` (En revisión: `--color-aviso-fondo`). Cifra en Manrope 800 a 1.75rem.
+    - **Variación** frente al periodo anterior de igual duración (la calcula la API, solo para el administrador): insignia de 99px con signo y porcentaje escritos; sube en los colores de éxito, baja en los de aviso, sin cambio en `--color-fondo`. El color no dice si es bueno o malo; el texto para lectores dice «frente al periodo anterior (n)». Si el anterior no tuvo casos: «Sin base».
+    - **Análisis de incidentes**: título con icono en recuadro, «Exportar PDF» a la derecha; Periodo, Distrito y Categoría a la vista; Estado, Prioridad, Institución y Sede tras «Más filtros» (`aria-expanded`, dice cuántos están activos); «Limpiar» como enlace.
+    - **Gráficos** en rejilla de hasta tres columnas, con icono en el título y «Ver como tabla» en la cabecera (ver el rol de gráfico).
+    - **Indicadores complementarios**: un panel con Descartados, Tiempos hasta la asignación y el cierre, Abiertos más de 90 días, Duplicados y Prioridad corregida, en tarjetas compactas.
+    - «Cómo leer estos indicadores» pasa al final. La sección Indicadores del operador usa el mismo componente: tres tarjetas sin variación ni operadores, y los mismos gráficos y filtros.
+    - Iconos nuevos en `iconos.tsx` (trazo de 2px, decorativos). No hay colores ni fuentes nuevos; los radios son los existentes (12px, 13px y 99px).
+
+- **Listas de incidentes en tarjetas** (imagen de propuesta del responsable, 08/12/2026; Incidentes del administrador y, a su pedido, bandeja del operador). Solo distribución y presentación: sin capacidades nuevas.
+  - Cada fila de la tabla se ve como una tarjeta (`.tabla-tarjetas`, `.fila-tarjeta`: superficie, borde `--color-divisor`, radio 13px y la sombra del panel, como `.kpi`). La tabla conserva su semántica: cabecera solo para lectores y, en cada celda, un rótulo visible con icono (Distrito, Sedes o Tu institución, Estado, Registro) oculto a lectores porque repite la cabecera.
+  - Primera celda: icono de la categoría en un recuadro de 12px que toma el tono de la prioridad (roles `--color-prioridad-*`); nombre, referencia e insignias debajo. El icono es decorativo y se elige por familia de categoría (`FilaTarjeta.tsx`); una categoría nueva usa el de aviso.
+  - Estado como chip de 99px (`.estado-chip`) con icono y texto: En revisión en los roles de información; Registrado y En atención en los de éxito; Cerrado neutro sobre `--color-fondo`. El resultado va en el texto («Cerrado – Atendido») y el cierre debajo.
+  - Encima de las filas, la cuenta de incidentes cargados («6 incidentes registrados», o «… cargados · hay más con «Cargar más»»).
+  - Administrador: los filtros pasan dentro de la tarjeta «Incidentes registrados» como grupo con nombre «Periodo y filtros». A la vista: Periodo, Distrito, Sede participante, Estado y Prioridad; Categoría e Institución principal tras «Más filtros» (el mismo patrón del Dashboard). «Actualizar» con icono en la cabecera. «Restituir al panel» y «Retirar» siguen en la celda de sedes.
+  - **No se reprodujo de la imagen**, por salirse de las reglas o de la API: la búsqueda por texto, «Exportar», el orden «Más reciente» (la lista ya va del más reciente al más antiguo), «Ver detalle» y el menú ⋮ (el administrador solo ve metadatos y no abre el caso).
+  - Distribución: cinco columnas desde 1100px; dos columnas (la del incidente a todo el ancho) hasta 600px; una columna en el teléfono. Las insignias y el chip pueden partir su texto para no salirse de la tarjeta.
+  - Iconos nuevos en `iconos.tsx` (trazo de 2px, decorativos): lupa, llama, pulso, máscara, cruz, auto, gota, escudo y montaña. No hay colores, fuentes ni radios nuevos.
+
+- **Instituciones y sedes en tarjetas** (pedido del responsable, 08/12/2026; misma línea que las listas de incidentes). Solo distribución y jerarquía; mismas acciones y textos.
+  - Cabecera de cada institución: título con icono en recuadro (`.titulo-con-icono`; escudo PNP, llama Bomberos, cruz SAMU, bandera Serenazgo) y, debajo, una fila de datos (`.institucion-datos`): estado como chip («Activa» en los roles de éxito, «Inactiva» neutro), contacto y cantidad de sedes. «Editar nombre y contacto» sigue a la derecha.
+  - Sedes en una rejilla de columnas iguales de al menos 20rem (`.cards--sedes`), que llena el ancho. Cada sede (`.sede-tarjeta`) es una tarjeta blanca de radio 13px con la sombra del panel: icono de sede en recuadro de 12px (`--color-info-fondo`; aviso si está suspendida), nombre, distrito con icono, insignias de estado y, al pie tras un divisor, «Operadores de la sede» (con icono, ya no a todo el ancho) y «Suspender/Reactivar sede».
+  - El formulario «Agregar sede con su operador inicial» no cambia. No hay colores, fuentes ni radios nuevos.
+
+- **Operadores en tarjetas** (pedido del responsable, 08/12/2026; misma línea que las listas de incidentes). Solo distribución y jerarquía; mismas acciones, permisos y textos de negocio.
+  - Barra de la sede elegida (`.barra-sede`, tarjeta blanca de 13px): icono de sede, selector «Sede», institución y distrito con icono, y «Gestionar sedes», que enlaza a la sección ya existente «Instituciones y sedes».
+  - Cifras de la sede elegida con la tarjeta compacta del Dashboard (`TarjetaIndicador compacta`): total (con cuántos son de demostración), activos, pendientes de activación y suspendidos. Se cuentan sobre la lista ya cargada de esa sede; no son totales de la organización.
+  - Lista como tabla en tarjetas (`.fila-tarjeta--operador`): iniciales decorativas en un círculo (`--color-info-fondo`, radio de chip), nombre, correo, estado como chip (Activo en éxito, Pendiente de activación en información, Suspendido neutro; Demostración como chip neutro) y las mismas acciones de texto según el estado. La tabla conserva su semántica (encabezados para lectores y rótulos visibles ocultos a ellos).
+  - «Agregar operador», junto a la cuenta de operadores, abre el alta en un diálogo modal (`Dialogo`, el mismo de «Restablecer contraseña»): título «Agregar operador a esta sede», Nombre, Correo, «Agregar e invitar» y «Cancelar». Los errores de campo y de servicio quedan dentro del diálogo; al agregar se cierra, la lista se recarga y la confirmación de la invitación aparece en la página. Escape o «Cancelar» lo cierran y descartan lo escrito; el foco vuelve al botón.
+  - Distribución: cuatro columnas desde 1100px; por debajo, columnas de al menos 16rem que se reacomodan con el tamaño del texto (una sola con texto al 200 %).
+  - **No se reprodujo de la imagen**, por falta de datos o por ser funciones nuevas: la ruta de navegación, la búsqueda, «Filtros», el orden por columnas, la paginación, el lápiz de edición, el menú ⋮ y las columnas «Rol» (todas las cuentas son operadores) y «Registro» (la API no entrega la fecha de alta). No hay colores, fuentes ni radios nuevos.
+
+- **Categorías en tarjetas** (pedido del responsable, 08/12/2026; misma línea que las listas de incidentes). Solo distribución y jerarquía; el cambio sigue exigiendo motivo y los textos de negocio no cambian.
+  - Junto al título «Categorías de incidentes», el resumen del catálogo en chips (`.resumen-categorias`): total (neutro), activas (éxito) e inactivas (aviso, `.estado-chip--aviso` sobre `--color-aviso-*`).
+  - Rejilla de tarjetas de al menos 16rem (`.categorias-rejilla`). Cada tarjeta (`.categoria-tarjeta`, 13px) lleva el icono de la familia de la categoría en recuadro de 12px (el mismo de las listas de incidentes), nombre, estado como chip y la disponibilidad en texto («Disponible / No disponible para nuevos reportes.»). Una inactiva va sobre `--color-fondo`, sin sombra y con el icono en gris.
+  - Al pie, el botón «Desactivar» o «Activar» (nombre accesible con la categoría) abre el diálogo con motivo de siempre. El interruptor que lo acompaña es decorativo (`aria-hidden`): refleja el estado, pero no cambia nada por sí mismo, porque el cambio siempre pasa por el motivo.
+  - **No se reprodujo de la imagen**: «Ver impacto» (la API no entrega el impacto por categoría), la búsqueda y el filtro por estado (funciones nuevas). No hay colores, fuentes ni radios nuevos.
+
+- **Reglas en tarjetas** (pedido del responsable, 08/12/2026). Solo los bloques «Radio y antigüedad para alertar» y «Posibles duplicados»; la matriz de destinatarios no cambia. Los cambios siguen pidiendo motivo, dentro de los límites, y quedan en el historial.
+  - Cabecera (`.parametros-cabecera`): icono en recuadro de 12px (campana para alertas, capas para duplicados), eyebrow, título y descripción. A la derecha, los valores vigentes en recuadros (`.parametros-vigentes`): «Radio actual», «Antigüedad actual», «Distancia actual» y «Ventana actual», con la cifra en Manrope 800 verde.
+  - Los dos campos y el botón van en una fila (`.parametros-form`). La ayuda de cada campo dice qué mide, y los límites pasan a una nota «Rangos válidos» con los roles de información. El botón sigue diciendo «Cambiar», ahora con icono, porque primero abre el diálogo de motivo y no guarda directamente.
+  - El historial pasa a una línea de tiempo (`.historial-linea`), con el título «Historial de cambios» a la izquierda. Cada cambio muestra los valores, el motivo, la fecha y quién lo hizo (o «Valor inicial»). La versión vigente lleva el punto relleno y el chip «Vigente»; las anteriores, el punto vacío. Sin historial se lee «Todavía no hay cambios registrados.»
+  - Icono nuevo `campana` en `iconos.tsx`. No hay colores, fuentes ni radios nuevos. **No se reprodujo**: «Guardar cambios» como texto del botón (ver arriba) ni la etiqueta «Actualización» (se marca la versión vigente, que es lo que se puede afirmar con los datos de la API).
+
+- **Contactos en tarjetas** (pedido del responsable, 08/12/2026). Solo distribución y jerarquía; los contactos se siguen publicando al guardar, sin motivo, agrupados por cobertura como en la app.
+  - Arriba, cuatro cifras con la tarjeta compacta del Dashboard: contactos registrados, activos, inactivos y última actualización (la fecha como cifra y la hora en la nota). Se cuentan sobre la lista cargada.
+  - «Agregar contacto», «Contactos de emergencia» e «Historial de cambios» llevan título con icono (`.titulo-con-icono`). El formulario no cambia.
+  - Cada contacto es una tarjeta (`.contacto-tarjeta`, 13px): icono de la institución en recuadro de 12px (escudo PNP, llama Bomberos, cruz SAMU, bandera Serenazgo, teléfono para otra), nombre con el estado como chip, filas etiqueta/valor con el número destacado en Manrope 800 verde, y al pie «Editar» y «Desactivar/Reactivar» como botones de texto. Un contacto inactivo va sobre `--color-fondo`, sin sombra.
+  - El historial pasa a una tabla (`.table-wrap`, desplazable en su marco en pantallas estrechas) con fecha y hora, acción como chip (Creación y Reactivación en éxito, Edición en información, Desactivación en aviso), contacto, detalle en texto y usuario.
+  - Icono nuevo `telefono`. No hay colores, fuentes ni radios nuevos. **No se reprodujo de la imagen**: la búsqueda y «Filtros» (funciones nuevas), el lápiz y el menú ⋮ (las mismas acciones quedan como texto), los escudos o logotipos de las instituciones (serían marcas de terceros), los iconos dentro de los campos y el botón «Cancelar» en el alta (ya existe al editar).
+
+- **Cuentas en tarjetas** (pedido del responsable, 08/12/2026). Solo distribución y jerarquía sobre lo que existe: buscar una cuenta ciudadana por correo exacto, suspenderla o reactivarla con motivo e invitar administradores.
+  - Títulos con icono («Buscar por correo» con usuarios, «Invitar administrador» con escudo) y la aclaración de la búsqueda como nota con icono (`.nota-con-icono`).
+  - Campo y botón en una fila (`.busqueda-cuenta`, `.invitar-administrador`), con icono en el botón (lupa, enlace). Por debajo de 760px pasan a una columna.
+  - La cuenta encontrada es una tarjeta (`.cuenta-resultado`, 13px): avatar con icono de persona, nombre y correo, estado como chip (Activa en éxito, Suspendida en aviso), fecha de creación y «Suspender/Reactivar» con icono. Su historial pasa a una tabla (`.table-wrap`, desplazable en su marco) con fecha y hora, acción como chip, motivo y quién lo hizo.
+  - **No se reprodujo de la imagen**, porque la API no lo ofrece y sería una capacidad nueva: las cifras de cuentas ciudadanas, suspendidas, administradores e invitaciones; la lista de administradores con estado, rol, último acceso, «Desactivar» y «Reenviar invitación»; el último acceso de una cuenta; «Ver historial» y el menú ⋮; y el historial reciente de todas las cuentas. Un listado o un conteo de ciudadanos tampoco encaja con la búsqueda por correo exacto, que no expone un directorio. No hay colores, fuentes ni radios nuevos.
+
+- **Informes en tarjetas** (pedido del responsable, 08/12/2026; vale para administrador y operador). Solo distribución y jerarquía. La advertencia de datos personales antes de la primera descarga, los filtros y el quincenal del operador no cambian.
+  - Arriba, cifras de la lista cargada con la tarjeta compacta del Dashboard: informes listados, sedes con informes (solo el administrador; el operador consulta únicamente su sede), casos en los informes y último periodo («nov. 2026»). Cambian con los filtros.
+  - «Informes mensuales» lleva título con icono, y «Actualizar» lleva icono.
+  - La tabla (`.tabla-informes`, desplazable en su marco con un mínimo de 54rem) muestra el periodo con el icono de documento en recuadro de 12px. Tamaño y casos pasan a columnas propias: los casos van como chip (éxito si hay casos, neutro si es 0). «Descargar» lleva icono, y la cuenta de informes va encima de la tabla.
+  - Icono nuevo `descarga`. No hay colores, fuentes ni radios nuevos. **No se reprodujo de la imagen**: «Subir informe» (los informes los genera el sistema al cerrar cada mes; no se cargan a mano), «Exportar», la búsqueda, «Filtros», el orden por columnas, la paginación, «Ver» y el menú ⋮ (funciones nuevas), ni la columna «Estado» (todo informe listado está archivado, así que diría siempre lo mismo).
+  - Las tablas en `.table-wrap` heredan de `referencia-institucional.css`, que se carga después, un mínimo de 44rem. Por eso los mínimos propios (informes, historial de contactos y de cuentas) se escriben como `.table-wrap.<clase> table`.
+- **Historial en tarjetas** (pedido del responsable, 08/12/2026; vale para administrador y operador). Solo distribución y jerarquía. Los filtros, los atajos de periodo, «Agrupar por», el resumen de filtros, la paginación por cursor y lo que muestra cada entrada no cambian.
+  - El administrador ve dos pestañas subrayadas (`.pestanas`, `role="tablist"`): «Actividad de incidentes» y «Cambios de organización». Antes iban una debajo de la otra. Las flechas, Inicio y Fin mueven entre pestañas. Los dos paneles siguen montados y el inactivo se oculta con `hidden`, así que cada vista conserva su periodo, sus filtros y su página. El operador no tiene pestañas: solo ve la actividad de su sede.
+  - Arriba de la actividad hay cifras con la tarjeta compacta del Dashboard: acciones mostradas, personas involucradas, tipos de acción y periodo consultado («1 dic. – 7 dic. 2026», tomado del periodo que devuelve la API). La API pagina por cursor y no entrega totales, así que las tres primeras cuentan **la página cargada** y se rotulan así («En esta página; hay más con «Siguiente»»). No se presentan como totales del periodo.
+  - «Periodo y filtros», «Cambios realizados» y «Cambios de organización» llevan título con icono. Cada grupo lleva icono de calendario (o de capas, si no se agrupa por día) y una línea divisoria, y conserva el texto «… · N acciones/cambios».
+  - Cada entrada es una fila (`.actividad-item`, en lugar de la línea de tiempo `.timeline`), con este orden:
+    - la hora, o la fecha si no se agrupa por día;
+    - un recuadro de 12px con un icono decorativo por tipo de acción, en tono de aviso para «Prioridad»;
+    - el texto de siempre;
+    - el autor, con el icono de usuario.
+  - Por debajo de 900px la hora pasa arriba y el autor bajo el texto. «Anterior» y «Siguiente» llevan chevrones.
+  - Iconos nuevos: `anterior` y `siguiente`. No hay colores, fuentes ni radios nuevos. **No se reprodujo de la imagen**:
+    - la pestaña «Exportaciones» y el botón «Exportar» (no existen);
+    - los filtros «Módulo», «Sede» y la búsqueda por usuario (la API no los admite);
+    - el conmutador «Cronológica / Por usuario» («Agrupar por» ya cubre día, distrito, actor, institución y acción);
+    - el menú ⋮, la paginación numerada (la API pagina por cursor) y los chips valor anterior → valor nuevo (el texto ya dice «Registrado → En revisión»);
+    - el total «142 acciones (7 días)», porque no hay conteo del periodo en la API.
+- **Inicio del operador en tarjetas** («Centro de operaciones», pedido del responsable, 08/12/2026). Solo distribución y jerarquía; las cifras, su cálculo y el ámbito de la sede no cambian.
+  - Arriba a la derecha, el periodo fijo del resumen como chip («Últimos 7 días») con la hora de cálculo. No es un selector: `GET /panel/resumen` calcula siempre los últimos siete días.
+  - Las cuatro cifras (sin tomar, asignados a ti, en atención, cerrados) usan la tarjeta compacta del Dashboard con sus notas de siempre.
+  - «Bandeja de incidentes» muestra los casos recientes en filas-tarjeta (`.fila-tarjeta--inicio`, columnas fijas), con estas celdas:
+    - el icono de categoría y el enlace al caso;
+    - el distrito;
+    - la prioridad como insignia;
+    - el estado como chip;
+    - la fecha de registro.
+  - El resumen no trae distrito ni identificador de categoría, así que se toman del mapa de la sede (últimos 7 días) cuando el caso aparece en él. Si no aparece, la celda dice «Sin dato».
+  - Desde 1480px, a la derecha:
+    - «Incidentes en el mapa»: el mismo lienzo Leaflet de Mapa, con la consulta de 7 días, dentro de su límite de error;
+    - «Acciones rápidas», con enlaces a Incidentes, Indicadores e Informes.
+  - Por debajo de 1480px, el mapa y las acciones rápidas pasan bajo la bandeja, en dos columnas.
+  - Abajo, «Actividad reciente»: las 4 primeras entradas de `GET /panel/historial`, con la misma fila de Historial (fecha, icono por acción, texto y autor) y «Ver historial completo →».
+  - Si el mapa o la actividad fallan, se muestra un aviso en su tarjeta y el resto del inicio sigue disponible.
+  - No hay colores, fuentes ni radios nuevos. **No se reprodujo de la imagen**:
+    - «Registrar incidente», «Asignar incidentes» y «Generar informe»: el operador no registra reportes (lo hace la ciudadanía), no asigna a otros y los informes los genera el sistema;
+    - la búsqueda, «Filtros», el orden por columnas y la paginación numerada de la bandeja (están en Incidentes);
+    - el ojo y el menú ⋮ por fila (la fila entera ya enlaza al caso);
+    - el selector de periodo (el resumen es fijo de 7 días).
+- **Mapa del operador en tarjetas** (pedido del responsable, 08/12/2026). Solo distribución y jerarquía. La consulta, los filtros (tipo, distrito y período), el lienzo Leaflet con sus marcadores, la leyenda por tipo, los avisos de truncado y de teselas y el límite de error no cambian.
+  - Arriba van cuatro cifras con la tarjeta compacta: incidentes visibles, en seguimiento, publicados en el mapa ciudadano y período consultado. Antes eran chips de resumen.
+  - «Filtros» va en su propia tarjeta, con título con icono, y suma «Limpiar», que vuelve a todos los tipos y distritos de los últimos 7 días. Los filtros se siguen aplicando al elegirlos, así que no hay «Aplicar filtros».
+  - Desde 1280px, el mapa («Explorar territorio») queda a la izquierda y «Incidentes del período» a la derecha. Por debajo de 1280px, la lista pasa bajo el mapa.
+  - La lista reemplaza a la tabla. Cada caso es una tarjeta enlazada (`.mapa-lista`) con:
+    - el icono de categoría con el tono de su prioridad;
+    - la categoría;
+    - la referencia y la fecha;
+    - el distrito, el estado y la publicación;
+    - la prioridad como insignia;
+    - un chevrón.
+  - Junto al mapa, la lista se desplaza en su tarjeta a la altura del mapa. En una sola columna crece con la página.
+  - No hay colores, fuentes ni radios nuevos. **No se reprodujo de la imagen**:
+    - el filtro «Estado» (la API del mapa no lo admite);
+    - «Mapa / Satélite» (no hay proveedor de imágenes satelitales configurado);
+    - el botón de ubicarme;
+    - la escala;
+    - los marcadores coloreados por prioridad con su leyenda (el marcador distingue lo publicado, y cambiar su significado es otra decisión);
+    - el rango de fechas exacto del período (la API devuelve solo «24h / 7d / 30d»).
+
 Cada ajuste se verifica renderizado en pantalla estrecha, con teclado y con texto ampliado, y se declara qué se verificó.
+
+### Rol visual «gráfico de barras y serie» (cambio `panel-admin-reportes-periodo`, tarea 7.1)
+
+Estado: **elegida la variante B por el responsable el 07/12/2026**. La variante A queda descrita porque B la incluye; no es una alternativa vigente.
+
+Alcance: los indicadores del panel web (sección Indicadores del operador y Dashboard del administrador). No hay paleta nueva, ni fuentes, radios o sombras nuevos. El gráfico va dentro de un `.panel` existente (radio 14px, borde y sombra del panel).
+
+Reglas comunes:
+
+- **Tabla equivalente siempre presente:** cada gráfico lleva debajo un control «Ver como tabla». Usa la tabla existente del panel, con encabezados de 10px en mayúsculas. La tabla tiene los mismos datos y unidades, y la cifra exacta solo se garantiza en ella.
+- **Accesibilidad del gráfico:** el SVG lleva `role="img"` y un título que resume el dato principal, por ejemplo «Incidentes registrados por semana; máximo 42 en la semana del 16/11». Los lectores de pantalla usan la tabla. El gráfico no recibe foco por barra.
+- **Valores visibles:** cada barra muestra su valor escrito al extremo. El color nunca es la única señal.
+- **Ejes y rejilla:** rejilla horizontal en `--color-divisor` (decorativa). Etiquetas de eje en `--color-texto-suave`, a 0.75rem, el tamaño menor de la escala. La línea base va en `--color-borde`.
+- **Pantalla estrecha:**
+  - a 600px o menos, las barras pasan a horizontales;
+  - con texto al 200 %, las etiquetas se ajustan y no se superponen;
+  - si no caben, se oculta el gráfico y queda la tabla.
+- **Sin animación de entrada.** Con `prefers-reduced-motion` no cambia nada.
+- **Sin datos o periodo vacío:** se muestra el vacío existente del panel. No se dibujan ejes vacíos.
+
+**Base (variante A): un solo tono por gráfico.**
+
+- Barras en `--color-verde` (#177571, 5,5:1 sobre blanco, mayor que el 3:1 que exige un elemento gráfico).
+- La serie temporal es una línea de 2px en `--color-verde` con puntos de 7px y el área bajo la línea en `--color-info-fondo` (Dashboard, 07/12/2026; antes `--color-azul`). Eje con 0, la mitad y el tope redondeado; primera y última fecha debajo.
+- Cuando hay dos series en el mismo gráfico (por ejemplo, registrados y cerrados), la segunda va en `--color-azul` con trazo discontinuo, y la leyenda está escrita junto al gráfico.
+- Cada gráfico se lee igual: más alto es más.
+
+**Variante B (elegida): colores de prioridad en la distribución por prioridad.**
+
+- Igual que la base.
+- La única diferencia es el gráfico «por prioridad»: sus barras usan los bordes de las insignias. Normal en `--color-prioridad-normal-texto`, Alta en `--color-prioridad-alta-borde`, Urgente en `--color-prioridad-urgente-borde` y Sin evaluar en `--color-prioridad-pendiente-borde`.
+- La etiqueta escrita es la de la insignia.
+- Inconveniente: los bordes Alta (1,4:1), Urgente (2,8:1) y Sin evaluar (1,5:1) no alcanzan 3:1 sobre blanco. Hace falta un contorno de 1px en `--color-borde`, y el color pasa a ser decorativo.
+
+**Implementación web (07/12/2026):** `componentes/Grafico.tsx` y la sección final de `estilos.css` (`.grafico`, `.grafico-serie`, `.grafico__tabla`, `.grafico-rejilla`).
+
+Precisiones respecto de la regla anterior:
+- **Barras en HTML, no en SVG.** Cada gráfico tiene `role="img"` y un resumen escrito. Así las etiquetas se ajustan con el texto ampliado. La serie sí es SVG, con puntos en HTML.
+- **Más de 8 grupos:** el gráfico usa barras horizontales en cualquier ancho. Por ejemplo, en distritos o sedes.
+- **Tabla equivalente:** se abre con el botón «Ver como tabla» de la cabecera (`aria-expanded`, 07/12/2026; antes un `<details>` debajo). Usa los encabezados de la tabla del panel, sin el fondo local de `.table-wrap`.
+- **Detalle de la serie** (pedido del responsable, 07/12/2026): no se despliega dentro de la tarjeta. «Ver calendario» abre una ventana emergente (`Dialogo`) con un calendario por mes, semana desde el lunes: la fecha pequeña arriba a la izquierda y la cifra grande en `--color-verde` (Manrope 800); un cero va pequeño en `--color-texto-suave`; los días fuera del periodo quedan sin cifra sobre `--color-fondo`; cabecera de días en `--color-azul`. Cada celda se lee completa («28 de noviembre: 7 incidentes»). Con la serie por semana, la ventana muestra la tabla.
+- **Eje vertical de las barras** (07/12/2026): tope redondeado con paso de 1, 2 o 5 por potencia de 10 y rejilla en cada paso; la cifra de cada barra sigue escrita. En barras horizontales no hay eje.
+- **Esquinas:** el extremo libre de cada barra se redondea a 4px (arriba en columnas, a la derecha en horizontales); la base queda recta sobre la línea base (07/12/2026).
+- **Categorías y sedes** van siempre en barras horizontales (nombres largos). El día de la semana se rotula abreviado (Lun…Dom) bajo la barra; la tabla conserva el nombre completo.
+- **Medidas:** las longitudes llegan como variables CSS fijadas por CSSOM. La CSP `style-src 'self'` impide el atributo `style`.
+- **Cifra oculta del operador:** se escribe «Menos de 5» sin barra y corta la línea de la serie.
 
 ## Portada pública
 
