@@ -783,3 +783,54 @@ model HistorialOrganizacion {
   @@index([creadoEn(sort: Desc), id(sort: Desc)], map: "historial_organizacion_orden")
   @@map("historial_organizacion")
 }
+
+/// Segunda version (Consultas): informe PDF mensual archivado por sede (documento 11 §10). Sin claves
+/// foraneas; la conservacion lo elimina a los 12 meses del inicio del periodo.
+model InformeSede {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sedeId     String   @map("sede_id") @db.Uuid
+  periodo    DateTime @db.Date
+  origen     String   @default("automatico")
+  generadoEn DateTime @default(dbgenerated("clock_timestamp()")) @map("generado_en") @db.Timestamptz(3)
+  incidentes Int
+  bytes      Bytes
+  sha256     String
+  tamano     Int
+  /// Tarea 5.6: parte de este archivo y partes del informe del mes (hasta 2 000 incidentes por parte).
+  parte      Int      @default(1) @db.SmallInt
+  partes     Int      @default(1) @db.SmallInt
+  @@unique([sedeId, periodo, parte], map: "informes_sede_unico")
+  @@index([periodo(sort: Desc), sedeId], map: "informes_sede_periodo")
+  @@map("informes_sede")
+}
+
+/// Segunda version (Consultas): auditoria de generacion, descarga y exportacion de informes, sin contenido.
+model AuditoriaInforme {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accion         String
+  sedeId         String?   @map("sede_id") @db.Uuid
+  periodoDesde   DateTime? @map("periodo_desde") @db.Date
+  periodoHasta   DateTime? @map("periodo_hasta") @db.Date
+  actorTipo      String    @map("actor_tipo")
+  actorUsuarioId String?   @map("actor_usuario_id") @db.Uuid
+  creadoEn       DateTime  @default(dbgenerated("clock_timestamp()")) @map("creado_en") @db.Timestamptz(3)
+  @@index([creadoEn(sort: Desc), id(sort: Desc)], map: "auditoria_informes_orden")
+  @@map("auditoria_informes")
+}
+
+/// Segunda version (Consultas): restitucion de un incidente archivado al panel de una sede (30 dias).
+model RestitucionPanel {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  incidenteId    String    @map("incidente_id") @db.Uuid
+  sedeId         String    @map("sede_id") @db.Uuid
+  motivo         String
+  actorUsuarioId String    @map("actor_usuario_id") @db.Uuid
+  creadaEn       DateTime  @default(dbgenerated("clock_timestamp()")) @map("creada_en") @db.Timestamptz(3)
+  vigenteHasta   DateTime  @map("vigente_hasta") @db.Timestamptz(3)
+  retiradaEn     DateTime? @map("retirada_en") @db.Timestamptz(3)
+  motivoRetiro   String?   @map("motivo_retiro")
+  retiradaPor    String?   @map("retirada_por") @db.Uuid
+  @@index([sedeId, incidenteId, vigenteHasta], map: "restituciones_panel_sede")
+  @@index([incidenteId], map: "restituciones_panel_incidente")
+  @@map("restituciones_panel")
+}

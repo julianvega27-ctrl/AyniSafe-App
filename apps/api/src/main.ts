@@ -19,7 +19,7 @@ import {
 } from './composicion';
 import { cargarConfigCache, cargarConfigEvidencias, cargarDestinoContacto, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
 import { crearCacheAplicacion } from './compartido/cache/crear-cache';
-import { crearModuloConsultasConPrisma, idsDistritosPiloto } from './modules/consultas';
+import { crearModuloConsultasConPrisma, idsDistritosPiloto, PrismaArchivoPanelAdapter } from './modules/consultas';
 import { crearModuloIdentidadConPrisma } from './modules/identidad';
 import { crearModuloOperacionesConPrisma } from './modules/operaciones';
 import { crearAlmacenEvidencias, crearModuloReportesConPrisma, programarLimpieza, type ModuloReportes } from './modules/reportes';
@@ -60,7 +60,7 @@ async function main(): Promise<void> {
     prisma,
     entorno.secretoLimitador,
     opcionesSeguimiento({ identidad, operaciones, enrutamiento, atencion }, () => reportes!, logger),
-    opcionesBandeja(identidad, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
+    opcionesBandeja(identidad, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura, new PrismaArchivoPanelAdapter(prisma)),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger),
     opcionesPanel(prisma, identidad, enrutamiento, atencion, () => reportes!, logger, undefined, {
       puerto: cache,
@@ -146,8 +146,14 @@ async function main(): Promise<void> {
       ? () => undefined
       : conservacionDe(prisma, logger).programar();
 
+  // Segunda version: informes mensuales de sede, al arrancar y cada hora (D2, D10). INFORMES_SEDE_DESHABILITADOS=1
+  // la detiene; vaciar informes_sede devuelve todo a la bandeja porque el archivo es derivado (Migration Plan).
+  const detenerInformes =
+    process.env.INFORMES_SEDE_DESHABILITADOS === '1' || !consultas.informesSede ? () => undefined : consultas.informesSede.programar();
+
   const cerrar = (): void => {
     clearInterval(temporizador);
+    detenerInformes();
     detenerLimpieza();
     detenerLimpiezaAlertas();
     detenerConservacion();

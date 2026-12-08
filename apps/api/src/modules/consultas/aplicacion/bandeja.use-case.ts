@@ -1,6 +1,7 @@
 import { codificarCursorFifo, decodificarCursorFifo } from '../../../compartido/cursor-fifo';
 import { territorioVista, type TerritorioSeguimiento } from '../dominio/seguimiento';
 import { DISTRITOS_PILOTO } from '../dominio/territorio';
+import { estaArchivado, filtroArchivo, SIN_ARCHIVO, type ArchivoPanelPort, type EstadoArchivoSede } from './archivo-panel.port';
 import { FiltroMapaInvalidoError } from './mapa.use-case';
 
 /**
@@ -35,7 +36,16 @@ export interface FilaOperaciones {
   readonly vinculado?: boolean;
   readonly prioridad?: string;
   readonly prioridadOrigen?: string | null;
+  /** Segunda version: cierre propio o del principal (archivo del panel). */
+  readonly cierreEfectivo?: Date | null;
 }
+
+type AmbitoConArchivo = {
+  readonly sedeId: string;
+  readonly distritos: readonly string[];
+  readonly categorias: readonly string[];
+  readonly archivo?: { readonly meses: readonly string[]; readonly restituidos: readonly string[] };
+};
 
 /** Puerto hacia Operaciones: atencion del incidente para el resumen (P6). */
 export interface AtencionBandejaPort {
@@ -71,13 +81,13 @@ export interface AmbitoBandejaPort {
 /** Puerto hacia Operaciones (filtra por ambito en su propia consulta). */
 export interface ParticipacionesBandejaPort {
   bandeja(
-    ambito: { readonly sedeId: string; readonly distritos: readonly string[]; readonly categorias: readonly string[] },
+    ambito: AmbitoConArchivo,
     despuesDe: { readonly registradoEn: Date; readonly incidenteId: string } | null,
     limite: number,
     filtro?: { readonly tipo: 'sin_tomar' | 'mios'; readonly usuarioId: string } | null,
   ): Promise<readonly FilaOperaciones[]>;
   participacionDe(
-    ambito: { readonly sedeId: string; readonly distritos: readonly string[]; readonly categorias: readonly string[] },
+    ambito: AmbitoConArchivo,
     incidenteId: string,
   ): Promise<(FilaOperaciones & { readonly otrasInstituciones: readonly string[] }) | null>;
 }
@@ -129,7 +139,7 @@ export interface ContactoBandejaPort {
 /** Puertos del mapa operativo (P7 grupo B): participaciones filtradas, puntos exactos y publicacion. */
 export interface MapaOperativoPort {
   participaciones(
-    ambito: { readonly sedeId: string; readonly distritos: readonly string[]; readonly categorias: readonly string[] },
+    ambito: AmbitoConArchivo,
     filtro: { readonly desde: Date; readonly distritoId: string | null; readonly categoriaId: string | null },
     limite: number,
   ): Promise<readonly FilaOperaciones[]>;
@@ -153,6 +163,8 @@ export interface DependenciasBandeja {
   readonly mapaOperativo?: MapaOperativoPort;
   /** Telefono de contacto (consolidacion-telefono-contacto). Sin el, la consulta responde 404. */
   readonly contacto?: ContactoBandejaPort;
+  /** Segunda version: archivo tras el informe mensual. Sin el, nada se archiva. */
+  readonly archivo?: ArchivoPanelPort;
   readonly ahora?: () => Date;
 }
 
@@ -186,6 +198,14 @@ export class ContactoRestringidoError extends Error {
   }
 }
 
+/** Incidente archivado para la sede tras su informe mensual (spec `consultas/archivo-panel`). */
+export class IncidenteArchivadoError extends Error {
+  constructor() {
+    super('Incidente archivado en el informe mensual de la sede');
+    this.name = 'IncidenteArchivadoError';
+  }
+}
+
 /** Mismo error para inexistente, ajeno al ambito o identificador malformado. */
 export class IncidenteNoDisponibleError extends Error {
   constructor() {
@@ -202,10 +222,23 @@ export class BandejaInstitucional {
   private async ambito(usuarioId: string) {
     const a = await this.d.ambito.de(usuarioId);
     if (!a || !a.habilitadaAtencion) throw new SinAmbitoError();
-    return { sedeId: a.sedeId, distritos: a.distritos, categorias: a.categorias };
+    const estado = this.d.archivo ? await this.d.archivo.deSede(a.sedeId, this.ahora()) : SIN_ARCHIVO;
+    return { sedeId: a.sedeId, distritos: a.distritos, categorias: a.categorias, archivo: filtroArchivo(estado), estado };
   }
 
-  private fila(f: FilaOperaciones, categorias: ReadonlyMap<string, string>, usuarioId: string) {
+  private ahora() {
+    return this.d.ahora ? this.d.ahora() : new Date();
+  }
+
+  /** Participacion visible y no archivada; lo archivado responde 404 `INCIDENTE_ARCHIVADO`. */
+  private async participacion(ambito: AmbitoConArchivo & { readonly estado: EstadoArchivoSede }, incidenteId: string) {
+    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    if (p && estaArchivado(ambito.estado, p.incidenteId, p.cierreEfectivo)) throw new IncidenteArchivadoError();
+    return p;
+  }
+
+  private fila(f: FilaOperaciones, categorias: ReadonlyMap<string, string>, usuarioId: string, archivo: EstadoArchivoSede = SIN_ARCHIVO) {
+    const restituidoHasta = archivo.restituciones.get(f.incidenteId);
     return {
       id: f.incidenteId,
       referencia: f.referencia,
@@ -221,6 +254,7 @@ export class BandejaInstitucional {
       vinculado: f.vinculado ?? false,
       prioridad: f.prioridad ?? PRIORIDAD_SIN_EVALUAR,
       prioridadOrigen: f.prioridadOrigen ?? null,
+      restituidoHasta: restituidoHasta ? restituidoHasta.toISOString() : null,
     };
   }
 
@@ -240,14 +274,14 @@ export class BandejaInstitucional {
     const categorias = await this.d.categorias.nombres();
     const ultima = pagina.at(-1);
     return {
-      elementos: pagina.map((f) => this.fila(f, categorias, usuarioId)),
+      elementos: pagina.map((f) => this.fila(f, categorias, usuarioId, ambito.estado)),
       siguiente: filas.length > PAGINA_BANDEJA && ultima ? codificarCursorFifo({ instante: ultima.registradoEn, id: ultima.incidenteId }) : null,
     };
   }
 
   async resumen(usuarioId: string, incidenteId: string) {
     const ambito = await this.ambito(usuarioId);
-    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    const p = await this.participacion(ambito, incidenteId);
     if (!p) throw new IncidenteNoDisponibleError();
     const [originales, categorias, condiciones, fotos, atencion] = await Promise.all([
       this.d.originales.resumenOperativo([p.incidenteId]),
@@ -262,7 +296,7 @@ export class BandejaInstitucional {
     if (!o) throw new IncidenteNoDisponibleError();
     const c = condiciones.get(p.incidenteId);
     return {
-      ...this.fila(p, categorias, usuarioId),
+      ...this.fila(p, categorias, usuarioId, ambito.estado),
       descripcion: o.descripcion,
       contenidoEliminado: o.contenidoEliminado === true,
       ocurrencia: { modo: o.ocurrencia.modo, instante: o.ocurrencia.instante.toISOString() },
@@ -308,7 +342,7 @@ export class BandejaInstitucional {
     if (typeof periodo !== 'string' || !(periodo in PERIODOS_OPERATIVOS)) campos.periodo = 'Elige 24h, 7d o 30d.';
     if (Object.keys(campos).length) throw new FiltroMapaInvalidoError(campos);
     const ambito = await this.ambito(usuarioId);
-    const ahora = this.d.ahora ? this.d.ahora() : new Date();
+    const ahora = this.ahora();
     const horas = PERIODOS_OPERATIVOS[periodo as keyof typeof PERIODOS_OPERATIVOS];
     const filas = await m.participaciones(
       ambito,
@@ -346,7 +380,7 @@ export class BandejaInstitucional {
    */
   async contenidoEvidencia(usuarioId: string, incidenteId: string, evidenciaId: string) {
     const ambito = await this.ambito(usuarioId);
-    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    const p = await this.participacion(ambito, incidenteId);
     if (!p || !this.d.evidencias) throw new IncidenteNoDisponibleError();
     const r = await this.d.evidencias.contenido(p.incidenteId, evidenciaId, { usuarioId, rol: 'operador' });
     if (!r) throw new IncidenteNoDisponibleError();
@@ -361,7 +395,7 @@ export class BandejaInstitucional {
    */
   async contacto(usuarioId: string, incidenteId: string): Promise<ContactoVista> {
     const ambito = await this.ambito(usuarioId);
-    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    const p = await this.participacion(ambito, incidenteId);
     if (!p || !this.d.contacto) throw new IncidenteNoDisponibleError();
     if (p.vinculado) throw new ContactoRestringidoError('vinculado');
     if (p.estado === 'CERRADO') throw new ContactoRestringidoError('cerrado');
@@ -377,7 +411,7 @@ export class BandejaInstitucional {
    */
   async evaluacion(usuarioId: string, incidenteId: string): Promise<unknown> {
     const ambito = await this.ambito(usuarioId);
-    const p = await this.d.participaciones.participacionDe(ambito, incidenteId);
+    const p = await this.participacion(ambito, incidenteId);
     if (!p || p.institucion !== 'samu' || !this.d.evaluacion) throw new IncidenteNoDisponibleError();
     const detalle = await this.d.evaluacion.detalleSanitario(p.incidenteId, usuarioId);
     if (!detalle) throw new IncidenteNoDisponibleError();

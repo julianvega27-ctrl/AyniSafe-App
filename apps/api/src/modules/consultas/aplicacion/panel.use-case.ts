@@ -5,6 +5,7 @@
  */
 
 import type { CachePort } from '../../../compartido/cache/cache.port';
+import { ACCIONES_INFORME, type AccionInforme, type AuditoriaInformesPort } from './auditoria-informes.port';
 
 /** Cache de servidor del resumen y los indicadores (spec `plataforma/cache-aplicacion`). Sin ella se calcula siempre. */
 export interface CacheConsultas {
@@ -57,6 +58,8 @@ export interface FiltroHistorialPanel {
   readonly distritoId: string | null;
   readonly despuesDe: { readonly creadoEn: Date; readonly id: string } | null;
   readonly limite: number;
+  /** Segunda version: INFORMES lista la auditoria de informes y exportaciones en lugar de los incidentes. */
+  readonly alcance?: 'INCIDENTES' | 'INFORMES';
 }
 
 export interface DependenciasPanel {
@@ -83,7 +86,10 @@ export interface DependenciasPanel {
     categorias(): Promise<ReadonlyMap<string, string>>;
     distritos(): ReadonlyMap<string, string>;
     operadores(ids: readonly string[]): Promise<ReadonlyMap<string, { readonly nombre: string; readonly institucion: string }>>;
+    sedes?(): Promise<ReadonlyMap<string, string>>;
   };
+  /** Segunda version: auditoria de informes. Sin ella, el alcance INFORMES responde vacio. */
+  readonly auditoriaInformes?: AuditoriaInformesPort;
   readonly ahora?: () => Date;
   readonly cache?: CacheConsultas;
 }
@@ -109,6 +115,7 @@ export const PERIODO_MAXIMO_HISTORIAL_MS = 31 * DIA_MS;
 export const PAGINA_HISTORIAL = 25;
 export const ACCIONES_HISTORIAL = [
   'asumir', 'transicion', 'verificacion', 'liberar', 'reasignar', 'vincular', 'prioridad', 'publicar', 'retirar', 'reservar', 'categoria',
+  'restituir', 'retirar_restitucion',
 ] as const;
 const INSTITUCIONES = ['pnp', 'bomberos', 'samu', 'serenazgo'];
 /** Acciones cuyo valor es un identificador interno (operador o incidente): no se muestra. */
@@ -207,9 +214,14 @@ export class PanelInstitucional {
       if (typeof v !== 'string' || !validos.includes(v)) campos.push(k);
       return typeof v === 'string' ? v : null;
     };
-    const accion = enumerado(q.accion, 'accion', ACCIONES_HISTORIAL);
+    const alcance = q.alcance === undefined ? 'INCIDENTES' : enumerado(q.alcance, 'alcance', ['INCIDENTES', 'INFORMES']);
+    const informes = alcance === 'INFORMES';
+    const accion = enumerado(q.accion, 'accion', informes ? ACCIONES_INFORME : ACCIONES_HISTORIAL);
     const institucion = enumerado(q.institucion, 'institucion', INSTITUCIONES);
     const distritoId = enumerado(q.distritoId, 'distritoId', [...this.d.nombres.distritos().keys()]);
+    // La auditoria de informes no tiene institucion ni distrito.
+    if (informes && institucion) campos.push('institucion');
+    if (informes && distritoId) campos.push('distritoId');
     let despuesDe: FiltroHistorialPanel['despuesDe'] = null;
     if (q.cursor !== undefined) {
       const [instante, id] = typeof q.cursor === 'string' ? q.cursor.split('_') : [];
@@ -217,12 +229,60 @@ export class PanelInstitucional {
       if (!t || Number.isNaN(t.getTime()) || !id || !UUID.test(id)) campos.push('cursor');
       else despuesDe = { creadoEn: t, id };
     }
-    for (const k of Object.keys(q)) if (!['desde', 'hasta', 'accion', 'institucion', 'distritoId', 'cursor'].includes(k)) campos.push(k);
+    for (const k of Object.keys(q)) if (!['desde', 'hasta', 'accion', 'institucion', 'distritoId', 'cursor', 'alcance'].includes(k)) campos.push(k);
     if (campos.length) throw new FiltroHistorialInvalidoError(campos);
-    return { desde, hasta, hastaAbierto: hastaPedido === null, accion, institucion, distritoId, despuesDe, limite: PAGINA_HISTORIAL };
+    return {
+      desde, hasta, hastaAbierto: hastaPedido === null, accion, institucion, distritoId, despuesDe, limite: PAGINA_HISTORIAL,
+      alcance: informes ? 'INFORMES' : 'INCIDENTES',
+    };
+  }
+
+  /**
+   * Auditoria de informes (spec `consultas/informes-sede`, «Auditoria de informes»): el operador ve solo las
+   * entradas de su sede; el administrador, todas, incluidas las exportaciones de indicadores. Sin contenido
+   * de los documentos.
+   */
+  private async historialInformes(c: Consultor, f: FiltroHistorialPanel) {
+    const ambito = c.rol === 'operador' ? await this.d.ambito.de(c.usuarioId) : null;
+    if (c.rol === 'operador' && !ambito) throw new SinAmbitoPanelError();
+    const a = this.d.auditoriaInformes;
+    const filas = a
+      ? await a.listar({
+          sedeId: ambito?.sedeId ?? null,
+          desde: f.desde,
+          hasta: f.hastaAbierto ? null : f.hasta,
+          accion: f.accion as AccionInforme | null,
+          despuesDe: f.despuesDe,
+          limite: f.limite + 1,
+        })
+      : [];
+    const pagina = filas.slice(0, f.limite);
+    const actores = [...new Set(pagina.map((h) => h.actorUsuarioId).filter((x): x is string => x !== null))];
+    const [nombres, sedes] = await Promise.all([
+      this.d.nombres.operadores(actores),
+      this.d.nombres.sedes ? this.d.nombres.sedes() : Promise.resolve(new Map<string, string>()),
+    ]);
+    const ultimo = pagina[pagina.length - 1];
+    return {
+      periodo: { desde: f.desde.toISOString(), hasta: f.hasta.toISOString() },
+      alcance: 'INFORMES' as const,
+      datos: pagina.map((h) => ({
+        id: h.id,
+        accion: h.accion,
+        sede: h.sedeId ? { id: h.sedeId, nombre: sedes.get(h.sedeId) ?? null } : null,
+        periodoDesde: h.periodoDesde,
+        periodoHasta: h.periodoHasta,
+        actorTipo: h.actorTipo,
+        // El operador no ve el nombre del administrador; el administrador ve los nombres de los operadores.
+        actorNombre: h.actorTipo === 'operador' && h.actorUsuarioId ? (nombres.get(h.actorUsuarioId)?.nombre ?? null) : null,
+        instante: h.creadoEn.toISOString(),
+      })),
+      siguiente: filas.length > f.limite && ultimo ? `${ultimo.creadoEn.toISOString()}_${ultimo.id}` : null,
+    };
   }
 
   async historial(c: Consultor, f: FiltroHistorialPanel) {
+    if (f.alcance === 'INFORMES') return this.historialInformes(c, f);
     const ambito = c.rol === 'operador' ? await this.d.ambito.de(c.usuarioId) : null;
     if (c.rol === 'operador' && !ambito) throw new SinAmbitoPanelError();
     const filas = await this.d.lectura.historial({ ...f, limite: f.limite + 1 }, ambito);

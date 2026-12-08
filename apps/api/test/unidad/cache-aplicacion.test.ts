@@ -243,6 +243,17 @@ const CONTEOS: ConteosIndicadores = {
   descartados: 2,
   asignados: 20,
   promedioMinutosAsignacion: 4.5,
+  porPrioridad: [],
+  serie: [],
+  cerradosConTiempo: 0,
+  promedioMinutosCierre: null,
+  medianaMinutosCierre: null,
+  abiertosMas90: 0,
+  duplicados: 0,
+  prioridadCorregida: 0,
+  enRevision: 0,
+  porInstitucion: [],
+  porSede: [],
 };
 
 function indicadoresConCache(hora: { t: number }, llamadas: { n: number }, conteos: ConteosIndicadores = CONTEOS) {
@@ -250,8 +261,9 @@ function indicadoresConCache(hora: { t: number }, llamadas: { n: number }, conte
   const deps = {
     ambito: { de: async (u: string) => AMBITO(u === 'op-b' ? 'sede-b' : 'sede-a') },
     lectura: {
-      indicadores: async () => {
-        llamadas.n++;
+      // Cuenta calculos: la lectura del periodo anterior del administrador (sin ambito ni institucion y sede) no suma.
+      indicadores: async (ambito: unknown, consulta: { porInstitucionYSede: boolean }) => {
+        if (ambito !== null || consulta.porInstitucionYSede) llamadas.n++;
         return conteos;
       },
     },
@@ -284,12 +296,30 @@ describe('ConsultarIndicadores con cache', () => {
   it('el resultado guardado ya trae el umbral aplicado: la dimension oculta sigue oculta', async () => {
     const hora = { t: Date.parse('2026-12-02T10:00:00Z') };
     const ind = indicadoresConCache(hora, { n: 0 });
-    const admin = { rol: 'administrador' as const, usuarioId: 'adm' };
-    const primera = await ind.ejecutar(admin, 30);
-    const segunda = await ind.ejecutar(admin, 30);
+    const op = { rol: 'operador' as const, usuarioId: 'op-a' };
+    const primera = await ind.ejecutar(op, 30);
+    const segunda = await ind.ejecutar(op, 30);
     expect(segunda).toEqual(primera);
     expect(segunda.porCategoria.some((c) => 'oculto' in c && c.oculto)).toBe(true);
     expect(JSON.stringify(segunda)).not.toContain('"valor":3,');
+  });
+
+  it('el rango y los filtros forman parte de la clave; con y sin cache el resultado es el mismo', async () => {
+    const hora = { t: Date.parse('2026-12-02T10:00:00Z') };
+    const llamadas = { n: 0 };
+    const ind = indicadoresConCache(hora, llamadas);
+    const admin = { rol: 'administrador' as const, usuarioId: 'adm' };
+    const atendidos = ind.consulta({ periodo: '30', resultado: 'ATENDIDO' }, 'administrador');
+    const conCache = await ind.ejecutar(admin, atendidos);
+    await ind.ejecutar(admin, atendidos);
+    expect(llamadas.n).toBe(1);
+    await ind.ejecutar(admin, ind.consulta({ periodo: '30', resultado: 'DESCARTADO' }, 'administrador'));
+    await ind.ejecutar(admin, ind.consulta({ desde: '2026-01-01', hasta: '2026-01-31' }, 'administrador'));
+    expect(llamadas.n).toBe(3);
+    const sinCache = await ind.calcular(admin, atendidos, null);
+    expect(sinCache).toEqual(conCache);
+    // El administrador recibe las cifras completas (sin umbral); el operador, ocultas.
+    expect(JSON.stringify(conCache)).toContain('"valor":3');
   });
 
   it('vencido el TTL recalcula', async () => {

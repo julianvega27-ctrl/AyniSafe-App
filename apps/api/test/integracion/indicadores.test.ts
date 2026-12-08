@@ -107,16 +107,17 @@ describe('Indicadores', () => {
     expect(r.minutosHastaAsignacion).toBeNull();
   });
 
-  it('administrador: toda el area, sin distrito resuelto al final y grupos pequenos ocultos', async () => {
+  it('administrador: toda el area, sin distrito resuelto al final y cifras completas (sin umbral)', async () => {
     await escenario();
     const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
     const r = (await indicadores(await cookieInstitucional(app, admin.correo), '?periodo=30')).body;
     expect(r).toMatchObject({ rol: 'administrador', ambito: 'area', total: { valor: 9 } });
     expect(r.porDistrito).toEqual([
       { id: 'DIS-01', nombre: expect.any(String), valor: 6 },
-      { id: 'DIS-02', nombre: expect.any(String), oculto: true },
-      { id: 'sin-distrito', nombre: 'Sin distrito resuelto', oculto: true },
+      { id: 'DIS-02', nombre: expect.any(String), valor: 2 },
+      { id: 'sin-distrito', nombre: 'Sin distrito resuelto', valor: 1 },
     ]);
+    expect(r.cerrados).toEqual({ ATENDIDO: { valor: 5 }, DESCARTADO: { valor: 1 } });
     // 5 asumidos en DIS-01 y 2 asignados automaticamente en DIS-02.
     expect(typeof r.minutosHastaAsignacion).toBe('number');
   });
@@ -133,5 +134,72 @@ describe('Indicadores', () => {
     const r = await indicadores(await cookieInstitucional(app, sinSede.correo));
     expect(r.status).toBe(403);
     expect(r.body.error.code).toBe('SIN_AMBITO');
+  });
+
+  it('administrador: filtros por resultado, institucion y sede, aplicados en la base de datos', async () => {
+    const { otra } = await escenario();
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const c = await cookieInstitucional(app, admin.correo);
+    const atendidos = (await indicadores(c, '?periodo=30&resultado=ATENDIDO')).body;
+    expect(atendidos).toMatchObject({ total: { valor: 5 }, cerrados: { ATENDIDO: { valor: 5 }, DESCARTADO: { valor: 0 } }, filtros: { resultado: 'ATENDIDO' } });
+    expect((await indicadores(c, `?periodo=30&sedeId=${otra.id}`)).body.total).toEqual({ valor: 2 });
+    const pnp = (await indicadores(c, '?periodo=30&institucion=pnp')).body;
+    expect(pnp.total).toEqual({ valor: 8 });
+    expect(pnp.porInstitucion).toEqual([{ id: 'pnp', nombre: 'PNP', valor: 8 }]);
+    expect(pnp.porSede.map((g: { valor: number }) => g.valor).sort()).toEqual([2, 6]);
+    expect((await indicadores(c, '?periodo=30&estado=REGISTRADO&distritoId=DIS-01')).body.total).toEqual({ valor: 0 });
+  });
+
+  it('metricas nuevas: duplicados, tiempo hasta el cierre, serie y abiertos de mas de 90 dias en un rango libre', async () => {
+    await escenario();
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const c = await cookieInstitucional(app, admin.correo);
+    const r30 = (await indicadores(c, '?periodo=30')).body;
+    expect(r30.duplicados).toEqual({ valor: 1 });
+    expect(r30.abiertosMas90).toEqual({ valor: 0 });
+    expect(r30.minutosHastaCierre.promedio).toBeGreaterThan(0);
+    expect(r30.minutosHastaCierre.mediana).toBeGreaterThan(0);
+    expect(r30.serie.unidad).toBe('dia');
+    // Dashboard del administrador (07/12/2026): en revision del periodo y comparacion con el periodo anterior.
+    expect(r30.enRevision).toEqual({ valor: expect.any(Number) });
+    expect(r30.comparacion.total).toEqual({ anterior: expect.any(Number), porcentaje: r30.comparacion.total.anterior === 0 ? null : expect.any(Number) });
+    expect(Date.parse(r30.comparacion.periodoAnterior.hasta)).toBe(Date.parse(r30.periodo.desde) - 1);
+    const suma = r30.serie.grupos.reduce((t: number, g: { valor: number }) => t + g.valor, 0);
+    expect(suma).toBe(9);
+    const fecha = (dias: number) => new Date(Date.now() - 5 * 3600_000 - dias * DIA_MS).toISOString().slice(0, 10);
+    const rango = await indicadores(c, `?desde=${fecha(120)}&hasta=${fecha(0)}`);
+    expect(rango.status).toBe(200);
+    expect(rango.body).toMatchObject({ total: { valor: 10 }, abiertosMas90: { valor: 1 }, periodo: { dias: null }, serie: { unidad: 'semana' } });
+    expect((await indicadores(c, `?desde=${fecha(400)}&hasta=${fecha(0)}`)).status).toBe(422);
+  });
+
+  it('operador: 403 al filtrar por institucion y el umbral se mantiene en sus cifras', async () => {
+    const { otra } = await escenario();
+    const c = await cookieInstitucional(app, otra.operadores[0]!.correo);
+    const r = await indicadores(c, '?institucion=pnp');
+    expect(r.status).toBe(403);
+    expect(r.body.error.code).toBe('FILTRO_NO_PERMITIDO');
+    const propio = (await indicadores(c, '?periodo=30&resultado=ATENDIDO')).body;
+    expect(propio.total).toEqual({ valor: 0 });
+    expect(propio).not.toHaveProperty('porSede');
+  });
+
+  it('exportacion a PDF: solo el administrador, con los filtros de la consulta y auditada', async () => {
+    const { a } = await escenario();
+    const admin = await crearCuentaDePrueba(prisma, { rol: 'administrador' });
+    const c = await cookieInstitucional(app, admin.correo);
+    const pdf = await request(app).get('/api/v1/panel/indicadores/pdf?periodo=30&resultado=ATENDIDO').set('Cookie', c)
+      .buffer(true).parse((res, cb) => { const partes: Buffer[] = []; res.on('data', (d: Buffer) => partes.push(d)); res.on('end', () => cb(null, Buffer.concat(partes))); });
+    expect(pdf.status).toBe(200);
+    expect(pdf.headers['content-type']).toBe('application/pdf');
+    expect(pdf.headers['cache-control']).toBe('no-store');
+    expect(pdf.headers['content-disposition']).toMatch(/^attachment; filename="indicadores-\d{4}-\d{2}-\d{2}-a-\d{4}-\d{2}-\d{2}\.pdf"$/);
+    expect((pdf.body as Buffer).subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    const auditoria = await prisma.auditoriaInforme.findMany();
+    expect(auditoria).toEqual([expect.objectContaining({ accion: 'exportar_indicadores', sedeId: null, actorTipo: 'administrador', actorUsuarioId: admin.id })]);
+    const operador = await request(app).get('/api/v1/panel/indicadores/pdf').set('Cookie', a);
+    expect(operador.status).toBe(403);
+    expect((await request(app).get('/api/v1/panel/indicadores/pdf?periodo=15').set('Cookie', c)).status).toBe(422);
+    expect(await prisma.auditoriaInforme.count()).toBe(1);
   });
 });

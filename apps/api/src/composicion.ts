@@ -15,7 +15,9 @@ import {
   type OpcionesContactos,
   type OpcionesMapaPublico,
   type OpcionesPanel,
-  type OpcionesSeguimiento, purgaAuditoriaConsultas } from './modules/consultas';
+  type OpcionesSeguimiento, purgaAuditoriaConsultas, purgaInformesConsultas, participanteConservacionConsultas, PdfmakeAdapter, PrismaAuditoriaInformesAdapter,
+  PrismaArchivoPanelAdapter, PrismaRestitucionesAdapter, filtroArchivo, type ArchivoPanelPort,
+  PrismaInformesAdapter, type FuenteInformes } from './modules/consultas';
 import type { ModuloIdentidad } from './modules/identidad';
 import { Router } from 'express';
 import {
@@ -37,7 +39,7 @@ import {
   type ResultadoAclaracionOperador,
   normalizarReferencia,
   type ModuloOperaciones,
-  type ServicioEnrutamiento, PrismaConservacionOperaciones } from './modules/operaciones';
+  type ServicioEnrutamiento, PrismaConservacionOperaciones, crearHistorialRestituciones } from './modules/operaciones';
 import {
   EvaluacionCerradaError,
   EvaluacionNoEncontradaError,
@@ -196,8 +198,11 @@ export function opcionesBandeja(
   atencion?: ServicioAtencion,
   /** P7 grupo B: lectura de publicaciones para el mapa operativo. */
   publicaciones?: PrismaPublicacionAdapter,
+  /** Segunda version: archivo del panel tras el informe mensual de la sede. */
+  archivo?: ArchivoPanelPort,
 ): OpcionesBandeja {
   return {
+    ...(archivo ? { archivo } : {}),
     ...(publicaciones
       ? {
           mapaOperativo: {
@@ -271,6 +276,56 @@ function puertoEvidencias(obtenerReportes: () => ModuloReportes) {
     metadatos: async (ids: readonly string[]) => obtenerReportes().lecturaEvidencias?.metadatos(ids) ?? new Map(),
     contenido: async (incidenteId: string, evidenciaId: string, lector: { readonly usuarioId: string; readonly rol: 'operador' | 'ciudadano' }) =>
       obtenerReportes().lecturaEvidencias?.contenido(incidenteId, evidenciaId, lector) ?? null,
+  };
+}
+
+/**
+ * Segunda version: datos del informe de sede (spec `consultas/informes-sede`). Operaciones da los
+ * incidentes de la sede; Reportes, los originales, el informante, las fotos (solo su cantidad) y la
+ * cantidad de heridos; Identidad, el nombre y el telefono autorizado de una cuenta y las sedes.
+ */
+function fuenteInformes(
+  lectura: PrismaPanelAdapter,
+  obtenerReportes: () => ModuloReportes,
+  identidad: ModuloIdentidad,
+  distritos: ReadonlyMap<string, string>,
+): FuenteInformes {
+  const envios = () => {
+    const l = obtenerReportes().lectura;
+    if (!l) throw new Error('Reportes sin lectura de envios compuesta');
+    return l;
+  };
+  return {
+    pares: (desde, hasta) => lectura.paresInforme(desde, hasta),
+    incidentes: (sedeId, inicio, fin) => lectura.incidentesInforme(sedeId, inicio, fin),
+    async originales(ids) {
+      const [resumen, ubicaciones, informantes] = await Promise.all([envios().resumenOperativo(ids), envios().ubicaciones(ids), envios().informantes(ids)]);
+      const r = new Map<string, Awaited<ReturnType<FuenteInformes['originales']>> extends ReadonlyMap<string, infer V> ? V : never>();
+      for (const [id, inf] of informantes) {
+        const u = ubicaciones.get(id);
+        r.set(id, {
+          descripcion: resumen.get(id)?.descripcion ?? null,
+          punto: u ? { latitud: u.latitud, longitud: u.longitud } : null,
+          categoriaOriginalId: inf.categoriaId,
+          modalidad: inf.modalidad,
+          telefonoInvitado: inf.telefonoContacto,
+          autorUsuarioId: inf.autorUsuarioId,
+        });
+      }
+      return r;
+    },
+    async fotografias(ids) {
+      const m = (await obtenerReportes().lecturaEvidencias?.metadatos(ids)) ?? new Map();
+      return new Map([...m].map(([id, lista]) => [id, lista.length]));
+    },
+    async heridos(ids) {
+      const c = await lecturaEvaluacion(obtenerReportes).condicionesVigentes(ids);
+      return new Map([...c].map(([id, x]) => [id, x.cantidadHeridos]));
+    },
+    informanteCuenta: (usuarioId) => identidad.informanteCuenta(usuarioId),
+    sedes: () => identidad.sedesEnrutamiento.describirSedes(),
+    categorias: async () => new Map((await obtenerReportes().categorias.listar()).map((c) => [c.id, c.nombre])),
+    distritos: () => distritos,
   };
 }
 
@@ -642,6 +697,7 @@ export function opcionesPanel(
   cache?: CacheConsultas,
 ): OpcionesPanel {
   const lectura = new PrismaPanelAdapter(prisma);
+  const archivo = new PrismaArchivoPanelAdapter(prisma);
   const distritos = new Map(distritosPiloto().map((d) => [d.id, d.nombre]));
   const ambitoBandeja = (a: AmbitoPanel) => ({ sedeId: a.sedeId, distritos: a.distritos, categorias: a.categorias });
   return {
@@ -654,7 +710,9 @@ export function opcionesPanel(
     lectura: {
       conteosSede: (a, operadorId, desde) => lectura.conteosSede(ambitoBandeja(a), operadorId, desde),
       async recientesSede(a, limite) {
-        const filas = await enrutamiento.mapa(ambitoBandeja(a), { desde: new Date(0), distritoId: null, categoriaId: null }, limite);
+        // Los recientes excluyen lo archivado para la sede; los conteos no (spec `consultas/resumen-panel`).
+        const estado = await archivo.deSede(a.sedeId, ahora ? ahora() : new Date());
+        const filas = await enrutamiento.mapa({ ...ambitoBandeja(a), archivo: filtroArchivo(estado) }, { desde: new Date(0), distritoId: null, categoriaId: null }, limite);
         return filas.map((f) => ({
           incidenteId: f.incidenteId,
           referencia: f.referencia,
@@ -665,8 +723,8 @@ export function opcionesPanel(
         }));
       },
       conteosArea: (desde) => lectura.conteosArea(desde),
-      // Sin limite superior: el reloj de la BD puede ir por delante del de la API (como el Historial).
-      indicadores: (a, desde) => lectura.indicadores(a ? ambitoBandeja(a) : null, a?.institucion ?? null, desde),
+      // Sin `hasta` (periodo de dias): sin limite superior, el reloj de la BD puede ir por delante del de la API.
+      indicadores: (a, consulta) => lectura.indicadores(a ? ambitoBandeja(a) : null, a?.institucion ?? null, consulta),
       reasignacionesPendientes: async () => (await atencion.listarAsignaciones()).filter((a) => a.requiereReasignacion).length,
       historial: (f, a) => lectura.historial({ ...f, hasta: f.hastaAbierto ? null : f.hasta }, a ? ambitoBandeja(a) : null),
     },
@@ -674,6 +732,7 @@ export function opcionesPanel(
     nombres: {
       categorias: async () => new Map((await obtenerReportes().categorias.listar()).map((c) => [c.id, c.nombre])),
       distritos: () => distritos,
+      sedes: async () => new Map([...(await identidad.sedesEnrutamiento.describirSedes())].map(([id, x]) => [id, x.nombre])),
       async operadores(ids) {
         const ops = await identidad.operadoresAtencion.describir(ids);
         return new Map([...ops].map(([id, o]) => [id, { nombre: o.nombre, institucion: o.institucion }]));
@@ -681,6 +740,23 @@ export function opcionesPanel(
     },
     identificar: identidad.identificarSolicitante,
     logger,
+    pdf: new PdfmakeAdapter(),
+    auditoriaInformes: new PrismaAuditoriaInformesAdapter(prisma),
+    incidentesAdmin: { incidentesAdministrador: (f) => lectura.incidentesAdministrador(f) },
+    archivo,
+    restituciones: {
+      incidente: (id) => lectura.participacionesIncidente(id),
+      historial: crearHistorialRestituciones(prisma),
+      repositorio: new PrismaRestitucionesAdapter(),
+      unidad: new PrismaUnidadDeTrabajo(prisma),
+      acceso: accesoAdministrador(identidad),
+    },
+    informes: {
+      fuente: fuenteInformes(lectura, obtenerReportes, identidad, distritos),
+      repositorio: new PrismaInformesAdapter(prisma),
+      sedeDe: async (usuarioId) => (await identidad.consultarAmbitoOperador.ejecutar(usuarioId))?.sede.id ?? null,
+      origenWebPermitido: identidad.origenWebPermitido,
+    },
     ...(ahora ? { ahora } : {}),
     ...(cache ? { cache } : {}),
   };
@@ -720,9 +796,16 @@ export function conservacionDe(prisma: PrismaClient, logger: Logger, ahora?: () 
       participanteConservacionAnalisis(prisma),
       participanteConservacionAlertas(prisma),
       reportes.participante(),
+      participanteConservacionConsultas(prisma),
       operaciones.participante(),
     ],
-    purgas: [reportes.purgaAuditoria(), purgaAuditoriaConsultas(prisma), purgaAuditoriaIdentidad(prisma), purgaOutbox(prisma)],
+    purgas: [
+      reportes.purgaAuditoria(),
+      purgaAuditoriaConsultas(prisma),
+      purgaInformesConsultas(prisma),
+      purgaAuditoriaIdentidad(prisma),
+      purgaOutbox(prisma),
+    ],
     logger,
     ...(ahora ? { ahora } : {}),
   });

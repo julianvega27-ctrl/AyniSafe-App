@@ -41,6 +41,7 @@ interface FilaBandejaSql {
   readonly vinculado: boolean;
   readonly prioridad: string;
   readonly prioridad_origen: string | null;
+  readonly cierre_efectivo: Date | null;
 }
 
 const aFilaBandeja = (f: FilaBandejaSql): FilaBandeja => ({
@@ -60,7 +61,23 @@ const aFilaBandeja = (f: FilaBandejaSql): FilaBandeja => ({
   vinculado: f.vinculado,
   prioridad: f.prioridad,
   prioridadOrigen: f.prioridad_origen,
+  cierreEfectivo: f.cierre_efectivo,
 });
+
+/** Cierre del incidente o, si es un duplicado vinculado, el de su principal; null mientras siga abierto. */
+const CIERRE_EFECTIVO = `CASE WHEN COALESCE(pr.estado, i.estado) = 'CERRADO' THEN (CASE WHEN pr.id IS NULL THEN i.cerrado_en ELSE pr.cerrado_en END) END`;
+
+/**
+ * Segunda version (spec `consultas/archivo-panel`): excluye los incidentes cerrados en un mes ya documentado
+ * por el informe de la sede, salvo los restituidos. `m` y `r` son las posiciones de los parametros con los
+ * meses (date[], primer dia en hora de Lima) y los incidentes restituidos (uuid[]). Un cierre nulo no excluye.
+ */
+const sinArchivados = (m: number, r: number) => `
+         AND NOT coalesce(
+           date_trunc('month', (${CIERRE_EFECTIVO}) AT TIME ZONE 'America/Lima')::date = ANY($${m}::date[])
+           AND p.incidente_id <> ALL($${r}::uuid[]), false)`;
+const mesesArchivados = (a: AmbitoBandeja) => [...(a.archivo?.meses ?? [])];
+const restituidos = (a: AmbitoBandeja) => [...(a.archivo?.restituidos ?? [])];
 
 // Visibilidad por ambito vigente: $1 sede, $2 distritos, $3 categorias.
 const SELECT_BANDEJA = `
@@ -68,6 +85,7 @@ const SELECT_BANDEJA = `
          e.revision_medica_pendiente, p.papel, p.origen, p.institucion,
          i.verificacion, CASE WHEN pr.id IS NULL THEN i.resultado ELSE pr.resultado END AS resultado_cierre,
          (i.principal_id IS NOT NULL) AS vinculado, i.prioridad, i.prioridad_origen,
+         ${CIERRE_EFECTIVO} AS cierre_efectivo,
          (SELECT a.operador_id::text FROM asignaciones_incidente a
            WHERE a.incidente_id = p.incidente_id AND a.institucion = p.institucion AND a.activa) AS responsable_id
     FROM participaciones_incidente p
@@ -191,7 +209,7 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
                                 WHERE a.incidente_id = p.incidente_id AND a.institucion = p.institucion AND a.activa))
            OR ($7 = 'mios' AND EXISTS (SELECT 1 FROM asignaciones_incidente a
                                 WHERE a.incidente_id = p.incidente_id AND a.institucion = p.institucion AND a.activa
-                                  AND a.operador_id = $8::uuid)))
+                                  AND a.operador_id = $8::uuid)))${sinArchivados(9, 10)}
        ORDER BY e.registrado_en, e.incidente_id
        LIMIT $6`,
       ambito.sedeId,
@@ -202,6 +220,8 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
       limite,
       filtro?.tipo ?? null,
       filtro?.usuarioId ?? null,
+      mesesArchivados(ambito),
+      restituidos(ambito),
     );
     return filas.map(aFilaBandeja);
   }
@@ -212,7 +232,7 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
       `${SELECT_BANDEJA}
          AND e.registrado_en >= $4::timestamptz
          AND ($5::text IS NULL OR e.distrito_id = $5)
-         AND ($6::text IS NULL OR e.categoria_id = $6)
+         AND ($6::text IS NULL OR e.categoria_id = $6)${sinArchivados(8, 9)}
        ORDER BY e.registrado_en DESC, e.incidente_id
        LIMIT $7`,
       ambito.sedeId,
@@ -222,6 +242,8 @@ export class PrismaEnrutamientosAdapter implements EnrutamientosRepositorio {
       filtro.distritoId,
       filtro.categoriaId,
       limite,
+      mesesArchivados(ambito),
+      restituidos(ambito),
     );
     return filas.map(aFilaBandeja);
   }

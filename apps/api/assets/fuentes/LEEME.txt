@@ -1,0 +1,1 @@
+Instancias estaticas (DM Sans 400 y 700 con opsz 14; Manrope 700) generadas con fontTools varLib.instancer a partir de los archivos variables de apps/web/public/fuentes, para incrustarlas en los informes PDF (pdfmake no selecciona ejes variables). Mismas familias y licencia OFL (ver *-OFL.txt).
