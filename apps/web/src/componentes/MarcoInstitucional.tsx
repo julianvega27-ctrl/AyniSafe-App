@@ -19,6 +19,7 @@ const SIMBOLO: Record<string, string> = {
   incidentes: '▤',
   mapa: '◎',
   indicadores: '▥',
+  informes: '▧',
   historial: '↺',
   'instituciones-sedes': '▣',
   operadores: '◉',
@@ -35,10 +36,13 @@ export const rutaSeccion = (rol: Rol, id: string): string => (id === 'inicio' ? 
 /** Intervalo de consulta de la campana con la pestana visible (ADR-011, documento 09 paso 6). */
 export const INTERVALO_AVISOS_MS = 30_000;
 
-/** Destino de un aviso del panel: el caso para el operador; Inicio para las tareas del administrador. */
+/**
+ * Destino de un aviso del panel: el caso para el operador; para las tareas del administrador (designar o
+ * reasignar), Incidentes, donde estan esos bloques desde el 07/12/2026.
+ */
 function destinoAviso(rol: Rol, aviso: Aviso): string | null {
   if (rol === 'operador' && aviso.incidenteId) return `${rutaSeccion('operador', 'incidentes')}/${aviso.incidenteId}`;
-  if (rol === 'administrador' && aviso.tipo.startsWith('ADMIN_')) return rutaSeccion('administrador', 'inicio');
+  if (rol === 'administrador' && aviso.tipo.startsWith('ADMIN_')) return rutaSeccion('administrador', 'incidentes');
   return null;
 }
 

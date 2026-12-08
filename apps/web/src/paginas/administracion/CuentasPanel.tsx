@@ -75,11 +75,19 @@ export function CuentasPanel() {
         <div className="panel-heading">
           <div>
             <span className="eyebrow">Cuentas ciudadanas</span>
-            <h2 id={idBusqueda}>Buscar por correo</h2>
+            <h2 id={idBusqueda} className="titulo-con-icono">
+              <span className="titulo-con-icono__icono" aria-hidden="true">
+                <Icono nombre="usuarios" />
+              </span>
+              Buscar por correo
+            </h2>
           </div>
         </div>
-        <p className="campo__ayuda">Escribe el correo completo. No hay un listado de ciudadanos y no se editan sus datos.</p>
-        <form className="form-grid compact" onSubmit={(e) => void buscar(e)} aria-label="Buscar cuenta ciudadana" noValidate>
+        <p className="nota-con-icono">
+          <Icono nombre="info" />
+          <span>Escribe el correo completo. No hay un listado de ciudadanos y no se editan sus datos.</span>
+        </p>
+        <form className="busqueda-cuenta" onSubmit={(e) => void buscar(e)} aria-label="Buscar cuenta ciudadana" noValidate>
           <Campo
             etiqueta="Correo de la cuenta"
             type="email"
@@ -90,46 +98,72 @@ export function CuentasPanel() {
             autoCapitalize="none"
             spellCheck={false}
           />
-          <div className="form-grid__acciones">
-            <Boton type="submit" cargando={buscando}>
-              {buscando ? 'Buscando…' : 'Buscar'}
-            </Boton>
-          </div>
+          <Boton type="submit" cargando={buscando}>
+            <Icono nombre="lupa" />
+            {buscando ? 'Buscando…' : 'Buscar'}
+          </Boton>
         </form>
         <AvisoAdminMensaje aviso={resultado} onCerrar={() => setResultado(null)} />
         {cuenta ? (
-          <div className="cards">
-            <div className="mini-card">
-              <strong>{cuenta.nombre}</strong>
-              <span>{cuenta.correo}</span>
-              <small>Cuenta creada el {fechaHora(cuenta.creadaEn)}</small>
-              <ul className="estados" aria-label={`Estado de la cuenta de ${cuenta.nombre}`}>
-                <li className={cuenta.estado === 'activo' ? 'pill' : 'pill warn'}>
+          <div className="cuenta-resultado">
+            <div className="cuenta-resultado__fila">
+              <span className="avatar-iniciales" aria-hidden="true">
+                <Icono nombre="usuario" />
+              </span>
+              <div className="cuenta-resultado__titulo">
+                <strong>{cuenta.nombre}</strong>
+                <span>{cuenta.correo}</span>
+              </div>
+              <ul className="cuenta-resultado__estado" aria-label={`Estado de la cuenta de ${cuenta.nombre}`}>
+                <li className={cuenta.estado === 'activo' ? 'estado-chip estado-chip--exito' : 'estado-chip estado-chip--aviso'}>
                   <Icono nombre={cuenta.estado === 'activo' ? 'exito' : 'candado'} />
                   {ESTADO[cuenta.estado]}
                 </li>
               </ul>
-              <div className="acciones-tarjeta">
-                <Boton variante="secundario" onClick={() => setDialogo(true)}>
-                  {cuenta.estado === 'activo' ? 'Suspender' : 'Reactivar'}
-                </Boton>
-              </div>
-              {cuenta.historial.length ? (
-                <ul className="cards" aria-label="Historial de la cuenta">
-                  {cuenta.historial.map((h, i) => (
-                    <li key={`${h.creadoEn}-${i}`} className="mini-card">
-                      <strong>{h.estadoNuevo === 'suspendido' ? 'Suspendida' : 'Reactivada'}</strong>
-                      <span>{h.motivo}</span>
-                      <small>
-                        {fechaHora(h.creadoEn)} · {h.actorNombre ?? 'Administrador'}
-                      </small>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <small>Sin cambios de estado registrados.</small>
-              )}
+              <small className="cuenta-resultado__registro">
+                <Icono nombre="calendario" />
+                Cuenta creada el {fechaHora(cuenta.creadaEn)}
+              </small>
+              <Boton variante="secundario" onClick={() => setDialogo(true)}>
+                <Icono nombre={cuenta.estado === 'activo' ? 'candado' : 'exito'} />
+                {cuenta.estado === 'activo' ? 'Suspender' : 'Reactivar'}
+              </Boton>
             </div>
+            <h3 className="cuenta-resultado__subtitulo">
+              <Icono nombre="reloj" />
+              Historial de la cuenta
+            </h3>
+            {cuenta.historial.length ? (
+              <div className="table-wrap tabla-historial" role="region" aria-label="Historial de la cuenta" tabIndex={0}>
+                <table>
+                  <caption className="solo-lectores">Cambios de estado de la cuenta, del más reciente al más antiguo</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Fecha y hora</th>
+                      <th scope="col">Acción</th>
+                      <th scope="col">Motivo</th>
+                      <th scope="col">Realizado por</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {cuenta.historial.map((h, i) => (
+                      <tr key={`${h.creadoEn}-${i}`}>
+                        <td>{fechaHora(h.creadoEn)}</td>
+                        <td>
+                          <span className={h.estadoNuevo === 'suspendido' ? 'estado-chip estado-chip--aviso' : 'estado-chip estado-chip--exito'}>
+                            {h.estadoNuevo === 'suspendido' ? 'Suspendida' : 'Reactivada'}
+                          </span>
+                        </td>
+                        <td>{h.motivo}</td>
+                        <td>{h.actorNombre ?? 'Administrador'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="empty">Sin cambios de estado registrados.</p>
+            )}
           </div>
         ) : null}
       </section>
@@ -186,12 +220,17 @@ function InvitarAdministrador() {
       <div className="panel-heading">
         <div>
           <span className="eyebrow">Administradores</span>
-          <h2 id={id}>Invitar administrador</h2>
+          <h2 id={id} className="titulo-con-icono">
+            <span className="titulo-con-icono__icono" aria-hidden="true">
+              <Icono nombre="escudo" />
+            </span>
+            Invitar administrador
+          </h2>
         </div>
       </div>
       <Mensaje tipo="info">La persona recibirá un enlace para definir su contraseña. Tendrá los mismos permisos que tú.</Mensaje>
       <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
-      <form className="form-grid compact" onSubmit={(e) => void enviar(e)} aria-label="Invitar administrador" noValidate>
+      <form className="invitar-administrador" onSubmit={(e) => void enviar(e)} aria-label="Invitar administrador" noValidate>
         <Campo
           etiqueta="Nombre"
           value={datos.nombre}
@@ -210,11 +249,10 @@ function InvitarAdministrador() {
           autoCapitalize="none"
           spellCheck={false}
         />
-        <div className="form-grid__acciones">
-          <Boton type="submit" cargando={enviando}>
-            {enviando ? 'Invitando…' : 'Invitar'}
-          </Boton>
-        </div>
+        <Boton type="submit" cargando={enviando}>
+          <Icono nombre="enlace" />
+          {enviando ? 'Invitando…' : 'Invitar'}
+        </Boton>
       </form>
     </section>
   );

@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { api, type ParametrosAlertas, type ParametrosDuplicados, type Rango, type ReglasEnrutamiento, type Resultado } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
 import { CampoSeleccion } from '../../componentes/Campo';
-import { Icono } from '../../componentes/iconos';
+import { Icono, type NombreIcono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
 import { PRIORIDAD } from '../incidentes/etiquetas';
@@ -44,6 +44,8 @@ const fueraDeRango = (valor: string, r: Rango, formato: (n: number) => string): 
 interface CampoNumerico {
   readonly clave: string;
   readonly etiqueta: string;
+  /** Qué mide el parámetro (ayuda del campo); el rango va en la fila «Rangos válidos». */
+  readonly descripcion: string;
   readonly rango: Rango;
   readonly vigente: number;
   /** Valores que se pueden elegir (en la unidad de la API) y como se muestran. */
@@ -115,12 +117,12 @@ function FormularioParametros({
   return (
     <>
       <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
-      <form className="form-grid compact" onSubmit={revisar} aria-label={titulo} noValidate>
+      <form className="parametros-form" onSubmit={revisar} aria-label={titulo} noValidate>
         {campos.map((c) => (
           <CampoSeleccion
             key={c.clave}
             etiqueta={c.etiqueta}
-            ayuda={`De ${c.formato(c.rango.min)} a ${c.formato(c.rango.max)}.`}
+            ayuda={c.descripcion}
             value={valores[c.clave] ?? ''}
             onChange={(e) => setValores((v) => ({ ...v, [c.clave]: e.target.value }))}
             error={errores[c.clave]}
@@ -132,11 +134,19 @@ function FormularioParametros({
             ))}
           </CampoSeleccion>
         ))}
-        <div className="form-grid__acciones">
+        <div className="parametros-form__accion">
           <Boton type="submit">
+            <Icono nombre="exito" />
             Cambiar
           </Boton>
         </div>
+        <p className="parametros-form__rangos">
+          <Icono nombre="info" />
+          <span>
+            <strong>Rangos válidos:</strong>{' '}
+            {campos.map((c) => `${c.etiqueta.toLocaleLowerCase('es-PE')} de ${c.formato(c.rango.min)} a ${c.formato(c.rango.max)}`).join(' y ')}.
+          </span>
+        </p>
       </form>
       {confirmar ? (
         <DialogoMotivo
@@ -151,11 +161,57 @@ function FormularioParametros({
   );
 }
 
+/**
+ * Cabecera de un bloque de parametros (DESIGN.md «Reglas en tarjetas»): icono en recuadro, titulo con su
+ * descripcion y, cuando ya cargaron, los valores vigentes en chips.
+ */
+function CabeceraParametros({
+  id,
+  icono,
+  eyebrow,
+  titulo,
+  descripcion,
+  vigentes,
+}: {
+  id: string;
+  icono: NombreIcono;
+  eyebrow: string;
+  titulo: string;
+  descripcion: string;
+  vigentes: readonly { icono: NombreIcono; etiqueta: string; valor: string }[] | null;
+}) {
+  return (
+    <div className="parametros-cabecera">
+      <span className="parametros-cabecera__icono" aria-hidden="true">
+        <Icono nombre={icono} />
+      </span>
+      <div className="parametros-cabecera__texto">
+        <span className="eyebrow">{eyebrow}</span>
+        <h2 id={id}>{titulo}</h2>
+        <p className="campo__ayuda">{descripcion}</p>
+      </div>
+      {vigentes ? (
+        <ul className="parametros-vigentes" aria-label={`Valores vigentes de ${titulo.toLocaleLowerCase('es-PE')}`}>
+          {vigentes.map((v) => (
+            <li key={v.etiqueta}>
+              <Icono nombre={v.icono} />
+              {v.etiqueta}: <strong>{v.valor}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** Historial como linea de tiempo; la version vigente se marca con un chip. */
 function Historial({
   etiqueta,
+  vigente,
   filas,
 }: {
   etiqueta: string;
+  vigente: string;
   filas: readonly {
     clave: string;
     texto: string;
@@ -164,23 +220,39 @@ function Historial({
     actor: string | null;
   }[];
 }) {
-  const id = useId();
   return (
-    <div className="form-grid compact">
-      <h3 id={id} className="form-grid__completo">
-        {etiqueta}
-      </h3>
-      <ul className="cards form-grid__completo" aria-labelledby={id}>
-        {filas.map((f) => (
-          <li key={f.clave} className="mini-card">
-            <strong>{f.texto}</strong>
-            <span>{f.motivo}</span>
-            <small>
-              {fechaHora(f.fecha)} · {f.actor ?? 'Valor inicial'}
-            </small>
-          </li>
-        ))}
-      </ul>
+    <div className="historial-parametros">
+      <div className="historial-parametros__titulo">
+        <Icono nombre="reloj" />
+        <div>
+          <h3>Historial de cambios</h3>
+          <p className="campo__ayuda">Registro de las modificaciones de esta regla.</p>
+        </div>
+      </div>
+      {filas.length === 0 ? (
+        <p className="empty">Todavía no hay cambios registrados.</p>
+      ) : (
+        <ol className="historial-linea" aria-label={etiqueta}>
+          {filas.map((f) => (
+            <li key={f.clave} className={f.clave === vigente ? 'historial-linea__item historial-linea__item--vigente' : 'historial-linea__item'}>
+              <span className="historial-linea__punto" aria-hidden="true" />
+              <div className="historial-linea__contenido">
+                <strong>{f.texto}</strong>
+                <span>{f.motivo}</span>
+                <small>
+                  {fechaHora(f.fecha)} · {f.actor ?? 'Valor inicial'}
+                </small>
+              </div>
+              {f.clave === vigente ? (
+                <span className="estado-chip estado-chip--exito">
+                  <Icono nombre="exito" />
+                  Vigente
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -188,26 +260,34 @@ function Historial({
 function ParametrosAlertasBloque() {
   const id = useId();
   const [carga, recargar] = useCargaAdmin((senal) => api.parametrosAlertas(senal));
+  const d0 = carga.estado === 'listo' ? carga.datos.vigente : null;
   return (
     <section className="panel" aria-labelledby={id}>
-      <div className="panel-heading">
-        <div>
-          <span className="eyebrow">Alertas preventivas</span>
-          <h2 id={id}>Radio y antigüedad para alertar</h2>
-        </div>
-      </div>
+      <CabeceraParametros
+        id={id}
+        icono="campana"
+        eyebrow="Alertas preventivas"
+        titulo="Radio y antigüedad para alertar"
+        descripcion="Se avisa de los incidentes ocurridos dentro del radio de cercanía y hace menos de la antigüedad máxima."
+        vigentes={
+          d0
+            ? [
+                { icono: 'ubicacion', etiqueta: 'Radio actual', valor: km(d0.radioM) },
+                { icono: 'reloj', etiqueta: 'Antigüedad actual', valor: horas(d0.antiguedadH) },
+              ]
+            : null
+        }
+      />
       <EstadoCarga carga={carga} recargar={recargar} texto="Cargando los parámetros de alertas…">
         {(d: ParametrosAlertas) => (
           <>
-            <p className="campo__ayuda">
-              Vigente: radio de {km(d.vigente.radioM)} y avisos de incidentes ocurridos hace menos de {d.vigente.antiguedadH} h.
-            </p>
             <FormularioParametros
               titulo="Parámetros de alertas"
               campos={[
                 {
                   clave: 'radioM',
                   etiqueta: 'Radio de cercanía',
+                  descripcion: 'Distancia para considerar un incidente cercano.',
                   rango: d.limites.radioM,
                   vigente: d.vigente.radioM,
                   opciones: opcionesDe(d.limites.radioM, d.vigente.radioM, DISTANCIAS_M),
@@ -216,6 +296,7 @@ function ParametrosAlertasBloque() {
                 {
                   clave: 'antiguedadH',
                   etiqueta: 'Antigüedad máxima',
+                  descripcion: 'Tiempo máximo desde que ocurrió el incidente.',
                   rango: d.limites.antiguedadH,
                   vigente: d.vigente.antiguedadH,
                   opciones: opcionesDe(d.limites.antiguedadH, d.vigente.antiguedadH, enteros(d.limites.antiguedadH)),
@@ -230,6 +311,7 @@ function ParametrosAlertasBloque() {
             />
             <Historial
               etiqueta="Historial de los parámetros de alertas"
+              vigente={d.vigente.version}
               filas={d.historial.map((h) => ({
                 clave: h.version,
                 texto: `${km(h.radioM)} · ${horas(h.antiguedadH)}`,
@@ -248,27 +330,34 @@ function ParametrosAlertasBloque() {
 function ParametrosDuplicadosBloque() {
   const id = useId();
   const [carga, recargar] = useCargaAdmin((senal) => api.parametrosDuplicados(senal));
+  const d0 = carga.estado === 'listo' ? carga.datos.vigente : null;
   return (
     <section className="panel" aria-labelledby={id}>
-      <div className="panel-heading">
-        <div>
-          <span className="eyebrow">Análisis</span>
-          <h2 id={id}>Posibles duplicados</h2>
-        </div>
-      </div>
+      <CabeceraParametros
+        id={id}
+        icono="capas"
+        eyebrow="Análisis"
+        titulo="Posibles duplicados"
+        descripcion="Se sugieren incidentes de la misma categoría dentro de la distancia y la ventana máximas. «Misma categoría» no se cambia. La sugerencia solo propone: el operador confirma la vinculación."
+        vigentes={
+          d0
+            ? [
+                { icono: 'ubicacion', etiqueta: 'Distancia actual', valor: km(d0.distanciaM) },
+                { icono: 'reloj', etiqueta: 'Ventana actual', valor: minutos(d0.ventanaMin) },
+              ]
+            : null
+        }
+      />
       <EstadoCarga carga={carga} recargar={recargar} texto="Cargando los parámetros de duplicados…">
         {(d: ParametrosDuplicados) => (
           <>
-            <p className="campo__ayuda">
-              Se sugieren incidentes de la misma categoría a {km(d.vigente.distanciaM)} o menos y con {minutos(d.vigente.ventanaMin)} o menos
-              de diferencia. «Misma categoría» no se cambia. La sugerencia solo propone: el operador confirma la vinculación.
-            </p>
             <FormularioParametros
               titulo="Parámetros de duplicados"
               campos={[
                 {
                   clave: 'distanciaM',
                   etiqueta: 'Distancia máxima',
+                  descripcion: 'Distancia para considerar posibles duplicados.',
                   rango: d.limites.distanciaM,
                   vigente: d.vigente.distanciaM,
                   opciones: opcionesDe(d.limites.distanciaM, d.vigente.distanciaM, DISTANCIAS_M),
@@ -277,6 +366,7 @@ function ParametrosDuplicadosBloque() {
                 {
                   clave: 'ventanaMin',
                   etiqueta: 'Ventana máxima',
+                  descripcion: 'Diferencia máxima de tiempo entre los incidentes.',
                   rango: d.limites.ventanaMin,
                   vigente: d.vigente.ventanaMin,
                   opciones: opcionesDe(d.limites.ventanaMin, d.vigente.ventanaMin, VENTANAS_MIN),
@@ -291,6 +381,7 @@ function ParametrosDuplicadosBloque() {
             />
             <Historial
               etiqueta="Historial de los parámetros de duplicados"
+              vigente={d.vigente.version}
               filas={d.historial.map((h) => ({
                 clave: h.version,
                 texto: `${km(h.distanciaM)} · ${minutos(h.ventanaMin)}`,

@@ -15,6 +15,8 @@ import { MapaOperativo } from './incidentes/MapaOperativo';
 import { InicioPanel } from './inicio/InicioPanel';
 import { HistorialPanel } from './historial/HistorialPanel';
 import { IndicadoresPanel } from './indicadores/IndicadoresPanel';
+import { InformesPanel, olvidarAdvertenciaInformes } from './informes/InformesPanel';
+import { IncidentesAdministrador } from './incidentes/IncidentesAdministrador';
 import { DESCRIPCION_SECCION, SeccionOrganizacion } from './organizacion/Organizacion';
 import { CategoriasPanel } from './administracion/CategoriasPanel';
 import { ReglasPanel } from './administracion/ReglasPanel';
@@ -47,8 +49,9 @@ export function RutaProtegida({ children }: { children: ReactNode }) {
     );
   }
   if (sesion.estado === 'anonimo') {
-    // Sin sesion no queda en memoria ninguna bandeja de la visita anterior.
+    // Sin sesion no queda en memoria ninguna bandeja de la visita anterior ni la advertencia ya confirmada.
     olvidarBandeja();
+    olvidarAdvertenciaInformes();
     // Cierre voluntario: a la portada. Sesion ausente o vencida: al acceso, con aviso.
     return sesion.causa === 'cierre' ? <Navigate to="/" replace /> : <Navigate to="/acceso" replace state={{ motivo: 'sesion' }} />;
   }
@@ -93,7 +96,7 @@ const INTRO_P42: Record<string, { eyebrow: string; titulo: string; texto: string
   'administrador:inicio': {
     eyebrow: 'Administración',
     titulo: 'Panel del administrador',
-    texto: 'Resumen del área piloto y casos que necesitan una sede o un nuevo responsable.',
+    texto: 'Resumen del área piloto e indicadores de los incidentes por periodo.',
   },
   'operador:inicio': {
     eyebrow: 'Vista general',
@@ -109,6 +112,21 @@ const INTRO_P42: Record<string, { eyebrow: string; titulo: string; texto: string
     eyebrow: 'Prevención',
     titulo: 'Indicadores',
     texto: 'Cifras agregadas de los incidentes de tu sede por distrito, categoría, día y franja horaria.',
+  },
+  'operador:informes': {
+    eyebrow: 'Archivo',
+    titulo: 'Informes',
+    texto: 'Informes mensuales de tu sede e informe quincenal a demanda. Contienen datos personales: no los difundas.',
+  },
+  'administrador:informes': {
+    eyebrow: 'Archivo',
+    titulo: 'Informes',
+    texto: 'Informes mensuales de cada sede, conservados 12 meses.',
+  },
+  'administrador:incidentes': {
+    eyebrow: 'Operaciones',
+    titulo: 'Incidentes',
+    texto: 'Lista de los incidentes del área piloto con datos no sensibles, y restitución de casos archivados al panel de una sede.',
   },
   'administrador:indicadores': {
     eyebrow: 'Prevención',
@@ -248,18 +266,26 @@ export function PanelRol({ rol }: { rol: Rol }) {
 
       {seccion && organizacion ? <SeccionOrganizacion id={seccion.id} /> : null}
       {resumen ? <ResumenIncidenteVista key={resumen} id={resumen} /> : null}
-      {intro && seccion?.id === 'incidentes' && !resumen ? <Bandeja /> : null}
-      {intro && seccion?.id === 'mapa' ? <MapaOperativo /> : null}
-      {intro && seccion?.id === 'inicio' && rol === 'administrador' ? (
+      {intro && rol === 'operador' && seccion?.id === 'incidentes' && !resumen ? <Bandeja /> : null}
+      {intro && rol === 'administrador' && seccion?.id === 'incidentes' ? (
+        // Decision del 07/12/2026: los bloques de asignacion salen del Dashboard y quedan debajo de los filtros y
+        // la lista de incidentes registrados.
         <div className="page-stack">
-          <InicioPanel onSesionVencida={expirar} />
+          <IncidentesAdministrador />
           <EnrutamientoPendiente />
           <ResponsablesActivos />
         </div>
       ) : null}
+      {intro && seccion?.id === 'mapa' ? <MapaOperativo /> : null}
+      {intro && seccion?.id === 'inicio' && rol === 'administrador' ? (
+        // Dashboard del administrador (propuesta del 07/12/2026): cuatro tarjetas del periodo con su variacion,
+        // analisis con filtros, serie, graficos e indicadores complementarios.
+        <IndicadoresPanel rol={rol} onSesionVencida={expirar} />
+      ) : null}
       {intro && seccion?.id === 'inicio' && rol === 'operador' ? <InicioPanel onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'historial' ? <HistorialPanel rol={rol} onSesionVencida={expirar} /> : null}
       {intro && seccion?.id === 'indicadores' ? <IndicadoresPanel rol={rol} onSesionVencida={expirar} /> : null}
+      {intro && seccion?.id === 'informes' ? <InformesPanel rol={rol} /> : null}
       {intro && rol === 'administrador' && seccion?.id === 'categorias' ? <CategoriasPanel /> : null}
       {intro && rol === 'administrador' && seccion?.id === 'reglas' ? <ReglasPanel /> : null}
       {intro && rol === 'administrador' && seccion?.id === 'contactos' ? <ContactosPanel /> : null}

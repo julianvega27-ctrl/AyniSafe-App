@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
   api,
@@ -12,32 +12,16 @@ import { Boton } from '../../componentes/Boton';
 import { CampoSeleccion } from '../../componentes/Campo';
 import { SelectorPeriodo } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
-import { Icono } from '../../componentes/iconos';
+import { Icono, type NombreIcono } from '../../componentes/iconos';
+import { TarjetaIndicador } from '../../componentes/TarjetaIndicador';
 import { Mensaje } from '../../componentes/Mensaje';
 import { rutaSeccion } from '../../componentes/MarcoInstitucional';
 import { INSTITUCION, fecha, textoHistorial } from '../incidentes/etiquetas';
 import { HistorialOrganizacion } from './HistorialOrganizacion';
-import { ATAJOS, clasificar, horaDe, instante, periodoDeAtajo } from './periodo';
+import { Paginacion } from './Paginacion';
+import { ACCIONES, ACTOR, ICONO_ACCION } from './acciones';
+import { ATAJOS, clasificar, horaDe, instante, periodoDeAtajo, periodoLegible } from './periodo';
 
-const ACCIONES: Record<AccionHistorial, string> = {
-  asumir: 'Tomar o asignar caso',
-  transicion: 'Cambio de estado',
-  verificacion: 'Verificación',
-  liberar: 'Liberar asignación',
-  reasignar: 'Reasignar',
-  vincular: 'Vincular duplicado',
-  prioridad: 'Prioridad',
-  publicar: 'Publicar',
-  retirar: 'Retirar publicación',
-  reservar: 'Reserva',
-  categoria: 'Corrección de categoría',
-};
-
-const ACTOR: Record<EntradaHistorialPanel['actorTipo'], string> = {
-  operador: 'Operador',
-  administrador: 'Administración',
-  sistema: 'Sistema',
-};
 
 interface Filtros {
   readonly desde: string;
@@ -58,7 +42,12 @@ const VACIOS: Filtros = { desde: '', hasta: '', accion: '', institucion: '', dis
 
 type Carga =
   | { readonly estado: 'cargando' }
-  | { readonly estado: 'listo'; readonly datos: readonly EntradaHistorialPanel[]; readonly siguiente: string | null }
+  | {
+      readonly estado: 'listo';
+      readonly datos: readonly EntradaHistorialPanel[];
+      readonly siguiente: string | null;
+      readonly periodo: { readonly desde: string; readonly hasta: string };
+    }
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' }
   | { readonly estado: 'invalido' };
 
@@ -125,7 +114,7 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
         control.signal,
       )
       .then((r) => {
-        if (r.tipo === 'ok') setCarga({ estado: 'listo', datos: r.datos.datos, siguiente: r.datos.siguiente });
+        if (r.tipo === 'ok') setCarga({ estado: 'listo', datos: r.datos.datos, siguiente: r.datos.siguiente, periodo: r.datos.periodo });
         else if (r.tipo === 'error' && r.estado === 401) onSesionVencida?.();
         else if (r.tipo === 'error' && r.estado === 422) setCarga({ estado: 'invalido' });
         else setCarga({ estado: 'fallo', causa: r.tipo === 'red' ? 'red' : 'servicio' });
@@ -151,16 +140,17 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
     filtros.distritoId ? `Distrito: ${distritos.find((d) => d.id === filtros.distritoId)?.nombre ?? 'seleccionado'}` : null,
   ].filter((t): t is string => t !== null);
 
-  return (
-    <div className="page-stack">
-      <Mensaje tipo="info" titulo="Alcance del historial">
-        {rol === 'operador'
-          ? 'Muestra las acciones sobre incidentes en que participa tu sede.'
-          : 'Muestra las acciones sobre incidentes del área piloto y, más abajo, los cambios de organización.'}
-      </Mensaje>
+  const actividad = (
+    <>
+      {carga.estado === 'listo' ? <ResumenActividad carga={carga} /> : null}
       <section className="panel" aria-labelledby="titulo-filtros-historial">
         <div className="panel-heading">
-          <h2 id="titulo-filtros-historial">Periodo y filtros</h2>
+          <h2 id="titulo-filtros-historial" className="titulo-con-icono">
+            <span className="titulo-con-icono__icono" aria-hidden="true">
+              <Icono nombre="filtro" />
+            </span>
+            Periodo y filtros
+          </h2>
         </div>
         <div className="filtros-rejilla">
           <SelectorPeriodo
@@ -214,10 +204,23 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
             ))}
           </div>
           <div className="filtros-acciones">
-            <Boton variante="secundario" onClick={() => { setFiltros(VACIOS); setCursores([null]); }}>
+            <Boton
+              variante="secundario"
+              onClick={() => {
+                setFiltros(VACIOS);
+                setCursores([null]);
+              }}
+            >
               Limpiar
             </Boton>
-            <Boton variante="secundario" onClick={() => { setCursores([null]); setIntento((n) => n + 1); }}>
+            <Boton
+              variante="secundario"
+              onClick={() => {
+                setCursores([null]);
+                setIntento((n) => n + 1);
+              }}
+            >
+              <Icono nombre="actualizar" />
               Actualizar
             </Boton>
           </div>
@@ -228,7 +231,12 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
       </section>
       <section className="panel" aria-labelledby="titulo-cambios">
         <div className="panel-heading">
-          <h2 id="titulo-cambios">Cambios realizados</h2>
+          <h2 id="titulo-cambios" className="titulo-con-icono">
+            <span className="titulo-con-icono__icono" aria-hidden="true">
+              <Icono nombre="reloj" />
+            </span>
+            Cambios realizados
+          </h2>
         </div>
         {carga.estado === 'cargando' ? (
           <p role="status" className="pendiente">
@@ -247,23 +255,33 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
             {carga.datos.length ? (
               <div className="historial-desplazable" role="region" aria-label="Cambios realizados, desplazable" tabIndex={0}>
                 {clasificar(carga.datos, agrupar === 'dia', (h) => claveDe(agrupar, h)).map((g) => (
-                  <details key={g.id} className="historial-grupo" open>
+                  <details key={g.id} className="historial-grupo actividad-grupo" open>
                     <summary>
+                      <Icono nombre={agrupar === 'dia' ? 'calendario' : 'capas'} />
                       {g.titulo} · {g.entradas.length} {g.entradas.length === 1 ? 'acción' : 'acciones'}
                     </summary>
-                    <ol className="timeline">
+                    <ol className="actividad-lista">
                       {g.entradas.map((h) => (
-                        <li key={h.id}>
-                          <strong>
-                            {ACCIONES[h.accion]} · {h.referencia}
-                          </strong>
-                          <span>{textoHistorial(h, categorias)}</span>
-                          <span>
-                            {h.actorNombre ?? ACTOR[h.actorTipo]} · {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                        <li key={h.id} className="actividad-item">
+                          <time className="actividad-item__hora" dateTime={h.instante}>
+                            {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                          </time>
+                          <span className={h.accion === 'prioridad' ? 'actividad-item__icono actividad-item__icono--aviso' : 'actividad-item__icono'} aria-hidden="true">
+                            <Icono nombre={ICONO_ACCION[h.accion]} />
                           </span>
-                          <small>{[INSTITUCION[h.institucion], h.distrito].filter(Boolean).join(' · ')}</small>
-                          {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
-                          {h.incidenteId ? <Link to={`${rutaSeccion('operador', 'incidentes')}/${h.incidenteId}`}>Abrir caso</Link> : null}
+                          <div className="actividad-item__texto">
+                            <strong>
+                              {ACCIONES[h.accion]} · {h.referencia}
+                            </strong>
+                            <span>{textoHistorial(h, categorias)}</span>
+                            <small>{[INSTITUCION[h.institucion], h.distrito].filter(Boolean).join(' · ')}</small>
+                            {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
+                            {h.incidenteId ? <Link to={`${rutaSeccion('operador', 'incidentes')}/${h.incidenteId}`}>Abrir caso</Link> : null}
+                          </div>
+                          <span className="actividad-item__actor">
+                            <Icono nombre="usuario" />
+                            {h.actorNombre ?? ACTOR[h.actorTipo]}
+                          </span>
                         </li>
                       ))}
                     </ol>
@@ -273,18 +291,101 @@ export function HistorialPanel({ rol, onSesionVencida }: { rol: Rol; onSesionVen
             ) : (
               <p className="empty">No hay acciones para estos filtros.</p>
             )}
-            <div className="acciones-tarjeta paginacion">
-              <Boton variante="enlace" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
-                Anterior
-              </Boton>
-              <Boton variante="enlace" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
-                Siguiente
-              </Boton>
-            </div>
+            <Paginacion
+              anterior={cursores.length > 1 ? () => setCursores((c) => c.slice(0, -1)) : null}
+              siguiente={carga.siguiente ? () => carga.siguiente && setCursores((c) => [...c, carga.siguiente]) : null}
+            />
           </>
         ) : null}
       </section>
-      {rol === 'administrador' ? <HistorialOrganizacion onSesionVencida={onSesionVencida} /> : null}
+    </>
+  );
+
+  return (
+    <div className="page-stack">
+      <Mensaje tipo="info" titulo="Alcance del historial">
+        {rol === 'operador'
+          ? 'Muestra las acciones sobre incidentes en que participa tu sede.'
+          : 'Muestra las acciones sobre incidentes del área piloto y, en su pestaña, los cambios de organización.'}
+      </Mensaje>
+      {rol === 'administrador' ? <PestanasHistorial actividad={actividad} organizacion={<HistorialOrganizacion onSesionVencida={onSesionVencida} />} /> : actividad}
     </div>
+  );
+}
+
+/**
+ * Cifras de lo que se está mostrando (DESIGN.md «Historial en tarjetas»): se cuentan sobre la página cargada,
+ * porque la API pagina por cursor y no entrega totales. El periodo es el que devolvió la API.
+ */
+function ResumenActividad({ carga }: { carga: Extract<Carga, { estado: 'listo' }> }) {
+  const personas = new Set(carga.datos.map((h) => h.actorNombre ?? ACTOR[h.actorTipo])).size;
+  const tipos = new Set(carga.datos.map((h) => h.accion)).size;
+  return (
+    <div className="kpi-grid" role="group" aria-label="Resumen de la actividad mostrada">
+      <TarjetaIndicador
+        compacta
+        icono="portapapeles"
+        etiqueta="Acciones mostradas"
+        valor={carga.datos.length.toLocaleString('es-PE')}
+        nota={carga.siguiente ? 'En esta página; hay más con «Siguiente»' : 'Todas las del periodo'}
+      />
+      <TarjetaIndicador compacta icono="usuarios" etiqueta="Personas involucradas" valor={personas.toLocaleString('es-PE')} nota="Entre las acciones mostradas" />
+      <TarjetaIndicador compacta icono="capas" etiqueta="Tipos de acción" valor={tipos.toLocaleString('es-PE')} nota="Entre las acciones mostradas" />
+      <TarjetaIndicador compacta icono="calendario" etiqueta="Periodo consultado" valor={periodoLegible(carga.periodo.desde, carga.periodo.hasta)} nota="Hora de Perú" />
+    </div>
+  );
+}
+
+type Pestana = 'actividad' | 'organizacion';
+const PESTANAS: readonly (readonly [Pestana, string, NombreIcono])[] = [
+  ['actividad', 'Actividad de incidentes', 'reloj'],
+  ['organizacion', 'Cambios de organización', 'capas'],
+];
+
+/** Pestañas del administrador: una sola vista a la vez; flechas, Inicio y Fin mueven entre pestañas. */
+function PestanasHistorial({ actividad, organizacion }: { actividad: React.ReactNode; organizacion: React.ReactNode }) {
+  const [activa, setActiva] = useState<Pestana>('actividad');
+  const botones = useRef<Record<Pestana, HTMLButtonElement | null>>({ actividad: null, organizacion: null });
+  function teclado(e: React.KeyboardEvent, actual: number) {
+    const total = PESTANAS.length;
+    const destino =
+      e.key === 'ArrowRight' ? (actual + 1) % total : e.key === 'ArrowLeft' ? (actual - 1 + total) % total : e.key === 'Home' ? 0 : e.key === 'End' ? total - 1 : null;
+    if (destino === null) return;
+    e.preventDefault();
+    const id = PESTANAS[destino]![0];
+    setActiva(id);
+    botones.current[id]?.focus();
+  }
+  return (
+    <>
+      <div className="pestanas" role="tablist" aria-label="Vistas del historial">
+        {PESTANAS.map(([id, texto, icono], i) => (
+          <button
+            key={id}
+            ref={(b) => {
+              botones.current[id] = b;
+            }}
+            type="button"
+            role="tab"
+            id={`pestana-${id}`}
+            aria-selected={activa === id}
+            aria-controls={`panel-${id}`}
+            tabIndex={activa === id ? 0 : -1}
+            className="pestanas__boton"
+            onClick={() => setActiva(id)}
+            onKeyDown={(e) => teclado(e, i)}
+          >
+            <Icono nombre={icono} />
+            {texto}
+          </button>
+        ))}
+      </div>
+      {/* Los dos paneles quedan montados para conservar periodo, filtros y página al alternar. */}
+      {PESTANAS.map(([id]) => (
+        <div key={id} role="tabpanel" id={`panel-${id}`} aria-labelledby={`pestana-${id}`} className="page-stack" hidden={activa !== id}>
+          {id === 'actividad' ? actividad : organizacion}
+        </div>
+      ))}
+    </>
   );
 }

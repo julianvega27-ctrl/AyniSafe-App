@@ -1,10 +1,32 @@
 import { useState } from 'react';
 import { api, type CategoriaCatalogo, type CategoriasAdministracion } from '../../api/cliente';
-import { Boton } from '../../componentes/Boton';
 import { Icono } from '../../componentes/iconos';
+import { iconoCategoria } from '../incidentes/FilaTarjeta';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
 import { avisoDeError, AvisoAdminMensaje, DialogoMotivo, EstadoCarga, fechaHora, textoFallo, useCargaAdmin, type AvisoAdmin } from './comun';
+
+/** Cuántas categorías hay y cuántas están activas o inactivas (DESIGN.md «Categorías en tarjetas»). */
+function ResumenCategorias({ categorias }: { categorias: readonly CategoriaCatalogo[] }) {
+  const activas = categorias.filter((c) => c.activa).length;
+  const inactivas = categorias.length - activas;
+  return (
+    <ul className="resumen-categorias" aria-label="Resumen del catálogo">
+      <li className="estado-chip estado-chip--neutro">
+        <Icono nombre="capas" />
+        {categorias.length === 1 ? '1 categoría' : `${categorias.length} categorías`}
+      </li>
+      <li className="estado-chip estado-chip--exito">
+        <Icono nombre="exito" />
+        {activas === 1 ? '1 activa' : `${activas} activas`}
+      </li>
+      <li className="estado-chip estado-chip--aviso">
+        <Icono nombre="candado" />
+        {inactivas === 1 ? '1 inactiva' : `${inactivas} inactivas`}
+      </li>
+    </ul>
+  );
+}
 
 /**
  * Categorias (consolidacion 11, RF23): las 16 categorias con su estado y su historial. Solo se activan o
@@ -51,22 +73,34 @@ export function CategoriasPanel() {
                   <span className="eyebrow">Catálogo</span>
                   <h2 id="titulo-categorias">Categorías de incidentes</h2>
                 </div>
+                <ResumenCategorias categorias={d.categorias} />
               </div>
-              <ul className="cards" aria-label="Categorías">
+              <ul className="categorias-rejilla" aria-label="Categorías">
                 {d.categorias.map((c) => (
-                  <li key={c.id} className="mini-card">
-                    <strong>{c.nombre}</strong>
-                    <ul className="estados" aria-label={`Estado de ${c.nombre}`}>
-                      <li className={c.activa ? 'pill' : 'pill warn'}>
-                        <Icono nombre={c.activa ? 'exito' : 'candado'} />
-                        {c.activa ? 'Activa' : 'Inactiva'}
-                      </li>
-                    </ul>
-                    <div className="acciones-tarjeta">
-                      <Boton variante="secundario" aria-label={`${c.activa ? 'Desactivar' : 'Activar'} ${c.nombre}`} onClick={() => setSeleccion(c)}>
-                        {c.activa ? 'Desactivar' : 'Activar'}
-                      </Boton>
+                  <li key={c.id} className={c.activa ? 'categoria-tarjeta' : 'categoria-tarjeta categoria-tarjeta--inactiva'}>
+                    <div className="categoria-tarjeta__cabecera">
+                      <span className="categoria-tarjeta__icono" aria-hidden="true">
+                        <Icono nombre={iconoCategoria(c.id)} />
+                      </span>
+                      <div className="categoria-tarjeta__titulo">
+                        <strong>{c.nombre}</strong>
+                        <ul className="categoria-tarjeta__estado" aria-label={`Estado de ${c.nombre}`}>
+                          <li className={c.activa ? 'estado-chip estado-chip--exito' : 'estado-chip estado-chip--aviso'}>
+                            <Icono nombre={c.activa ? 'exito' : 'candado'} />
+                            {c.activa ? 'Activa' : 'Inactiva'}
+                          </li>
+                        </ul>
+                        <small>{c.activa ? 'Disponible para nuevos reportes.' : 'No disponible para nuevos reportes.'}</small>
+                      </div>
                     </div>
+                    {/* El interruptor solo muestra el estado: el cambio siempre pasa por el diálogo con motivo. */}
+                    <button type="button" className="text-button categoria-tarjeta__accion" onClick={() => setSeleccion(c)}>
+                      <span>
+                        {c.activa ? 'Desactivar' : 'Activar'}
+                        <span className="solo-lectores"> {c.nombre}</span>
+                      </span>
+                      <span className={c.activa ? 'interruptor interruptor--activo' : 'interruptor'} aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>

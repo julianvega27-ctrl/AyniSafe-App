@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 import type { CategoriaCatalogo, ContactoAdministracion, CuentaCiudadana, ParametrosAlertas, ParametrosDuplicados, ReglasEnrutamiento } from '../src/api/cliente';
 import { agruparPorCobertura } from '../src/paginas/administracion/ContactosPanel';
@@ -99,6 +100,22 @@ describe('Categorías', () => {
     expect(llamadas.some((l) => l.metodo === 'PATCH')).toBe(false);
   });
 
+  it('tarjetas: resumen del catalogo, disponibilidad en texto e interruptor solo decorativo', async () => {
+    instalarApi(servidor((l) => (l.ruta === `${ADM}/categorias` ? json(200, { categorias: categorias(false), historial: [] }) : undefined)));
+    await abrir('categorias', 'Categorías');
+    const lista = await screen.findByRole('list', { name: 'Categorías' });
+    const resumen = screen.getByRole('list', { name: 'Resumen del catálogo' });
+    expect(within(resumen).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['2 categorías', '1 activa', '1 inactiva']);
+    const vandalismo = screen.getByRole('list', { name: 'Estado de Vandalismo' }).closest('li.categoria-tarjeta')!;
+    expect(vandalismo).toHaveClass('categoria-tarjeta--inactiva');
+    expect(within(vandalismo as HTMLElement).getByText('No disponible para nuevos reportes.')).toBeInTheDocument();
+    const boton = within(vandalismo as HTMLElement).getByRole('button', { name: 'Activar Vandalismo' });
+    expect(boton.querySelector('.interruptor')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    const r = await axe.run(lista, { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
   it('motivo corto: se indica junto al campo y no se envia', async () => {
     const { llamadas } = instalarApi(servidor((l) => (l.ruta === `${ADM}/categorias` ? json(200, { categorias: categorias(), historial: [] }) : undefined)));
     await abrir('categorias', 'Categorías');
@@ -179,6 +196,31 @@ describe('Reglas', () => {
     expect(screen.getByText(/matriz-09-v1/)).toBeInTheDocument();
   });
 
+  it('parámetros en tarjetas: valores vigentes en la cabecera e historial como línea de tiempo con el vigente marcado', async () => {
+    const conHistorial: ParametrosAlertas = {
+      ...alertas,
+      historial: [
+        { ...alertas.vigente },
+        { version: 'alertas-v0', radioM: 500, antiguedadH: 12, vigenteDesde: '2026-11-20T00:00:00.000Z', motivo: 'Prueba del piloto', actorNombre: 'Ana Torres' },
+      ],
+    };
+    instalarApi(servidorReglas((l) => (l.ruta === `${ADM}/reglas/alertas` && l.metodo === 'GET' ? json(200, conHistorial) : undefined)));
+    await abrir('reglas', 'Reglas');
+    const vigentes = await screen.findByRole('list', { name: 'Valores vigentes de radio y antigüedad para alertar' });
+    expect(within(vigentes).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Radio actual: 1 km', 'Antigüedad actual: 24 h']);
+    const historial = screen.getByRole('list', { name: 'Historial de los parámetros de alertas' });
+    const [actual, anterior] = within(historial).getAllByRole('listitem');
+    expect(actual).toHaveTextContent('1 km · 24 h');
+    expect(within(actual!).getByText('Vigente')).toHaveClass('estado-chip');
+    expect(actual).toHaveTextContent('Valor inicial');
+    expect(anterior).toHaveTextContent(/0[.,]5 km · 12 h/);
+    expect(anterior).toHaveTextContent('Ana Torres');
+    expect(within(anterior!).queryByText('Vigente')).not.toBeInTheDocument();
+    expect(screen.getByText('Todavía no hay cambios registrados.')).toBeInTheDocument();
+    const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
   it('los parámetros se eligen de una lista: horas de 1 a 24, distancia en km, y sin cambios no se envía', async () => {
     const { llamadas } = instalarApi(servidorReglas());
     await abrir('reglas', 'Reglas');
@@ -196,7 +238,7 @@ describe('Reglas', () => {
     expect(distancias[distancias.length - 1]).toBe('10 km');
     expect(radio).toHaveValue('1000');
     const formulario = screen.getByRole('form', { name: 'Parámetros de alertas' });
-    expect(within(formulario).getByText('De 1 h a 24 h.')).toBeInTheDocument();
+    expect(within(formulario).getByText(/antigüedad máxima de 1 h a 24 h/)).toBeInTheDocument();
     await userEvent.click(within(formulario).getByRole('button', { name: 'Cambiar' }));
     expect(within(formulario).getByText('Los valores son iguales a los vigentes.')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -317,6 +359,36 @@ describe('Contactos', () => {
     expect(screen.getByLabelText(/^Nombre visible/)).toHaveValue('Central PNP');
   });
 
+  it('tarjetas: cifras del catalogo e historial en tabla con la accion como chip', async () => {
+    const inactivo: ContactoAdministracion = { ...serenazgo, activo: false, actualizadoEn: '2026-11-30T15:00:00.000Z' };
+    const historial = [
+      { contactoId: inactivo.id, contacto: inactivo.nombre, accion: 'desactivar', actorNombre: 'Ana Torres', creadoEn: '2026-11-30T15:00:00.000Z' },
+      { contactoId: central.id, contacto: central.nombre, accion: 'crear', actorNombre: null, creadoEn: '2026-11-29T15:00:00.000Z' },
+    ];
+    instalarApi(
+      servidorContactos({ contactos: [central, inactivo] }, (l) =>
+        l.ruta === `${ADM}/contactos` && l.metodo === 'GET' ? json(200, { contactos: [central, inactivo], historial }) : undefined,
+      ),
+    );
+    await abrir('contactos', 'Contactos');
+    const resumen = await screen.findByRole('group', { name: 'Resumen de contactos' });
+    expect(within(resumen).getByText('Contactos registrados').parentElement).toHaveTextContent('2');
+    expect(within(resumen).getByText('Inactivos').parentElement).toHaveTextContent('1');
+    const tarjeta = screen.getByRole('list', { name: 'Estado de Serenazgo de Carmen Alto' }).closest('li.contacto-tarjeta')!;
+    expect(tarjeta).toHaveClass('contacto-tarjeta--inactivo');
+    expect(within(tarjeta as HTMLElement).getByRole('button', { name: 'Reactivar Serenazgo de Carmen Alto' })).toBeInTheDocument();
+    const tabla = within(screen.getByRole('region', { name: 'Historial de contactos' })).getByRole('table');
+    expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Fecha y hora', 'Acción', 'Contacto', 'Detalle', 'Usuario']);
+    const [primera, segunda] = within(tabla).getAllByRole('row').slice(1);
+    expect(within(primera!).getByText('Desactivación')).toHaveClass('estado-chip');
+    expect(primera).toHaveTextContent('Dejó de mostrarse en la app.');
+    expect(primera).toHaveTextContent('Ana Torres');
+    expect(within(segunda!).getByText('Creación')).toBeInTheDocument();
+    expect(segunda).toHaveTextContent('Administrador');
+    const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
   it('agrupa por cobertura y desactiva sin pedir motivo', async () => {
     const estado = { contactos: [central, serenazgo] };
     const { llamadas } = instalarApi(
@@ -400,7 +472,10 @@ describe('Cuentas', () => {
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Suspender' }));
     expect(await screen.findByText('Cuenta suspendida')).toBeInTheDocument();
     expect(screen.getByRole('list', { name: /Estado de la cuenta/ })).toHaveTextContent('Suspendida');
-    expect(screen.getByRole('list', { name: 'Historial de la cuenta' })).toHaveTextContent(MOTIVO);
+    const historial = within(screen.getByRole('region', { name: 'Historial de la cuenta' })).getByRole('table');
+    expect(within(historial).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Fecha y hora', 'Acción', 'Motivo', 'Realizado por']);
+    expect(historial).toHaveTextContent(MOTIVO);
+    expect(within(historial).getByText('Suspendida')).toHaveClass('estado-chip');
   });
 
   it('invitar administrador: confirma el envio; un correo ya registrado muestra el mensaje generico', async () => {

@@ -12,7 +12,8 @@ import { BloqueCondicionMedica, SeccionEvaluacionSamu } from './Evaluacion';
 import { BloquePosiblesDuplicados } from './PosiblesDuplicados';
 import { Fotografias } from './Fotografias';
 import { FilaTelefonoInformante } from './FilaTelefonoInformante';
-import { ESTADO, fecha, INSTITUCION, PAPEL, PRIORIDAD, textoTerritorio } from './etiquetas';
+import { fecha, INSTITUCION, PAPEL, PRIORIDAD, textoTerritorio } from './etiquetas';
+import { EstadoChip, IconoCategoria, Rotulo } from './FilaTarjeta';
 
 /**
  * Bandeja del operador (P4.2). Reproduce la tabla de Incidents.jsx del origen (efc1bce8) sin el
@@ -77,6 +78,12 @@ function Etiquetas({ fila }: { fila: FilaBandeja }) {
         <li className="pill">
           <Icono nombre="info" />
           <span>Duplicado vinculado</span>
+        </li>
+      ) : null}
+      {fila.restituidoHasta ? (
+        <li className="pill">
+          <Icono nombre="info" />
+          <span>Restituido hasta {fecha(fila.restituidoHasta)}</span>
         </li>
       ) : null}
       {fila.condicionMedicaPorConfirmar ? (
@@ -215,10 +222,15 @@ export function Bandeja() {
 
       {datos.estado === 'listo' && datos.elementos.length > 0 ? (
         <>
-          <div className="table-wrap">
+          <p className="fila-tarjeta__cuenta">
+            {datos.siguiente
+              ? `${datos.elementos.length} incidentes cargados · hay más con «Cargar más»`
+              : `${datos.elementos.length} ${datos.elementos.length === 1 ? 'incidente' : 'incidentes'}`}
+          </p>
+          <div className="tabla-tarjetas">
             <table>
               <caption className="solo-lectores">Incidentes de tu sede en orden de llegada</caption>
-              <thead>
+              <thead className="solo-lectores">
                 <tr>
                   <th scope="col">Incidente</th>
                   <th scope="col">Distrito</th>
@@ -229,22 +241,31 @@ export function Bandeja() {
               </thead>
               <tbody>
                 {datos.elementos.map((f) => (
-                  <tr key={f.id} className="incident-list-row">
-                    <td>
-                      <Link className="incident-list-link" to={`${RUTA_BANDEJA}/${f.id}`} onClick={recordarPosicion}>
+                  <tr key={f.id} className="fila-tarjeta fila-tarjeta--enlace">
+                    <td className="fila-tarjeta__incidente">
+                      <IconoCategoria categoriaId={f.categoria.id} prioridad={f.prioridad} />
+                      <Link className="incident-list-link fila-tarjeta__titulo" to={`${RUTA_BANDEJA}/${f.id}`} onClick={recordarPosicion}>
                         <strong>{f.categoria.nombre ?? 'Categoría no disponible'}</strong>
                         <small>{f.referencia}</small>
                       </Link>
                       <Etiquetas fila={f} />
                     </td>
-                    <td>{f.distrito ? (f.distrito.nombre ?? f.distrito.id) : 'Sin distrito resuelto'}</td>
                     <td>
-                      <span className="pill"><Icono nombre="info" />{PAPEL[f.papel]}</span>
+                      <Rotulo icono="ubicacion" texto="Distrito" />
+                      <strong>{f.distrito ? (f.distrito.nombre ?? f.distrito.id) : 'Sin distrito resuelto'}</strong>
                     </td>
                     <td>
-                      <span className="pill"><Icono nombre={f.estado === 'CERRADO' ? 'exito' : 'reloj'} />{ESTADO[f.estado] ?? f.estado}</span>
+                      <Rotulo icono="edificio" texto="Tu institución" />
+                      <strong>{PAPEL[f.papel]}</strong>
                     </td>
-                    <td>{fecha(f.registradoEn)}</td>
+                    <td>
+                      <Rotulo icono="portapapeles" texto="Estado" />
+                      <EstadoChip estado={f.estado} />
+                    </td>
+                    <td>
+                      <Rotulo icono="calendario" texto="Registro" />
+                      <strong>{fecha(f.registradoEn)}</strong>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -272,8 +293,12 @@ type EstadoResumen =
   | { readonly estado: 'cargando' }
   | { readonly estado: 'listo'; readonly resumen: ResumenIncidente }
   | { readonly estado: 'no-disponible' }
+  | { readonly estado: 'archivado' }
   | { readonly estado: 'sin-permiso' }
   | { readonly estado: 'fallo'; readonly causa: 'red' | 'servicio' };
+
+/** panel-admin-reportes-periodo: el caso cerrado ya consta en el informe mensual de la sede. */
+export const RUTA_INFORMES_OPERADOR = '/panel/operador/informes';
 
 /**
  * Resumen limitado de un incidente de la bandeja. Ofrece solo las acciones que la API tiene: precisar
@@ -298,6 +323,7 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
       .then((r) => {
         if (r.tipo === 'ok') setDatos({ estado: 'listo', resumen: r.datos });
         else if (r.tipo === 'error' && r.estado === 401) expirar();
+        else if (r.tipo === 'error' && r.codigo === 'INCIDENTE_ARCHIVADO') setDatos({ estado: 'archivado' });
         else if (r.tipo === 'error' && r.estado === 404) setDatos({ estado: 'no-disponible' });
         else if (r.tipo === 'error' && r.estado === 403) setDatos({ estado: 'sin-permiso' });
         else setDatos({ estado: 'fallo', causa: r.tipo === 'red' ? 'red' : 'servicio' });
@@ -332,6 +358,22 @@ export function ResumenIncidenteVista({ id }: { id: string }) {
             setIntento((n) => n + 1);
           }}
         />
+        {volver}
+      </>
+    );
+  }
+  if (datos.estado === 'archivado') {
+    // Sin datos del caso: solo la explicacion y el camino a los informes de la sede.
+    return (
+      <>
+        <Mensaje
+          tipo="info"
+          titulo="Este incidente está en el informe mensual"
+          accion={<BotonEnlace to={RUTA_INFORMES_OPERADOR}>Ver los informes de tu sede</BotonEnlace>}
+        >
+          Se cerró en un mes anterior y ya se documentó en el informe mensual de tu sede, así que salió del panel.
+          Descarga el informe del mes en que se cerró para consultarlo.
+        </Mensaje>
         {volver}
       </>
     );

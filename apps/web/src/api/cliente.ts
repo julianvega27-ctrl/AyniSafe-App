@@ -130,6 +130,8 @@ export interface FilaBandeja {
   /** Etiqueta vigente (P6 grupo C); no ordena la bandeja. */
   readonly prioridad: Prioridad;
   readonly prioridadOrigen: 'propuesta' | 'revisada' | null;
+  /** panel-admin-reportes-periodo: fin de la restitucion vigente de un caso archivado; null si no hay. */
+  readonly restituidoHasta?: string | null;
 }
 
 export type Verificacion = 'SIN_VERIFICAR' | 'VERIFICADO' | 'NO_VERIFICADO';
@@ -560,19 +562,68 @@ interface ConteoCerrados { readonly ATENDIDO: number; readonly DESCARTADO: numbe
 export type CeldaIndicador = { readonly valor: number } | { readonly oculto: true };
 export type GrupoIndicador = { readonly id: string; readonly nombre: string } & CeldaIndicador;
 export type PeriodoIndicadores = 7 | 30 | 90;
+/** `porcentaje` entero; null si el periodo anterior no tuvo casos (no hay base para comparar). */
+export interface VariacionIndicador {
+  readonly anterior: number;
+  readonly porcentaje: number | null;
+}
 export interface IndicadoresPanel {
   readonly rol: Rol;
   readonly ambito: 'sede' | 'area';
-  readonly periodo: { readonly dias: PeriodoIndicadores; readonly desde: string; readonly hasta: string };
+  /** `dias` es null cuando se consulto un rango de fechas. */
+  readonly periodo: { readonly dias: PeriodoIndicadores | null; readonly desde: string; readonly hasta: string };
   /** Instante del calculo: puede venir de la cache de servidor (hasta 60 s de antiguedad). */
   readonly calculadoEn: string;
+  /** Los expedientes eliminados por conservacion ya no se cuentan. */
+  readonly limitadoAConservados?: true;
+  readonly filtros?: Readonly<Record<string, string>>;
   readonly total: CeldaIndicador;
   readonly cerrados: { readonly ATENDIDO: CeldaIndicador; readonly DESCARTADO: CeldaIndicador };
   readonly minutosHastaAsignacion: number | null;
+  readonly minutosHastaCierre?: { readonly promedio: number | null; readonly mediana: number | null };
+  readonly abiertosMas90?: CeldaIndicador;
+  readonly duplicados?: CeldaIndicador;
+  readonly prioridadCorregida?: CeldaIndicador;
+  /** Del periodo, todavia en revision (07/12/2026). */
+  readonly enRevision?: CeldaIndicador;
+  /** Solo el administrador: variacion frente al periodo anterior de igual duracion (07/12/2026). */
+  readonly comparacion?: {
+    readonly periodoAnterior: { readonly desde: string; readonly hasta: string };
+    readonly total: VariacionIndicador;
+    readonly atendidos: VariacionIndicador;
+    readonly enRevision: VariacionIndicador;
+  };
   readonly porDistrito: readonly GrupoIndicador[];
   readonly porCategoria: readonly GrupoIndicador[];
   readonly porDiaSemana: readonly GrupoIndicador[];
   readonly porFranja: readonly GrupoIndicador[];
+  readonly porPrioridad?: readonly GrupoIndicador[];
+  readonly serie?: { readonly unidad: 'dia' | 'semana'; readonly grupos: readonly GrupoIndicador[] };
+  /** Solo el administrador. */
+  readonly porInstitucion?: readonly GrupoIndicador[];
+  readonly porSede?: readonly GrupoIndicador[];
+}
+
+/** panel-admin-reportes-periodo: periodo (7, 30 o 90) o rango de fechas de Lima, y filtros del rol. */
+export interface FiltroIndicadores {
+  readonly periodo?: PeriodoIndicadores;
+  /** AAAA-MM-DD, con `hasta`. */
+  readonly desde?: string;
+  readonly hasta?: string;
+  readonly distritoId?: string;
+  readonly categoriaId?: string;
+  readonly estado?: EstadoIncidente | '';
+  readonly resultado?: ResultadoCierre | '';
+  readonly prioridad?: Prioridad | '';
+  /** Solo el administrador. */
+  readonly institucion?: TipoInstitucion | '';
+  readonly sedeId?: string;
+}
+
+function consultaIndicadores(f: FiltroIndicadores): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(f)) if ((typeof v === 'string' && v !== '') || typeof v === 'number') q.set(k, String(v));
+  return q.toString();
 }
 
 export type ResumenPanel =
@@ -666,6 +717,85 @@ export interface FiltroHistorialPanel {
   readonly institucion?: TipoInstitucion | '';
   readonly distritoId?: string;
   readonly cursor?: string | null;
+}
+
+/** panel-admin-reportes-periodo: informe mensual archivado de una sede. */
+export interface InformeSede {
+  readonly id: string;
+  readonly sede: { readonly id: string; readonly nombre: string | null; readonly institucion: string | null };
+  /** Primer dia del mes documentado (AAAA-MM-DD). */
+  readonly periodo: string;
+  readonly generadoEn: string;
+  /** Casos detallados en esta parte. */
+  readonly incidentes: number;
+  readonly tamano: number;
+  /** Tarea 5.6: un mes de mas de 2 000 incidentes se guarda en varias partes, una por elemento. */
+  readonly parte: number;
+  readonly partes: number;
+}
+
+export interface FiltroInformes {
+  readonly sedeId?: string;
+  /** AAAA-MM */
+  readonly desde?: string;
+  readonly hasta?: string;
+}
+
+/** Lista de metadatos de incidentes del administrador (sin contenido del reporte). */
+export interface FilaIncidenteAdministrador {
+  readonly id: string;
+  readonly referencia: string;
+  readonly categoria: { readonly id: string; readonly nombre: string | null };
+  readonly distrito: { readonly id: string; readonly nombre: string | null } | null;
+  readonly institucionPrincipal: TipoInstitucion | null;
+  readonly sedes: readonly {
+    readonly id: string;
+    readonly nombre: string | null;
+    readonly institucion: string;
+    readonly papel: PapelInstitucion;
+    readonly archivado: boolean;
+    readonly restituidoHasta: string | null;
+    /** Restitucion vigente en esa sede, para retirarla. */
+    readonly restitucionId: string | null;
+  }[];
+  readonly estado: EstadoIncidente;
+  readonly resultado: ResultadoCierre | null;
+  readonly prioridad: Prioridad;
+  readonly prioridadOrigen: 'propuesta' | 'revisada' | null;
+  readonly registradoEn: string;
+  readonly primeraAsignacionEn: string | null;
+  readonly cerradoEn: string | null;
+  readonly vinculado: boolean;
+  readonly archivado: boolean;
+}
+
+export interface IncidentesAdministrador {
+  readonly periodo: { readonly desde: string; readonly hasta: string };
+  readonly filtros: Readonly<Record<string, string>>;
+  readonly elementos: readonly FilaIncidenteAdministrador[];
+  readonly siguiente: string | null;
+}
+
+export interface FiltroIncidentesAdministrador {
+  readonly periodo?: '7' | '30' | '90';
+  readonly desde?: string;
+  readonly hasta?: string;
+  readonly distritoId?: string;
+  readonly categoriaId?: string;
+  readonly estado?: EstadoIncidente | '';
+  readonly resultado?: ResultadoCierre | '';
+  readonly prioridad?: Prioridad | '';
+  readonly institucion?: TipoInstitucion | '';
+  readonly sedeId?: string;
+  readonly cursor?: string | null;
+}
+
+/** Archivo descargado (PDF) con el nombre que propone la API. */
+export interface ArchivoDescargado {
+  readonly blob: Blob;
+  readonly nombre: string;
+  /** Cantidad de partes del informe si la API la informa (quincenal); 1 si no. */
+  readonly partes: number;
 }
 
 /** Resultado tipado de una llamada: nunca lanza y nunca afirma un exito no confirmado. */
@@ -794,6 +924,51 @@ async function obtenerImagen(ruta: string, senal?: AbortSignal): Promise<Resulta
   }
 }
 
+/**
+ * Descarga de un PDF (informes de sede): bytes por la API con la cookie institucional, sin cache. Un error
+ * del contrato conserva su codigo y campos; el archivo solo se entrega completo.
+ */
+async function obtenerArchivo(ruta: string, opciones: Opciones = {}): Promise<Resultado<ArchivoDescargado>> {
+  const { metodo = 'GET', cuerpo, senal } = opciones;
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(ruta, {
+      method: metodo,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: cuerpo !== undefined ? { 'Content-Type': 'application/json', Accept: 'application/pdf' } : { Accept: 'application/pdf' },
+      body: cuerpo !== undefined ? JSON.stringify(cuerpo) : undefined,
+      signal: senal,
+    });
+  } catch (error) {
+    if (senal?.aborted) throw error;
+    return { tipo: 'red' };
+  }
+  if (respuesta.status >= 500) return { tipo: 'servicio' };
+  if (!respuesta.ok) {
+    let codigo: string | undefined;
+    let campos: Record<string, string> | undefined;
+    try {
+      const json = (await respuesta.json()) as { error?: { code?: string; fields?: Record<string, string>; campos?: string[] } };
+      codigo = json.error?.code;
+      // Los informes nombran los campos rechazados en una lista (`campos`).
+      campos = json.error?.fields ?? (Array.isArray(json.error?.campos) ? Object.fromEntries(json.error.campos.map((c) => [c, 'invalido'])) : undefined);
+    } catch {
+      /* cuerpo no JSON */
+    }
+    return { tipo: 'error', estado: respuesta.status, codigo, campos };
+  }
+  try {
+    const blob = await respuesta.blob();
+    const disposicion = respuesta.headers.get('Content-Disposition') ?? '';
+    const nombre = /filename="?([^";]+)"?/.exec(disposicion)?.[1] ?? 'informe.pdf';
+    const partes = Number(respuesta.headers.get('X-Informe-Partes') ?? '1');
+    return { tipo: 'ok', datos: { blob, nombre, partes: Number.isInteger(partes) && partes > 0 ? partes : 1 } };
+  } catch {
+    return { tipo: 'servicio' };
+  }
+}
+
 export const api = {
   // P8: avisos por usuario (campana), Inicio e Historial del panel.
   avisos: (noLeidos: boolean, senal?: AbortSignal) =>
@@ -802,8 +977,15 @@ export const api = {
   marcarAvisoLeido: (id: string) => llamar<undefined>(`/api/v1/avisos/${enc(id)}/lectura`, { metodo: 'POST' }),
   marcarAvisosLeidos: () => llamar<{ marcados: number }>('/api/v1/avisos/lectura', { metodo: 'POST' }),
   resumenPanel: (senal?: AbortSignal) => llamar<ResumenPanel>('/api/v1/panel/resumen', { senal }),
-  indicadoresPanel: (periodo: PeriodoIndicadores, senal?: AbortSignal) =>
-    llamar<IndicadoresPanel>(`/api/v1/panel/indicadores?periodo=${periodo}`, { senal }),
+  indicadoresPanel: (f: FiltroIndicadores, senal?: AbortSignal) => {
+    const texto = consultaIndicadores(f);
+    return llamar<IndicadoresPanel>(`/api/v1/panel/indicadores${texto ? `?${texto}` : ''}`, { senal });
+  },
+  /** Solo el administrador: mismas cifras y filtros, en PDF. */
+  exportarIndicadores: (f: FiltroIndicadores) => {
+    const texto = consultaIndicadores(f);
+    return obtenerArchivo(`/api/v1/panel/indicadores/pdf${texto ? `?${texto}` : ''}`);
+  },
   historialPanel: (f: FiltroHistorialPanel, senal?: AbortSignal) => {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
@@ -995,4 +1177,30 @@ export const api = {
     llamar<{ cuenta: CuentaCiudadana }>(`${ADM}/cuentas/${enc(id)}`, { metodo: 'PATCH', cuerpo: { estado, motivo } }),
   invitarAdministrador: (nombre: string, correo: string) =>
     llamar<{ estado: 'invitacion_encolada' }>(`${ADM}/administradores`, { metodo: 'POST', cuerpo: { nombre, correo } }),
+  // panel-admin-reportes-periodo: informes de sede, lista del administrador y restitucion.
+  informes: (f: FiltroInformes, senal?: AbortSignal) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
+    const texto = q.toString();
+    return llamar<{ elementos: readonly InformeSede[] }>(`/api/v1/panel/informes${texto ? `?${texto}` : ''}`, { senal });
+  },
+  descargarInforme: (id: string) => obtenerArchivo(`/api/v1/panel/informes/${enc(id)}`),
+  informeQuincenal: (mes: string, quincena: 1 | 2, parte = 1) =>
+    obtenerArchivo('/api/v1/panel/informes/quincenal', { metodo: 'POST', cuerpo: parte === 1 ? { mes, quincena } : { mes, quincena, parte } }),
+  incidentesAdministrador: (f: FiltroIncidentesAdministrador, senal?: AbortSignal) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(f)) if (typeof v === 'string' && v !== '') q.set(k, v);
+    const texto = q.toString();
+    return llamar<IncidentesAdministrador>(`/api/v1/panel/admin/incidentes${texto ? `?${texto}` : ''}`, { senal });
+  },
+  restituirIncidente: (id: string, sedeId: string, motivo: string) =>
+    llamar<{ id: string; incidenteId: string; sedeId: string; vigenteHasta: string }>(`/api/v1/panel/admin/incidentes/${enc(id)}/restituciones`, {
+      metodo: 'POST',
+      cuerpo: { sedeId, motivo },
+    }),
+  retirarRestitucion: (id: string, restitucionId: string, motivo: string) =>
+    llamar<{ id: string; incidenteId: string; sedeId: string; retiradaEn: string }>(
+      `/api/v1/panel/admin/incidentes/${enc(id)}/restituciones/${enc(restitucionId)}/retiro`,
+      { metodo: 'POST', cuerpo: { motivo } },
+    ),
 };

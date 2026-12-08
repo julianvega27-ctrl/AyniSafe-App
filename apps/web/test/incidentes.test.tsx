@@ -227,7 +227,7 @@ describe('enrutamiento pendiente del administrador', () => {
       },
       { pendientes: () => lista },
     );
-    renderizarApp('/panel');
+    renderizarApp('/panel/administrador/incidentes');
     const tabla = await screen.findByRole('table');
     expect(tabla).toHaveTextContent('SAMU · Principal');
     expect(tabla).toHaveTextContent('sin sede habilitada con cobertura y competencia');
@@ -249,7 +249,7 @@ describe('enrutamiento pendiente del administrador', () => {
 
   it('valida el motivo antes de enviar', async () => {
     const { llamadas } = conAdmin(() => json(500));
-    renderizarApp('/panel');
+    renderizarApp('/panel/administrador/incidentes');
     await userEvent.click(await screen.findByRole('button', { name: /Designar sede de SAMU/ }));
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Sede habilitada' }), 'a');
     await userEvent.type(screen.getByRole('textbox', { name: 'Motivo de la designación' }), 'corto');
@@ -260,7 +260,7 @@ describe('enrutamiento pendiente del administrador', () => {
 
   it('409 SEDE_NO_DESIGNABLE: explica los requisitos sin presentar la designacion como hecha', async () => {
     conAdmin(() => json(409, { error: { code: 'SEDE_NO_DESIGNABLE', message: 'x', requisitos: ['operador_activo'], requestId: 'r' } }));
-    renderizarApp('/panel');
+    renderizarApp('/panel/administrador/incidentes');
     await userEvent.click(await screen.findByRole('button', { name: /Designar sede de SAMU/ }));
     await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Sede habilitada' }), 'a');
     await userEvent.type(screen.getByRole('textbox', { name: 'Motivo de la designación' }), 'Sin cobertura SAMU en el distrito');
@@ -275,7 +275,7 @@ describe('enrutamiento pendiente del administrador', () => {
     const { llamadas } = conAdmin(() =>
       json(200, { enrutamiento: { incidenteId: pendiente.incidenteId, resultado: 'ENRUTAMIENTO_PENDIENTE', faltantes: pendiente.faltantes } }),
     );
-    renderizarApp('/panel');
+    renderizarApp('/panel/administrador/incidentes');
     await userEvent.click(await screen.findByRole('button', { name: /Reevaluar/ }));
     expect(await screen.findByText('El caso INC-PPPPP-QQQQQ sigue pendiente')).toBeInTheDocument();
     expect(llamadas.filter((l) => l.metodo === 'POST').map((l) => l.ruta)).toEqual([

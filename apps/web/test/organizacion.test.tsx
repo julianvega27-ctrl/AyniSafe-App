@@ -168,7 +168,7 @@ describe('Operadores', () => {
     });
     instalarApi(s.manejador);
     await abrir('operadores');
-    const tarjeta = (await screen.findByText('omar@ejemplo.com')).closest('li')!;
+    const tarjeta = (await screen.findByText('omar@ejemplo.com')).closest('tr')!;
     await userEvent.click(within(tarjeta).getByRole('button', { name: 'Suspender' }));
     // Ajustes Sprint 2: el rechazo es una tarjeta modal con un único «Aceptar».
     const alerta = await screen.findByRole('alertdialog', { name: 'No se aplicó el cambio' });
@@ -187,7 +187,7 @@ describe('Operadores', () => {
     });
     const { llamadas } = instalarApi(s.manejador);
     await abrir('operadores');
-    const tarjeta = (await screen.findByText('pia@ejemplo.com')).closest('li')!;
+    const tarjeta = (await screen.findByText('pia@ejemplo.com')).closest('tr')!;
     expect(within(tarjeta).getByText('Pendiente de activación')).toBeInTheDocument();
     await userEvent.click(within(tarjeta).getByRole('button', { name: 'Reenviar invitación' }));
     expect(await screen.findByText('Invitación reenviada a pia@ejemplo.com')).toBeInTheDocument();
@@ -203,9 +203,9 @@ describe('Operadores', () => {
     });
     const { llamadas } = instalarApi(s.manejador);
     await abrir('operadores');
-    const pendiente = (await screen.findByText('pia@ejemplo.com')).closest('li')!;
+    const pendiente = (await screen.findByText('pia@ejemplo.com')).closest('tr')!;
     expect(within(pendiente).queryByRole('button', { name: 'Restablecer contraseña' })).not.toBeInTheDocument();
-    const tarjeta = screen.getByText('omar@ejemplo.com').closest('li')!;
+    const tarjeta = screen.getByText('omar@ejemplo.com').closest('tr')!;
     await userEvent.click(within(tarjeta).getByRole('button', { name: 'Restablecer contraseña' }));
     const dialogo = await screen.findByRole('dialog');
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Enviar enlace' }));
@@ -232,6 +232,80 @@ describe('Operadores', () => {
     await userEvent.type(within(dialogo).getByLabelText(/Motivo/), 'Olvidó su contraseña y llamó.');
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Enviar enlace' }));
     expect(await within(dialogo).findByText(/Solo se puede restablecer la contraseña de un operador activo/)).toBeInTheDocument();
+  });
+
+  it('operadores en tarjetas: cifras de la sede, filas con chip y «Agregar operador» lleva al alta', async () => {
+    const SUSPENDIDO: OperadorSede = { ...OP_ACTIVO, id: '66666666-6666-4666-8666-666666666666', nombre: 'Rut Quispe', correo: 'rut@ejemplo.com', estado: 'suspendido', esDemostracion: true };
+    instalarApi(servidorOrganizacion({ sedes: [sedeBase()], operadores: [OP_ACTIVO, OP_PENDIENTE, SUSPENDIDO] }).manejador);
+    await abrir('operadores');
+    const resumen = await screen.findByRole('group', { name: 'Resumen de operadores de la sede' });
+    expect(within(resumen).getByText('Total de operadores').parentElement).toHaveTextContent('3');
+    expect(within(resumen).getByText('1 de demostración')).toBeInTheDocument();
+    expect(within(resumen).getByText('Suspendidos').parentElement).toHaveTextContent('1');
+    expect(screen.getByText('3 operadores en esta sede')).toBeInTheDocument();
+    const tabla = screen.getByRole('table', { name: 'Operadores de la sede' });
+    expect(within(tabla).getAllByRole('columnheader').map((c) => c.textContent)).toEqual(['Operador', 'Correo', 'Estado', 'Acciones']);
+    const fila = within(tabla).getByText('rut@ejemplo.com').closest('tr')!;
+    expect(within(fila).getByText('RQ')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(fila).getByText('Suspendido')).toHaveClass('estado-chip');
+    expect(within(fila).getByText('Demostración')).toBeInTheDocument();
+    expect(within(fila).getByRole('button', { name: 'Reactivar' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Gestionar sedes' })).toHaveAttribute('href', '/panel/administrador/instituciones-sedes');
+    expect(screen.queryByRole('form', { name: 'Agregar operador a esta sede' })).not.toBeInTheDocument();
+    const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('agregar operador: el alta va en un diálogo que se cierra al agregar y confirma la invitación', async () => {
+    const NUEVO: OperadorSede = { ...OP_ACTIVO, id: '77777777-7777-4777-8777-777777777777', nombre: 'Rosa Cárdenas', correo: 'rosa@ejemplo.com', estado: 'pendiente_activacion' };
+    const lista: OperadorSede[] = [];
+    const s = servidorOrganizacion({
+      sedes: [sedeBase()],
+      operadores: lista,
+      sobre: (l) => {
+        if (l.ruta !== `${ORG}/sedes/${SEDE_ID}/operadores` || l.metodo !== 'POST') return undefined;
+        lista.push(NUEVO);
+        return json(201, { operador: NUEVO });
+      },
+    });
+    const { llamadas } = instalarApi(s.manejador);
+    await abrir('operadores');
+    const abrirAlta = await screen.findByRole('button', { name: 'Agregar operador' });
+    await userEvent.click(abrirAlta);
+    const dialogo = screen.getByRole('dialog', { name: 'Agregar operador a esta sede' });
+    const r = await axe.run(dialogo, { rules: { 'color-contrast': { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+    await userEvent.type(within(dialogo).getByLabelText('Nombre'), 'Rosa Cárdenas');
+    await userEvent.type(within(dialogo).getByLabelText('Correo'), 'rosa@ejemplo.com');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Agregar e invitar' }));
+    expect(await screen.findByText('Operador agregado')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Agregar operador a esta sede' })).not.toBeInTheDocument();
+    expect(llamadas.find((l) => l.metodo === 'POST' && l.ruta.endsWith('/operadores'))?.cuerpo).toEqual({ nombre: 'Rosa Cárdenas', correo: 'rosa@ejemplo.com' });
+    expect(await screen.findByText('rosa@ejemplo.com')).toBeInTheDocument();
+    expect(abrirAlta).toHaveFocus();
+  });
+
+  it('agregar operador: correo repetido queda en el campo del diálogo y «Cancelar» lo cierra sin enviar', async () => {
+    const s = servidorOrganizacion({
+      sedes: [sedeBase()],
+      sobre: (l) => (l.metodo === 'POST' && l.ruta.endsWith('/operadores') ? json(409, { error: { code: 'EMAIL_IN_USE' } }) : undefined),
+    });
+    const { llamadas } = instalarApi(s.manejador);
+    await abrir('operadores');
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar operador' }));
+    let dialogo = screen.getByRole('dialog', { name: 'Agregar operador a esta sede' });
+    await userEvent.type(within(dialogo).getByLabelText('Nombre'), 'Omar Repetido');
+    await userEvent.type(within(dialogo).getByLabelText('Correo'), 'omar@ejemplo.com');
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Agregar e invitar' }));
+    expect(await within(dialogo).findByText('Este correo ya pertenece a otra cuenta.')).toBeInTheDocument();
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Al volver a abrirlo empieza vacío: lo escrito y el error se descartan.
+    await userEvent.click(screen.getByRole('button', { name: 'Agregar operador' }));
+    dialogo = screen.getByRole('dialog', { name: 'Agregar operador a esta sede' });
+    expect(within(dialogo).getByLabelText('Correo')).toHaveValue('');
+    expect(within(dialogo).queryByText('Este correo ya pertenece a otra cuenta.')).not.toBeInTheDocument();
+    expect(llamadas.filter((l) => l.metodo === 'POST').length).toBe(1);
   });
 
   it('sin sedes indica que primero se cree una', async () => {
