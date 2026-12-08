@@ -174,23 +174,31 @@ El Inicio del operador y el del administrador MUST mostrar las cifras de `GET /p
 - **THEN** aparecen en dos grupos con su fecha, del más reciente al más antiguo
 
 ### Requirement: Sección Indicadores
-La sección «Indicadores» MUST consultar `GET /panel/indicadores` y mostrar el ámbito («tu sede» o «el área del piloto»), un selector de periodo de 7, 30 y 90 días (30 por defecto), el total, atendidos y descartados por separado, el tiempo hasta la asignación y una lista de pares nombre–cifra por distrito, categoría, día de la semana y franja horaria, legible sin desplazamiento horizontal en pantallas estrechas. MUST reutilizar los componentes y tokens del panel, sin gráficos ni colores locales.
+La sección «Indicadores» MUST consultar `GET /panel/indicadores` y mostrar el ámbito («tu sede» o «el área del piloto»), periodo de 7, 30 o 90 días (30 por defecto) o rango personalizado, los filtros del rol, el total, atendidos y descartados por separado, los tiempos y las distribuciones, legibles sin desplazamiento horizontal en pantallas estrechas. MUST reutilizar componentes y tokens del panel, sin colores locales.
 
 #### Scenario: Cambio de periodo
 - **WHEN** la persona elige «Últimos 7 días»
 - **THEN** la web vuelve a consultar con `periodo=7` y muestra el periodo aplicado que devuelve la API
+
+#### Scenario: Rango personalizado
+- **WHEN** el administrador elige del 1 de enero al 30 de junio
+- **THEN** la web consulta con `desde` y `hasta` y muestra los límites devueltos por la API
+
+#### Scenario: Rango rechazado
+- **WHEN** la API responde 422 por un rango mayor de 366 días
+- **THEN** la web explica el límite junto al selector, sin mostrar cifras anteriores como si fueran del nuevo rango
 
 #### Scenario: Grupo oculto
 - **WHEN** la API devuelve un grupo o una cifra oculta
 - **THEN** la web muestra «Menos de 5» en lugar de la cifra y explica que se ocultan los grupos pequeños para proteger a las personas
 
 #### Scenario: Tiempo sin datos suficientes
-- **WHEN** el tiempo hasta la asignación es `null`
+- **WHEN** un tiempo es `null`
 - **THEN** la web muestra «Sin datos suficientes» en lugar de un número
 
 #### Scenario: Sin incidentes en el periodo
 - **WHEN** el total es cero
-- **THEN** la web indica que no hay incidentes en el periodo y no muestra listas vacías ni cifras de ejemplo
+- **THEN** la web indica que no hay incidentes en el periodo y no muestra gráficos vacíos ni cifras de ejemplo
 
 #### Scenario: Error de consulta
 - **WHEN** la consulta falla por red o servicio
@@ -198,7 +206,7 @@ La sección «Indicadores» MUST consultar `GET /panel/indicadores` y mostrar el
 
 #### Scenario: Teclado
 - **WHEN** la persona usa solo el teclado
-- **THEN** puede elegir el periodo con foco visible, y cada cifra queda asociada a su grupo como par término–definición
+- **THEN** puede elegir periodo, rango y filtros con foco visible, y cada cifra queda asociada a su grupo en la tabla equivalente
 
 ### Requirement: Cambios de organización en el Historial
 Para el administrador, el Historial MUST añadir la sección «Cambios de organización» con lo que devuelve `GET /administrador/organizacion/historial`: acción, sede u operador, campos cambiados, quién actuó y cuándo, y el motivo cuando la entrada lo tenga. MUST tener su propio periodo, línea de tiempo, paginación y estados de carga, error con reintento, periodo inválido y vacío, con los componentes del panel y sin estilos nuevos. El aviso de alcance MUST dejar de declarar la auditoría de organización como pendiente. El operador MUST NOT ver esta sección.
@@ -258,3 +266,17 @@ La web MUST ofrecer `/restablecer` para el enlace que envía un administrador: l
 #### Scenario: Token fuera de la URL
 - **WHEN** la página carga el token
 - **THEN** el fragmento desaparece de la dirección visible y del historial
+
+### Requirement: Gráficos de los indicadores
+Las distribuciones y la serie temporal de la sección Indicadores MUST mostrarse como gráficos de la función visual registrada en DESIGN.md, siempre acompañados de su tabla equivalente.
+
+#### Scenario: Tabla equivalente
+- **WHEN** se muestra el gráfico de distribución por distrito
+- **THEN** la misma información está disponible como tabla accesible por teclado y lector de pantalla
+
+### Requirement: Exportación desde Indicadores
+Para el administrador, la sección Indicadores MUST ofrecer «Exportar PDF» con el periodo y los filtros vigentes.
+
+#### Scenario: Exportación
+- **WHEN** el administrador pulsa «Exportar PDF»
+- **THEN** la web descarga el documento con los filtros vigentes e indica el progreso y el error si falla
