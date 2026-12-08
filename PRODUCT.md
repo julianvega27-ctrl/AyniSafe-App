@@ -12,7 +12,7 @@ La plataforma registrada es `web` para las herramientas de diseño. El panel y l
 
 - **Ciudadano** (app móvil): vecino del área metropolitana de Ayacucho que reporta un incidente o consulta el mapa, las alertas y los contactos. Situación real: en la calle, con prisa o tensión, con una mano, a pleno sol, en teléfonos Android de gama media o baja y con conexión inestable. Trabajo: contar lo ocurrido en pocos toques, saber qué pasó con su reporte y no exponerse más de lo necesario.
 - **Operador** (web): personal autorizado de una sede de PNP, Bomberos, SAMU o Serenazgo. Situación: oficina, monitor de escritorio, turnos largos. Trabajo: revisar reportes en orden de llegada, asumir el caso, clasificar, derivar y registrar actuaciones con trazabilidad.
-- **Administrador** (web): crea instituciones, sedes, operadores, coberturas, reglas y contenido público. Trabajo: que la configuración esté completa y que ningún reporte quede sin destino.
+- **Administrador** (web): crea instituciones, sedes, operadores, coberturas, reglas y contenido público. Trabajo: que la configuración esté completa y que ningún reporte quede sin destino. Desde la segunda versión (decisión del 07/12/2026) supervisa la operación con indicadores filtrables, una lista de incidentes con metadatos no sensibles y los informes PDF mensuales de cada sede, sin obtener permisos de atención (documento 11 §10).
 - **Visitante** (web): quien abre la portada sin sesión para entender qué es AyniSafe. No es un cuarto rol.
 - **Evaluación académica** (audiencia secundaria confirmada): el proyecto se presenta y se evalúa como entregable del curso de Arquitectura de Software (UNSCH); la interfaz debe sostener esa lectura sin simular operación real.
 

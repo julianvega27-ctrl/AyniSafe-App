@@ -1,0 +1,53 @@
+{
+  "fecha": "2026-12-08T13:47:26.876Z",
+  "entorno": {
+    "node": "v24.21.0",
+    "plataforma": "win32 x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "nucleos": 24,
+    "memoriaGb": 16
+  },
+  "base": "copia de ayni_safe_carga (ayni_safe_carga_informes_test)",
+  "periodo": {
+    "tipo": "quincenal",
+    "desde": "2026-12-01",
+    "hasta": "2026-12-15"
+  },
+  "gcExpuesto": true,
+  "resultados": [
+    {
+      "incidentesSeleccionados": 2000,
+      "casosEnElInforme": 0,
+      "partes": 1,
+      "kbPorParte": [
+        374
+      ],
+      "bytes": 382851,
+      "kb": 374,
+      "kbPorIncidente": 0.19,
+      "segundos": 1.32,
+      "heapBaseMb": 493,
+      "heapPicoMb": 599,
+      "heapIncrementoMb": 107,
+      "rssPicoMb": 860
+    },
+    {
+      "incidentesSeleccionados": 4500,
+      "casosEnElInforme": 0,
+      "partes": 3,
+      "kbPorParte": [
+        377,
+        376,
+        106
+      ],
+      "bytes": 880409,
+      "kb": 860,
+      "kbPorIncidente": 0.19,
+      "segundos": 2.99,
+      "heapBaseMb": 475,
+      "heapPicoMb": 609,
+      "heapIncrementoMb": 134,
+      "rssPicoMb": 899
+    }
+  ]
+}
