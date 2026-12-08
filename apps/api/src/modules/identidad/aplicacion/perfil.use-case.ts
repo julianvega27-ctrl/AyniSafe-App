@@ -32,6 +32,22 @@ export class TelefonoAutorizadoUseCase {
   }
 }
 
+/**
+ * Segunda version (informe de sede): nombre y telefono autorizado de una cuenta ciudadana activa. El
+ * telefono solo si el ciudadano autorizo compartirlo; null si la cuenta no existe o no esta activa.
+ */
+export class InformanteCuentaUseCase {
+  constructor(private readonly cuentas: CuentasPort) {}
+
+  async ejecutar(usuarioId: string): Promise<{ readonly nombre: string; readonly telefono: string | null } | null> {
+    const cuenta = await this.cuentas.buscarPorId(usuarioId);
+    if (!cuenta || !esCiudadanoActivo(cuenta)) return null;
+    const perfil = await this.cuentas.obtenerPerfil(usuarioId);
+    if (!perfil) return null;
+    return { nombre: perfil.nombre, telefono: perfil.compartirTelefono && perfil.telefono ? perfil.telefono : null };
+  }
+}
+
 export class ActualizarPerfilUseCase {
   constructor(
     private readonly cuentas: CuentasPort,

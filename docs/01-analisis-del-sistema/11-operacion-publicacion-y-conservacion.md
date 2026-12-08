@@ -213,6 +213,7 @@ Máximo **3 fotografías de hasta 5 MB cada una**, sin videos ni documentos. Usa
 | Carga de foto sin reporte asociado | 24 horas desde la carga. | Bloquear asociación/consulta y eliminar como huérfana. |
 | Auditoría de acceso y decisiones | 12 meses desde cada evento. | Eliminar según plazo; no incluir imágenes, respuestas sanitarias, descripciones completas ni teléfonos. Los ID se consideran restringidos, no datos automáticamente anónimos. |
 | Avisos en bandeja y tokens | Avisos hasta 90 días; tokens mientras sean válidos/autorizados. | Eliminar avisos vencidos y retirar tokens al revocarse permiso/cerrar sesión en el dispositivo o notificarse su invalidez. El seguimiento se consulta por separado. |
+| Informe mensual de sede archivado (§10) | 12 meses desde el inicio del mes que documenta, de modo que no sobrevive a los expedientes que contiene. | Eliminar el archivo. La auditoría de generación y descarga sigue el plazo de 12 meses desde cada evento. Una copia descargada queda fuera del control del sistema: el aviso de uso interno y la auditoría son las únicas medidas. |
 | Backups que contengan datos eliminados | Rotación máxima de 30 días. | Expirar copias y reaplicar el registro de eliminaciones antes de permitir accesos tras restaurar. |
 
 Los plazos se cuentan por fecha de cierre del incidente vinculado; consolidar no reinicia un reloj. En reapertura antes de la eliminación, recalcular solo lo que siga existiendo, sin restaurar datos borrados. Revisar mensualmente casos sin cierre que superen 90 días para evitar conservación abierta indefinida: documentar finalidad y próximo control o cerrar cuando proceda. No cerrar automáticamente una emergencia por ahorrar almacenamiento.
@@ -252,3 +253,42 @@ Se acordaron cinco nombres distritales, pero faltan geometrías/UBIGEO y cobertu
 - **Periodos:** 7, 30 y 90 días.
 - **Umbral:** se oculta todo grupo con menos de cinco incidentes, como en los conteos de casos reservados (§5).
 - **Exclusiones:** sin descripción, fotos, teléfonos, identidad, códigos, coordenadas ni datos sanitarios. Los indicadores no reordenan la bandeja ni deciden despacho.
+
+**Ampliación, decisión del 07/12/2026 (segunda versión; cambio `panel-admin-reportes-periodo`).** Sustituye en parte lo anterior:
+
+- **Periodos:** además de 7, 30 y 90 días, se admite un rango libre de fechas de hasta 366 días. Las cifras se limitan a los datos que aún se conservan (§7).
+- **Filtros:** distrito, categoría, estado, resultado y prioridad. El administrador también filtra por institución y sede.
+- **Métricas nuevas:**
+  - distribución por prioridad;
+  - serie por día o por semana;
+  - tiempo hasta el cierre;
+  - abiertos con más de 90 días;
+  - duplicados vinculados;
+  - prioridades corregidas por una persona.
+  
+  El administrador ve además la distribución por institución y sede.
+- **Umbral:** se mantiene para el operador. **Deja de aplicarse al administrador**, porque su lista de incidentes ya muestra esos metadatos (§10).
+- **Exportación:** el administrador exporta los indicadores a PDF sin datos personales. Esa exportación no se archiva.
+
+## 10. Panel del administrador e informes de sede
+
+**Decisiones del 07/12/2026 (segunda versión).** Cambian lo que el administrador puede ver según §1 y §2. No le conceden permisos de atención.
+
+- **Lista de incidentes del administrador.** Incluye todos los incidentes conservados del área piloto con estos metadatos:
+  - referencia, categoría, distrito;
+  - institución principal y sedes;
+  - estado, resultado y prioridad;
+  - registro, primera asignación y cierre;
+  - duplicado vinculado y archivado.
+  
+  No incluye descripción, coordenadas, contacto, identidad del autor, código, fotos, datos sanitarios, motivos ni nombres de operadores.
+- **Informe mensual de sede.** Al terminar cada mes calendario (hora de Lima), el sistema genera y archiva un PDF por sede.
+  - **Atendidos:** detalla los incidentes cerrados en el mes en que participó la sede, con referencia, categorías, distrito, punto exacto, fechas, prioridad, contacto del informante (teléfono y nombre de la cuenta), descripción, historial con las actuaciones y motivos de la institución de la sede, resumen ciudadano, y la participación de SAMU con la cantidad de heridos.
+  - **Descartados:** figuran solo con referencia, categoría, distrito, fechas y resultado, sin narrativa, punto, contacto ni motivo, para no contradecir el plazo de 30 días (§7).
+  - **Abiertos:** se listan al final del mes sin detalle.
+  - **Exclusiones:** fotos, evaluación sanitaria, código de consulta y motivos de otras instituciones.
+  - Cada página lleva la leyenda «Documento interno con datos personales. No difundir.».
+- **Informe quincenal a demanda.** El operador genera el de su sede para una quincena. Se descarga y no se archiva.
+- **Quién los ve.** Los operadores de la sede y el administrador. Este último accede así, por excepción, al punto exacto, al contacto y a los motivos de la sede, que no ve en el panel. Cada generación y cada descarga quedan auditadas.
+- **Archivo del panel.** Cuando existe el informe mensual de la sede, los incidentes cerrados en ese mes salen del panel de esa sede: bandeja, recientes, mapa operativo y resumen. Se consultan en el informe. Los abiertos nunca se archivan, y el seguimiento ciudadano no cambia. En el primer despliegue se generan los informes de los 12 meses anteriores.
+- **Restitución.** El administrador puede devolver un incidente archivado al panel de una sede participante durante 30 días, con motivo e historial. La restitución no reabre el caso: la reapertura queda para un cambio aparte.

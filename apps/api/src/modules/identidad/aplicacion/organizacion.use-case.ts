@@ -339,6 +339,11 @@ export class SedesEnrutamientoUseCase {
     return requisitosDesignacion(await this.organizacion.estadoDesignacion(sedeId), institucion);
   }
 
+  /** Segunda version: nombre e institucion de cada sede, para los indicadores y los informes de sede. */
+  async describirSedes(): Promise<ReadonlyMap<string, { readonly nombre: string; readonly institucion: string }>> {
+    return new Map((await this.organizacion.listarSedes()).map((s) => [s.id, { nombre: s.nombre, institucion: s.institucionId }]));
+  }
+
   /** Nombres visibles de las instituciones (para el seguimiento ciudadano). */
   async nombresInstituciones(): Promise<ReadonlyMap<string, string>> {
     return new Map((await this.organizacion.listarInstituciones()).map((i) => [i.id, i.nombre]));

@@ -15,9 +15,12 @@ import { AlertaDialogo } from '../../componentes/AlertaDialogo';
 import { Boton, BotonEnlace } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { SelectorFecha } from '../../componentes/SelectorPeriodo';
+import { Dialogo } from '../../componentes/Dialogo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono, type NombreIcono } from '../../componentes/iconos';
 import { Mensaje, type TipoMensaje } from '../../componentes/Mensaje';
+import { TarjetaIndicador } from '../../componentes/TarjetaIndicador';
+import { Rotulo } from '../incidentes/FilaTarjeta';
 import { useSesion } from '../../sesion/SesionContexto';
 import { DialogoMotivo } from '../administracion/comun';
 
@@ -314,16 +317,29 @@ function TarjetaSede({ sede, distritos, alCambiar }: { sede: Sede; distritos: re
   }
 
   return (
-    <li className="mini-card">
-      <strong>{sede.nombre}</strong>
-      <span>{nombreDistrito(distritos, sede.distritoUbicacionId)}</span>
+    <li className={sede.activa ? 'mini-card sede-tarjeta' : 'mini-card sede-tarjeta sede-tarjeta--suspendida'}>
+      <div className="sede-tarjeta__cabecera">
+        <span className="sede-tarjeta__icono" aria-hidden="true">
+          <Icono nombre="edificio" />
+        </span>
+        <div className="sede-tarjeta__titulo">
+          <strong>{sede.nombre}</strong>
+          <span className="sede-tarjeta__distrito">
+            <Icono nombre="ubicacion" />
+            <span>{nombreDistrito(distritos, sede.distritoUbicacionId)}</span>
+          </span>
+        </div>
+      </div>
       <EstadosSede sede={sede} />
-      <BotonEnlace variante="secundario" to={`/panel/administrador/operadores?sede=${encodeURIComponent(sede.id)}`}>
-        Operadores de la sede
-      </BotonEnlace>
-      <button type="button" className={sede.activa ? 'text-button danger' : 'text-button'} onClick={() => void alternarActiva()} disabled={ocupado}>
-        {sede.activa ? 'Suspender sede' : 'Reactivar sede'}
-      </button>
+      <div className="sede-tarjeta__acciones">
+        <BotonEnlace variante="secundario" to={`/panel/administrador/operadores?sede=${encodeURIComponent(sede.id)}`}>
+          <Icono nombre="usuarios" />
+          Operadores de la sede
+        </BotonEnlace>
+        <button type="button" className={sede.activa ? 'text-button danger' : 'text-button'} onClick={() => void alternarActiva()} disabled={ocupado}>
+          {sede.activa ? 'Suspender sede' : 'Reactivar sede'}
+        </button>
+      </div>
       <AvisoMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
     </li>
   );
@@ -331,23 +347,43 @@ function TarjetaSede({ sede, distritos, alCambiar }: { sede: Sede; distritos: re
 
 function PanelInstitucion({ institucion, sedes, distritos, alCambiar }: { institucion: Institucion; sedes: readonly Sede[]; distritos: readonly DistritoCatalogo[]; alCambiar: () => void }) {
   const [editando, setEditando] = useState(false);
+  const id = useId();
   return (
-    <PanelTarjeta
-      titulo={institucion.nombre}
-      accion={
-        editando ? null : (
+    <section className="panel" aria-labelledby={id}>
+      <div className="panel-heading institucion-cabecera">
+        <div>
+          <h2 id={id} className="titulo-con-icono">
+            <span className="titulo-con-icono__icono" aria-hidden="true">
+              <Icono nombre={ICONO_INSTITUCION[institucion.id] ?? 'edificio'} />
+            </span>
+            {institucion.nombre}
+          </h2>
+          <ul className="institucion-datos" aria-label={`Datos de ${institucion.nombre}`}>
+            <li>
+              <span className={institucion.activa ? 'estado-chip estado-chip--exito' : 'estado-chip estado-chip--neutro'}>
+                <Icono nombre={institucion.activa ? 'exito' : 'candado'} />
+                {institucion.activa ? 'Activa' : 'Inactiva'}
+              </span>
+            </li>
+            <li>
+              <Icono nombre="info" />
+              Contacto: {institucion.contacto ?? 'sin registrar'}
+            </li>
+            <li>
+              <Icono nombre="edificio" />
+              {sedes.length === 1 ? '1 sede' : `${sedes.length} sedes`}
+            </li>
+          </ul>
+        </div>
+        {editando ? null : (
           <button type="button" className="text-button" onClick={() => setEditando(true)} aria-label={`Editar nombre y contacto de ${institucion.nombre}`}>
             Editar nombre y contacto
           </button>
-        )
-      }
-    >
-      <p>
-        {institucion.activa ? 'Activa' : 'Inactiva'} · Contacto: {institucion.contacto ?? 'sin registrar'}
-      </p>
+        )}
+      </div>
       {editando ? <FormularioInstitucion institucion={institucion} alCerrar={() => setEditando(false)} alGuardar={alCambiar} /> : null}
       {sedes.length > 0 ? (
-        <ul className="cards" aria-label={`Sedes de ${institucion.nombre}`}>
+        <ul className="cards cards--rejilla cards--sedes" aria-label={`Sedes de ${institucion.nombre}`}>
           {sedes.map((s) => (
             <TarjetaSede key={s.id} sede={s} distritos={distritos} alCambiar={alCambiar} />
           ))}
@@ -355,9 +391,12 @@ function PanelInstitucion({ institucion, sedes, distritos, alCambiar }: { instit
       ) : (
         <p className="empty">Esta institución todavía no tiene sedes.</p>
       )}
-    </PanelTarjeta>
+    </section>
   );
 }
+
+/** Icono decorativo por institución (el nombre siempre va escrito al lado). */
+const ICONO_INSTITUCION: Readonly<Record<string, NombreIcono>> = { pnp: 'escudo', serenazgo: 'bandera', samu: 'cruz', bomberos: 'llama' };
 
 interface ValoresSede {
   institucionId: TipoInstitucion | '';
@@ -557,6 +596,37 @@ function useSedeElegida(sedes: readonly Sede[] | null): [string, (id: string) =>
 
 // --- Operadores --------------------------------------------------------------------------
 
+/** Chip del estado de la cuenta (DESIGN.md «Operadores en tarjetas»): roles de color de las listas de incidentes. */
+const CHIP_OPERADOR: Readonly<Record<EstadoOperador, { readonly icono: NombreIcono; readonly tono: 'exito' | 'info' | 'neutro' }>> = {
+  activo: { icono: 'exito', tono: 'exito' },
+  pendiente_activacion: { icono: 'reloj', tono: 'info' },
+  suspendido: { icono: 'candado', tono: 'neutro' },
+};
+
+/** Iniciales decorativas del avatar: primera letra de las dos primeras palabras del nombre. */
+function iniciales(nombre: string): string {
+  const partes = nombre.trim().split(/\s+/).filter(Boolean);
+  return partes
+    .slice(0, 2)
+    .map((p) => p[0]!.toLocaleUpperCase('es-PE'))
+    .join('');
+}
+
+/** Cifras de la sede elegida, contadas sobre la lista ya cargada: no hay totales de toda la organización. */
+function ResumenOperadores({ operadores }: { operadores: readonly OperadorSede[] }) {
+  const cuenta = (e: EstadoOperador) => operadores.filter((o) => o.estado === e).length;
+  const demostracion = operadores.filter((o) => o.esDemostracion).length;
+  const cifra = (n: number) => n.toLocaleString('es-PE');
+  return (
+    <div className="kpi-grid kpi-grid--operadores" role="group" aria-label="Resumen de operadores de la sede">
+      <TarjetaIndicador compacta icono="usuarios" etiqueta="Total de operadores" valor={cifra(operadores.length)} nota={demostracion > 0 ? `${cifra(demostracion)} de demostración` : 'En esta sede'} />
+      <TarjetaIndicador compacta icono="exito" etiqueta="Activos" valor={cifra(cuenta('activo'))} nota="Con acceso al panel" />
+      <TarjetaIndicador compacta icono="reloj" etiqueta="Pendientes de activación" valor={cifra(cuenta('pendiente_activacion'))} nota="Aún no activan su cuenta" />
+      <TarjetaIndicador compacta icono="candado" etiqueta="Suspendidos" valor={cifra(cuenta('suspendido'))} nota="Sin acceso al panel" />
+    </div>
+  );
+}
+
 function ListaOperadores({ sedeId }: { sedeId: string }) {
   const clasificar = useClasificar();
   const [operadores, setOperadores] = useState<readonly OperadorSede[] | null>(null);
@@ -569,6 +639,17 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
   const recargar = useCallback(() => setVersion((n) => n + 1), []);
+  const [alta, setAlta] = useState(false);
+  const [falloAlta, setFalloAlta] = useState<string | null>(null);
+  const idAlta = useId();
+
+  /** «Agregar operador» abre el alta en un diálogo; al cerrarlo se descarta lo escrito. */
+  function abrirAlta() {
+    setNuevo({ nombre: '', correo: '' });
+    setErrores({});
+    setFalloAlta(null);
+    setAlta(true);
+  }
 
   useEffect(() => {
     const control = new AbortController();
@@ -632,11 +713,11 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
     if (enviando) return;
     setEnviando(true);
     setAviso(null);
+    setFalloAlta(null);
     const r = await api.agregarOperador(sedeId, nuevo);
     setEnviando(false);
     if (r.tipo === 'ok') {
-      setNuevo({ nombre: '', correo: '' });
-      setErrores({});
+      setAlta(false);
       setAviso({ tipo: 'exito', titulo: 'Operador agregado', texto: `Enviamos la invitación a ${r.datos.operador.correo}.` });
       recargar();
       return;
@@ -644,8 +725,9 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
     if (r.tipo === 'error' && r.estado === 400) setErrores(r.campos ?? {});
     else if (r.tipo === 'error' && r.codigo === 'EMAIL_IN_USE') setErrores({ correo: CONFLICTO.EMAIL_IN_USE! });
     else {
+      // El fallo queda dentro del diálogo, junto a lo escrito, como en «Restablecer contraseña».
       const c = clasificar(r);
-      if (c.tipo === 'aviso') setAviso(c.aviso);
+      if (c.tipo === 'aviso') setFalloAlta(c.aviso.texto ?? c.aviso.titulo);
     }
   }
 
@@ -659,20 +741,60 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
           <span>Cargando operadores…</span>
         </p>
       ) : null}
+      {operadores ? <ResumenOperadores operadores={operadores} /> : null}
+      {operadores ? (
+        <div className="operadores-cabecera">
+          <p className="fila-tarjeta__cuenta">
+            {operadores.length === 1 ? '1 operador en esta sede' : `${operadores.length} operadores en esta sede`}
+          </p>
+          <Boton variante="secundario" onClick={abrirAlta}>
+            <Icono nombre="usuario" />
+            Agregar operador
+          </Boton>
+        </div>
+      ) : null}
       {operadores && operadores.length === 0 ? <p className="empty">Esta sede todavía no tiene operadores.</p> : null}
       {operadores && operadores.length > 0 ? (
-        <ul className="cards" aria-label="Operadores de la sede">
+        <div className="tabla-tarjetas">
+          <table>
+            <caption className="solo-lectores">Operadores de la sede</caption>
+            <thead className="solo-lectores">
+              <tr>
+                <th scope="col">Operador</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
           {operadores.map((op) => (
-            <li key={op.id} className="mini-card">
-              <strong>{op.nombre}</strong>
-              <span>{op.correo}</span>
-              <ul className="estados" aria-label={`Estado de ${op.nombre}`}>
-                <Pill icono={op.estado === 'activo' ? 'exito' : op.estado === 'suspendido' ? 'candado' : 'reloj'} aviso={op.estado !== 'activo'}>
-                  {ESTADO_OPERADOR[op.estado]}
-                </Pill>
-                {op.esDemostracion ? <Pill icono="info">Demostración</Pill> : null}
-              </ul>
-              <div className="acciones-tarjeta">
+            <tr key={op.id} className="fila-tarjeta fila-tarjeta--operador">
+              <td className="fila-tarjeta__operador">
+                <span className="avatar-iniciales" aria-hidden="true">
+                  {iniciales(op.nombre)}
+                </span>
+                <strong>{op.nombre}</strong>
+              </td>
+              <td>
+                <Rotulo texto="Correo" />
+                <span className="fila-tarjeta__correo">{op.correo}</span>
+              </td>
+              <td>
+                <Rotulo texto="Estado" />
+                <span className="operador-estados">
+                  <span className={`estado-chip estado-chip--${CHIP_OPERADOR[op.estado].tono}`}>
+                    <Icono nombre={CHIP_OPERADOR[op.estado].icono} />
+                    {ESTADO_OPERADOR[op.estado]}
+                  </span>
+                  {op.esDemostracion ? (
+                    <span className="estado-chip estado-chip--neutro">
+                      <Icono nombre="info" />
+                      Demostración
+                    </span>
+                  ) : null}
+                </span>
+              </td>
+              <td className="fila-tarjeta__acciones">
                 {op.estado === 'pendiente_activacion' ? (
                   <button type="button" className="text-button" disabled={ocupado === op.id} onClick={() => void accion(op, 'reenviar')}>
                     Reenviar invitación
@@ -692,10 +814,12 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
                     Suspender
                   </button>
                 )}
-              </div>
-            </li>
+              </td>
+            </tr>
           ))}
-        </ul>
+            </tbody>
+          </table>
+        </div>
       ) : null}
       {restablecer ? (
         <DialogoMotivo
@@ -706,15 +830,37 @@ function ListaOperadores({ sedeId }: { sedeId: string }) {
           onCancelar={() => setRestablecer(null)}
         />
       ) : null}
-      <form className="form-grid compact" onSubmit={(e) => void agregar(e)} aria-label="Agregar operador a esta sede" noValidate>
-        <Campo etiqueta="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo((x) => ({ ...x, nombre: e.target.value }))} error={errores.nombre} maxLength={100} autoComplete="off" />
-        <Campo etiqueta="Correo" type="email" value={nuevo.correo} onChange={(e) => setNuevo((x) => ({ ...x, correo: e.target.value }))} error={errores.correo} autoComplete="off" autoCapitalize="none" spellCheck={false} />
-        <div className="form-grid__acciones">
-          <Boton type="submit" cargando={enviando}>
-            {enviando ? 'Agregando…' : 'Agregar e invitar'}
-          </Boton>
-        </div>
-      </form>
+      {alta ? (
+        <Dialogo tituloId={idAlta} ocupado={enviando} onCerrar={() => setAlta(false)}>
+          <form className="form-grid compact" onSubmit={(e) => void agregar(e)} aria-labelledby={idAlta} noValidate>
+            <h3 id={idAlta} className="form-grid__completo">
+              Agregar operador a esta sede
+            </h3>
+            <p className="campo__ayuda form-grid__completo">Enviaremos una invitación a su correo para que active su cuenta.</p>
+            {falloAlta ? (
+              <div className="form-grid__completo">
+                <Mensaje tipo="error" titulo="No se agregó el operador">
+                  {falloAlta}
+                </Mensaje>
+              </div>
+            ) : null}
+            <div className="form-grid__completo">
+              <Campo etiqueta="Nombre" value={nuevo.nombre} onChange={(e) => setNuevo((x) => ({ ...x, nombre: e.target.value }))} error={errores.nombre} maxLength={100} autoComplete="off" />
+            </div>
+            <div className="form-grid__completo">
+              <Campo etiqueta="Correo" type="email" value={nuevo.correo} onChange={(e) => setNuevo((x) => ({ ...x, correo: e.target.value }))} error={errores.correo} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+            </div>
+            <div className="acciones-tarjeta form-grid__completo">
+              <Boton type="submit" cargando={enviando}>
+                {enviando ? 'Agregando…' : 'Agregar e invitar'}
+              </Boton>
+              <Boton variante="secundario" onClick={() => setAlta(false)} disabled={enviando}>
+                Cancelar
+              </Boton>
+            </div>
+          </form>
+        </Dialogo>
+      ) : null}
     </>
   );
 }
@@ -733,9 +879,32 @@ export function Operadores() {
           );
         }
         const sede = d.sedes.find((s) => s.id === sedeId);
+        const institucion = sede ? d.instituciones.find((i) => i.id === sede.institucionId) : undefined;
         return (
           <>
-            <SelectorSede instituciones={d.instituciones} sedes={d.sedes} valor={sedeId} alCambiar={setSedeId} />
+            <div className="barra-sede">
+              <span className="sede-tarjeta__icono" aria-hidden="true">
+                <Icono nombre="edificio" />
+              </span>
+              <SelectorSede instituciones={d.instituciones} sedes={d.sedes} valor={sedeId} alCambiar={setSedeId} />
+              {sede ? (
+                <ul className="institucion-datos barra-sede__datos" aria-label="Datos de la sede elegida">
+                  {institucion ? (
+                    <li>
+                      <Icono nombre="escudo" />
+                      {institucion.nombre}
+                    </li>
+                  ) : null}
+                  <li>
+                    <Icono nombre="ubicacion" />
+                    {nombreDistrito(d.distritos, sede.distritoUbicacionId)}
+                  </li>
+                </ul>
+              ) : null}
+              <BotonEnlace variante="secundario" to="/panel/administrador/instituciones-sedes">
+                Gestionar sedes
+              </BotonEnlace>
+            </div>
             <PanelTarjeta titulo={sede ? sede.nombre : 'Operadores'} eyebrow="Operadores con acceso">
               <ListaOperadores key={sedeId} sedeId={sedeId} />
             </PanelTarjeta>

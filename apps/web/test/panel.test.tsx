@@ -1,7 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import axe from 'axe-core';
+import { describe, expect, it, vi } from 'vitest';
 import { admin, instalarApi, json, operador, renderizarApp, SECCIONES_ADMIN, servidorFalso } from './api-falsa';
+
+// El lienzo Leaflet del inicio del operador se sustituye por un doble (jsdom no dibuja teselas).
+vi.mock('../src/paginas/incidentes/MapaLeaflet', () => ({
+  default: ({ elementos }: { elementos: readonly unknown[] }) => <div data-testid="lienzo">{elementos.length} marcadores</div>,
+}));
 
 describe('restauracion de la sesion (refrescar el navegador)', () => {
   it('con sesion vigente restaura el panel del rol tras consultar al servidor', async () => {
@@ -70,7 +76,8 @@ describe('shell por rol', () => {
     const nav = await screen.findByRole('navigation', { name: /secciones del panel del administrador/i });
     const items = within(nav).getAllByRole('listitem');
     expect(items.map((i) => i.querySelector('.nav-text')?.firstChild?.textContent)).toEqual([
-      'Inicio',
+      'Dashboard',
+      'Incidentes',
       'Instituciones y sedes',
       'Operadores',
       'Coberturas',
@@ -78,24 +85,26 @@ describe('shell por rol', () => {
       'Reglas',
       'Contactos',
       'Cuentas',
-      'Indicadores',
+      'Informes',
       'Historial',
     ]);
     // Consolidacion 11: todas las secciones del administrador son operativas.
     items.forEach((item) => expect(item).not.toHaveTextContent('Aún no disponible'));
-    // Inicio: cifras de la API (aqui ceros calculados por el doble) y pendientes reales.
-    expect(within(nav).getByRole('link', { name: /^Inicio/ })).toHaveAttribute('aria-current', 'page');
-    expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
-    expect(await screen.findByText('No hay casos sin asignar.')).toBeInTheDocument();
-    expect(await screen.findByText('Designaciones pendientes')).toBeInTheDocument();
-    // Ajustes Sprint 2: el inicio del administrador no muestra el promedio de tiempo hasta la asignación.
-    expect(screen.queryByText('Tiempo hasta la asignación')).not.toBeInTheDocument();
+    // Dashboard (propuesta del 07/12/2026): cuatro tarjetas del periodo y el analisis; sin las cifras del
+    // resumen anterior. Los bloques de asignacion estan en Incidentes.
+    expect(within(nav).getByRole('link', { name: /^Dashboard/ })).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByText('Incidentes registrados')).toBeInTheDocument();
+    expect(screen.getByText('Operadores activos')).toBeInTheDocument();
+    expect(screen.queryByText('Designaciones pendientes')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Enrutamiento pendiente' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Responsables activos' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ })).toHaveTextContent('Administrador');
     expect(document.body.textContent).not.toMatch(/\d{2,}\s*(reportes|incidentes)/i);
     expect(document.body.textContent).not.toMatch(/DEMO/);
   });
 
-  it('operador: Inicio, Incidentes, Mapa, Indicadores e Historial, todas operativas', async () => {
+  it('operador: Inicio, Incidentes, Mapa, Indicadores, Informes e Historial, todas operativas', async () => {
     instalarApi(servidorFalso({ sesion: operador }).manejador);
     renderizarApp('/panel');
     await screen.findByRole('heading', { name: 'Centro de operaciones' });
@@ -105,6 +114,7 @@ describe('shell por rol', () => {
       'Incidentes',
       'Mapa',
       'Indicadores',
+      'Informes',
       'Historial',
     ]);
     within(nav).getAllByRole('listitem').forEach((item) => expect(item).not.toHaveTextContent('Aún no disponible'));
@@ -186,6 +196,53 @@ describe('shell por rol', () => {
     expect(screen.getByTestId('filtros-activos')).toHaveTextContent('Acción: Reasignar');
   });
 
+  it('Historial en tarjetas: cifras de lo mostrado, filas con hora y autor, pestañas con teclado y sin fallos de axe', async () => {
+    const s = servidorFalso({ sesion: admin });
+    const { llamadas } = instalarApi((l) => {
+      if (l.ruta.startsWith('/api/v1/panel/historial')) {
+        const base = { incidenteId: 'i1', referencia: 'INC-AAAA1-BBBBB', distrito: 'Ayacucho', institucion: 'pnp', valorAnterior: null, valorNuevo: null, motivo: null };
+        return json(200, {
+          periodo: { desde: '2026-12-01T05:00:00.000Z', hasta: '2026-12-08T05:00:00.000Z' }, alcance: 'INCIDENTES', siguiente: 'c2',
+          datos: [
+            { ...base, id: 'h1', accion: 'prioridad', actorTipo: 'operador', actorNombre: 'Omar Quispe', instante: '2026-12-07T15:00:00.000Z' },
+            { ...base, id: 'h2', accion: 'asumir', actorTipo: 'operador', actorNombre: 'Omar Quispe', instante: '2026-12-07T14:00:00.000Z' },
+            { ...base, id: 'h3', accion: 'prioridad', actorTipo: 'sistema', actorNombre: null, instante: '2026-12-06T14:00:00.000Z' },
+          ],
+        });
+      }
+      return s.manejador(l);
+    });
+    renderizarApp('/panel/administrador/historial');
+    const resumen = await screen.findByRole('group', { name: 'Resumen de la actividad mostrada' });
+    // Se cuenta lo mostrado: la API pagina por cursor y no da totales.
+    expect(within(resumen).getByText('Acciones mostradas').closest('.kpi')).toHaveTextContent(/3.*hay más con «Siguiente»/);
+    expect(within(resumen).getByText('Personas involucradas').closest('.kpi')).toHaveTextContent('2');
+    expect(within(resumen).getByText('Tipos de acción').closest('.kpi')).toHaveTextContent('2');
+    expect(within(resumen).getByText('Periodo consultado').closest('.kpi')).toHaveTextContent(/1 dic\.? – 7 dic\.? 2026/);
+    // Cada fila: hora, acción con referencia y autor; el icono es decorativo.
+    const fila = screen.getAllByText('Prioridad · INC-AAAA1-BBBBB', { selector: 'strong' })[0]!.closest('li')!;
+    expect(within(fila).getByText('Omar Quispe')).toBeInTheDocument();
+    expect(fila.querySelector('time')).toHaveAttribute('datetime', '2026-12-07T15:00:00.000Z');
+    expect(fila.querySelector('.actividad-item__icono')).toHaveAttribute('aria-hidden', 'true');
+    // Pestañas: flechas mueven el foco y la selección; los filtros de cada vista se conservan al volver.
+    const panelActividad = document.getElementById('panel-actividad')!;
+    await userEvent.selectOptions(within(panelActividad).getByLabelText('Agrupar por'), 'distrito');
+    const actividad = screen.getByRole('tab', { name: 'Actividad de incidentes' });
+    actividad.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    const organizacion = screen.getByRole('tab', { name: 'Cambios de organización' });
+    expect(organizacion).toHaveFocus();
+    expect(organizacion).toHaveAttribute('aria-selected', 'true');
+    expect(actividad).toHaveAttribute('tabindex', '-1');
+    expect(await screen.findByRole('heading', { name: 'Cambios de organización' })).toBeInTheDocument();
+    const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+    await userEvent.keyboard('{Home}');
+    expect(actividad).toHaveFocus();
+    expect(within(panelActividad).getByLabelText('Agrupar por')).toHaveValue('distrito');
+    expect(llamadas.filter((l) => l.ruta.startsWith('/api/v1/panel/historial'))).toHaveLength(1);
+  });
+
   it('Historial del administrador: cambios de organizacion con campos sin valores y paginacion', async () => {
     const s = servidorFalso({ sesion: admin });
     const { llamadas } = instalarApi((l) => {
@@ -203,8 +260,15 @@ describe('shell por rol', () => {
       return s.manejador(l);
     });
     renderizarApp('/panel/administrador/historial');
+    // Pestañas (DESIGN.md «Historial en tarjetas»): la actividad de incidentes se ve primero.
+    const pestana = await screen.findByRole('tab', { name: 'Cambios de organización' });
+    expect(screen.getByRole('tab', { name: 'Actividad de incidentes' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.queryByRole('heading', { name: 'Cambios de organización' })).not.toBeInTheDocument();
+    expect(screen.getByText(/y, en su pestaña, los cambios de organización/)).toBeInTheDocument();
+    await userEvent.click(pestana);
+    expect(pestana).toHaveAttribute('aria-selected', 'true');
     expect(await screen.findByRole('heading', { name: 'Cambios de organización', level: 2 })).toBeInTheDocument();
-    expect(screen.getByText(/y, más abajo, los cambios de organización/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Cambios realizados' })).not.toBeInTheDocument();
     expect(screen.queryByText(/está pendiente/)).not.toBeInTheDocument();
     const seccion = screen.getByRole('heading', { name: 'Cambios de organización' }).closest('section')!;
     expect(await within(seccion).findByText('Sede actualizada')).toBeInTheDocument();
@@ -229,6 +293,7 @@ describe('shell por rol', () => {
       return s.manejador(l);
     });
     renderizarApp('/panel/administrador/historial');
+    await userEvent.click(await screen.findByRole('tab', { name: 'Cambios de organización' }));
     const seccion = (await screen.findByRole('heading', { name: 'Cambios de organización' })).closest('section')!;
     expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
     respuesta = 'invalido';
@@ -252,30 +317,107 @@ describe('shell por rol', () => {
     expect(await within(seccion).findByText('No hay cambios de organización en este periodo.')).toBeInTheDocument();
   });
 
-  it('Inicio del operador: cifras de la API, recientes y accesos a la bandeja', async () => {
+  it('Inicio del operador: cifras de la API, bandeja reciente, mapa, accesos y actividad', async () => {
     const s = servidorFalso({ sesion: operador });
-    instalarApi((l) =>
-      l.ruta === '/api/v1/panel/resumen'
-        ? json(200, {
-            rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, calculadoEn: '2026-11-28T00:00:00.000Z',
-            sinTomar: 2, mios: 1, porEstado: { REGISTRADO: 2, EN_REVISION: 1, EN_ATENCION: 3 }, cerrados7d: { ATENDIDO: 4, DESCARTADO: 1 },
-            recientes: [{ id: 'i1', referencia: 'INC-AAAA1-BBBBB', estado: 'EN_REVISION', categoria: 'Robo', prioridad: 'ALTA', registradoEn: '2026-11-27T15:00:00.000Z' }],
-          })
-        : s.manejador(l),
-    );
+    instalarApi((l) => {
+      if (l.ruta === '/api/v1/panel/resumen')
+        return json(200, {
+          rol: 'operador', periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, calculadoEn: '2026-11-28T00:00:00.000Z',
+          sinTomar: 2, mios: 1, porEstado: { REGISTRADO: 2, EN_REVISION: 1, EN_ATENCION: 3 }, cerrados7d: { ATENDIDO: 4, DESCARTADO: 1 },
+          recientes: [{ id: 'i1', referencia: 'INC-AAAA1-BBBBB', estado: 'EN_REVISION', categoria: 'Robo', prioridad: 'ALTA', registradoEn: '2026-11-27T15:00:00.000Z' }],
+        });
+      if (l.ruta.startsWith('/api/v1/operador/mapa'))
+        return json(200, {
+          filtros: { distrito: null, categoria: null, periodo: '7d' }, truncado: false,
+          elementos: [{
+            id: 'i1', referencia: 'INC-AAAA1-BBBBB', categoria: { id: 'robo', nombre: 'Robo' }, distrito: { id: 'DIS-01', nombre: 'Huamanga' }, estado: 'EN_REVISION',
+            prioridad: 'ALTA', registradoEn: '2026-11-27T15:00:00.000Z', punto: { lat: -13.16, lon: -74.22 }, publicacion: { vigente: false, reservada: false },
+          }],
+        });
+      if (l.ruta.startsWith('/api/v1/panel/historial'))
+        return json(200, {
+          periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', siguiente: null,
+          datos: [{
+            id: 'h1', incidenteId: 'i1', referencia: 'INC-AAAA1-BBBBB', distrito: 'Huamanga', accion: 'transicion', institucion: 'pnp',
+            actorTipo: 'operador', actorNombre: 'Omar Quispe', valorAnterior: 'REGISTRADO', valorNuevo: 'EN_REVISION', motivo: null, instante: '2026-11-27T16:00:00.000Z',
+          }],
+        });
+      return s.manejador(l);
+    });
     renderizarApp('/panel');
     expect(await screen.findByRole('heading', { name: 'Centro de operaciones', level: 1 })).toBeInTheDocument();
-    expect(await screen.findByText('Sin tomar')).toBeInTheDocument();
-    expect(screen.getByText('Atendidos: 4 · Descartados: 1 · últimos 7 días')).toBeInTheDocument();
+    const resumen = await screen.findByRole('group', { name: 'Resumen de tu sede' });
+    expect(within(resumen).getByText('Sin tomar').closest('.kpi')).toHaveTextContent('2');
+    expect(within(resumen).getByText('Atendidos: 4 · Descartados: 1 · últimos 7 días')).toBeInTheDocument();
+    expect(screen.getByText('Últimos 7 días')).toBeInTheDocument();
+    // Bandeja reciente en filas-tarjeta; el distrito sale del mapa de la sede.
     const reciente = screen.getByRole('link', { name: /Robo/ });
     expect(reciente).toHaveAttribute('href', '/panel/operador/incidentes/i1');
-    expect(reciente).toHaveTextContent('Prioridad: Alta');
+    const fila = reciente.closest('tr')!;
+    expect(await within(fila).findByText('Huamanga')).toBeInTheDocument();
+    expect(within(fila).getByText('Alta')).toBeInTheDocument();
+    expect(within(fila).getByText('En revisión')).toBeInTheDocument();
+    // Mapa real (doble del lienzo) con los casos de los últimos 7 días.
+    expect(await screen.findByTestId('lienzo')).toHaveTextContent('1 marcadores');
+    expect(screen.getByText('1 incidente en los últimos 7 días')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver mapa →' })).toHaveAttribute('href', '/panel/operador/mapa');
+    // Accesos solo a secciones que el operador ya tiene: sin registrar, asignar ni generar informes.
+    const accesos = screen.getByRole('navigation', { name: 'Acciones rápidas' });
+    expect(within(accesos).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([
+      '/panel/operador/incidentes',
+      '/panel/operador/indicadores',
+      '/panel/operador/informes',
+    ]);
+    const actividad = await screen.findByRole('list', { name: 'Actividad reciente' });
+    expect(within(actividad).getByText('Cambio de estado · INC-AAAA1-BBBBB')).toBeInTheDocument();
+    expect(within(actividad).getByText('Omar Quispe')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver historial completo →' })).toHaveAttribute('href', '/panel/operador/historial');
+    const r = await axe.run(document.body, { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } }, resultTypes: ['violations'] });
+    expect(r.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('Inicio del operador: si fallan el mapa y la actividad, las cifras y la bandeja siguen disponibles', async () => {
+    const s = servidorFalso({ sesion: operador });
+    instalarApi((l) =>
+      l.ruta.startsWith('/api/v1/operador/mapa') || l.ruta.startsWith('/api/v1/panel/historial') ? json(503, { error: { code: 'SERVICE_UNAVAILABLE' } }) : s.manejador(l),
+    );
+    renderizarApp('/panel');
+    expect(await screen.findByText('No se pudo cargar el mapa. Ábrelo desde «Ver mapa».')).toBeInTheDocument();
+    expect(await screen.findByText('No se pudo cargar la actividad. Consúltala en Historial.')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Resumen de tu sede' })).toBeInTheDocument();
+    expect(screen.getByText('No hay incidentes recientes para tu sede.')).toBeInTheDocument();
   });
 
   it('una seccion inexistente vuelve a Inicio del rol', async () => {
     instalarApi(servidorFalso({ sesion: admin }).manejador);
     renderizarApp('/panel/administrador/no-existe');
+    expect(await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 })).toBeInTheDocument();
+  });
+
+  it('la antigua seccion Indicadores del administrador lleva al Dashboard', async () => {
+    instalarApi(servidorFalso({ sesion: admin }).manejador);
+    renderizarApp('/panel/administrador/indicadores');
+    expect(await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByText('Incidentes registrados')).toBeInTheDocument();
+  });
+
+  it('Incidentes del administrador reune enrutamiento pendiente, responsables activos y la lista', async () => {
+    instalarApi(servidorFalso({ sesion: admin }).manejador);
+    renderizarApp('/panel/administrador/incidentes');
     expect(await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByText('No hay casos sin asignar.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Incidentes registrados', level: 2 })).toBeInTheDocument();
+    // Orden pedido el 07/12/2026: filtros y lista primero; debajo, enrutamiento pendiente y responsables activos.
+    expect(await screen.findByRole('heading', { name: 'Responsables activos', level: 2 })).toBeInTheDocument();
+    const orden = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent)
+      .filter((t) => ['Incidentes registrados', 'Enrutamiento pendiente', 'Responsables activos'].includes(t ?? ''));
+    expect(orden).toEqual(['Incidentes registrados', 'Enrutamiento pendiente', 'Responsables activos']);
+    // 08/12/2026: los filtros van dentro de la tarjeta de la lista, como un grupo con nombre.
+    const lista = screen.getByRole('heading', { name: 'Incidentes registrados', level: 2 }).closest('section')!;
+    expect(within(lista).getByRole('group', { name: 'Periodo y filtros' })).toBeInTheDocument();
+    expect(within(lista).getByRole('button', { name: 'Más filtros' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('campana: contador real, abrir marca como leido y lleva al caso; Escape devuelve el foco', async () => {
@@ -310,7 +452,7 @@ describe('shell por rol', () => {
     const s = servidorFalso({ sesion: admin });
     instalarApi((l) => (l.ruta.startsWith('/api/v1/avisos') ? json(503, { error: { code: 'SERVICE_UNAVAILABLE' } }) : s.manejador(l)));
     renderizarApp('/panel');
-    await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
+    await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 });
     const campana = screen.getByRole('button', { name: 'Avisos' });
     expect(campana.querySelector('.notification-count')).toBeNull();
     await userEvent.click(campana);
@@ -321,7 +463,7 @@ describe('shell por rol', () => {
   it('menu de cuenta operable con teclado: identidad autorizada, Escape devuelve el foco', async () => {
     instalarApi(servidorFalso({ sesion: admin }).manejador);
     renderizarApp('/panel');
-    await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
+    await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 });
     const cuenta = screen.getByRole('button', { name: /^Cuenta de Ana Torres/ });
     cuenta.focus();
     await userEvent.keyboard('{Enter}');
@@ -381,7 +523,7 @@ describe('cierre de sesion', () => {
     const s = servidorFalso({ sesion: admin });
     const { llamadas } = instalarApi(s.manejador);
     renderizarApp('/panel');
-    await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
+    await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 });
     await userEvent.click(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     expect(await screen.findByRole('heading', { name: /Reporta incidentes/ })).toBeInTheDocument();
@@ -399,7 +541,7 @@ describe('cierre de sesion', () => {
     let sinRed = true;
     instalarApi((l) => (l.metodo === 'DELETE' && sinRed ? 'red' : s.manejador(l)));
     renderizarApp('/panel');
-    await screen.findByRole('heading', { name: 'Enrutamiento pendiente', level: 2 });
+    await screen.findByRole('heading', { name: 'Análisis de incidentes', level: 2 });
     await userEvent.click(screen.getByRole('button', { name: /^Cuenta de Ana Torres/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
     const alerta = await screen.findByRole('alert');

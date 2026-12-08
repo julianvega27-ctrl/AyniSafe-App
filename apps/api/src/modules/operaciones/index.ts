@@ -18,6 +18,8 @@ import { PrismaAtencionAdapter } from './infraestructura/prisma-atencion.adapter
 import { ServicioPublicacion, type DatosPublicacionPort } from './aplicacion/publicacion';
 import { PrismaPublicacionAdapter } from './infraestructura/prisma-publicacion.adapter';
 import { conDespertar, conEventosDeHecho } from './aplicacion/hechos';
+import type { ContextoTransaccional } from '../../compartido/transaccion';
+import type { InstitucionDestino } from './dominio/matriz';
 
 export { ServicioIncidentes, type IncidentesRepositorio, type FuenteAleatoria } from './aplicacion/incidentes';
 export {
@@ -185,6 +187,40 @@ export function crearAtencionConPrisma(prisma: PrismaClient, operadores: Operado
     operadores,
     unidadDeTrabajo: unidadConDespertar(prisma, despertarEntregas),
   });
+}
+
+/**
+ * Segunda version (spec `consultas/archivo-panel`): entradas del historial de la restitucion y su retiro,
+ * escritas por Operaciones (dueno de la tabla) dentro de la transaccion de Consultas, con su `HechoIncidente`.
+ */
+export interface HistorialRestituciones {
+  registrar(
+    tx: ContextoTransaccional,
+    e: {
+      readonly incidenteId: string;
+      readonly accion: 'restituir' | 'retirar_restitucion';
+      readonly actorUsuarioId: string;
+      readonly institucion: string;
+      readonly vigenteHasta: Date;
+      readonly motivo: string;
+    },
+  ): Promise<void>;
+}
+
+export function crearHistorialRestituciones(prisma: PrismaClient): HistorialRestituciones {
+  const repositorio = conEventosDeHecho(new PrismaAtencionAdapter(prisma), new PrismaPublicadorEventos());
+  return {
+    registrar: (tx, e) =>
+      repositorio.registrar(tx, {
+        incidenteId: e.incidenteId,
+        accion: e.accion,
+        actorTipo: 'administrador',
+        actorUsuarioId: e.actorUsuarioId,
+        institucion: e.institucion as InstitucionDestino,
+        valorNuevo: e.accion === 'restituir' ? e.vigenteHasta.toISOString() : null,
+        motivo: e.motivo,
+      }),
+  };
 }
 
 export interface ModuloOperaciones {

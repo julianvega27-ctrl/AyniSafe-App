@@ -3,7 +3,8 @@ import { api, type ContactoAdministracion, type ContactosAdministracion, type Da
 import { Boton } from '../../componentes/Boton';
 import { Campo, CampoSeleccion } from '../../componentes/Campo';
 import { SelectorFecha } from '../../componentes/SelectorPeriodo';
-import { Icono } from '../../componentes/iconos';
+import { Icono, type NombreIcono } from '../../componentes/iconos';
+import { TarjetaIndicador } from '../../componentes/TarjetaIndicador';
 import { Mensaje } from '../../componentes/Mensaje';
 import { useSesion } from '../../sesion/SesionContexto';
 import { avisoDeError, AvisoAdminMensaje, EstadoCarga, fechaHora, useCargaAdmin, type AvisoAdmin } from './comun';
@@ -16,12 +17,15 @@ const INSTITUCIONES: readonly (readonly [InstitucionContacto, string])[] = [
   ['otra', 'Otra institución'],
 ];
 const NOMBRE_INSTITUCION = Object.fromEntries(INSTITUCIONES) as Record<InstitucionContacto, string>;
-const ACCION: Record<ContactosAdministracion['historial'][number]['accion'], string> = {
-  crear: 'creado',
-  editar: 'editado',
-  desactivar: 'desactivado',
-  reactivar: 'reactivado',
+type AccionContacto = ContactosAdministracion['historial'][number]['accion'];
+/** Historial en tabla (DESIGN.md «Contactos en tarjetas»): la acción como chip y lo que significa en texto. */
+const ACCION: Record<AccionContacto, { readonly texto: string; readonly detalle: string; readonly tono: 'exito' | 'info' | 'aviso' }> = {
+  crear: { texto: 'Creación', detalle: 'Se registró el contacto.', tono: 'exito' },
+  editar: { texto: 'Edición', detalle: 'Se cambiaron sus datos.', tono: 'info' },
+  desactivar: { texto: 'Desactivación', detalle: 'Dejó de mostrarse en la app.', tono: 'aviso' },
+  reactivar: { texto: 'Reactivación', detalle: 'Volvió a mostrarse en la app.', tono: 'exito' },
 };
+const ICONO_INSTITUCION: Record<InstitucionContacto, NombreIcono> = { pnp: 'escudo', bomberos: 'llama', samu: 'cruz', serenazgo: 'bandera', otra: 'telefono' };
 export const TODO_EL_PILOTO = 'Todo el piloto';
 
 interface Valores {
@@ -91,6 +95,7 @@ export function ContactosPanel() {
 
   return (
     <div className="page-stack">
+      {carga.estado === 'listo' ? <ResumenContactos contactos={carga.datos.contactos} /> : null}
       <Mensaje tipo="info" titulo="Qué ve el ciudadano">
         La app muestra los contactos activos agrupados: primero los de todo el piloto y luego los de cada distrito. Al tocar «Llamar» se abre el marcador con el
         número listo; la llamada no se inicia sola. Publica solo números verificados.
@@ -118,48 +123,58 @@ export function ContactosPanel() {
               <div className="panel-heading">
                 <div>
                   <span className="eyebrow">Publicados al guardar</span>
-                  <h2 id="titulo-contactos">Contactos de emergencia</h2>
+                  <h2 id="titulo-contactos" className="titulo-con-icono">
+                    <span className="titulo-con-icono__icono" aria-hidden="true">
+                      <Icono nombre="telefono" />
+                    </span>
+                    Contactos de emergencia
+                  </h2>
                 </div>
               </div>
               {d.contactos.length === 0 ? <p className="empty">Todavía no hay contactos. La app muestra que aún no están disponibles.</p> : null}
               {agruparPorCobertura(d.contactos).map((g) => (
-                <div key={g.cobertura}>
+                <div key={g.cobertura} className="contactos-grupo">
                   <h3>{g.cobertura}</h3>
-                  {/* Ajustes Sprint 2: rejilla de columnas iguales, estado arriba, filas etiqueta/valor y acciones al pie. */}
-                  <ul className="cards cards--rejilla cards--rejilla-ancha" aria-label={`Contactos de ${g.cobertura}`}>
+                  <ul className="contactos-rejilla" aria-label={`Contactos de ${g.cobertura}`}>
                     {g.contactos.map((c) => (
-                      <li key={c.id} className="mini-card">
-                        <div className="mini-card__cabecera">
-                          <ul className="estados" aria-label={`Estado de ${c.nombre}`}>
-                            <li className={c.activo ? 'pill' : 'pill warn'}>
-                              <Icono nombre={c.activo ? 'exito' : 'candado'} />
-                              {c.activo ? 'Activo' : 'Inactivo'}
-                            </li>
-                          </ul>
-                          <strong>{c.nombre}</strong>
+                      <li key={c.id} className={c.activo ? 'contacto-tarjeta' : 'contacto-tarjeta contacto-tarjeta--inactivo'}>
+                        <div className="contacto-tarjeta__cabecera">
+                          <span className="contacto-tarjeta__icono" aria-hidden="true">
+                            <Icono nombre={ICONO_INSTITUCION[c.institucion]} />
+                          </span>
+                          <div className="contacto-tarjeta__titulo">
+                            <strong>{c.nombre}</strong>
+                            <ul className="contacto-tarjeta__estado" aria-label={`Estado de ${c.nombre}`}>
+                              <li className={c.activo ? 'estado-chip estado-chip--exito' : 'estado-chip estado-chip--aviso'}>
+                                <Icono nombre={c.activo ? 'exito' : 'candado'} />
+                                {c.activo ? 'Activo' : 'Inactivo'}
+                              </li>
+                            </ul>
+                          </div>
                         </div>
-                        <dl className="kv kv--tarjeta">
+                        <dl className="kv kv--tarjeta contacto-tarjeta__datos">
                           <dt>Institución</dt>
                           <dd>{NOMBRE_INSTITUCION[c.institucion]}</dd>
                           <dt>Número</dt>
-                          <dd>{c.numero}</dd>
+                          <dd className="contacto-tarjeta__numero">{c.numero}</dd>
                           <dt>Fuente</dt>
                           <dd>{c.fuente}</dd>
                           <dt>Verificado</dt>
                           <dd>{fechaCorta(c.verificadoEn)}</dd>
                         </dl>
-                        <div className="acciones-tarjeta mini-card__acciones">
-                          <Boton variante="secundario" aria-label={`Editar ${c.nombre}`} onClick={() => setEdicion(c)}>
+                        <div className="contacto-tarjeta__acciones">
+                          <button type="button" className="text-button" aria-label={`Editar ${c.nombre}`} onClick={() => setEdicion(c)}>
                             Editar
-                          </Boton>
-                          <Boton
-                            variante="secundario"
+                          </button>
+                          <button
+                            type="button"
+                            className={c.activo ? 'text-button danger' : 'text-button'}
                             aria-label={`${c.activo ? 'Desactivar' : 'Reactivar'} ${c.nombre}`}
-                            cargando={ocupado === c.id}
+                            disabled={ocupado === c.id}
                             onClick={() => void cambiarEstado(c)}
                           >
                             {c.activo ? 'Desactivar' : 'Reactivar'}
-                          </Boton>
+                          </button>
                         </div>
                       </li>
                     ))}
@@ -169,28 +184,66 @@ export function ContactosPanel() {
             </section>
             <section className="panel" aria-labelledby="titulo-historial-contactos">
               <div className="panel-heading">
-                <h2 id="titulo-historial-contactos">Historial de cambios</h2>
+                <h2 id="titulo-historial-contactos" className="titulo-con-icono">
+                  <span className="titulo-con-icono__icono" aria-hidden="true">
+                    <Icono nombre="reloj" />
+                  </span>
+                  Historial de cambios
+                </h2>
               </div>
               {d.historial.length === 0 ? (
                 <p className="empty">Todavía no hay cambios.</p>
               ) : (
-                <ul className="cards" aria-label="Historial de contactos">
-                  {d.historial.map((h, i) => (
-                    <li key={`${h.creadoEn}-${i}`} className="mini-card">
-                      <strong>
-                        {h.contacto}: {ACCION[h.accion]}
-                      </strong>
-                      <small>
-                        {fechaHora(h.creadoEn)} · {h.actorNombre ?? 'Administrador'}
-                      </small>
-                    </li>
-                  ))}
-                </ul>
+                <div className="table-wrap historial-contactos" role="region" aria-label="Historial de contactos" tabIndex={0}>
+                  <table>
+                    <caption className="solo-lectores">Historial de contactos, del más reciente al más antiguo</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Fecha y hora</th>
+                        <th scope="col">Acción</th>
+                        <th scope="col">Contacto</th>
+                        <th scope="col">Detalle</th>
+                        <th scope="col">Usuario</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {d.historial.map((h, i) => (
+                        <tr key={`${h.creadoEn}-${i}`}>
+                          <td>{fechaHora(h.creadoEn)}</td>
+                          <td>
+                            <span className={`estado-chip estado-chip--${ACCION[h.accion].tono}`}>{ACCION[h.accion].texto}</span>
+                          </td>
+                          <td>
+                            <strong>{h.contacto}</strong>
+                          </td>
+                          <td>{ACCION[h.accion].detalle}</td>
+                          <td>{h.actorNombre ?? 'Administrador'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
           </>
         )}
       </EstadoCarga>
+    </div>
+  );
+}
+
+/** Cifras del catálogo de contactos, contadas sobre la lista cargada; la última actualización es la más reciente. */
+function ResumenContactos({ contactos }: { contactos: readonly ContactoAdministracion[] }) {
+  const activos = contactos.filter((c) => c.activo).length;
+  const ultima = contactos.reduce<string | null>((max, c) => (max === null || c.actualizadoEn > max ? c.actualizadoEn : max), null);
+  // «30 nov. 2026, 10:00 a. m.»: la fecha va como cifra y la hora en la nota, para que la tarjeta no crezca.
+  const [fecha, hora] = ultima ? (fechaHora(ultima).split(/,\s*(.*)/s) as [string, string?]) : [null, null];
+  return (
+    <div className="kpi-grid" role="group" aria-label="Resumen de contactos">
+      <TarjetaIndicador compacta icono="usuarios" etiqueta="Contactos registrados" valor={contactos.length.toLocaleString('es-PE')} nota="Activos e inactivos" />
+      <TarjetaIndicador compacta icono="exito" etiqueta="Activos" valor={activos.toLocaleString('es-PE')} nota="Se muestran en la app" />
+      <TarjetaIndicador compacta icono="candado" etiqueta="Inactivos" valor={(contactos.length - activos).toLocaleString('es-PE')} nota="No se muestran en la app" />
+      <TarjetaIndicador compacta icono="actualizar" etiqueta="Última actualización" valor={fecha ?? 'Sin cambios'} nota={hora ? `${hora} · contacto modificado más reciente` : 'Sin contactos registrados'} />
     </div>
   );
 }
@@ -256,7 +309,12 @@ function FormularioContacto({
   return (
     <section className="panel" aria-labelledby={id}>
       <div className="panel-heading">
-        <h2 id={id}>{contacto ? `Editar «${contacto.nombre}»` : 'Agregar contacto'}</h2>
+        <h2 id={id} className="titulo-con-icono">
+          <span className="titulo-con-icono__icono" aria-hidden="true">
+            <Icono nombre={contacto ? 'portapapeles' : 'telefono'} />
+          </span>
+          {contacto ? `Editar «${contacto.nombre}»` : 'Agregar contacto'}
+        </h2>
       </div>
       <AvisoAdminMensaje aviso={aviso} onCerrar={() => setAviso(null)} />
       <form className="form-grid compact" onSubmit={(e) => void guardar(e)} aria-labelledby={id} noValidate>

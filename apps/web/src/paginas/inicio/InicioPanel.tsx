@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import { api, type ResumenPanel } from '../../api/cliente';
 import { Boton } from '../../componentes/Boton';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
 import { Icono } from '../../componentes/iconos';
 import { Metrica } from '../../componentes/Metrica';
-import { rutaSeccion } from '../../componentes/MarcoInstitucional';
-import { ESTADO, PRIORIDAD, fecha } from '../incidentes/etiquetas';
+import { fecha } from '../incidentes/etiquetas';
+import { InicioOperador } from './InicioOperador';
 
 type Carga =
   | { readonly estado: 'cargando' }
@@ -60,69 +59,7 @@ export function InicioPanel({ onSesionVencida }: { onSesionVencida?: () => void 
   }
   const d = carga.datos;
   const nota = 'Últimos siete días · Hora de Perú';
-  if (d.rol === 'operador') {
-    return (
-      <div className="page-stack">
-        <nav className="quick-actions" aria-label="Acciones frecuentes">
-          <Link to={rutaSeccion('operador', 'incidentes')}>
-            <strong>Revisar reportes →</strong>
-            <span>Consulta la bandeja y abre un caso para atenderlo.</span>
-          </Link>
-          <Link to={rutaSeccion('operador', 'mapa')}>
-            <strong>Ubicar reportes →</strong>
-            <span>Consulta los lugares y filtra los tipos de emergencia.</span>
-          </Link>
-        </nav>
-        <div className="metric-grid">
-          <Metrica etiqueta="Sin tomar" valor={String(d.sinTomar)} nota="Casos abiertos sin responsable de tu institución" />
-          <Metrica etiqueta="Asignados a ti" valor={String(d.mios)} nota="Casos abiertos de los que eres responsable" />
-          <Metrica etiqueta="En atención" valor={String(d.porEstado.EN_ATENCION)} nota={`Registrados: ${d.porEstado.REGISTRADO} · En revisión: ${d.porEstado.EN_REVISION}`} />
-          <Metrica
-            etiqueta="Cerrados"
-            valor={String(d.cerrados7d.ATENDIDO + d.cerrados7d.DESCARTADO)}
-            nota={`Atendidos: ${d.cerrados7d.ATENDIDO} · Descartados: ${d.cerrados7d.DESCARTADO} · últimos 7 días`}
-          />
-        </div>
-        <p className="map-note">Casos en que participa tu sede dentro de su ámbito · {nota} · Calculado: {fecha(d.calculadoEn)}</p>
-        <section className="panel" aria-labelledby="titulo-recientes">
-          <div className="panel-heading">
-            <div>
-              <span className="eyebrow">Bandeja</span>
-              <h2 id="titulo-recientes">Incidentes recientes</h2>
-            </div>
-            <Link className="text-link" to={rutaSeccion('operador', 'incidentes')}>
-              Ver todos →
-            </Link>
-          </div>
-          {d.recientes.length ? (
-            <ul className="recent-incidents">
-              {d.recientes.map((r) => (
-                <li key={r.id}>
-                  <Link className="recent-incident" to={`${rutaSeccion('operador', 'incidentes')}/${r.id}`}>
-                    <span className="recent-incident-title">
-                      <strong>{r.categoria?.trim() || 'Categoría no disponible'}</strong>
-                      <small>
-                        {r.referencia} · {fecha(r.registradoEn)}
-                      </small>
-                    </span>
-                    <ul className="incident-indicators" aria-label="Indicadores">
-                      <li className="pill">{ESTADO[r.estado]}</li>
-                      <li className={`priority-badge ${PRIORIDAD[r.prioridad].clase}`}>
-                        <Icono nombre={PRIORIDAD[r.prioridad].icono} />
-                        <span>Prioridad: {PRIORIDAD[r.prioridad].texto}</span>
-                      </li>
-                    </ul>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="empty">No hay incidentes recientes para tu sede.</p>
-          )}
-        </section>
-      </div>
-    );
-  }
+  if (d.rol === 'operador') return <InicioOperador datos={d} />;
   return (
     <div className="page-stack">
       {/* Ajustes Sprint 2: el promedio «Tiempo hasta la asignación» no se muestra en el inicio del administrador. */}

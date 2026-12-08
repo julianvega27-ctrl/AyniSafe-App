@@ -15,6 +15,18 @@ export const diaDe = (iso: string): string => DIA_LIMA.format(new Date(iso));
 export const horaDe = (iso: string): string => HORA.format(new Date(iso));
 export const diaLegible = (dia: string): string => DIA_LARGO.format(new Date(`${dia}T12:00:00-05:00`));
 
+const DIA_CORTO = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', day: 'numeric', month: 'short' });
+const ANIO = new Intl.DateTimeFormat('es-PE', { timeZone: 'America/Lima', year: 'numeric' });
+
+/**
+ * Periodo consultado en corto («1 dic. – 7 dic. 2026») a partir del periodo que devuelve la API. «Hasta» es el
+ * instante final exclusivo: se muestra el dia anterior a ese instante.
+ */
+export function periodoLegible(desde: string, hasta: string): string {
+  const fin = new Date(new Date(hasta).getTime() - 1);
+  return `${DIA_CORTO.format(new Date(desde))} – ${DIA_CORTO.format(fin)} ${ANIO.format(fin)}`;
+}
+
 /** Atajos de periodo: «Desde» y «Hasta» (dias de Peru, ambos inclusivos). El maximo de 31 dias se respeta. */
 export const ATAJOS = [
   { id: '24h', etiqueta: 'Últimas 24 horas', dias: 1 },

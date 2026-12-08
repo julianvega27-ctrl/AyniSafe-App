@@ -220,7 +220,7 @@ describe('responsables activos del administrador', () => {
       if (l.ruta.startsWith('/api/v1/admin/enrutamientos-pendientes')) return json(200, { elementos: [], siguiente: null });
       return s.manejador(l);
     });
-    renderizarApp('/panel/administrador');
+    renderizarApp('/panel/administrador/incidentes');
     const region = await screen.findByRole('region', { name: 'Responsables activos' });
     expect(await within(region).findByText('Requiere reasignación')).toBeInTheDocument();
     await userEvent.click(within(region).getByRole('button', { name: 'Reasignar' }));

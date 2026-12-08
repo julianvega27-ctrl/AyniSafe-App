@@ -2,7 +2,7 @@ import type { Router } from 'express';
 import { PrismaPublicadorEventos } from '../../compartido/eventos/prisma-eventos';
 import type { Logger } from '../../compartido/logger';
 import type { Entorno } from '../../config/entorno';
-import { ActualizarPerfilUseCase, ConsultarPerfilUseCase, TelefonoAutorizadoUseCase } from './aplicacion/perfil.use-case';
+import { ActualizarPerfilUseCase, ConsultarPerfilUseCase, TelefonoAutorizadoUseCase, InformanteCuentaUseCase } from './aplicacion/perfil.use-case';
 import { CerrarSesionUseCase } from './aplicacion/cerrar-sesion.use-case';
 import { ConsultarSesionUseCase } from './aplicacion/consultar-sesion.use-case';
 import { IdentificarSolicitanteUseCase, type CredencialesSolicitud, type Solicitante } from './aplicacion/identificar-solicitante.use-case';
@@ -147,6 +147,8 @@ export interface ModuloIdentidad {
    * Solo lo consume la entrega auditada del contacto al responsable de la principal.
    */
   readonly telefonoAutorizado: (usuarioId: string) => Promise<string | null>;
+  /** Segunda version: nombre y telefono autorizado del informante con cuenta (informe de sede). */
+  readonly informanteCuenta: (usuarioId: string) => Promise<{ readonly nombre: string; readonly telefono: string | null } | null>;
   /**
    * Consolidacion 11: nombres de operadores y administradores por id (sin correo), para los
    * historiales del panel del administrador en otros modulos.
@@ -182,6 +184,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
   const invitarCuenta = new InvitarCuentaUseCase(deps.envios, deps.reloj);
   const despertarEnvios = (): void => gestorEnvios.despertar();
   const consultarAmbitoOperador = new ConsultarAmbitoOperadorUseCase(deps.organizacion);
+  const informanteCuenta = new InformanteCuentaUseCase(deps.cuentas);
   const sedesEnrutamiento = new SedesEnrutamientoUseCase(deps.organizacion);
   const telefonoAutorizado = new TelefonoAutorizadoUseCase(deps.cuentas);
   const operadoresAtencion = new OperadoresAtencionUseCase(deps.organizacion, () => deps.reloj.ahora());
@@ -318,6 +321,7 @@ export function crearModuloIdentidad(deps: DependenciasIdentidad): ModuloIdentid
     operadoresAtencion,
     origenWebPermitido: (origin, sitio) => origin === deps.web.origen && sitio !== 'cross-site',
     telefonoAutorizado: (usuarioId) => telefonoAutorizado.ejecutar(usuarioId),
+    informanteCuenta: (usuarioId) => informanteCuenta.ejecutar(usuarioId),
     identificarSolicitante,
     limitador: deps.limitador,
     cuentasInstitucionales: { nombres: (ids) => cuentas.nombres(ids) },

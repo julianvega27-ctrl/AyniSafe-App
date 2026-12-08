@@ -31,6 +31,8 @@ module.exports = {
     '!**/*.test.ts',
     // Herramientas desechables de experimentos anteriores, no comandos de la API.
     '!scripts/spike-render/**',
+    // Mediciones manuales sobre copias de la base de carga; no forman parte de las suites.
+    '!scripts/medicion/**',
   ],
   coverageDirectory: '<rootDir>/coverage',
   coverageReporters: ['text-summary', 'html', 'lcovonly', 'json-summary'],

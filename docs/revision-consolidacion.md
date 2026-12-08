@@ -134,6 +134,10 @@ Lo que falta se reparte en tres frentes.
 | RF55 | HU02/20/21 | I | operaciones/enrutamiento | enrutamiento.test.ts (EQ-19) | — |
 | RF56 | HU28/20 | P | atencion-institucional | atencion.test.ts (EQ-20) | La transferencia solicitada por el operador está fuera de alcance (`p6-atencion.md:113`) |
 | RF57 | HU23/20 | P (no declarado) | operaciones/enrutamiento | enrutamiento.test.ts (EQ-21) | Falta «PNP no disponible se sustituye por Serenazgo, auditado»: no hay código. P4 lo dejó para P6 (`p4-enrutamiento.md:270`) y P6 no lo menciona |
+| RF58 | HU12/29 | I (segunda versión, cambio `panel-admin-reportes-periodo`, 07/12/2026) | consultas/indicadores, web/panel-institucional | indicadores.test.ts (unidad e integración), exportar-indicadores.test.ts (unidad), contrato.test.ts; web: indicadores.test.tsx | API y web con pruebas; gráficos de la variante B de DESIGN.md. Sin medir el rango de 366 días sobre `ayni_safe_carga` (8.2) ni verificar renderizado (7.6) |
+| RF59 | HU29 | I (segunda versión, 07/12/2026) | consultas/incidentes-administrador, web/informes-panel | incidentes-administrador.test.ts, archivo-panel.test.ts, contrato.test.ts; web: informes.test.tsx | Sin verificación renderizada a 390 px, con teclado y con texto al 200 % (tarea 7.6) |
+| RF60 | HU30 | P (segunda versión) | consultas/informes-sede, plataforma/conservacion-datos, web/informes-panel | informe-sede.test.ts (unidad), informes-sede.test.ts, contrato.test.ts; web: informes.test.tsx | Generación, descarga, quincenal, auditoría y conservación con pruebas. Sin medir el tamaño y la memoria con 100 y 500 incidentes (tarea 5.6) ni el recorrido sobre `ayni_safe_dev` (8.1) |
+| RF61 | HU30 | I (segunda versión, 07/12/2026) | consultas/archivo-panel, consultas/bandeja-institucional, consultas/resumen-panel | archivo-panel.test.ts, bandeja.test.ts, contrato.test.ts; web: informes.test.tsx | El vencimiento de la restitución se probó moviendo fechas en la base, no con un reloj controlado |
 
 **Recuento.** De las 57 RF:
 

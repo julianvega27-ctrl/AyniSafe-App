@@ -101,6 +101,11 @@ export interface AmbitoBandeja {
   readonly sedeId: string;
   readonly distritos: readonly string[];
   readonly categorias: readonly string[];
+  /**
+   * Segunda version (spec `consultas/archivo-panel`): meses con informe de la sede (AAAA-MM-01, hora de Lima)
+   * cuyos cierres salen de la bandeja y del mapa, salvo los incidentes restituidos.
+   */
+  readonly archivo?: { readonly meses: readonly string[]; readonly restituidos: readonly string[] };
 }
 
 /** Fila de la bandeja: participacion de la sede del operador en un incidente. */
@@ -132,6 +137,8 @@ export interface FilaBandeja {
   /** Grupo C: prioridad vigente y su origen. */
   readonly prioridad?: string;
   readonly prioridadOrigen?: string | null;
+  /** Segunda version: cierre propio o del principal; null o ausente mientras siga abierto. */
+  readonly cierreEfectivo?: Date | null;
 }
 
 export interface ParticipacionVisible extends FilaBandeja {

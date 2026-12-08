@@ -397,7 +397,8 @@ describe('paneles minimos y permisos por rol', () => {
       correoVerificado: true,
     });
     expect(ok.body.secciones.map((s: { titulo: string }) => s.titulo)).toEqual([
-      'Inicio',
+      'Dashboard',
+      'Incidentes',
       'Instituciones y sedes',
       'Operadores',
       'Coberturas',
@@ -405,12 +406,13 @@ describe('paneles minimos y permisos por rol', () => {
       'Reglas',
       'Contactos',
       'Cuentas',
-      'Indicadores',
+      'Informes',
       'Historial',
     ]);
     // P3.2: organizacion; P4.2 y P8: Inicio; P8: Historial; cambio 9: Indicadores; consolidacion 11: el resto.
     expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual([
       'inicio',
+      'incidentes',
       'instituciones-sedes',
       'operadores',
       'coberturas',
@@ -418,7 +420,7 @@ describe('paneles minimos y permisos por rol', () => {
       'reglas',
       'contactos',
       'cuentas',
-      'indicadores',
+      'informes',
       'historial',
     ]);
     const ajeno = await request(app).get(RUTA_PANEL_OPERADOR).set('Cookie', cookie);
@@ -431,9 +433,9 @@ describe('paneles minimos y permisos por rol', () => {
     const { cookie } = await ingresar('operador');
     const ok = await request(app).get(RUTA_PANEL_OPERADOR).set('Cookie', cookie);
     expect(ok.status).toBe(200);
-    expect(ok.body.secciones.map((s: { titulo: string }) => s.titulo)).toEqual(['Inicio', 'Incidentes', 'Mapa', 'Indicadores', 'Historial']);
+    expect(ok.body.secciones.map((s: { titulo: string }) => s.titulo)).toEqual(['Inicio', 'Incidentes', 'Mapa', 'Indicadores', 'Informes', 'Historial']);
     // P4.2 y P7: la bandeja Incidentes y el Mapa operativo; P8: Inicio e Historial. Indicadores sigue pendiente.
-    expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'indicadores', 'historial']);
+    expect(ok.body.secciones.filter((s: { disponible: boolean }) => s.disponible).map((s: { id: string }) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'indicadores', 'informes', 'historial']);
     const ajeno = await request(app).get(RUTA_PANEL_ADMIN).set('Cookie', cookie);
     expect(ajeno.status).toBe(403);
     expect(ajeno.body.usuario).toBeUndefined();

@@ -4,8 +4,9 @@ import { Boton } from '../../componentes/Boton';
 import { CampoSeleccion } from '../../componentes/Campo';
 import { SelectorPeriodo } from '../../componentes/SelectorPeriodo';
 import { FalloDeConexion } from '../../componentes/FalloDeConexion';
-import { Icono } from '../../componentes/iconos';
+import { Icono, type NombreIcono } from '../../componentes/iconos';
 import { Mensaje } from '../../componentes/Mensaje';
+import { Paginacion } from './Paginacion';
 import { INSTITUCION, fecha } from '../incidentes/etiquetas';
 import { ATAJOS, clasificar, horaDe, instante, periodoDeAtajo } from './periodo';
 
@@ -22,6 +23,22 @@ const ACCIONES: Record<AccionOrganizacion, string> = {
   operador_reactivado: 'Operador reactivado',
   invitacion_reenviada: 'Invitación reenviada',
   restablecimiento_enviado: 'Restablecimiento de contraseña enviado',
+};
+
+/** Icono de cada tipo de cambio (decorativo: la acción siempre va escrita). */
+const ICONO_ACCION: Record<AccionOrganizacion, NombreIcono> = {
+  institucion_actualizada: 'escudo',
+  sede_creada: 'edificio',
+  sede_actualizada: 'edificio',
+  cobertura_reemplazada: 'ubicacion',
+  competencias_reemplazadas: 'capas',
+  sede_habilitada: 'exito',
+  sede_deshabilitada: 'candado',
+  operador_agregado: 'usuario',
+  operador_suspendido: 'candado',
+  operador_reactivado: 'usuario',
+  invitacion_reenviada: 'enlace',
+  restablecimiento_enviado: 'candado',
 };
 
 /** Nombres legibles de los campos cambiados (la API nunca envia sus valores). */
@@ -104,7 +121,12 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
   return (
     <section className="panel" aria-labelledby="titulo-organizacion">
       <div className="panel-heading">
-        <h2 id="titulo-organizacion">Cambios de organización</h2>
+        <h2 id="titulo-organizacion" className="titulo-con-icono">
+          <span className="titulo-con-icono__icono" aria-hidden="true">
+            <Icono nombre="capas" />
+          </span>
+          Cambios de organización
+        </h2>
       </div>
       <div className="filtros-rejilla">
         <SelectorPeriodo
@@ -165,19 +187,29 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
           {carga.datos.length ? (
             <div className="historial-desplazable" role="region" aria-label="Cambios de organización, desplazable" tabIndex={0}>
               {clasificar(carga.datos, agrupar === 'dia', (h) => claveDe(agrupar, h)).map((g) => (
-                <details key={g.id} className="historial-grupo" open>
+                <details key={g.id} className="historial-grupo actividad-grupo" open>
                   <summary>
+                    <Icono nombre={agrupar === 'dia' ? 'calendario' : 'capas'} />
                     {g.titulo} · {g.entradas.length} {g.entradas.length === 1 ? 'cambio' : 'cambios'}
                   </summary>
-                  <ol className="timeline">
+                  <ol className="actividad-lista">
                     {g.entradas.map((h) => (
-                      <li key={h.id}>
-                        <strong>{ACCIONES[h.accion]}</strong>
-                        <span>{objeto(h)}</span>
-                        {h.campos.length ? <small>Campos: {h.campos.map((c) => CAMPOS[c] ?? c).join(', ')}</small> : null}
-                        {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
-                        <span>
-                          {h.actorNombre ?? 'Administración'} · {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                      <li key={h.id} className="actividad-item">
+                        <time className="actividad-item__hora" dateTime={h.instante}>
+                          {agrupar === 'dia' ? horaDe(h.instante) : fecha(h.instante)}
+                        </time>
+                        <span className="actividad-item__icono" aria-hidden="true">
+                          <Icono nombre={ICONO_ACCION[h.accion]} />
+                        </span>
+                        <div className="actividad-item__texto">
+                          <strong>{ACCIONES[h.accion]}</strong>
+                          <span>{objeto(h)}</span>
+                          {h.campos.length ? <small>Campos: {h.campos.map((c) => CAMPOS[c] ?? c).join(', ')}</small> : null}
+                          {h.motivo ? <small>Motivo: {h.motivo}</small> : null}
+                        </div>
+                        <span className="actividad-item__actor">
+                          <Icono nombre="usuario" />
+                          {h.actorNombre ?? 'Administración'}
                         </span>
                       </li>
                     ))}
@@ -188,14 +220,10 @@ export function HistorialOrganizacion({ onSesionVencida }: { onSesionVencida?: (
           ) : (
             <p className="empty">No hay cambios de organización en este periodo.</p>
           )}
-          <div className="acciones-tarjeta paginacion">
-            <Boton variante="enlace" disabled={cursores.length < 2} onClick={() => setCursores((c) => c.slice(0, -1))}>
-              Anterior
-            </Boton>
-            <Boton variante="enlace" disabled={!carga.siguiente} onClick={() => carga.siguiente && setCursores((c) => [...c, carga.siguiente])}>
-              Siguiente
-            </Boton>
-          </div>
+          <Paginacion
+            anterior={cursores.length > 1 ? () => setCursores((c) => c.slice(0, -1)) : null}
+            siguiente={carga.siguiente ? () => carga.siguiente && setCursores((c) => [...c, carga.siguiente]) : null}
+          />
         </>
       ) : null}
     </section>

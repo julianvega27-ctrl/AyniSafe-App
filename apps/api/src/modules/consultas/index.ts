@@ -19,6 +19,13 @@ import { crearRouterMapaPublico } from './presentacion/mapa.routes';
 import { PanelInstitucional, type DependenciasPanel } from './aplicacion/panel.use-case';
 import { crearRouterPanel } from './presentacion/panel.routes';
 import { ConsultarIndicadores, type DependenciasIndicadores } from './aplicacion/indicadores.use-case';
+import { ExportarIndicadores } from './aplicacion/exportar-indicadores.use-case';
+import { ListarIncidentesAdministrador, type DependenciasIncidentesAdmin } from './aplicacion/incidentes-administrador.use-case';
+import type { ArchivoPanelPort } from './aplicacion/archivo-panel.port';
+import { RestituirIncidentes, type DependenciasRestituciones } from './aplicacion/restituciones.use-case';
+import { InformesSede, type DependenciasInformes } from './aplicacion/informes-sede.use-case';
+import type { GeneradorPdfPort } from './dominio/documento-pdf';
+import type { AuditoriaInformesPort } from './aplicacion/auditoria-informes.port';
 import { AdministrarContactos, contactosPublicos, type CatalogoDistritos, type ContactosRepositorio, type NombresActores } from './aplicacion/contactos.use-case';
 import { PrismaContactosAdapter } from './infraestructura/prisma-contactos.adapter';
 import { crearRouterContactos } from './presentacion/contactos.routes';
@@ -80,8 +87,21 @@ export {
 /** P8: Inicio e Historial del panel; cambio 9: Indicadores con la misma sesion y ambito. */
 export interface OpcionesPanel extends DependenciasPanel {
   readonly lectura: DependenciasPanel['lectura'] & DependenciasIndicadores['lectura'];
+  readonly nombres: DependenciasPanel['nombres'] & DependenciasIndicadores['nombres'];
   readonly identificar: IdentificarOperador;
   readonly logger: Logger;
+  /** Segunda version: PDF y auditoria de informes. Sin ellos no se expone la exportacion. */
+  readonly pdf?: GeneradorPdfPort;
+  readonly auditoriaInformes?: AuditoriaInformesPort;
+  /** Segunda version: lista de incidentes del administrador (con su lectura de Operaciones) y archivo. */
+  readonly incidentesAdmin?: DependenciasIncidentesAdmin['lectura'];
+  readonly archivo?: ArchivoPanelPort;
+  /** Segunda version: restitucion de incidentes archivados (requiere `archivo`). */
+  readonly restituciones?: Omit<DependenciasRestituciones, 'archivo' | 'ahora'> & { readonly acceso: AccesoAdministrador };
+  /** Segunda version: informes de sede (requiere `pdf` y `auditoriaInformes`). */
+  readonly informes?: Omit<DependenciasInformes, 'pdf' | 'auditoria' | 'logger' | 'ahora'> & {
+    readonly origenWebPermitido: AccesoAdministrador['origenWebPermitido'];
+  };
 }
 
 export interface OpcionesMapaPublico extends DependenciasMapaPublico {
@@ -144,14 +164,23 @@ export interface OpcionesContactos {
 }
 
 export type { ContenidoPublico } from './dominio/contenido';
+export { PdfmakeAdapter } from './infraestructura/pdfmake.adapter';
+export { PrismaAuditoriaInformesAdapter } from './infraestructura/prisma-auditoria-informes.adapter';
+export { PrismaArchivoPanelAdapter } from './infraestructura/prisma-archivo-panel.adapter';
+export { PrismaRestitucionesAdapter } from './infraestructura/prisma-restituciones.adapter';
+export { PrismaInformesAdapter } from './infraestructura/prisma-informes.adapter';
+export { InformesSede, type FuenteInformes } from './aplicacion/informes-sede.use-case';
+export { filtroArchivo, type ArchivoPanelPort } from './aplicacion/archivo-panel.port';
 /** Consolidacion 10: purga del historial de contactos (conservacion). */
-export { purgaAuditoriaConsultas } from './infraestructura/prisma-conservacion.adapter';
+export { purgaAuditoriaConsultas, purgaInformesConsultas, participanteConservacionConsultas } from './infraestructura/prisma-conservacion.adapter';
 
 export interface ModuloConsultas {
   readonly router: Router;
   readonly contenido: ContenidoPublico;
   readonly territorio: ConsultarTerritorio;
   readonly seguimiento?: SeguimientoCiudadano;
+  /** Segunda version: pasada periodica de los informes mensuales (la programa el arranque). */
+  readonly informesSede?: InformesSede;
 }
 
 /** Cache publica breve: es contenido sin datos personales y distinto del `no-store` de autenticacion. */
@@ -220,20 +249,43 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
       ),
     );
   }
+  let informesSede: InformesSede | undefined;
   if (opciones?.panel) {
+    const indicadores = new ConsultarIndicadores(opciones.panel);
+    const { pdf, auditoriaInformes, incidentesAdmin, archivo, restituciones, informes } = opciones.panel;
+    const reloj = opciones.panel.ahora ? { ahora: opciones.panel.ahora } : {};
+    informesSede =
+      informes && pdf && auditoriaInformes
+        ? new InformesSede({ ...informes, pdf, auditoria: auditoriaInformes, logger: opciones.panel.logger, ...reloj })
+        : undefined;
     router.use(
       crearRouterPanel(
         new PanelInstitucional(opciones.panel),
-        new ConsultarIndicadores(opciones.panel),
+        indicadores,
         opciones.panel.identificar,
         opciones.panel.logger,
+        pdf && auditoriaInformes ? new ExportarIndicadores(indicadores, opciones.panel.nombres, pdf, auditoriaInformes) : undefined,
+        {
+          ...(incidentesAdmin && archivo
+            ? {
+                incidentes: new ListarIncidentesAdministrador(
+                  { lectura: incidentesAdmin, archivo, nombres: opciones.panel.nombres, ...reloj },
+                  indicadores,
+                ),
+              }
+            : {}),
+          ...(restituciones && archivo
+            ? { restituciones: { casoDeUso: new RestituirIncidentes({ ...restituciones, archivo, ...reloj }), acceso: restituciones.acceso } }
+            : {}),
+          ...(informesSede && informes ? { informes: { casoDeUso: informesSede, origenWebPermitido: informes.origenWebPermitido } } : {}),
+        },
       ),
     );
   }
-  if (!opciones?.seguimiento) return { router, contenido, territorio };
+  if (!opciones?.seguimiento) return { router, contenido, territorio, ...(informesSede ? { informesSede } : {}) };
   const seguimiento = new SeguimientoCiudadano(opciones.seguimiento);
   router.use(crearRouterSeguimiento(seguimiento, opciones.seguimiento.identificar, opciones.seguimiento.logger));
-  return { router, contenido, territorio, seguimiento };
+  return { router, contenido, territorio, seguimiento, ...(informesSede ? { informesSede } : {}) };
 }
 
 export function crearModuloConsultasConPrisma(

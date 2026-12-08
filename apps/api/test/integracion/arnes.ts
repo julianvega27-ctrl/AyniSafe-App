@@ -3,7 +3,7 @@ import { afterAll } from '@jest/globals';
 import type { Express } from 'express';
 import request from 'supertest';
 import { crearApp } from '../../src/app';
-import { crearModuloConsultasConPrisma, idsDistritosPiloto } from '../../src/modules/consultas';
+import { crearModuloConsultasConPrisma, idsDistritosPiloto, PrismaArchivoPanelAdapter, type InformesSede } from '../../src/modules/consultas';
 import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/modules/reportes';
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
 import { alertasDe, analisisDe, atencionDe, dependenciasRegistro, enrutamientoDe, opcionesBandeja, opcionesContactos, opcionesMapaPublico, opcionesPanel, opcionesSeguimiento, publicacionDe, routerOperaciones } from '../../src/composicion';
@@ -137,6 +137,8 @@ export interface Arnes {
   readonly correo: CorreoPruebaAdapter;
   /** Doble del almacen de evidencias: no valida Cloudinary. */
   readonly almacenEvidencias: MemoriaEvidenciasAdapter;
+  /** Segunda version: informes de sede (la pasada no se programa en las pruebas; se invoca). */
+  readonly informes?: InformesSede;
 }
 
 export function urlPruebas(): string {
@@ -212,7 +214,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
       ...opcionesSeguimiento({ identidad: modulo, operaciones, enrutamiento, atencion }, () => reportes!, logger),
       ...(opciones.limitesSeguimiento ? { limites: opciones.limitesSeguimiento } : {}),
     },
-    opcionesBandeja(modulo, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura),
+    opcionesBandeja(modulo, enrutamiento, () => reportes!, logger, atencion, publicacion.lectura, new PrismaArchivoPanelAdapter(prisma)),
     opcionesMapaPublico(publicacion.lectura, () => reportes!, logger, ahoraPublicacion),
     opcionesPanel(prisma, modulo, enrutamiento, atencion, () => reportes!, logger, opciones.ahoraAlertas),
     opcionesContactos(modulo, logger),
@@ -262,6 +264,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
   return {
     app, prisma, reloj, logger, modulo, reportes, operaciones, procesador, enrutamiento, atencion,
     publicacion: publicacion.servicio, alertas, analisis, deps, correo, almacenEvidencias,
+    ...(consultas.informesSede ? { informes: consultas.informesSede } : {}),
   };
 }
 
@@ -270,6 +273,8 @@ export async function limpiarBd(prisma: PrismaClient): Promise<void> {
   // (40P01). Se espera a que todos queden en reposo antes de limpiar.
   await Promise.all([...procesadoresCreados].map((p) => p.esperarReposo()));
   await prisma.$executeRawUnsafe('TRUNCATE sugerencias_duplicado, hechos_analisis, tareas_conservacion, historial_organizacion');
+  // Segunda version: informes de sede, su auditoria y las restituciones del panel.
+  await prisma.$executeRawUnsafe('TRUNCATE informes_sede, auditoria_informes, restituciones_panel');
   // Consolidacion 11: configuracion del panel del administrador a sus valores iniciales.
   await prisma.$executeRawUnsafe("DELETE FROM parametros_duplicados WHERE version <> 'dup-2026-11-29'");
   await prisma.$executeRawUnsafe("DELETE FROM parametros_alertas WHERE version <> 'alertas-v1'");

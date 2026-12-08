@@ -40,9 +40,10 @@ describe('dominio institucional', () => {
   });
 
   it('las secciones de cada panel siguen la guia; disponibles organizacion, Inicio, Incidentes, Mapa, Indicadores (cambio 9) e Historial (P8)', () => {
-    expect(seccionesDelPanel('operador').map((s) => s.titulo)).toEqual(['Inicio', 'Incidentes', 'Mapa', 'Indicadores', 'Historial']);
+    expect(seccionesDelPanel('operador').map((s) => s.titulo)).toEqual(['Inicio', 'Incidentes', 'Mapa', 'Indicadores', 'Informes', 'Historial']);
     expect(seccionesDelPanel('administrador').map((s) => s.titulo)).toEqual([
-      'Inicio',
+      'Dashboard',
+      'Incidentes',
       'Instituciones y sedes',
       'Operadores',
       'Coberturas',
@@ -50,13 +51,14 @@ describe('dominio institucional', () => {
       'Reglas',
       'Contactos',
       'Cuentas',
-      'Indicadores',
+      'Informes',
       'Historial',
     ]);
     // P3.2: organizacion del administrador; P4.2: bandeja; P7: Mapa; P8: Inicio e Historial de ambos roles.
-    expect(seccionesDelPanel('operador').filter((s) => s.disponible).map((s) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'indicadores', 'historial']);
+    expect(seccionesDelPanel('operador').filter((s) => s.disponible).map((s) => s.id)).toEqual(['inicio', 'incidentes', 'mapa', 'indicadores', 'informes', 'historial']);
     expect(seccionesDelPanel('administrador').filter((s) => s.disponible).map((s) => s.id)).toEqual([
       'inicio',
+      'incidentes',
       'instituciones-sedes',
       'operadores',
       'coberturas',
@@ -64,7 +66,7 @@ describe('dominio institucional', () => {
       'reglas',
       'contactos',
       'cuentas',
-      'indicadores',
+      'informes',
       'historial',
     ]);
   });

@@ -30,5 +30,7 @@
 | HU26 | Como operador, quiero ver reportes en orden de llegada con etiquetas de prioridad, para reconocer su atención pendiente sin perder el orden de recepción. | Alta |
 | HU27 | Como administrador, quiero supervisar conservación y eliminación por plazos sin acceder al contenido sanitario, para limitar almacenamiento y exposición de datos. | Media |
 | HU28 | Como operador, quiero asumir un caso y ver quién es responsable en mi institución, para evitar actuaciones simultáneas sin coordinación y transferir la atención con trazabilidad. | Alta |
+| HU29 | Como administrador, quiero indicadores filtrables en cualquier rango de fechas, una lista de incidentes con metadatos y su exportación a PDF, para supervisar la operación del piloto sin acceder al contenido de los reportes. | Alta |
+| HU30 | Como operador, quiero un informe PDF mensual de mi sede con los incidentes cerrados y poder generar uno quincenal, para documentar la atención y consultar los casos de meses anteriores. | Alta |
 
 HU19 describe acceso público, no un cuarto rol. Criterios de aceptación y matriz de las 16 categorías: [alcance territorial e institucional](09-alcance-territorial-e-institucional.md).

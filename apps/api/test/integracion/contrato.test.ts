@@ -1516,12 +1516,77 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     verificar(HIS, 'get', await request(app).get(U(HIS))); // 401
     verificar(HIS, 'get', await request(app).get(U(HIS)).set(B)); // 403
     verificar(HIS, 'get', await request(app).get(U('/panel/historial?accion=borrar')).set('Cookie', op)); // 422
+    verificar(HIS, 'get', await request(app).get(U('/panel/historial?alcance=INFORMES')).set('Cookie', adm)); // 200 auditoria de informes
     const IND = '/panel/indicadores';
     verificar(IND, 'get', await request(app).get(U(IND)).set('Cookie', op)); // 200 operador
     verificar(IND, 'get', await request(app).get(U(`${IND}?periodo=90`)).set('Cookie', adm)); // 200 administrador
     verificar(IND, 'get', await request(app).get(U(IND))); // 401
     verificar(IND, 'get', await request(app).get(U(IND)).set(B)); // 403
     verificar(IND, 'get', await request(app).get(U(`${IND}?periodo=15`)).set('Cookie', op)); // 422
+    verificar(IND, 'get', await request(app).get(U(`${IND}?desde=2026-01-01&hasta=2026-06-30&resultado=ATENDIDO`)).set('Cookie', adm)); // 200 rango
+    verificar(IND, 'get', await request(app).get(U(`${IND}?institucion=pnp`)).set('Cookie', op)); // 403 FILTRO_NO_PERMITIDO
+    const PDFI = '/panel/indicadores/pdf';
+    verificar(PDFI, 'get', await request(app).get(U(`${PDFI}?periodo=7`)).set('Cookie', adm)); // 200 application/pdf
+    verificar(PDFI, 'get', await request(app).get(U(PDFI))); // 401
+    verificar(PDFI, 'get', await request(app).get(U(PDFI)).set('Cookie', op)); // 403
+    verificar(PDFI, 'get', await request(app).get(U(`${PDFI}?periodo=15`)).set('Cookie', adm)); // 422
+    const LIA = '/panel/admin/incidentes';
+    verificar(LIA, 'get', await request(app).get(U(`${LIA}?periodo=90`)).set('Cookie', adm)); // 200
+    verificar(LIA, 'get', await request(app).get(U(LIA))); // 401
+    verificar(LIA, 'get', await request(app).get(U(LIA)).set('Cookie', op)); // 403
+    verificar(LIA, 'get', await request(app).get(U(`${LIA}?cursor=xyz`)).set('Cookie', adm)); // 422
+
+    // Restitucion (segunda version): un incidente cerrado este mes con informe de la sede queda archivado.
+    const [arch] = await prisma.incidente.findMany({ take: 1 });
+    await prisma.incidente.update({
+      where: { id: arch!.id },
+      data: { estado: 'CERRADO', resultado: 'ATENDIDO', resumenCiudadano: 'La PNP acudió y atendió el caso.', cerradoEn: new Date(Date.now() - 3_600_000) },
+    });
+    const mes = new Date(Date.now() - 5 * 3_600_000).toISOString().slice(0, 7);
+    const informe = await prisma.informeSede.create({ data: { sedeId: pnp.id, periodo: new Date(`${mes}-01T00:00:00.000Z`), incidentes: 1, bytes: Buffer.from('%PDF-'), sha256: 'a'.repeat(64), tamano: 5 } });
+    const INF = '/panel/informes';
+    const INFD = '/panel/informes/{id}';
+    const QUI = '/panel/informes/quincenal';
+    verificar(INF, 'get', await request(app).get(U(INF)).set('Cookie', op)); // 200 operador
+    verificar(INF, 'get', await request(app).get(U(INF)).set('Cookie', adm)); // 200 administrador
+    verificar(INF, 'get', await request(app).get(U(INF))); // 401
+    verificar(INF, 'get', await request(app).get(U(INF)).set(B)); // 403
+    verificar(INF, 'get', await request(app).get(U(`${INF}?desde=2026-13`)).set('Cookie', adm)); // 422
+    verificar(INFD, 'get', await request(app).get(U(`${INF}/${informe.id}`)).set('Cookie', op)); // 200 application/pdf
+    verificar(INFD, 'get', await request(app).get(U(`${INF}/${informe.id}`))); // 401
+    verificar(INFD, 'get', await request(app).get(U(`${INF}/${informe.id}`)).set(B)); // 403
+    verificar(INFD, 'get', await request(app).get(U(`${INF}/00000000-0000-4000-8000-000000000000`)).set('Cookie', op)); // 404
+    const ahoraLima = new Date(Date.now() - 5 * 3_600_000).toISOString();
+    const quincena = { mes: ahoraLima.slice(0, 7), quincena: Number(ahoraLima.slice(8, 10)) <= 15 ? 1 : 2 };
+    const qui = (cookie: string | null, cuerpo: unknown) => {
+      const r = request(app).post(U(QUI)).set('Origin', ORIGEN_WEB_PRUEBA);
+      return json(cookie ? r.set('Cookie', cookie) : r, cuerpo);
+    };
+    verificar(QUI, 'post', await qui(op, quincena)); // 200 application/pdf
+    verificar(QUI, 'post', await qui(null, quincena)); // 401
+    verificar(QUI, 'post', await qui(adm, quincena)); // 403
+    verificar(QUI, 'post', await qui(op, { mes: quincena.mes, quincena: 3 })); // 422
+    const REST = '/panel/admin/incidentes/{id}/restituciones';
+    const RETI = '/panel/admin/incidentes/{id}/restituciones/{restitucionId}/retiro';
+    const rest = (id: string) => U(`/panel/admin/incidentes/${id}/restituciones`);
+    const motivo = 'La sede pidió revisar el cierre del caso';
+    const mut = (ruta: string, cookie: string | null, cuerpo: unknown) => {
+      const r = request(app).post(ruta).set('Origin', ORIGEN_WEB_PRUEBA);
+      return json(cookie ? r.set('Cookie', cookie) : r, cuerpo);
+    };
+    const alta = await mut(rest(arch!.id), adm, { sedeId: pnp.id, motivo });
+    verificar(REST, 'post', alta); // 201
+    verificar(REST, 'post', await mut(rest(arch!.id), adm, { sedeId: pnp.id, motivo })); // 409 RESTITUCION_VIGENTE
+    verificar(REST, 'post', await mut(rest(arch!.id), null, { sedeId: pnp.id, motivo })); // 401
+    verificar(REST, 'post', await mut(rest(arch!.id), op, { sedeId: pnp.id, motivo })); // 403
+    verificar(REST, 'post', await mut(rest('00000000-0000-4000-8000-000000000000'), adm, { sedeId: pnp.id, motivo })); // 404
+    verificar(REST, 'post', await mut(rest(arch!.id), adm, { sedeId: pnp.id, motivo: 'corto' })); // 422
+    const reti = (id: string) => U(`/panel/admin/incidentes/${arch!.id}/restituciones/${id}/retiro`);
+    verificar(RETI, 'post', await mut(reti(alta.body.id), adm, { motivo: 'corto' })); // 422
+    verificar(RETI, 'post', await mut(reti(alta.body.id), null, { motivo })); // 401
+    verificar(RETI, 'post', await mut(reti(alta.body.id), op, { motivo })); // 403
+    verificar(RETI, 'post', await mut(reti(alta.body.id), adm, { motivo })); // 200
+    verificar(RETI, 'post', await mut(reti(alta.body.id), adm, { motivo })); // 404
 
     // 503: servicios caidos detras de las mismas rutas.
     const falla = () => Promise.reject(new Error('bd'));
@@ -1535,6 +1600,7 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       dispositivos: { registrar: falla, retirar: falla } as never,
       logger: arnes.logger,
     }));
+    const ID_CAIDA = '00000000-0000-4000-8000-000000000000';
     const panelCaido = crearModuloConsultas(undefined, {
       repositorio: { leer: async () => null },
       secretoLimitador: 'x'.repeat(32),
@@ -1545,6 +1611,23 @@ describe('respuestas reales conforme a openapi.yaml', () => {
         nombres: { categorias: falla, distritos: () => new Map(), operadores: falla },
         identificar,
         logger: arnes.logger,
+        pdf: { generar: falla },
+        auditoriaInformes: { registrar: falla, listar: falla },
+        incidentesAdmin: { incidentesAdministrador: falla },
+        archivo: { deSede: falla, deTodas: falla },
+        restituciones: {
+          incidente: falla,
+          historial: { registrar: falla },
+          repositorio: { bloquear: falla, vigente: falla, vigentePorId: falla, crear: falla, retirar: falla },
+          unidad: { enTransaccion: falla },
+          acceso: { identificar, origenWebPermitido: () => true },
+        },
+        informes: {
+          fuente: { pares: falla, incidentes: falla, originales: falla, fotografias: falla, heridos: falla, informanteCuenta: falla, sedes: falla, categorias: falla, distritos: () => new Map() },
+          repositorio: { existentes: falla, insertar: falla, listar: falla, obtener: falla },
+          sedeDe: falla,
+          origenWebPermitido: () => true,
+        },
       },
     });
     caida.use('/api/v1', panelCaido.router);
@@ -1562,6 +1645,15 @@ describe('respuestas reales conforme a openapi.yaml', () => {
       [RESU, 'get', request(caida).get(U(RESU)).set('Cookie', adm)],
       [HIS, 'get', request(caida).get(U(HIS)).set('Cookie', adm)],
       [IND, 'get', request(caida).get(U(IND)).set('Cookie', adm)],
+      [PDFI, 'get', request(caida).get(U(PDFI)).set('Cookie', adm)],
+      ['/panel/admin/incidentes', 'get', request(caida).get(U('/panel/admin/incidentes')).set('Cookie', adm)],
+      ['/panel/admin/incidentes/{id}/restituciones', 'post',
+        json(request(caida).post(U(`/panel/admin/incidentes/${ID_CAIDA}/restituciones`)).set('Cookie', adm), { sedeId: ID_CAIDA, motivo: 'Motivo suficiente' })],
+      ['/panel/informes', 'get', request(caida).get(U('/panel/informes')).set('Cookie', adm)],
+      ['/panel/informes/{id}', 'get', request(caida).get(U(`/panel/informes/${ID_CAIDA}`)).set('Cookie', adm)],
+      ['/panel/informes/quincenal', 'post', json(request(caida).post(U('/panel/informes/quincenal')).set('Cookie', op), { mes: '2026-01', quincena: 1 })],
+      ['/panel/admin/incidentes/{id}/restituciones/{restitucionId}/retiro', 'post',
+        json(request(caida).post(U(`/panel/admin/incidentes/${ID_CAIDA}/restituciones/${ID_CAIDA}/retiro`)).set('Cookie', adm), { motivo: 'Motivo suficiente' })],
     ] as const;
     for (const [doc, metodo, pendiente] of casos) {
       const r = await pendiente;

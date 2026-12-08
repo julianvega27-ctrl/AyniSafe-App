@@ -312,7 +312,8 @@
 .evidence-placeholder { display: grid; place-items: center; gap: 6px; height: 140px; padding: 12px; text-align: center; font-size: 0.8125rem; color: var(--color-texto-suave); }
 .evidence-zoom { display: block; max-width: 100%; max-height: calc(100dvh - 12rem); margin: 0 auto 16px; object-fit: contain; }
 .description { padding-top: 17px; border-top: 1px solid #eef2f2; margin: 17px 0 0; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
-.lista-faltantes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lista-faltantes, .lista-sedes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lista-sedes + .boton { margin-top: 8px; }
 .lista-faltantes li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cargar-mas { display: flex; justify-content: center; margin-top: 16px; }
 /* AyniSafe: el nuevo diálogo utiliza la superficie del panel y el foco modal de la plataforma. */

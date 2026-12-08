@@ -13,7 +13,7 @@ export interface Llamada {
 }
 
 /** Respuesta falsa: un objeto con estado, cuerpo y cabeceras, o `'red'` para simular que no hay conexion. */
-export type Falsa = { estado: number; cuerpo?: unknown; cabeceras?: Record<string, string> } | 'red';
+export type Falsa = { estado: number; cuerpo?: unknown; cabeceras?: Record<string, string>; crudo?: BodyInit } | 'red';
 export type Manejador = (llamada: Llamada) => Falsa | Promise<Falsa>;
 
 export const json = (estado: number, cuerpo?: unknown, cabeceras: Record<string, string> = {}): Falsa => ({ estado, cuerpo, cabeceras });
@@ -33,6 +33,8 @@ export function instalarApi(manejador: Manejador): { llamadas: Llamada[] } {
       llamadas.push(llamada);
       const f = await manejador(llamada);
       if (f === 'red') throw new TypeError('Failed to fetch');
+      // Contenido binario (PDF de informes): se entrega tal cual con sus cabeceras.
+      if (f.crudo !== undefined) return new Response(f.crudo, { status: f.estado, headers: { ...f.cabeceras } });
       const sinCuerpo = f.estado === 204 || f.cuerpo === undefined;
       return new Response(sinCuerpo ? null : JSON.stringify(f.cuerpo), {
         status: f.estado,
@@ -56,7 +58,8 @@ export const contenido = (extra: Partial<ContenidoPublico> = {}): ContenidoPubli
 });
 
 export const SECCIONES_ADMIN = [
-  { id: 'inicio', titulo: 'Inicio', disponible: true },
+  { id: 'inicio', titulo: 'Dashboard', disponible: true },
+  { id: 'incidentes', titulo: 'Incidentes', disponible: true },
   { id: 'instituciones-sedes', titulo: 'Instituciones y sedes', disponible: true },
   { id: 'operadores', titulo: 'Operadores', disponible: true },
   { id: 'coberturas', titulo: 'Coberturas', disponible: true },
@@ -64,7 +67,7 @@ export const SECCIONES_ADMIN = [
   { id: 'reglas', titulo: 'Reglas', disponible: true },
   { id: 'contactos', titulo: 'Contactos', disponible: true },
   { id: 'cuentas', titulo: 'Cuentas', disponible: true },
-  { id: 'indicadores', titulo: 'Indicadores', disponible: true },
+  { id: 'informes', titulo: 'Informes', disponible: true },
   { id: 'historial', titulo: 'Historial', disponible: true },
 ];
 export const SECCIONES_OPERADOR = [
@@ -72,6 +75,7 @@ export const SECCIONES_OPERADOR = [
   { id: 'incidentes', titulo: 'Incidentes', disponible: true },
   { id: 'mapa', titulo: 'Mapa', disponible: true },
   { id: 'indicadores', titulo: 'Indicadores', disponible: true },
+  { id: 'informes', titulo: 'Informes', disponible: true },
   { id: 'historial', titulo: 'Historial', disponible: true },
 ];
 
@@ -132,6 +136,12 @@ export function servidorFalso(opciones: { sesion?: UsuarioInstitucional | null; 
       if (ruta === '/api/v1/avisos/lectura') return json(200, { marcados: 0 });
       if (ruta === '/api/v1/panel/resumen') return json(200, estado.sesion.rol === 'operador' ? resumenOperadorVacio : resumenAdminVacio);
       if (ruta.startsWith('/api/v1/panel/indicadores')) return json(200, indicadoresVacios(estado.sesion.rol));
+      // panel-admin-reportes-periodo: sin informes ni incidentes por defecto.
+      if (ruta.startsWith('/api/v1/panel/informes') && metodo === 'GET') return json(200, { elementos: [] });
+      if (ruta.startsWith('/api/v1/panel/admin/incidentes') && metodo === 'GET') {
+        if (estado.sesion.rol !== 'administrador') return json(403, { error: { code: 'FORBIDDEN' } });
+        return json(200, { periodo: { desde: '2026-10-29T05:00:00.000Z', hasta: '2026-11-28T15:00:00.000Z' }, filtros: {}, elementos: [], siguiente: null });
+      }
       if (ruta.startsWith('/api/v1/panel/historial')) {
         return json(200, { periodo: { desde: '2026-11-21T00:00:00.000Z', hasta: '2026-11-28T00:00:00.000Z' }, alcance: 'INCIDENTES', datos: [], siguiente: null });
       }

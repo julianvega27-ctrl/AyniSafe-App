@@ -29,7 +29,8 @@ con un oráculo geométrico nativo. No equivale a carga ni a validación jurídi
 
 ## Requisitos
 
-- Node.js 22 o superior y npm.
+- Node.js 24.9 o superior y npm. Jest necesita esa versión para cargar con `require()` las dependencias
+  solo ESM de la exportación PDF (`pdfmake` → `pdfkit` → `fontkit` 3).
 - Binarios de PostgreSQL 18 (`initdb`, `pg_ctl`, `psql`) en el `PATH`, o `PG_BIN` apuntando a su carpeta.
 - Bash (Git Bash en Windows) para el script de base local.
 

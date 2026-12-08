@@ -57,7 +57,10 @@ export type AccionHistorial =
   | 'retirar'
   | 'reservar'
   // Consolidacion 4: correccion de categoria (valores = identificadores de categoria).
-  | 'categoria';
+  | 'categoria'
+  // Segunda version: restitucion de un incidente archivado al panel de una sede y su retiro (valor nuevo = fin).
+  | 'restituir'
+  | 'retirar_restitucion';
 
 export interface EntradaHistorial {
   readonly incidenteId: string;

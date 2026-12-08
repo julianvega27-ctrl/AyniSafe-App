@@ -4,6 +4,7 @@ import type { Logger } from '../../../compartido/logger';
 import {
   ConsultaBandejaInvalidaError,
   ContactoRestringidoError,
+  IncidenteArchivadoError,
   IncidenteNoDisponibleError,
   SinAmbitoError,
   type BandejaInstitucional,
@@ -147,6 +148,9 @@ export function crearRouterBandeja(bandeja: BandejaInstitucional, identificar: I
     }
     if (e instanceof ConsultaBandejaInvalidaError) return responderError(res, 400, 'VALIDATION_ERROR', 'Revisa los datos de la consulta.');
     if (e instanceof SinAmbitoError) return responderError(res, 403, 'FORBIDDEN', 'Tu sede no está habilitada para atención.');
+    if (e instanceof IncidenteArchivadoError) {
+      return responderError(res, 404, 'INCIDENTE_ARCHIVADO', 'Este incidente ya se documentó en el informe mensual de tu sede. Consúltalo en Informes.');
+    }
     if (e instanceof IncidenteNoDisponibleError) return responderError(res, 404, 'NOT_FOUND', 'Incidente no disponible.');
     if (e instanceof ContactoRestringidoError) {
       res.status(403).json({

@@ -80,6 +80,20 @@ export interface CursorHistorial {
 }
 
 /** Lecturas de Reportes para el seguimiento (Consultas las usa por la fachada). */
+/**
+ * Segunda version (spec `consultas/informes-sede`): datos del informante para el informe de sede. El
+ * telefono del invitado viene del envio; el de una cuenta lo resuelve Identidad con su autorizacion.
+ * Nunca el codigo de consulta.
+ */
+export interface InformanteEnvio {
+  readonly incidenteId: string;
+  /** Categoria con que se reporto (original). */
+  readonly categoriaId: string;
+  readonly modalidad: 'invitado' | 'cuenta';
+  readonly telefonoContacto: string | null;
+  readonly autorUsuarioId: string | null;
+}
+
 export interface EnviosLecturaRepositorio {
   /** Envios de cuenta del autor, del mas reciente al mas antiguo, estrictamente despues del cursor. */
   listarDeAutor(usuarioId: string, despuesDe: CursorHistorial | null, limite: number): Promise<readonly EnvioResumen[]>;
@@ -92,6 +106,7 @@ export interface EnviosLecturaRepositorio {
   resumenOperativo(ids: readonly string[]): Promise<readonly EnvioResumenOperativo[]>;
   ubicaciones(ids: readonly string[]): Promise<readonly UbicacionEnvio[]>;
   datosAviso(ids: readonly string[]): Promise<readonly DatosAvisoEnvio[]>;
+  informantes(ids: readonly string[]): Promise<readonly InformanteEnvio[]>;
 }
 
 /** Identificador fijo para igualar el trabajo cuando la referencia no existe. */
@@ -126,6 +141,12 @@ export class LecturaEnvios {
   async datosAviso(ids: readonly string[]): Promise<ReadonlyMap<string, DatosAvisoEnvio>> {
     if (ids.length === 0) return new Map();
     return new Map((await this.repositorio.datosAviso(ids)).map((e) => [e.incidenteId, e]));
+  }
+
+  /** Informe de sede: el llamador ya limito los ids a los incidentes de la sede. */
+  async informantes(ids: readonly string[]): Promise<ReadonlyMap<string, InformanteEnvio>> {
+    if (ids.length === 0) return new Map();
+    return new Map((await this.repositorio.informantes(ids)).map((e) => [e.incidenteId, e]));
   }
 
   /** Originales para el resumen operativo; el llamador ya comprobo el ambito del operador. */

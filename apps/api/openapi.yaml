@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.20.0
+  version: 0.21.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -584,8 +584,8 @@ paths:
       summary: Panel minimo del administrador
       description: |
         Solo administradores activos. Devuelve la identidad y las secciones del panel segun la guia de UI
-        (Inicio, Instituciones y sedes, Operadores, Coberturas, Categorias, Reglas, Contactos, Cuentas,
-        Indicadores e Historial). Desde la consolidacion 11 todas son `disponible: true`. Sin datos operativos ni metricas.
+        (Dashboard, Incidentes, Instituciones y sedes, Operadores, Coberturas, Categorias, Reglas, Contactos, Cuentas,
+        Informes e Historial). Desde el 07/12/2026 el Dashboard (id `inicio`) reune el resumen y los indicadores. Desde la consolidacion 11 todas son `disponible: true`. Sin datos operativos ni metricas.
       security:
         - cookieAuth: []
       responses:
@@ -607,7 +607,7 @@ paths:
       summary: Panel minimo del operador
       description: |
         Solo operadores activos. Devuelve la identidad y las secciones del panel (Inicio, Incidentes, Mapa,
-        Indicadores, Historial), todas `disponible: false` mientras no existan. Sin datos operativos ni metricas.
+        Indicadores, Informes, Historial), todas `disponible: true`. Sin datos operativos ni metricas.
       security:
         - cookieAuth: []
       responses:
@@ -3274,11 +3274,18 @@ paths:
         identificadores internos se ocultan; el motivo solo lo ve la institucion que lo escribio (al
         administrador, solo los de administradores). La auditoria de organizacion se consulta en
         `/administrador/organizacion/historial` (consolidacion 12).
+
+        Segunda version: con `alcance=INFORMES` lista la auditoria de informes de sede y exportaciones de
+        indicadores (generacion, descarga, quincenal y exportacion), sin el contenido de los documentos. El
+        operador ve solo las de su sede; el administrador, todas. Con ese alcance, `accion` toma los valores
+        `generar_mensual`, `descargar_mensual`, `generar_quincenal` y `exportar_indicadores`, y no se admiten
+        `institucion` ni `distritoId`.
       security: [{ cookieAuth: [] }]
       parameters:
+        - { name: alcance, in: query, schema: { enum: [INCIDENTES, INFORMES], default: INCIDENTES } }
         - { name: desde, in: query, schema: { type: string, format: date-time } }
         - { name: hasta, in: query, schema: { type: string, format: date-time } }
-        - { name: accion, in: query, schema: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] } }
+        - { name: accion, in: query, schema: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria, restituir, retirar_restitucion, generar_mensual, descargar_mensual, generar_quincenal, exportar_indicadores] } }
         - { name: institucion, in: query, schema: { enum: [pnp, bomberos, samu, serenazgo] } }
         - { name: distritoId, in: query, schema: { type: string, maxLength: 60 } }
         - { name: cursor, in: query, schema: { type: string, maxLength: 80 } }
@@ -3289,7 +3296,10 @@ paths:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/HistorialPanel' }
+              schema:
+                oneOf:
+                  - { $ref: '#/components/schemas/HistorialPanel' }
+                  - { $ref: '#/components/schemas/HistorialInformes' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
           description: FORBIDDEN (cuenta ciudadana) o SIN_AMBITO.
@@ -3310,19 +3320,31 @@ paths:
     get:
       tags: [Panel]
       operationId: consultarIndicadoresPanel
-      summary: Indicadores agregados por rol y ambito (cambio 9, RF21/RF27)
+      summary: Indicadores agregados por rol y ambito (cambio 9, RF21/RF27; segunda version, RF58)
       description: |
-        Incidentes registrados en los ultimos 7, 30 o 90 dias (30 por defecto), sin los vinculados como
-        duplicado. Operador: los que ve su sede (mismo ambito de la bandeja) y la primera asignacion de su
-        institucion. Administrador: toda el area piloto y la primera asignacion de cualquier institucion. Dia de
-        la semana (ISO, 1 lunes) y franja de 6 h en hora de Lima. Toda cifra entre 1 y 4 se devuelve como
-        `{ oculto: true }`; si en una dimension queda un unico grupo oculto, tambien se oculta el visible de
-        menor valor. El tiempo hasta la asignacion es null con menos de cinco incidentes asignados. Solo cifras y
-        nombres de grupo: sin referencias, descripciones, telefonos, identidad, codigos, coordenadas ni datos
-        sanitarios.
+        Incidentes registrados en los ultimos 7, 30 o 90 dias (30 por defecto) o en un rango `desde`–`hasta` de
+        fechas de Lima, ambos inclusive, de hasta 366 dias. Los vinculados como duplicado solo cuentan en
+        `duplicados`. Operador: los que ve su sede (mismo ambito de la bandeja) y la primera asignacion de su
+        institucion. Administrador: toda el area piloto, la primera asignacion de cualquier institucion y las
+        distribuciones por institucion principal y sede. Dia de la semana (ISO, 1 lunes), franja de 6 h y serie en
+        hora de Lima; la serie es diaria hasta 90 dias y semanal en rangos mas largos. Para el operador toda cifra
+        entre 1 y 4 se devuelve como `{ oculto: true }` y, si en una dimension queda un unico grupo oculto, tambien
+        se oculta el visible de menor valor; el administrador recibe las cifras completas (decision del
+        07/12/2026). Los tiempos son null con menos de cinco casos. Las cifras se limitan a los datos que aun se
+        conservan. Solo cifras y nombres de grupo: sin referencias, descripciones, telefonos, identidad, codigos,
+        coordenadas ni datos sanitarios.
       security: [{ cookieAuth: [] }]
       parameters:
-        - { name: periodo, in: query, schema: { type: string, enum: ['7', '30', '90'], default: '30' } }
+        - $ref: '#/components/parameters/PeriodoIndicadores'
+        - $ref: '#/components/parameters/DesdeIndicadores'
+        - $ref: '#/components/parameters/HastaIndicadores'
+        - $ref: '#/components/parameters/DistritoIndicadores'
+        - $ref: '#/components/parameters/CategoriaIndicadores'
+        - $ref: '#/components/parameters/EstadoIndicadores'
+        - $ref: '#/components/parameters/ResultadoIndicadores'
+        - $ref: '#/components/parameters/PrioridadIndicadores'
+        - $ref: '#/components/parameters/InstitucionIndicadores'
+        - $ref: '#/components/parameters/SedeIndicadores'
       responses:
         '200':
           description: Indicadores del rol.
@@ -3333,14 +3355,379 @@ paths:
               schema: { $ref: '#/components/schemas/IndicadoresPanel' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
-          description: FORBIDDEN (cuenta ciudadana) o SIN_AMBITO.
+          description: FORBIDDEN (cuenta ciudadana), SIN_AMBITO o FILTRO_NO_PERMITIDO (un operador filtra por institucion o sede).
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
-          description: VALIDATION_ERROR con `campos` (periodo distinto de 7, 30 o 90, o parametro desconocido).
+          description: |
+            VALIDATION_ERROR con `campos`: periodo distinto de 7, 30 o 90; fecha invalida; `rango` invertido o de mas
+            de 366 dias; `periodo` junto con un rango; filtro con un valor no admitido o parametro desconocido.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/indicadores/pdf:
+    get:
+      tags: [Panel]
+      operationId: exportarIndicadoresPanel
+      summary: Exportacion de los indicadores a PDF (segunda version, RF58)
+      description: |
+        Solo el administrador. Mismos parametros y mismas cifras que `GET /panel/indicadores`, con la fecha de
+        generacion y los filtros aplicados. Sin filas de incidentes ni datos personales. No se archiva; la
+        exportacion queda en la auditoria de informes.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PeriodoIndicadores'
+        - $ref: '#/components/parameters/DesdeIndicadores'
+        - $ref: '#/components/parameters/HastaIndicadores'
+        - $ref: '#/components/parameters/DistritoIndicadores'
+        - $ref: '#/components/parameters/CategoriaIndicadores'
+        - $ref: '#/components/parameters/EstadoIndicadores'
+        - $ref: '#/components/parameters/ResultadoIndicadores'
+        - $ref: '#/components/parameters/PrioridadIndicadores'
+        - $ref: '#/components/parameters/InstitucionIndicadores'
+        - $ref: '#/components/parameters/SedeIndicadores'
+      responses:
+        '200':
+          description: Documento PDF para descargar.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Content-Disposition: { schema: { type: string }, description: 'attachment; filename="indicadores-AAAA-MM-DD-a-AAAA-MM-DD.pdf"' }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta ciudadana u operador).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos`, como en `GET /panel/indicadores`.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/informes:
+    get:
+      tags: [Panel]
+      operationId: listarInformesSede
+      summary: Informes mensuales archivados (segunda version, RF60)
+      description: |
+        El operador ve solo los de su sede; el administrador, los de todas (filtrables por sede). Meses de Lima
+        `AAAA-MM`. Los informes se generan solos al terminar cada mes, uno por sede con incidentes. Un mes con mas
+        de 2 000 incidentes se guarda en varias partes: un elemento por parte, ordenados por parte.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: sedeId, in: query, required: false, description: Solo el administrador., schema: { type: string, format: uuid } }
+        - { name: desde, in: query, required: false, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+        - { name: hasta, in: query, required: false, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        '200':
+          description: Informes del mas reciente al mas antiguo.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [elementos]
+                properties:
+                  elementos:
+                    type: array
+                    items: { $ref: '#/components/schemas/InformeSede' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: 'FORBIDDEN (cuenta ciudadana) o SIN_AMBITO (operador sin sede).'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: 'VALIDATION_ERROR con `campos` (mes no valido, rango invertido o sedeId enviado por un operador).'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/informes/{id}:
+    get:
+      tags: [Panel]
+      operationId: descargarInformeSede
+      summary: Descargar un informe mensual archivado (segunda version, RF60)
+      description: |
+        Documento interno con datos personales. El operador solo descarga los de su sede: otra sede o un
+        informe inexistente responden el mismo 404. Cada descarga queda en la auditoria de informes.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: PDF del informe.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Content-Disposition: { schema: { type: string }, description: 'attachment; filename="informe-....pdf"' }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: 'FORBIDDEN (cuenta ciudadana) o SIN_AMBITO (operador sin sede).'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: 'NOT_FOUND, inexistente o de otra sede.'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/informes/quincenal:
+    post:
+      tags: [Panel]
+      operationId: generarInformeQuincenal
+      summary: Generar el informe quincenal de la sede (segunda version, RF60)
+      description: |
+        Solo un operador, para su sede, desde el origen web del panel. Quincena 1 (dias 1 a 15) o 2 (16 a fin de
+        mes) ya terminada o en curso; la que esta en curso se marca como parcial. Mismas reglas de contenido que
+        el mensual. No se archiva; la generacion queda en la auditoria de informes. Con mas de 2 000 incidentes
+        el informe se divide en partes: se entrega la indicada en `parte` (por omision la 1) y la respuesta
+        informa la cantidad de partes para pedir las demas. Cada parte pedida queda en la auditoria.
+      security: [{ cookieAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mes, quincena]
+              properties:
+                mes: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+                quincena: { enum: [1, 2] }
+                parte: { type: integer, minimum: 1, description: 'Parte del informe; por omision 1.' }
+      responses:
+        '200':
+          description: PDF de la parte pedida del informe quincenal.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Content-Disposition:
+              schema: { type: string }
+              description: 'attachment; filename="informe-quincenal-....pdf"; con varias partes termina en "-parte-k-de-n.pdf".'
+            X-Informe-Parte: { schema: { type: string, pattern: '^[1-9]\d*$' }, description: Parte entregada. }
+            X-Informe-Partes: { schema: { type: string, pattern: '^[1-9]\d*$' }, description: Cantidad de partes del informe. }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: 'FORBIDDEN (no es operador), FORBIDDEN_ORIGIN o SIN_AMBITO.'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: 'VALIDATION_ERROR con `campos` (mes, quincena o parte no validos, quincena futura o parte que el informe no tiene).'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/admin/incidentes:
+    get:
+      tags: [Panel]
+      operationId: listarIncidentesAdministrador
+      summary: Lista de incidentes del administrador (segunda version, RF59)
+      description: |
+        Solo el administrador. Metadatos no sensibles de los incidentes conservados del area piloto, incluidos
+        los archivados del panel de las sedes, del mas reciente al mas antiguo por registro, con cursor opaco de
+        50 filas. Mismos parametros de periodo, rango (hasta 366 dias) y filtros que `GET /panel/indicadores`.
+        Estado, resultado y cierre son los efectivos (del principal si es un duplicado vinculado). Nunca incluye
+        descripcion, ubicacion, telefono, autor, codigo, fotos, datos sanitarios, motivos ni operadores.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PeriodoIndicadores'
+        - $ref: '#/components/parameters/DesdeIndicadores'
+        - $ref: '#/components/parameters/HastaIndicadores'
+        - $ref: '#/components/parameters/DistritoIndicadores'
+        - $ref: '#/components/parameters/CategoriaIndicadores'
+        - $ref: '#/components/parameters/EstadoIndicadores'
+        - $ref: '#/components/parameters/ResultadoIndicadores'
+        - $ref: '#/components/parameters/PrioridadIndicadores'
+        - $ref: '#/components/parameters/InstitucionIndicadores'
+        - $ref: '#/components/parameters/SedeIndicadores'
+        - name: cursor
+          in: query
+          required: false
+          description: Valor opaco `siguiente` de la pagina anterior.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Pagina de incidentes.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidentesAdministrador' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (cuenta ciudadana u operador).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (periodo, rango, filtros o cursor no validos).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/admin/incidentes/{id}/restituciones:
+    post:
+      tags: [Panel]
+      operationId: restituirIncidentePanel
+      summary: Restituir un incidente archivado al panel de una sede (segunda version, RF61)
+      description: |
+        Solo el administrador, desde el origen web del panel. Devuelve el incidente archivado a la bandeja de
+        una sede participante durante 30 dias, con motivo de 10 a 500 caracteres, y deja la entrada `restituir`
+        en el historial. No cambia el estado del incidente, ni sus plazos de conservacion, ni da al
+        administrador permisos de atencion.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sedeId, motivo]
+              properties:
+                sedeId: { type: string, format: uuid }
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '201':
+          description: Restitucion vigente.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, incidenteId, sedeId, vigenteHasta]
+                properties:
+                  id: { type: string, format: uuid }
+                  incidenteId: { type: string, format: uuid }
+                  sedeId: { type: string, format: uuid }
+                  vigenteHasta: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (no es administrador) o FORBIDDEN_ORIGIN (fuera del origen web).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: 'NOT_FOUND, el incidente no existe.'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: INCIDENTE_NO_ARCHIVADO (sigue visible para la sede) o RESTITUCION_VIGENTE.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (sedeId, motivo) o SEDE_NO_PARTICIPANTE.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503': { $ref: '#/components/responses/ServicioNoDisponible' }
+  /panel/admin/incidentes/{id}/restituciones/{restitucionId}/retiro:
+    post:
+      tags: [Panel]
+      operationId: retirarRestitucionPanel
+      summary: Retirar antes de tiempo una restitucion vigente (segunda version, RF61)
+      description: |
+        Solo el administrador, desde el origen web del panel, con motivo de 10 a 500 caracteres. El incidente
+        vuelve a quedar archivado para la sede y queda la entrada `retirar_restitucion` en el historial.
+      security: [{ cookieAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: restitucionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [motivo]
+              properties:
+                motivo: { type: string, minLength: 10, maxLength: 500 }
+      responses:
+        '200':
+          description: Restitucion retirada.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id, incidenteId, sedeId, retiradaEn]
+                properties:
+                  id: { type: string, format: uuid }
+                  incidenteId: { type: string, format: uuid }
+                  sedeId: { type: string, format: uuid }
+                  retiradaEn: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: FORBIDDEN (no es administrador) o FORBIDDEN_ORIGIN (fuera del origen web).
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: 'RESTITUCION_INEXISTENTE, no existe, es de otro incidente, ya vencio o ya se retiro.'
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: VALIDATION_ERROR con `campos` (motivo).
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
@@ -3681,6 +4068,16 @@ components:
         Sesion institucional (el mismo token opaco). Cookie HttpOnly, Secure, SameSite=Strict, Path=/. Bajo http
         local el nombre es `ayni_inst`, sin prefijo ni Secure. Solo para administradores y operadores.
   parameters:
+    PeriodoIndicadores: { name: periodo, in: query, schema: { type: string, enum: ['7', '30', '90'], default: '30' } }
+    DesdeIndicadores: { name: desde, in: query, description: 'Fecha de Lima AAAA-MM-DD, inclusive. Requiere `hasta`.', schema: { type: string, format: date } }
+    HastaIndicadores: { name: hasta, in: query, description: 'Fecha de Lima AAAA-MM-DD, inclusive. Hasta 366 dias desde `desde`.', schema: { type: string, format: date } }
+    DistritoIndicadores: { name: distritoId, in: query, schema: { type: string, pattern: '^DIS-\\d{2}$' } }
+    CategoriaIndicadores: { name: categoriaId, in: query, schema: { type: string, pattern: '^[a-z0-9_-]{1,60}$' } }
+    EstadoIndicadores: { name: estado, in: query, schema: { enum: [REGISTRADO, EN_REVISION, EN_ATENCION, CERRADO] } }
+    ResultadoIndicadores: { name: resultado, in: query, schema: { enum: [ATENDIDO, DESCARTADO] } }
+    PrioridadIndicadores: { name: prioridad, in: query, schema: { enum: [SIN_EVALUAR, NORMAL, ALTA, URGENTE] } }
+    InstitucionIndicadores: { name: institucion, in: query, description: Solo el administrador (institucion principal)., schema: { enum: [pnp, bomberos, samu, serenazgo] } }
+    SedeIndicadores: { name: sedeId, in: query, description: Solo el administrador (sede participante)., schema: { type: string, format: uuid } }
     IdempotencyKey:
       name: Idempotency-Key
       in: header
@@ -4621,7 +5018,7 @@ components:
         nombre: { type: [string, 'null'] }
     CamposFilaBandeja:
       type: object
-      required: [id, referencia, categoria, distrito, estado, registradoEn, papel, condicionMedicaPorConfirmar, verificacion, resultado, responsable, vinculado, prioridad, prioridadOrigen]
+      required: [id, referencia, categoria, distrito, estado, registradoEn, papel, condicionMedicaPorConfirmar, verificacion, resultado, responsable, vinculado, prioridad, prioridadOrigen, restituidoHasta]
       properties:
         id: { type: string, format: uuid }
         referencia: { type: string }
@@ -4658,6 +5055,13 @@ components:
         prioridadOrigen:
           description: propuesta (tabla prioridad-categoria-v1) o revisada por un operador; null si SIN_EVALUAR.
           enum: [propuesta, revisada, null]
+        restituidoHasta:
+          type: [string, 'null']
+          format: date-time
+          description: |
+            Fin de la restitucion vigente de un incidente archivado (spec `consultas/archivo-panel`); null si no
+            esta restituido. Los archivados sin restitucion no aparecen y su consulta directa responde 404
+            `INCIDENTE_ARCHIVADO`.
     FilaBandejaOperador:
       allOf:
         - { $ref: '#/components/schemas/CamposFilaBandeja' }
@@ -4770,7 +5174,7 @@ components:
             additionalProperties: false
             required: [accion, institucion, actorTipo, valorAnterior, valorNuevo, motivo, instante]
             properties:
-              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] }
+              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria, restituir, retirar_restitucion] }
               institucion: { $ref: '#/components/schemas/TipoInstitucionDestino' }
               actorTipo: { enum: [operador, administrador, sistema] }
               valorAnterior: { type: [string, 'null'] }
@@ -5617,6 +6021,96 @@ components:
       properties:
         desde: { type: string, format: date-time }
         hasta: { type: string, format: date-time }
+    InformeSede:
+      type: object
+      additionalProperties: false
+      required: [id, sede, periodo, generadoEn, incidentes, tamano, parte, partes]
+      description: Un archivo del informe mensual. Con mas de 2 000 incidentes el mes se guarda en varias partes, una por elemento.
+      properties:
+        id: { type: string, format: uuid }
+        sede:
+          type: object
+          additionalProperties: false
+          required: [id, nombre, institucion]
+          properties:
+            id: { type: string, format: uuid }
+            nombre: { type: [string, 'null'] }
+            institucion: { type: [string, 'null'] }
+        periodo: { type: string, format: date, description: Primer dia del mes documentado. }
+        generadoEn: { type: string, format: date-time }
+        incidentes: { type: integer, minimum: 0, description: Casos detallados en esta parte (atendidos y descartados). }
+        tamano: { type: integer, minimum: 0, description: Bytes del PDF. }
+        parte: { type: integer, minimum: 1, description: Parte de este archivo. }
+        partes: { type: integer, minimum: 1, description: Cantidad de partes del informe del mes. }
+    IncidentesAdministrador:
+      type: object
+      additionalProperties: false
+      required: [periodo, filtros, elementos, siguiente]
+      properties:
+        periodo:
+          type: object
+          additionalProperties: false
+          required: [desde, hasta]
+          properties:
+            desde: { type: string, format: date-time }
+            hasta: { type: string, format: date-time }
+        filtros:
+          type: object
+          description: Filtros aplicados (solo los enviados).
+          additionalProperties: { type: string }
+        elementos:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/FilaIncidenteAdministrador' }
+        siguiente: { type: [string, 'null'] }
+    FilaIncidenteAdministrador:
+      type: object
+      additionalProperties: false
+      required: [id, referencia, categoria, distrito, institucionPrincipal, sedes, estado, resultado, prioridad, prioridadOrigen,
+                 registradoEn, primeraAsignacionEn, cerradoEn, vinculado, archivado]
+      properties:
+        id: { type: string, format: uuid }
+        referencia: { type: string }
+        categoria: { $ref: '#/components/schemas/CategoriaVista' }
+        distrito:
+          oneOf:
+            - { $ref: '#/components/schemas/DistritoVista' }
+            - { type: 'null' }
+        institucionPrincipal: { enum: [pnp, serenazgo, bomberos, samu, null] }
+        sedes:
+          type: array
+          description: Participaciones vigentes, la principal primero, con su estado de archivo.
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, nombre, institucion, papel, archivado, restituidoHasta, restitucionId]
+            properties:
+              id: { type: string, format: uuid }
+              nombre: { type: [string, 'null'] }
+              institucion: { type: string }
+              papel: { $ref: '#/components/schemas/PapelInstitucion' }
+              archivado:
+                type: boolean
+                description: Archivado para esa sede tras su informe mensual y sin restitucion vigente.
+              restituidoHasta: { type: [string, 'null'], format: date-time }
+              restitucionId:
+                type: [string, 'null']
+                format: uuid
+                description: Restitucion vigente en esa sede, para retirarla; null si no hay.
+        estado: { type: string, enum: [REGISTRADO, EN_REVISION, EN_ATENCION, CERRADO] }
+        resultado: { enum: [ATENDIDO, DESCARTADO, null] }
+        prioridad: { enum: [SIN_EVALUAR, NORMAL, ALTA, URGENTE] }
+        prioridadOrigen: { enum: [propuesta, revisada, null] }
+        registradoEn: { type: string, format: date-time }
+        primeraAsignacionEn:
+          type: [string, 'null']
+          format: date-time
+          description: Null si ninguna institucion asumio el caso.
+        cerradoEn: { type: [string, 'null'], format: date-time }
+        vinculado: { type: boolean }
+        archivado:
+          type: boolean
+          description: Archivado para al menos una sede participante.
     ResumenPanel:
       oneOf:
         - type: object
@@ -5659,7 +6153,7 @@ components:
             cerrados7d: { $ref: '#/components/schemas/ConteoCerrados' }
             minutosHastaAsignacion: { type: [number, 'null'], minimum: 0 }
     CeldaIndicador:
-      description: Cifra visible (0 o 5 o mas) u oculta por el umbral de cinco.
+      description: Cifra visible u oculta por el umbral de cinco (solo para el operador).
       oneOf:
         - type: object
           additionalProperties: false
@@ -5680,7 +6174,7 @@ components:
           properties:
             id: { type: string }
             nombre: { type: string }
-            valor: { type: integer, minimum: 5 }
+            valor: { type: integer, minimum: 0, description: 'Para el operador, 0 o 5 o mas; el administrador recibe cualquier cifra.' }
         - type: object
           additionalProperties: false
           required: [id, nombre, oculto]
@@ -5691,7 +6185,8 @@ components:
     IndicadoresPanel:
       type: object
       additionalProperties: false
-      required: [rol, ambito, periodo, calculadoEn, total, cerrados, minutosHastaAsignacion, porDistrito, porCategoria, porDiaSemana, porFranja]
+      required: [rol, ambito, periodo, calculadoEn, limitadoAConservados, filtros, total, cerrados, minutosHastaAsignacion, minutosHastaCierre,
+                 abiertosMas90, duplicados, prioridadCorregida, enRevision, porDistrito, porCategoria, porDiaSemana, porFranja, porPrioridad, serie]
       properties:
         rol: { enum: [operador, administrador] }
         ambito: { enum: [sede, area] }
@@ -5700,13 +6195,26 @@ components:
           additionalProperties: false
           required: [dias, desde, hasta]
           properties:
-            dias: { enum: [7, 30, 90] }
+            dias: { enum: [7, 30, 90, null], description: null con un rango de fechas. }
             desde: { type: string, format: date-time }
-            hasta: { type: string, format: date-time }
+            hasta: { type: string, format: date-time, description: Con rango, las 23:59:59.999 del ultimo dia en Lima. }
         calculadoEn:
           description: Instante en que se calcularon las cifras; una consulta posterior puede recibir las mismas hasta que venza la cache de servidor (indicadores 60 s).
           type: string
           format: date-time
+        limitadoAConservados: { const: true, description: Los expedientes eliminados por conservacion ya no se cuentan. }
+        filtros:
+          description: Filtros aplicados (solo los enviados).
+          type: object
+          additionalProperties: false
+          properties:
+            distritoId: { type: string }
+            categoriaId: { type: string }
+            estado: { type: string }
+            resultado: { type: string }
+            prioridad: { type: string }
+            institucion: { type: string }
+            sedeId: { type: string }
         total: { $ref: '#/components/schemas/CeldaIndicador' }
         cerrados:
           description: Incidentes del periodo cerrados por resultado; un descarte no cuenta como atencion.
@@ -5717,6 +6225,39 @@ components:
             ATENDIDO: { $ref: '#/components/schemas/CeldaIndicador' }
             DESCARTADO: { $ref: '#/components/schemas/CeldaIndicador' }
         minutosHastaAsignacion: { type: [number, 'null'], minimum: 0 }
+        minutosHastaCierre:
+          type: object
+          additionalProperties: false
+          required: [promedio, mediana]
+          properties:
+            promedio: { type: [number, 'null'], minimum: 0 }
+            mediana: { type: [number, 'null'], minimum: 0 }
+        abiertosMas90: { $ref: '#/components/schemas/CeldaIndicador' }
+        duplicados: { $ref: '#/components/schemas/CeldaIndicador' }
+        prioridadCorregida: { $ref: '#/components/schemas/CeldaIndicador' }
+        enRevision:
+          description: Incidentes del periodo que hoy siguen en revision (07/12/2026).
+          allOf: [{ $ref: '#/components/schemas/CeldaIndicador' }]
+        comparacion:
+          description: >-
+            Solo el administrador (Dashboard, 07/12/2026). Mismas cifras en el periodo anterior de igual duracion,
+            inmediatamente antes de `periodo.desde`, con los mismos filtros. `porcentaje` es la variacion entera
+            ((actual - anterior) / anterior * 100); null si el anterior es cero. Ambas se leen al calcular: un caso
+            del periodo anterior ya cerrado no cuenta como en revision, y solo cuentan los expedientes conservados.
+          type: object
+          additionalProperties: false
+          required: [periodoAnterior, total, atendidos, enRevision]
+          properties:
+            periodoAnterior:
+              type: object
+              additionalProperties: false
+              required: [desde, hasta]
+              properties:
+                desde: { type: string, format: date-time }
+                hasta: { type: string, format: date-time }
+            total: { $ref: '#/components/schemas/VariacionIndicador' }
+            atendidos: { $ref: '#/components/schemas/VariacionIndicador' }
+            enRevision: { $ref: '#/components/schemas/VariacionIndicador' }
         porDistrito:
           description: Por valor descendente; `sin-distrito` («Sin distrito resuelto») al final.
           type: array
@@ -5732,6 +6273,68 @@ components:
           description: id 0 (00-06), 1 (06-12), 2 (12-18), 3 (18-24), hora de Lima.
           type: array
           items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porPrioridad:
+          description: Prioridad vigente (URGENTE, ALTA, NORMAL, SIN_EVALUAR).
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+        serie:
+          type: object
+          additionalProperties: false
+          required: [unidad, grupos]
+          properties:
+            unidad: { enum: [dia, semana] }
+            grupos:
+              description: Todos los dias o semanas del rango (id AAAA-MM-DD de Lima), incluidos los que tienen cero.
+              type: array
+              items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porInstitucion:
+          description: Solo el administrador. Institucion principal vigente; `sin-principal` si no la hay.
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+        porSede:
+          description: Solo el administrador. Un incidente cuenta en cada sede participante.
+          type: array
+          items: { $ref: '#/components/schemas/GrupoIndicador' }
+    VariacionIndicador:
+      type: object
+      additionalProperties: false
+      required: [anterior, porcentaje]
+      properties:
+        anterior: { type: integer, minimum: 0 }
+        porcentaje: { type: [integer, 'null'] }
+    HistorialInformes:
+      type: object
+      additionalProperties: false
+      required: [periodo, alcance, datos, siguiente]
+      properties:
+        periodo: { $ref: '#/components/schemas/PeriodoPanel' }
+        alcance: { const: INFORMES }
+        siguiente: { type: [string, 'null'] }
+        datos:
+          type: array
+          maxItems: 25
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, accion, sede, periodoDesde, periodoHasta, actorTipo, actorNombre, instante]
+            properties:
+              id: { type: string, format: uuid }
+              accion: { enum: [generar_mensual, descargar_mensual, generar_quincenal, exportar_indicadores] }
+              sede:
+                description: Null en la exportacion de indicadores.
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required: [id, nombre]
+                    properties:
+                      id: { type: string, format: uuid }
+                      nombre: { type: [string, 'null'] }
+                  - { type: 'null' }
+              periodoDesde: { type: [string, 'null'], format: date }
+              periodoHasta: { type: [string, 'null'], format: date }
+              actorTipo: { enum: [operador, administrador, sistema] }
+              actorNombre: { type: [string, 'null'], description: Solo el nombre de un operador. }
+              instante: { type: string, format: date-time }
     HistorialPanel:
       type: object
       additionalProperties: false
@@ -5752,7 +6355,7 @@ components:
               incidenteId: { type: [string, 'null'], description: Solo para el operador (abre el caso). }
               referencia: { type: string }
               distrito: { type: [string, 'null'] }
-              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria] }
+              accion: { enum: [asumir, transicion, verificacion, liberar, reasignar, vincular, prioridad, publicar, retirar, reservar, categoria, restituir, retirar_restitucion] }
               institucion: { enum: [pnp, bomberos, samu, serenazgo] }
               actorTipo: { enum: [operador, administrador, sistema] }
               actorNombre: { type: [string, 'null'] }
@@ -6087,6 +6690,12 @@ components:
                 - CORREO_NO_DISPONIBLE
                 - INVALID_CURRENT_PASSWORD
                 - EMAIL_UNAVAILABLE
+                - FILTRO_NO_PERMITIDO
+                - INCIDENTE_ARCHIVADO
+                - INCIDENTE_NO_ARCHIVADO
+                - SEDE_NO_PARTICIPANTE
+                - RESTITUCION_VIGENTE
+                - RESTITUCION_INEXISTENTE
             message: { type: string }
             estadoActual:
               description: Solo en conflictos de atencion (P6). Estado vigente del incidente.

@@ -18,6 +18,7 @@ import type {
   EnvioInvitadoVerificado,
   EnvioResumen,
   EnvioResumenOperativo,
+  InformanteEnvio,
   UbicacionEnvio,
 } from '../aplicacion/lectura-envios';
 import type { Modalidad, ModoOcurrencia, RespuestaSamu } from '../dominio/envio';
@@ -196,6 +197,20 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
       incidenteId: f.incidenteId,
       categoriaId: f.categoriaId,
       distritoId: f.estadoTerritorial === 'resuelto' ? f.distritoId : null,
+      autorUsuarioId: f.autorUsuarioId,
+    }));
+  }
+
+  async informantes(ids: readonly string[]): Promise<readonly InformanteEnvio[]> {
+    const filas = await this.prisma.envioIncidente.findMany({
+      where: { incidenteId: { in: [...ids] } },
+      select: { incidenteId: true, categoriaId: true, modalidad: true, telefonoContacto: true, autorUsuarioId: true },
+    });
+    return filas.map((f) => ({
+      incidenteId: f.incidenteId,
+      categoriaId: f.categoriaId,
+      modalidad: f.modalidad === 'cuenta' ? 'cuenta' : 'invitado',
+      telefonoContacto: f.modalidad === 'invitado' ? f.telefonoContacto : null,
       autorUsuarioId: f.autorUsuarioId,
     }));
   }

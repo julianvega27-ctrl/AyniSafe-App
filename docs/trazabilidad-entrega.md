@@ -8,6 +8,21 @@
 
 Posterior a la etiqueta. La web (Vercel), la API (Render), la base de datos (Neon) y la APK `v1.0.0` (GitHub Releases) quedaron publicadas; el detalle y el procedimiento están en [Despliegue](despliegue.md). Comprobado en producción: portada y rutas, web conectada a la API, contenido público, App Links con la huella de firma, descarga e instalación de la APK, envío de un reporte desde un teléfono y visualización de sus fotografías en el panel. **Siguen sin verificar en producción** el correo, el formulario de contacto, el push, la IP real tras los dos proxies y las copias de seguridad. Las filas y cifras siguientes conservan su fecha.
 
+## Actualización del 07/12/2026: segunda versión (en curso)
+
+El cambio [`panel-admin-reportes-periodo`](../openspec/changes/panel-admin-reportes-periodo) está en implementación y sin archivar. Añade los requisitos RF58 a RF61.
+
+| RF | Estado | Evidencia | Falta |
+|---|---|---|---|
+| RF58 | I | API y web con pruebas: indicadores ampliados, gráficos (variante B) y exportación PDF; web: `indicadores.test.tsx` | Medición de 366 días (8.2) y verificación renderizada (7.6) |
+| RF59 | I | `incidentes-administrador.test.ts`; web: `informes.test.tsx` | Verificación renderizada (7.6) |
+| RF60 | P | `informe-sede.test.ts`, `informes-sede.test.ts`; web: `informes.test.tsx` | Medición de 100 y 500 incidentes (5.6) y recorrido en `ayni_safe_dev` (8.1) |
+| RF61 | I | `archivo-panel.test.ts`, `bandeja.test.ts`; web: `informes.test.tsx` | Verificación renderizada (7.6) |
+
+- Nada de esto está desplegado.
+- El detalle, los límites y el aviso propuesto a los operadores están en [informes-sede](validacion/informes-sede.md).
+- La tabla del apartado 2 y su recuento de 57 RF conservan su fecha.
+
 ## Qué es y qué no es
 
 Este índice **enlaza** artefactos que ya existen, sin duplicarlos ni reescribir los cambios archivados. La cadena es:
