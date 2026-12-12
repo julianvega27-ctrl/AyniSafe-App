@@ -270,3 +270,24 @@ Implementado el 28/11/2026 (cambio `avisos-panel`); reglas en el documento 11 §
   - el alcance se declara: acciones sobre incidentes del ámbito del rol;
   - para el administrador, la sección «Cambios de organización» (consolidación 12) lista con su propio periodo y paginación los cambios de instituciones, sedes, coberturas, competencias, operadores e invitaciones, con los campos cambiados pero sin sus valores. El operador no la ve.
 
+### 2.15 Ajustes de UI/UX de la app móvil (cambio `ajustes-ui-ux-movil`, acordado el 12/12/2026)
+
+Acordado con capturas de referencia que son maquetas de composición. Esta sección describe el **diseño acordado**; qué está implementado y verificado se declara en `docs/trazabilidad-entrega.md`. Reglas visuales en DESIGN.md («Ajustes acordados (móvil)»). La navegación (AppBar, Drawer, barra inferior) no cambia.
+
+| Vista | Flujo y estados |
+|---|---|
+| Acceso (inicio de sesión, registro, recuperar y nueva contraseña) | Símbolo y «AyniSafe» escrito sobre el título. Estados y errores como antes. |
+| Inicio | El logo sustituye al icono del bloque «¿Necesitas reportar?». Sin otros cambios de comportamiento. |
+| Perfil y Editar datos | «Mi cuenta» con avatar de iniciales, secciones «Mis datos», «Preferencias» e «Información». En Editar datos el correo es un aviso y el teléfono compartido tiene su tarjeta. Errores de campo y de guardado con texto e icono. |
+| Reporte | **Dos pasos.** Paso 1 «Nuevo reporte» → «Continuar» (valida y muestra los errores junto al campo) → paso 2 «Ubicación y evidencia» → «Enviar reporte». Volver conserva todo. Un rechazo del servidor sobre un campo del paso 1 devuelve al paso 1. El teléfono del invitado va en el paso 2. |
+| Asistente | Burbuja «Reporte IA» solo en el paso 1, con cuenta y asistente activo. Abre «Asistente IA para reportar»: texto, «Analizar con IA», «Sugerencia de la IA» con «Editar» y «Usar sugerencia» (confirma si reemplaza datos escritos). Estados: carga, sin red, tiempo agotado, sin sugerencia, límite, sesión vencida y asistente desactivado (la burbuja se oculta). Cerrar la pantalla nunca impide enviar. Caso grave: contactos aprobados con «Llamar», o el aviso de que no están disponibles. |
+| Mapa | Contadores, filtros en tarjeta plegable con «Limpiar» y «Aplicar filtros», lista «Incidentes en el área». Estados: carga, vacío, error de base de mapa, sin permiso de ubicación. |
+| Contactos | Alerta sin números escritos y tarjetas con «Llamar». **Sin contactos aprobados solo se muestra el aviso.** |
+| Avisos | Filtro Todos/Sin leer, agrupación Hoy/Anteriores. Estados: carga, vacío, error con reintento. |
+| Alertas | Resumen, tarjetas, «Seleccionar todo / Limpiar» y «Restablecer cambios» locales. Sin sesión, explica que requiere cuenta. |
+| Mis reportes | Buscador y pestañas por estado sobre lo cargado, «Cargar más», tarjeta informativa. Estados: carga, vacío con acceso a Reportar, error con reintento. |
+| Conoce AyniSafe | Banner y tarjetas con el contenido público versión 9; sin esa versión, los dos textos anteriores. Estados: carga, error con «Reintentar», sección pendiente. |
+
+Fuera de este cambio: foto de perfil real, vista «Tu cuenta en AyniSafe», momento sugerido, prioridad en el mapa, Satélite, «Mi institución», «Guía de emergencias», botón «Filtros» de Mis reportes y estado en Avisos.
+
+**Ronda de fidelidad a las referencias (12/12/2026, decisión expresa del responsable).** Se priorizó parecerse a las imágenes de referencia sobre cumplir estrictamente este documento y se recortó texto explicativo. Cambios en la app móvil: tarjeta de contacto en una fila con botón «Llamar» sólido; banner de marca (símbolo, «AyniSafe», «Cuidarnos es tarea de todos» sobre el paisaje) y tarjeta «Importante» en tono menta en Nuevo reporte; Mapa con Distrito y Categoría lado a lado y Período como desplegable; Avisos con filtro en píldora y tarjeta no leída en menta; Alertas con la franja en tres columnas y «Seleccionar todo | Limpiar» en la fila del título; Conoce AyniSafe con iconos en títulos y pasos en cuadrícula; color por categoría en Mis reportes. Los iconos ilustrados se cargan de `apps/mobile/assets/iconos/` con respaldo Material. Queda pendiente la verificación visual en dispositivo.
