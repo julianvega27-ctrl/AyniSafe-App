@@ -57,6 +57,11 @@ export interface EnvioValido {
   readonly telefonoContacto: string | null;
   /** Evaluacion rapida enviada (P5.1); null si el cuerpo no la incluye. */
   readonly evaluacion: EvaluacionEnvio | null;
+  /**
+   * Categoria de la ultima sugerencia del asistente que el ciudadano aplico (RF62), solo con cuenta. Sirve
+   * solo para medir la precision: no cambia categoria, prioridad, enrutamiento ni destinatarios.
+   */
+  readonly categoriaSugerida: string | null;
 }
 
 export type ErroresPorCampo = Record<string, string>;
@@ -69,7 +74,7 @@ export class ValidacionEnvioError extends Error {
   }
 }
 
-const CAMPOS = ['categoriaId', 'descripcion', 'ocurrencia', 'punto', 'heridos', 'atencionMedica', 'telefonoContacto', 'evaluacion'] as const;
+const CAMPOS = ['categoriaId', 'descripcion', 'ocurrencia', 'punto', 'heridos', 'atencionMedica', 'telefonoContacto', 'evaluacion', 'categoriaSugerida'] as const;
 const RESPUESTAS: readonly RespuestaSamu[] = ['si', 'no', 'no_se'];
 /** ISO 8601 con zona; hasta 9 decimales de segundo (Dart emite microsegundos). */
 const INSTANTE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -86,6 +91,8 @@ const MENSAJES = {
   noAplica: 'Esta pregunta no corresponde a la categoría elegida.',
   telefono: 'Ingresa un teléfono de contacto de 7 a 15 dígitos.',
   telefonoCuenta: 'Con cuenta no se envía teléfono: se usa el de tu perfil si autorizaste compartirlo.',
+  categoriaSugerida: 'La categoría sugerida no corresponde al catálogo.',
+  categoriaSugeridaInvitado: 'Sin cuenta no se envía categoría sugerida.',
 } as const;
 
 function comoObjeto(v: unknown): Record<string, unknown> | undefined {
@@ -154,6 +161,8 @@ export function validarEnvio(
   categoriasActivas: ReadonlySet<string>,
   ahora: Date,
   politica: PoliticaOcurrencia = POLITICA_OCURRENCIA_POR_DEFECTO,
+  /** Catalogo completo (activas e inactivas): la sugerida pudo desactivarse antes del envio. */
+  catalogoCompleto: ReadonlySet<string> = categoriasActivas,
 ): EnvioValido {
   const objeto = comoObjeto(entrada);
   if (!objeto) throw new ValidacionEnvioError({ cuerpo: MENSAJES.cuerpo });
@@ -188,10 +197,17 @@ export function validarEnvio(
     else telefonoContacto = t;
   }
 
+  let categoriaSugerida: string | null = null;
+  if ('categoriaSugerida' in objeto && objeto.categoriaSugerida !== null) {
+    if (modalidad === 'invitado') campos.categoriaSugerida = MENSAJES.categoriaSugeridaInvitado;
+    else if (typeof objeto.categoriaSugerida === 'string' && catalogoCompleto.has(objeto.categoriaSugerida)) categoriaSugerida = objeto.categoriaSugerida;
+    else campos.categoriaSugerida = MENSAJES.categoriaSugerida;
+  }
+
   if (Object.keys(campos).length > 0 || !categoriaId || !descripcion || !ocurrencia || !punto) {
     throw new ValidacionEnvioError(campos);
   }
-  return { categoriaId, descripcion, ocurrencia, punto, heridos, atencionMedica, telefonoContacto, evaluacion };
+  return { categoriaId, descripcion, ocurrencia, punto, heridos, atencionMedica, telefonoContacto, evaluacion, categoriaSugerida };
 }
 
 /**
@@ -222,6 +238,8 @@ export function contenidoCanonico(modalidad: Modalidad, e: EnvioValido): string 
           e.evaluacion.personaPrincipal.sangrado,
         ]]
       : []),
+    // RF62: solo si viene, para que los envios sin sugerencia conserven su huella anterior.
+    ...(e.categoriaSugerida ? [['sugerida', e.categoriaSugerida]] : []),
   ]);
 }
 

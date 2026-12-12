@@ -51,6 +51,8 @@ describe('validarEnvio: datos originales', () => {
       atencionMedica: null,
       telefonoContacto: null,
       evaluacion: null,
+      // RF62: sin sugerencia aplicada queda nula y no entra en la huella de idempotencia.
+      categoriaSugerida: null,
     });
   });
 

@@ -90,6 +90,7 @@ export class PrismaEnviosAdapter implements EnviosRepositorio, EnviosLecturaRepo
         versionTerritorial: n.territorio.version,
         heridos: e.heridos,
         atencionMedica: e.atencionMedica,
+        categoriaSugerida: e.categoriaSugerida,
         recibidoEn: n.recibidoEn,
       },
     });

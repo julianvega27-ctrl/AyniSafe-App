@@ -79,7 +79,8 @@ export interface ResultadoRegistro {
 }
 
 export interface DependenciasRegistro {
-  readonly categorias: Pick<ConsultarCategorias, 'idsActivos'>;
+  /** `idsCatalogo` valida la categoria sugerida (RF62); sin el, se usan las activas. */
+  readonly categorias: Pick<ConsultarCategorias, 'idsActivos'> & Partial<Pick<ConsultarCategorias, 'idsCatalogo'>>;
   readonly envios: EnviosRepositorio;
   /** Version 1 de la evaluacion en la transaccion del registro (P5.1). */
   readonly evaluaciones: Pick<EvaluacionesRepositorio, 'crear'>;
@@ -117,7 +118,8 @@ export class RegistrarIncidenteUseCase {
     if (!clave) throw new ClaveIdempotenciaRequeridaError();
     const ahora = this.d.ahora();
     const categorias = await this.protegido(() => this.d.categorias.idsActivos());
-    const envio = validarEnvio(cuerpo, solicitante.modalidad, categorias, ahora);
+    const catalogo = this.d.categorias.idsCatalogo ? await this.protegido(() => this.d.categorias.idsCatalogo!()) : categorias;
+    const envio = validarEnvio(cuerpo, solicitante.modalidad, categorias, ahora, undefined, catalogo);
     const huella = this.d.secretos.huellaContenido(contenidoCanonico(solicitante.modalidad, envio));
     const ambito = solicitante.modalidad === 'cuenta' ? `cuenta:${solicitante.usuarioId}` : 'invitado';
 

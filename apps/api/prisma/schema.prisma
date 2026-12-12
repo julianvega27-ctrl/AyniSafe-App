@@ -443,6 +443,8 @@ model EnvioIncidente {
   atencionMedica     String?   @map("atencion_medica")
   recibidoEn         DateTime  @map("recibido_en") @db.Timestamptz(3)
   contenidoEliminadoEn DateTime? @map("contenido_eliminado_en") @db.Timestamptz(3)
+  /// RF62: categoria de la sugerencia aplicada (solo para medir; nunca se expone). Sigue el plazo de la categoria.
+  categoriaSugerida  String?   @map("categoria_sugerida")
   @@map("envios_incidente")
 }
 
