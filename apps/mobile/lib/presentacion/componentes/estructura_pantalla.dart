@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tema.dart';
+import 'marca_ayni_safe.dart';
 
 /// Estructura común: contenido desplazable (para texto ampliado al 200 %), ancho máximo
 /// cómodo y margen lateral de 16.
@@ -14,6 +15,7 @@ class EstructuraPantalla extends StatelessWidget {
     required this.titulo,
     required this.hijos,
     this.conBarra = false,
+    this.conMarca = false,
   });
 
   final String titulo;
@@ -21,6 +23,9 @@ class EstructuraPantalla extends StatelessWidget {
 
   /// Muestra una barra superior con el título y el botón de retorno (pantallas secundarias).
   final bool conBarra;
+
+  /// Muestra el símbolo de AyniSafe con su nombre escrito sobre el título (pantallas de acceso).
+  final bool conMarca;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +43,10 @@ class EstructuraPantalla extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (conMarca) ...[
+                    const MarcaAyniSafe(),
+                    const SizedBox(height: Espaciado.s2),
+                  ],
                   if (!conBarra) ...[
                     Semantics(
                       header: true,

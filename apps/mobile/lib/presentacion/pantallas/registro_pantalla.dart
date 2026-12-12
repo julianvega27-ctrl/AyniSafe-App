@@ -78,6 +78,7 @@ class _RegistroPantallaState extends State<RegistroPantalla> {
         final aviso = _controlador.aviso;
         return EstructuraPantalla(
           titulo: 'Crea tu cuenta',
+          conMarca: true,
           conBarra: true,
           hijos: [
             Text(

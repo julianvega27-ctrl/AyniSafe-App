@@ -23,6 +23,17 @@ El cambio [`panel-admin-reportes-periodo`](../openspec/changes/panel-admin-repor
 - El detalle, los límites y el aviso propuesto a los operadores están en [informes-sede](validacion/informes-sede.md).
 - La tabla del apartado 2 y su recuento de 57 RF conservan su fecha.
 
+## Actualización del 12/12/2026: ajustes de UI/UX de la app móvil (implementado, pendiente de verificación en dispositivo)
+
+El cambio [`ajustes-ui-ux-movil`](../openspec/changes/ajustes-ui-ux-movil) está implementado en el árbol de trabajo y sin archivar. No añade ni quita requisitos funcionales: cambia la composición de pantallas móviles, el formulario de reporte (dos pasos y burbuja «Reporte IA» en lugar del recuadro del asistente) y el contenido público (versión 9, con campos opcionales). Los acuerdos visuales están en [DESIGN.md](../DESIGN.md) y [guia-ui.md](05-diseno-ui/guia-ui.md).
+
+- Implementado: marca en las pantallas de acceso e Inicio, Mi cuenta con avatar de iniciales, Editar datos, Contactos con iconos por servicio, Avisos, Alertas, Mapa, Mis reportes, Conoce AyniSafe (banner con paisaje ilustrativo generado con IA) y reporte en dos pasos con la pantalla «Asistente IA para reportar».
+- Verificado con pruebas automáticas: 455 pruebas de Flutter pasan; en la API, typecheck sin errores y 1164 de 1165 pruebas unitarias pasan. La que falla es preexistente (`repositorio.test.ts`, permisos de `ci.yml`) y no la toca este cambio.
+- No verificado: la verificación renderizada en teléfono o emulador (estados, teclado, texto al 200 %, pantalla estrecha y TalkBack), y la prueba manual con la API local. Las capturas de referencia eran maquetas de composición, no evidencia de lo implementado.
+- Contactos: el catálogo sigue pendiente y vacío; la pantalla solo muestra números aprobados. Las pruebas usan contactos de prueba locales.
+- Mis reportes: la búsqueda y los contadores se calculan sobre lo ya cargado (lista paginada).
+- Nada de esto está desplegado.
+
 ## Actualización del 08/12/2026: asistente de redacción (en curso)
 
 El cambio [`asistente-redaccion-reporte`](../openspec/changes/asistente-redaccion-reporte) está en implementación y sin archivar. Añade RF62 y HU31.

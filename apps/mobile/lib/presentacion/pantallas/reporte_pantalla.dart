@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../aplicacion/aviso.dart';
 import '../../aplicacion/reporte_controlador.dart';
 import '../../datos/incidentes_repositorio.dart';
+import 'asistente_reporte_pantalla.dart';
 import '../componentes/bloque_evaluacion.dart';
 import '../componentes/boton_principal.dart';
 import '../componentes/campo_formulario.dart';
@@ -10,7 +11,7 @@ import '../componentes/mensaje_accesible.dart';
 import '../componentes/pregunta_seleccion.dart';
 import '../componentes/seccion_fotos.dart';
 import '../componentes/selector_punto.dart';
-import '../componentes/tarjeta_mensaje.dart';
+import '../componentes/marca_ayni_safe.dart';
 import '../tema.dart';
 
 /// Formulario de reporte (composición de `screens/report.dart` del origen): título, categoría,
@@ -50,9 +51,6 @@ class _ReportePantallaState extends State<ReportePantalla> {
   late final TextEditingController _telefono = TextEditingController(
     text: widget.controlador.telefono,
   );
-  late final TextEditingController _textoLibre = TextEditingController(
-    text: widget.controlador.textoLibre,
-  );
 
   ReporteControlador get _c => widget.controlador;
 
@@ -66,7 +64,6 @@ class _ReportePantallaState extends State<ReportePantalla> {
   void dispose() {
     _descripcion.dispose();
     _telefono.dispose();
-    _textoLibre.dispose();
     super.dispose();
   }
 
@@ -75,39 +72,6 @@ class _ReportePantallaState extends State<ReportePantalla> {
     if (mounted && _descripcion.text != _c.descripcion) {
       _descripcion.text = _c.descripcion;
     }
-  }
-
-  Future<void> _pedirSugerencia() async {
-    FocusScope.of(context).unfocus();
-    await _c.pedirSugerencia();
-    _sincronizarDescripcion();
-  }
-
-  Future<void> _aplicar() async {
-    if (_c.aplicarNecesitaConfirmacion) {
-      final reemplazar = await showDialog<bool>(
-        context: context,
-        builder: (contexto) => AlertDialog(
-          title: const Text('¿Reemplazar lo que escribiste?'),
-          content: const Text(
-            'La sugerencia cambiará la categoría y la descripción. Las respuestas que no correspondan a la nueva categoría se borrarán. La ubicación, las fotos y el teléfono no cambian.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(contexto).pop(false),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(contexto).pop(true),
-              child: const Text('Reemplazar'),
-            ),
-          ],
-        ),
-      );
-      if (reemplazar != true || !mounted) return;
-    }
-    _c.aplicarSugerencia();
-    _sincronizarDescripcion();
   }
 
   Future<void> _elegirFechaHora() async {
@@ -136,6 +100,12 @@ class _ReportePantallaState extends State<ReportePantalla> {
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
+        // El asistente (otra pantalla) puede rellenar la descripción: se refleja al volver.
+        if (_descripcion.text != _c.descripcion) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _sincronizarDescripcion(),
+          );
+        }
         final estado = _c.estado;
         if (estado is EnvioListo) {
           return ComprobanteVista(
@@ -145,7 +115,6 @@ class _ReportePantallaState extends State<ReportePantalla> {
             alNuevoReporte: () {
               _descripcion.clear();
               _telefono.clear();
-              _textoLibre.clear();
               _c.reiniciar();
             },
             alVerMisReportes: widget.alVerMisReportes,
@@ -160,110 +129,193 @@ class _ReportePantallaState extends State<ReportePantalla> {
   Widget _formulario(BuildContext context) {
     final tema = Theme.of(context).textTheme;
     final enviando = _c.estado is EnvioEnCurso;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(Espaciado.s2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Semantics(
-            header: true,
-            child: Text(
-              'Nuevo reporte',
-              style: tema.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+    final paso1 = _c.paso == 1;
+    // La burbuja solo existe en el paso 1, con cuenta y con el asistente disponible.
+    final burbuja = paso1 && _c.muestraAsistente;
+    return Stack(
+      children: [
+        SingleChildScrollView(
+          // Margen inferior: la burbuja nunca tapa «Continuar» ni los campos al final.
+          padding: EdgeInsets.fromLTRB(
+            Espaciado.s2,
+            Espaciado.s2,
+            Espaciado.s2,
+            burbuja ? 96 : Espaciado.s2,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const BannerMarca(),
+              const SizedBox(height: Espaciado.s2),
+              _indicadorPaso(tema),
+              const SizedBox(height: Espaciado.s2),
+              ...(paso1 ? _paso1(tema, enviando) : _paso2(tema, enviando)),
+            ],
+          ),
+        ),
+        if (burbuja)
+          Positioned(
+            right: Espaciado.s2,
+            bottom: Espaciado.s2,
+            child: FloatingActionButton.extended(
+              key: const Key('burbujaReporteIa'),
+              heroTag: null,
+              onPressed: enviando ? null : _abrirAsistente,
+              icon: const Icon(Icons.auto_awesome),
+              label: const Text('Reporte IA'),
             ),
           ),
-          const SizedBox(height: Espaciado.s1),
-          Text(
-            _c.esInvitado
-                ? 'Cuéntanos qué ocurre y confirma el punto antes de enviar. Puedes reportar sin cuenta.'
-                : 'Cuéntanos qué ocurre y confirma el punto antes de enviar.',
-          ),
-          const SizedBox(height: Espaciado.s1),
-          const TarjetaMensaje(
-            icono: Icons.shield_outlined,
-            child: Text(
-              'Reportar no reemplaza una llamada de emergencia. Si hay peligro inmediato, abre Contactos.',
-            ),
-          ),
-          if (_c.muestraAsistente) ...[
-            const SizedBox(height: Espaciado.s2),
-            _asistente(tema, enviando),
-          ],
-          const SizedBox(height: 18),
-          _categoria(),
-          const SizedBox(height: Espaciado.s2),
-          CampoFormulario(
-            etiqueta: _c.esOtraEmergencia
-                ? '¿Qué otra emergencia está ocurriendo?'
-                : 'Describe lo sucedido',
-            controlador: _descripcion,
-            lineas: 3,
-            largoMaximo: descripcionMaxima,
-            capitalizacion: TextCapitalization.sentences,
-            error: _c.errores['descripcion'],
-            habilitado: !enviando,
-            alCambiar: _c.cambiarDescripcion,
-          ),
-          const SizedBox(height: Espaciado.s1),
-          _cuando(tema),
-          const SizedBox(height: Espaciado.s2),
-          _ubicacion(tema, enviando),
-          if (_c.preguntaHeridos) ...[
-            const SizedBox(height: Espaciado.s2),
-            _preguntas(tema, enviando),
-          ],
-          if (_c.muestraEvaluacion) ...[
-            const SizedBox(height: Espaciado.s2),
-            BloqueEvaluacion(
-              respuestas: _c.respuestasEvaluacion,
-              mostrarCantidad: _c.muestraCantidad,
-              habilitado: !enviando,
-              alCambiarCantidad: _c.responderCantidad,
-              alCambiarSignosVida: _c.responderSignosVida,
-              alCambiarConsciente: _c.responderConsciente,
-              alCambiarSangrado: _c.responderSangrado,
-            ),
-          ],
-          const SizedBox(height: Espaciado.s2),
-          SeccionFotos(controlador: _c, habilitada: !enviando),
-          if (_c.esInvitado) ...[
-            const SizedBox(height: Espaciado.s2),
-            CampoFormulario(
-              etiqueta: 'Teléfono de contacto',
-              controlador: _telefono,
-              tipoTeclado: TextInputType.phone,
-              pistasAutocompletar: const [AutofillHints.telephoneNumber],
-              ayuda: 'Obligatorio sin cuenta. Solo lo verá el personal competente de tu caso; no es público ni sirve para consultar el seguimiento.',
-              error: _c.errores['telefonoContacto'],
-              habilitado: !enviando,
-              alCambiar: _c.cambiarTelefono,
-            ),
-          ],
-          if (_c.errores['cuerpo'] != null) ...[
-            const SizedBox(height: Espaciado.s1),
-            MensajeAccesible(
-              aviso: Aviso(TipoAviso.error, _c.errores['cuerpo']!),
-            ),
-          ],
-          // El resultado del envío (incierto, límite, error) se muestra junto al botón, donde está la
-          // persona al pulsarlo; arriba del formulario quedaba fuera de la vista.
-          if (_c.aviso != null) ...[
-            const SizedBox(height: Espaciado.s2),
-            MensajeAccesible(aviso: _c.aviso!),
-          ],
-          const SizedBox(height: 18),
-          BotonPrincipal(
-            texto: _c.pendienteDeConfirmar
-                ? 'Reintentar envío'
-                : 'Enviar reporte',
-            cargando: enviando,
-            alPulsar: _c.enviar,
-          ),
-          const SizedBox(height: Espaciado.s2),
-        ],
+      ],
+    );
+  }
+
+  void _abrirAsistente() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => AsistenteReportePantalla(
+          controlador: _c,
+          contactosEmergencia: widget.contactosEmergencia,
+        ),
       ),
     );
   }
+
+  /// «Paso n de 2» con barra de progreso; el estado también se lee, no solo se ve.
+  Widget _indicadorPaso(TextTheme tema) {
+    final paso = _c.paso;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Paso $paso de 2',
+          style: tema.labelLarge?.copyWith(color: Colores.textoSecundario),
+        ),
+        const SizedBox(height: 4),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(
+            value: paso / 2,
+            minHeight: 6,
+            borderRadius: BorderRadius.circular(Radios.control),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _paso1(TextTheme tema, bool enviando) => [
+    Semantics(
+      header: true,
+      child: Text(
+        'Nuevo reporte',
+        style: tema.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    ),
+    const SizedBox(height: Espaciado.s1),
+    Text(
+      _c.esInvitado
+          ? 'Cuéntanos qué ocurre. Puedes reportar sin cuenta.'
+          : 'Cuéntanos qué ocurre.',
+    ),
+    const SizedBox(height: Espaciado.s1 + 4),
+    const _TarjetaImportante(),
+    const SizedBox(height: 18),
+    _categoria(),
+    const SizedBox(height: Espaciado.s2),
+    CampoFormulario(
+      etiqueta: _c.esOtraEmergencia
+          ? '¿Qué otra emergencia está ocurriendo?'
+          : 'Describe lo sucedido',
+      controlador: _descripcion,
+      lineas: 3,
+      largoMaximo: descripcionMaxima,
+      capitalizacion: TextCapitalization.sentences,
+      error: _c.errores['descripcion'],
+      habilitado: !enviando,
+      alCambiar: _c.cambiarDescripcion,
+    ),
+    const SizedBox(height: Espaciado.s1),
+    _cuando(tema),
+    if (_c.preguntaHeridos) ...[
+      const SizedBox(height: Espaciado.s2),
+      _preguntas(tema, enviando),
+    ],
+    if (_c.muestraEvaluacion) ...[
+      const SizedBox(height: Espaciado.s2),
+      BloqueEvaluacion(
+        respuestas: _c.respuestasEvaluacion,
+        mostrarCantidad: _c.muestraCantidad,
+        habilitado: !enviando,
+        alCambiarCantidad: _c.responderCantidad,
+        alCambiarSignosVida: _c.responderSignosVida,
+        alCambiarConsciente: _c.responderConsciente,
+        alCambiarSangrado: _c.responderSangrado,
+      ),
+    ],
+    if (_c.aviso != null) ...[
+      const SizedBox(height: Espaciado.s2),
+      MensajeAccesible(aviso: _c.aviso!),
+    ],
+    const SizedBox(height: 18),
+    BotonPrincipal(
+      texto: 'Continuar',
+      icono: Icons.arrow_forward,
+      cargando: false,
+      alPulsar: _c.continuar,
+    ),
+  ];
+
+  List<Widget> _paso2(TextTheme tema, bool enviando) => [
+    Semantics(
+      header: true,
+      child: Text(
+        'Ubicación y evidencia',
+        style: tema.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    ),
+    const SizedBox(height: Espaciado.s1),
+    const Text('Confirma el punto antes de enviar.'),
+    const SizedBox(height: Espaciado.s2),
+    _ubicacion(tema, enviando),
+    const SizedBox(height: Espaciado.s2),
+    SeccionFotos(controlador: _c, habilitada: !enviando),
+    if (_c.esInvitado) ...[
+      const SizedBox(height: Espaciado.s2),
+      CampoFormulario(
+        etiqueta: 'Teléfono de contacto',
+        controlador: _telefono,
+        tipoTeclado: TextInputType.phone,
+        pistasAutocompletar: const [AutofillHints.telephoneNumber],
+        ayuda: 'Obligatorio sin cuenta. Solo lo verá el personal competente de tu caso; no es público ni sirve para consultar el seguimiento.',
+        error: _c.errores['telefonoContacto'],
+        habilitado: !enviando,
+        alCambiar: _c.cambiarTelefono,
+      ),
+    ],
+    if (_c.errores['cuerpo'] != null) ...[
+      const SizedBox(height: Espaciado.s1),
+      MensajeAccesible(aviso: Aviso(TipoAviso.error, _c.errores['cuerpo']!)),
+    ],
+    // El resultado del envío (incierto, límite, error) se muestra junto al botón, donde está la
+    // persona al pulsarlo; arriba del formulario quedaba fuera de la vista.
+    if (_c.aviso != null) ...[
+      const SizedBox(height: Espaciado.s2),
+      MensajeAccesible(aviso: _c.aviso!),
+    ],
+    const SizedBox(height: 18),
+    BotonPrincipal(
+      texto: _c.pendienteDeConfirmar ? 'Reintentar envío' : 'Enviar reporte',
+      cargando: enviando,
+      alPulsar: _c.enviar,
+    ),
+    const SizedBox(height: Espaciado.s1),
+    TextButton.icon(
+      key: const Key('volverPaso1'),
+      onPressed: enviando ? null : _c.volverAlPaso1,
+      icon: const Icon(Icons.arrow_back),
+      label: const Text('Volver al paso 1'),
+    ),
+    const SizedBox(height: Espaciado.s1),
+  ];
 
   Widget _categoria() {
     final categorias = _c.categorias;
@@ -297,157 +349,6 @@ class _ReportePantallaState extends State<ReportePantalla> {
         alAccionar: _c.cargarCategorias,
       ),
     };
-  }
-
-  /// Recuadro del asistente de redacción (RF62): solo con cuenta y si la API no lo desactivó. Escribir
-  /// no envía nada; solo «Ordenar mi reporte» lo hace.
-  Widget _asistente(TextTheme tema, bool enviando) {
-    final estado = _c.asistente;
-    final pidiendo = estado is AsistentePidiendo;
-    return Card(
-      key: const Key('recuadroAsistente'),
-      semanticContainer: false,
-      child: Padding(
-        padding: const EdgeInsets.all(Espaciado.s2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CampoFormulario(
-              etiqueta: 'Cuéntanos qué pasa con tus palabras',
-              controlador: _textoLibre,
-              lineas: 3,
-              largoMaximo: textoLibreMaximo,
-              capitalizacion: TextCapitalization.sentences,
-              ayuda: 'Puedes dictarlo con el micrófono de tu teclado.',
-              error: _c.errorTextoLibre,
-              habilitado: !enviando,
-              alCambiar: _c.cambiarTextoLibre,
-            ),
-            const SizedBox(height: Espaciado.s1),
-            OutlinedButton.icon(
-              key: const Key('ordenarReporte'),
-              onPressed: pidiendo || enviando ? null : _pedirSugerencia,
-              icon: pidiendo
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.edit_note),
-              label: Text(
-                pidiendo ? 'Ordenando tu reporte…' : 'Ordenar mi reporte',
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Tu texto se envía a un servicio de IA externo solo para ordenarlo. AyniSafe no lo guarda.',
-              style: TextStyle(color: Colores.textoSecundario),
-            ),
-            ...switch (estado) {
-              AsistenteConSugerencia() => [
-                const SizedBox(height: Espaciado.s2),
-                _tarjetaSugerencia(tema, estado, enviando),
-              ],
-              AsistenteSinConexion() => [
-                const SizedBox(height: Espaciado.s1),
-                MensajeAccesible(
-                  aviso: const Aviso(TipoAviso.info, textoAsistenteSinConexion),
-                  etiquetaAccion: 'Reintentar',
-                  alAccionar: enviando ? null : _pedirSugerencia,
-                ),
-              ],
-              AsistenteSinSugerencia() => [
-                const SizedBox(height: Espaciado.s1),
-                const MensajeAccesible(
-                  aviso: Aviso(TipoAviso.info, textoAsistenteSinSugerencia),
-                ),
-              ],
-              AsistenteLimite(:final texto) => [
-                const SizedBox(height: Espaciado.s1),
-                MensajeAccesible(aviso: Aviso(TipoAviso.error, texto)),
-              ],
-              _ => const <Widget>[],
-            },
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// Tarjeta «Sugerencia: revísala antes de enviar». Solo propone: nunca envía ni promete ayuda.
-  Widget _tarjetaSugerencia(
-    TextTheme tema,
-    AsistenteConSugerencia estado,
-    bool enviando,
-  ) {
-    final s = estado.sugerencia;
-    final nombre = switch (_c.categorias) {
-      ConsultaObtenida(:final valor) =>
-        valor.where((c) => c.id == s.categoriaId).firstOrNull?.nombre,
-      _ => null,
-    };
-    final contactos = widget.contactosEmergencia;
-    return Card(
-      key: const Key('tarjetaSugerencia'),
-      semanticContainer: false,
-      color: Colores.fondo,
-      child: Padding(
-        padding: const EdgeInsets.all(Espaciado.s2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              liveRegion: true,
-              child: Text(
-                'Sugerencia: revísala antes de enviar',
-                style: tema.titleMedium,
-              ),
-            ),
-            if (s.peligroInmediato) ...[
-              const SizedBox(height: Espaciado.s1),
-              const TarjetaMensaje(
-                icono: Icons.warning_amber_rounded,
-                colorIcono: Colores.error,
-                child: Text(
-                  'Si hay peligro ahora, comunícate primero con un contacto de emergencia.',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
-              if (contactos != null) ...[
-                const SizedBox(height: Espaciado.s1),
-                KeyedSubtree(
-                  key: const Key('contactosSugerencia'),
-                  child: contactos(context),
-                ),
-              ],
-            ],
-            const SizedBox(height: Espaciado.s1),
-            Text(
-              'Categoría: ${nombre ?? s.categoriaId}',
-              style: tema.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            Text(s.descripcion),
-            const SizedBox(height: Espaciado.s1),
-            if (estado.aplicada)
-              const MensajeAccesible(
-                aviso: Aviso(
-                  TipoAviso.exito,
-                  'Sugerencia aplicada. Revisa la categoría y la descripción antes de enviar.',
-                ),
-              )
-            else
-              FilledButton.icon(
-                key: const Key('aplicarSugerencia'),
-                onPressed: enviando ? null : _aplicar,
-                icon: const Icon(Icons.check),
-                label: const Text('Aplicar'),
-              ),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _cuando(TextTheme tema) {
@@ -490,9 +391,7 @@ class _ReportePantallaState extends State<ReportePantalla> {
       children: [
         Text('¿Dónde ocurrió?', style: tema.titleSmall),
         const SizedBox(height: 4),
-        const Text(
-          'Tu ubicación no siempre es el lugar del hecho: puedes marcar otro punto en el mapa.',
-        ),
+        const Text('Puedes marcar otro punto en el mapa.'),
         const SizedBox(height: Espaciado.s1),
         OutlinedButton.icon(
           onPressed: enviando || _c.buscandoUbicacion
@@ -537,7 +436,7 @@ class _ReportePantallaState extends State<ReportePantalla> {
           const Padding(
             padding: EdgeInsets.only(top: Espaciado.s1),
             child: Text(
-              'Toca el mapa para marcar dónde ocurrió el hecho y confirma el punto.',
+              'Toca el mapa para marcar el punto.',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: Colores.principal,
@@ -797,3 +696,43 @@ String _estado(String estado) => switch (estado) {
 
 /// Texto visible de un estado del incidente (compartido con el seguimiento).
 String textoEstadoIncidente(String estado) => _estado(estado);
+
+/// Aviso «Importante» en tono menta (distinto de las tarjetas blancas), con escudo de verificación.
+class _TarjetaImportante extends StatelessWidget {
+  const _TarjetaImportante();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(Espaciado.s2),
+    decoration: BoxDecoration(
+      color: Colores.seleccion,
+      border: Border.all(color: Colores.indicador),
+      borderRadius: BorderRadius.circular(Radios.control),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const ExcludeSemantics(
+          child: Icon(Icons.verified_user_outlined, color: Colores.principal),
+        ),
+        const SizedBox(width: Espaciado.s1 + 4),
+        Expanded(
+          child: Text.rich(
+            const TextSpan(
+              children: [
+                TextSpan(
+                  text: 'Importante: ',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                TextSpan(
+                  text: 'reportar no reemplaza una llamada de emergencia. Si hay peligro inmediato, abre Contactos.',
+                ),
+              ],
+            ),
+            style: const TextStyle(color: Colores.cabecera),
+          ),
+        ),
+      ],
+    ),
+  );
+}

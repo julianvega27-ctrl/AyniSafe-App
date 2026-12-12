@@ -188,7 +188,7 @@ void main() {
       }
       expect(
         find.text(
-          'Sobre una sola persona, la más afectada. Si hay varias, no hace falta describirlas a todas.',
+          'Sobre la persona más afectada.',
         ),
         findsOneWidget,
       );

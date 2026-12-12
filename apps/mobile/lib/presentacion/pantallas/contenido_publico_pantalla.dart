@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../aplicacion/aviso.dart';
 import '../../datos/contenido_repositorio.dart';
 import '../componentes/bloque_contactos.dart';
+import '../componentes/conoce_ayni_safe.dart';
 import '../componentes/contenido_cargado.dart';
 import '../componentes/estructura_pantalla.dart';
 import '../componentes/mensaje_accesible.dart';
@@ -55,19 +56,12 @@ class ContenidoPublicoPantalla extends StatelessWidget {
 
     switch (seccion) {
       case SeccionPublica.app:
-        if (!contenido.appAprobada ||
-            contenido.finalidad == null ||
-            contenido.funcionamiento == null) {
-          return pendiente(
-            'La información sobre AyniSafe aún no está disponible en esta versión de la app.',
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            bloque('Finalidad', contenido.finalidad!),
-            bloque('Cómo funciona', contenido.funcionamiento!),
-          ],
+        // Desde el perfil: el mismo contenido de «Conoce AyniSafe», sin banner ni enlaces (el perfil
+        // ya ofrece Privacidad y Desarrolladores).
+        return ConoceAyniSafe(
+          contenido: contenido,
+          conBanner: false,
+          conEnlaces: false,
         );
       case SeccionPublica.desarrolladores:
         if (!contenido.desarrolladoresAprobados ||
@@ -79,8 +73,7 @@ class ContenidoPublicoPantalla extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final p in contenido.desarrolladores)
-              bloque(p.nombre, p.rol),
+            for (final p in contenido.desarrolladores) bloque(p.nombre, p.rol),
           ],
         );
       case SeccionPublica.privacidad:

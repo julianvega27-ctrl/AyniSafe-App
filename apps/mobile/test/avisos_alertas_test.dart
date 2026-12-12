@@ -118,7 +118,11 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '1 aviso sin leer'), findsOneWidget);
       await tocar(tester, find.widgetWithText(ListTile, 'Avisos'));
       expect(find.text('Tu reporte cambió de estado'), findsOneWidget);
-      expect(find.textContaining('Sin leer'), findsOneWidget);
+      expect(find.text('Sin leer'), findsOneWidget);
+      expect(find.text('Todos (1)'), findsOneWidget);
+      expect(find.text('Sin leer (1)'), findsOneWidget);
+      expect(find.text('Hoy'), findsOneWidget);
+      expect(find.text('Anteriores'), findsNothing);
       await tocar(tester, find.text('Tu reporte cambió de estado'));
       expect(m.api.contar('POST', '/avisos/a1/lectura'), 1);
       expect(find.byType(DetalleIncidentePantalla), findsOneWidget);
@@ -150,12 +154,26 @@ void main() {
       expect(m.api.contar('GET', '/avisos'), 2);
     });
 
+    testWidgets('filtro Sin leer, grupos Hoy/Anteriores y marca con texto además del punto', (tester) async {
+      final viejo = aviso('a2', 'AUTOR_VINCULO', leido: true)..['creadoEn'] = ahoraFijo.subtract(const Duration(days: 3)).toIso8601String();
+      await montar(tester, avisos: [aviso('a1', 'AUTOR_ESTADO'), viejo]);
+      await desdeMenu(tester, 'Avisos');
+      expect(find.text('Hoy'), findsOneWidget);
+      expect(find.text('Anteriores'), findsOneWidget);
+      expect(find.text('Todos (2)'), findsOneWidget);
+      expect(find.text('Sin leer (1)'), findsOneWidget);
+      await tocar(tester, find.text('Sin leer (1)'));
+      expect(find.text('Anteriores'), findsNothing);
+      expect(find.text('Hoy'), findsOneWidget);
+    });
+
     testWidgets('marcar todos como leídos', (tester) async {
       final m = await montar(tester, avisos: [aviso('a1', 'AUTOR_ESTADO'), aviso('a2', 'AUTOR_VINCULO')]);
       await desdeMenu(tester, 'Avisos');
-      await tocar(tester, find.text('Marcar todos como leídos'));
+      await tocar(tester, find.text('Marcar todo como leído'));
       expect(m.api.contar('POST', '/avisos/lectura'), 1);
-      expect(find.textContaining('Sin leer'), findsNothing);
+      expect(find.text('Sin leer'), findsNothing);
+      expect(find.text('Sin leer (0)'), findsOneWidget);
     });
 
     testWidgets('sin sesión el Drawer no ofrece Avisos', (tester) async {
@@ -187,12 +205,34 @@ void main() {
       expect(find.text('Preferencias guardadas.'), findsOneWidget);
     });
 
+    testWidgets('franja resumen, seleccionar todo / limpiar y restablecer sin llamar a la API', (tester) async {
+      final m = await montar(tester);
+      await desdeMenu(tester, 'Alertas');
+      expect(find.textContaining('Cercanía: '), findsOneWidget);
+      expect(find.textContaining('Distritos: '), findsOneWidget);
+      await tocar(tester, find.text('Recibir alertas preventivas'));
+      final antes = m.api.solicitudes.length;
+      await tocar(tester, find.text('Seleccionar todo').first);
+      await tocar(tester, find.text('Limpiar').first);
+      await tocar(tester, find.widgetWithText(FilterChip, 'Ayacucho'));
+      await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      expect(find.text('Distritos: 1'), findsOneWidget);
+      await verEnLista(tester, find.text('Restablecer cambios'));
+      await tocar(tester, find.text('Restablecer cambios'));
+      await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
+      await tester.pumpAndSettle();
+      expect(find.text('Distritos: 0'), findsOneWidget);
+      expect(m.api.solicitudes.where((s) => s.metodo != 'GET'), isEmpty);
+      expect(m.api.solicitudes.length, antes);
+    });
+
     testWidgets('cercanía: sin ubicación vigente lo sugiere; el permiso denegado no envía nada', (tester) async {
       final m = await montar(tester);
       m.servidor.preferencias = {...m.servidor.preferencias, 'preventivasActivas': true, 'cercaniaActiva': true};
       await desdeMenu(tester, 'Alertas');
-      await verEnLista(tester, find.textContaining('No hay una ubicación vigente'));
-      expect(find.textContaining('No hay una ubicación vigente'), findsOneWidget);
+      await verEnLista(tester, find.textContaining('Sin ubicación vigente'));
+      expect(find.textContaining('Sin ubicación vigente'), findsOneWidget);
       await verEnLista(tester, find.text('Compartir mi ubicación para alertas'));
       await tocar(tester, find.text('Compartir mi ubicación para alertas'));
       await tester.drag(find.byType(ListView).last, const Offset(0, 2000));
@@ -231,8 +271,10 @@ void main() {
       expect(jsonDecode(put.cuerpo), {'latitud': -13.16, 'longitud': -74.22});
       await verEnLista(tester, find.textContaining('Ubicación actualizada hace un momento'));
       expect(find.textContaining('Ubicación actualizada hace un momento'), findsOneWidget);
-      await verEnLista(tester, find.text('Borrar ubicación'));
-      expect(find.text('Borrar ubicación'), findsOneWidget);
+      await verEnLista(tester, find.text('Dejar de compartir'));
+      expect(find.text('Dejar de compartir'), findsOneWidget);
+      expect(find.text('Actualizar mi ubicación'), findsOneWidget);
+      expect(find.textContaining('Ubicación compartida vigente'), findsOneWidget);
     });
 
     testWidgets('sin sesión explica que requiere cuenta y no consulta preferencias', (tester) async {

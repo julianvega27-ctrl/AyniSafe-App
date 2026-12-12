@@ -59,11 +59,21 @@ abstract final class Colores {
   /// Roles de mensaje de AyniSafe (el origen solo tiene MessageCard blanca con icono principal).
   static const Color error = Color(0xFFA8231A);
   static const Color fondoError = Color(0xFFFCEDEB);
+
+  /// Rol de aviso de DESIGN.md (ya existe en la web: #92400E sobre #FFF4E3). Se usa para el estado
+  /// «En atención» de un reporte; no es un color nuevo.
+  static const Color aviso = Color(0xFF92400E);
+  static const Color fondoAviso = Color(0xFFFFF4E3);
+
   static const Color exito = Color(0xFF14663A);
   static const Color fondoExito = Color(0xFFE8F5EC);
   static const Color info = Color(0xFF123B46);
   static const Color fondoInfo = Color(0xFFE1F2EE);
 }
+
+/// Tinte suave de un acento (el mismo color al 12 % sobre blanco, como los accesos rápidos de Inicio).
+Color tinte(Color acento) =>
+    Color.alphaBlend(acento.withValues(alpha: .12), Colors.white);
 
 /// Esquema del origen: semilla #087C72 con principal/secundario fijados.
 ColorScheme crearEsquema() => ColorScheme.fromSeed(seedColor: Colores.semilla)

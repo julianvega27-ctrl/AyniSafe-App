@@ -81,7 +81,7 @@ class SeccionFotos extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         const Text(
-          'Hasta 3 fotos JPEG, PNG o WebP de 5 MB. Se envían después de registrar el reporte, sin su ubicación ni otros datos ocultos. Puedes enviar sin fotos.',
+          'Hasta 3 fotos (JPEG, PNG o WebP, 5 MB), sin ubicación ni datos ocultos.',
         ),
         if (c.avisoFotos != null) ...[
           const SizedBox(height: Espaciado.s1),

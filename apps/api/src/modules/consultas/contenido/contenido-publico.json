@@ -1,10 +1,41 @@
 {
-  "version": 8,
-  "actualizadoAt": "2026-12-08",
+  "version": 9,
+  "actualizadoAt": "2026-12-12",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
-    "funcionamiento": "AyniSafe es un proyecto académico en desarrollo. Desde la app puedes reportar un incidente con tu cuenta o como invitado: eliges la categoría, describes lo que pasa, marcas el punto en el mapa y, si quieres, adjuntas hasta tres fotos. El reporte se dirige a la institución que corresponde según la categoría y el distrito (PNP, Bomberos, SAMU o Serenazgo), y un operador lo revisa. Puedes seguir su estado en «Mis reportes» o, como invitado, con tu código. Los incidentes verificados se muestran en el mapa de la app y, con cuenta, puedes recibir alertas de tu zona dentro de la app. Durante el piloto no está confirmada la participación de las instituciones: registrar un reporte no garantiza que una institución lo atienda. AyniSafe no despacha emergencias: en una situación urgente comunícate con los servicios de emergencia de tu localidad."
+    "funcionamiento": "AyniSafe es un proyecto académico en desarrollo. Desde la app puedes reportar un incidente con tu cuenta o como invitado: eliges la categoría, describes lo que pasa, marcas el punto en el mapa y, si quieres, adjuntas hasta tres fotos. El reporte se dirige a la institución que corresponde según la categoría y el distrito (PNP, Bomberos, SAMU o Serenazgo), y un operador lo revisa. Puedes seguir su estado en «Mis reportes» o, como invitado, con tu código. Los incidentes verificados se muestran en el mapa de la app y, con cuenta, puedes recibir alertas de tu zona dentro de la app. Durante el piloto no está confirmada la participación de las instituciones: registrar un reporte no garantiza que una institución lo atienda. AyniSafe no despacha emergencias: en una situación urgente comunícate con los servicios de emergencia de tu localidad.",
+    "pasos": [
+      {
+        "titulo": "Describe el incidente",
+        "texto": "Elige la categoría y cuéntanos qué pasa."
+      },
+      {
+        "titulo": "Marca el lugar",
+        "texto": "Marca el punto en el mapa."
+      },
+      {
+        "titulo": "Adjunta fotos (opcional)",
+        "texto": "Puedes agregar hasta 3 fotos."
+      },
+      {
+        "titulo": "Envía y sigue el estado",
+        "texto": "Un operador lo revisa. Sigue su estado en «Mis reportes» o, como invitado, con tu código."
+      }
+    ],
+    "destinatario": "A la institución que corresponde según la categoría y el distrito (PNP, Bomberos, SAMU o Serenazgo).",
+    "mapa": "Los incidentes verificados y vigentes. Con cuenta, también recibes alertas de tu zona dentro de la app.",
+    "importante": [
+      "Es un proyecto académico en desarrollo (piloto).",
+      "Durante el piloto no está confirmada la participación de las instituciones.",
+      "Registrar un reporte no garantiza que una institución lo atienda.",
+      "AyniSafe no despacha emergencias.",
+      "Ante una emergencia, comunícate con los servicios de emergencia de tu localidad."
+    ],
+    "enlaces": {
+      "privacidad": "Cómo cuidamos tu información",
+      "desarrolladores": "Conoce al equipo detrás de AyniSafe"
+    }
   },
   "piloto": {
     "estado": "pendiente"

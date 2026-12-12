@@ -6,6 +6,7 @@ import '../../aplicacion/aviso.dart';
 import '../../config/entorno.dart';
 import '../../datos/incidentes_repositorio.dart';
 import '../../datos/ubicacion.dart';
+import '../componentes/icono_servicio.dart';
 import '../componentes/icono_categoria.dart';
 import '../componentes/mensaje_accesible.dart';
 import '../componentes/selector_punto.dart' show centroInicial;
@@ -56,6 +57,14 @@ class _MapaPantallaState extends State<MapaPantalla> {
   late String? _distritoId = widget.distritoInicial;
   String? _categoriaId;
   PeriodoMapa _periodo = PeriodoMapa.semana;
+
+  // Borrador de la tarjeta «Filtros»: solo se aplica con «Aplicar filtros».
+  String? _bDistrito;
+  String? _bCategoria;
+  PeriodoMapa _bPeriodo = PeriodoMapa.semana;
+  int _versionFiltros = 0;
+  bool _verTodos = false;
+  static const int _tope = 5;
 
   Consulta<MapaPublico>? _mapa;
   int _generacion = 0;
@@ -162,6 +171,7 @@ class _MapaPantallaState extends State<MapaPantalla> {
   @override
   void initState() {
     super.initState();
+    _bDistrito = _distritoId;
     _cargarCatalogos();
     _consultar();
   }
@@ -203,6 +213,24 @@ class _MapaPantallaState extends State<MapaPantalla> {
     setState(() => _mapa = r);
   }
 
+  void _aplicarFiltros() {
+    _distritoId = _bDistrito;
+    _categoriaId = _bCategoria;
+    _periodo = _bPeriodo;
+    _verTodos = false;
+    _consultar();
+  }
+
+  void _limpiarFiltros() {
+    setState(() {
+      _bDistrito = null;
+      _bCategoria = null;
+      _bPeriodo = PeriodoMapa.semana;
+      _versionFiltros++;
+    });
+    _aplicarFiltros();
+  }
+
   void _alFallarTesela() {
     if (_teselasFallidas) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -223,16 +251,17 @@ class _MapaPantallaState extends State<MapaPantalla> {
         children: [
           Semantics(
             header: true,
-            child: Text('Mapa de incidentes', style: tema.headlineSmall),
+            child: Text('Mapa de incidencias', style: tema.headlineSmall),
           ),
           const SizedBox(height: Espaciado.s1),
           Text(
-            'Incidentes reportados que una institución ya verificó, en el lugar informado. '
-            'Pulsa «Mi ubicación» para ver qué tan cerca están; tu ubicación no se envía ni se guarda.',
+            'Incidentes verificados por una institución. Tu ubicación no se envía ni se guarda.',
             style: tema.bodyLarge,
           ),
           const SizedBox(height: Espaciado.s2),
-          _filtros(),
+          _contadores(
+            mapa is ConsultaObtenida<MapaPublico> ? mapa.valor : null,
+          ),
           const SizedBox(height: Espaciado.s2),
           Align(
             alignment: Alignment.centerLeft,
@@ -256,6 +285,8 @@ class _MapaPantallaState extends State<MapaPantalla> {
               padding: const EdgeInsets.only(top: Espaciado.s1),
               child: _aviso(Icons.location_disabled_outlined, _avisoUbicacion!),
             ),
+          const SizedBox(height: Espaciado.s2),
+          _filtros(),
           const SizedBox(height: Espaciado.s2),
           if (!widget.mostrarTeselas || _teselasFallidas)
             _aviso(
@@ -295,74 +326,185 @@ class _MapaPantallaState extends State<MapaPantalla> {
     ),
   );
 
-  Widget _filtros() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // P8: el mapa puede abrirse con un distrito (aviso preventivo) antes de cargar el catálogo; el
-        // campo se recrea al llegar las opciones y solo muestra un valor que exista en ellas.
-        KeyedSubtree(
-          key: ValueKey('distritos-${_distritos.length}'),
-          child: DropdownButtonFormField<String?>(
-            key: const Key('mapaDistrito'),
-            initialValue: _distritos.any((d) => d.id == _distritoId)
-                ? _distritoId
-                : null,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Distrito'),
-            items: [
-              const DropdownMenuItem(
-                value: null,
-                child: Text('Todos los distritos'),
-              ),
-              for (final d in _distritos)
-                DropdownMenuItem(value: d.id, child: Text(d.nombre)),
-            ],
-            onChanged: (v) {
-              _distritoId = v;
-              _consultar();
-            },
+  Widget _contadores(MapaPublico? datos) {
+    final n = datos?.puntos.length;
+    Widget celda(IconData icono, String valor, String etiqueta) => Expanded(
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(Espaciado.s1),
+          child: MergeSemantics(
+            child: Column(
+              children: [
+                CuadroIcono(
+                  icono: icono,
+                  color: Colores.principal,
+                  fondo: Colores.seleccion,
+                  tamano: 36,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  valor,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  etiqueta,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colores.textoSecundario),
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: Espaciado.s1),
-        DropdownButtonFormField<String?>(
-          key: const Key('mapaCategoria'),
-          initialValue: _categoriaId,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Categoría'),
-          items: [
-            const DropdownMenuItem(
-              value: null,
-              child: Text('Todas las categorías'),
-            ),
-            for (final c in _categorias)
-              DropdownMenuItem(value: c.id, child: Text(c.nombre)),
-          ],
-          onChanged: (v) {
-            _categoriaId = v;
-            _consultar();
-          },
-        ),
-        const SizedBox(height: Espaciado.s1),
-        Text('Período', style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: Espaciado.s1,
-          runSpacing: Espaciado.s1,
-          children: [
-            for (final p in PeriodoMapa.values)
-              ChoiceChip(
-                label: Text(p.texto),
-                selected: _periodo == p,
-                onSelected: (_) {
-                  if (_periodo == p) return;
-                  setState(() => _periodo = p);
-                  _consultar();
-                },
-              ),
-          ],
-        ),
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        celda(Icons.place_outlined, n?.toString() ?? '–', 'Incidentes'),
+        const SizedBox(width: Espaciado.s1),
+        // Solo se publican hechos verificados: el total de verificados es el de las publicaciones.
+        celda(Icons.verified_outlined, n?.toString() ?? '–', 'Verificados'),
+        const SizedBox(width: Espaciado.s1),
+        celda(Icons.schedule, _periodo.texto, 'Período'),
       ],
+    );
+  }
+
+  Widget _filtros() {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Theme(
+        // Sin las líneas divisorias que ExpansionTile dibuja arriba y abajo.
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          key: const Key('mapaFiltros'),
+          shape: const Border(),
+          collapsedShape: const Border(),
+          visualDensity: VisualDensity.compact,
+          initiallyExpanded: false,
+          leading: const Icon(
+            Icons.filter_alt_outlined,
+            color: Colores.principal,
+          ),
+          title: const Text('Filtros'),
+          childrenPadding: const EdgeInsets.fromLTRB(
+            Espaciado.s2,
+            0,
+            Espaciado.s2,
+            Espaciado.s2,
+          ),
+          children: [
+            // P8: el mapa puede abrirse con un distrito (aviso preventivo) antes de cargar el catálogo; el
+            // campo se recrea al llegar las opciones y solo muestra un valor que exista en ellas.
+            LayoutBuilder(
+              builder: (context, caja) {
+                final distrito = KeyedSubtree(
+                  key: ValueKey(
+                    'distritos-${_distritos.length}-$_versionFiltros',
+                  ),
+                  child: DropdownButtonFormField<String?>(
+                    key: const Key('mapaDistrito'),
+                    initialValue: _distritos.any((d) => d.id == _bDistrito)
+                        ? _bDistrito
+                        : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Distrito',
+                      prefixIcon: Icon(Icons.place_outlined),
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('Todos', overflow: TextOverflow.ellipsis),
+                      ),
+                      for (final d in _distritos)
+                        DropdownMenuItem(value: d.id, child: Text(d.nombre)),
+                    ],
+                    onChanged: (v) => _bDistrito = v,
+                  ),
+                );
+                final categoria = KeyedSubtree(
+                  key: ValueKey('categorias-$_versionFiltros'),
+                  child: DropdownButtonFormField<String?>(
+                    key: const Key('mapaCategoria'),
+                    initialValue: _bCategoria,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Categoría',
+                      prefixIcon: Icon(Icons.grid_view_outlined),
+                    ),
+                    items: [
+                      const DropdownMenuItem(
+                        value: null,
+                        child: Text('Todas', overflow: TextOverflow.ellipsis),
+                      ),
+                      for (final c in _categorias)
+                        DropdownMenuItem(value: c.id, child: Text(c.nombre)),
+                    ],
+                    onChanged: (v) => _bCategoria = v,
+                  ),
+                );
+                final ancho =
+                    caja.maxWidth >= 300 &&
+                    MediaQuery.textScalerOf(context).scale(16) <= 20;
+                if (!ancho) {
+                  return Column(
+                    children: [
+                      distrito,
+                      const SizedBox(height: Espaciado.s1),
+                      categoria,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: distrito),
+                    const SizedBox(width: Espaciado.s1),
+                    Expanded(child: categoria),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: Espaciado.s1),
+            DropdownButtonFormField<PeriodoMapa>(
+              key: const Key('mapaPeriodo'),
+              initialValue: _bPeriodo,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Período',
+                prefixIcon: Icon(Icons.calendar_today_outlined),
+              ),
+              items: [
+                for (final p in PeriodoMapa.values)
+                  DropdownMenuItem(value: p, child: Text(p.texto)),
+              ],
+              onChanged: (v) {
+                if (v != null) setState(() => _bPeriodo = v);
+              },
+            ),
+            const SizedBox(height: Espaciado.s1),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: Espaciado.s1,
+              runSpacing: Espaciado.s1,
+              children: [
+                TextButton(
+                  onPressed: _limpiarFiltros,
+                  child: const Text('Limpiar'),
+                ),
+                FilledButton(
+                  onPressed: _aplicarFiltros,
+                  child: const Text('Aplicar filtros'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -474,16 +616,28 @@ class _MapaPantallaState extends State<MapaPantalla> {
         ];
       case ConsultaObtenida(:final valor):
         return [
-          Semantics(
-            header: true,
-            child: Text(
-              valor.puntos.isEmpty
-                  ? 'Sin incidentes publicados'
-                  : valor.puntos.length == 1
-                  ? '1 incidente publicado'
-                  : '${valor.puntos.length} incidentes publicados',
-              style: tema.titleMedium,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text('Incidentes en el área', style: tema.titleMedium),
+                ),
+              ),
+              if (valor.puntos.length > _tope)
+                TextButton(
+                  onPressed: () => setState(() => _verTodos = !_verTodos),
+                  child: Text(_verTodos ? 'Ver menos' : 'Ver todos →'),
+                ),
+            ],
+          ),
+          Text(
+            valor.puntos.isEmpty
+                ? 'Sin incidentes publicados'
+                : valor.puntos.length == 1
+                ? '1 incidente publicado'
+                : '${valor.puntos.length} incidentes publicados',
+            style: tema.bodyLarge,
           ),
           const SizedBox(height: Espaciado.s1),
           if (valor.puntos.isEmpty)
@@ -500,7 +654,9 @@ class _MapaPantallaState extends State<MapaPantalla> {
                 style: tema.bodyMedium,
               ),
             ),
-          for (final p in _ordenados(valor.puntos))
+          for (final p in _ordenados(
+            valor.puntos,
+          ).take(_verTodos ? valor.puntos.length : _tope))
             Card(
               child: MergeSemantics(
                 child: ListTile(
@@ -531,7 +687,7 @@ class _MapaPantallaState extends State<MapaPantalla> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Por privacidad, algunos casos no se muestran en el mapa. Se informa solo su total por distrito y mes.',
+              'Por privacidad, algunos casos solo se cuentan por distrito y mes.',
               style: tema.bodyMedium,
             ),
             for (final r in valor.reservados)

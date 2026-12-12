@@ -14,6 +14,12 @@ class ContenidoPublico {
     required this.privacidad,
     required this.contactosAprobados,
     required this.contactos,
+    this.pasos = const [],
+    this.destinatario,
+    this.mapa,
+    this.importante = const [],
+    this.enlacePrivacidad,
+    this.enlaceDesarrolladores,
   });
 
   final int version;
@@ -26,6 +32,24 @@ class ContenidoPublico {
   final List<SeccionPrivacidad> privacidad;
   final bool contactosAprobados;
   final List<ContactoEmergencia> contactos;
+
+  /// Contenido estructurado de «Conoce AyniSafe» (versión 9). Todos opcionales: con un cliente o un
+  /// contenido anteriores la app usa `finalidad` y `funcionamiento`.
+  final List<PasoApp> pasos;
+  final String? destinatario;
+  final String? mapa;
+  final List<String> importante;
+  final String? enlacePrivacidad;
+  final String? enlaceDesarrolladores;
+
+  /// Hay estructura completa y aprobada para las tarjetas nuevas.
+  bool get appEstructurada =>
+      appAprobada &&
+      finalidad != null &&
+      pasos.isNotEmpty &&
+      destinatario != null &&
+      mapa != null &&
+      importante.isNotEmpty;
 
   static ContenidoPublico? desdeJson(Object? json) {
     if (json is! Map<String, dynamic>) return null;
@@ -51,6 +75,7 @@ class ContenidoPublico {
 
     final finalidad = app['finalidad'];
     final funcionamiento = app['funcionamiento'];
+    final enlaces = app['enlaces'];
     return ContenidoPublico(
       version: version,
       appAprobada: app['estado'] == 'aprobado',
@@ -62,7 +87,43 @@ class ContenidoPublico {
       privacidad: lista(priv['secciones'], SeccionPrivacidad.desdeJson),
       contactosAprobados: con['estado'] == 'aprobado',
       contactos: lista(con['items'], ContactoEmergencia.desdeJson),
+      pasos: lista(app['pasos'], PasoApp.desdeJson),
+      destinatario: app['destinatario'] is String
+          ? app['destinatario'] as String
+          : null,
+      mapa: app['mapa'] is String ? app['mapa'] as String : null,
+      importante: lista(
+        app['importante'],
+        (e) => e is String && e.isNotEmpty ? e : null,
+      ),
+      enlacePrivacidad:
+          enlaces is Map<String, dynamic> && enlaces['privacidad'] is String
+          ? enlaces['privacidad'] as String
+          : null,
+      enlaceDesarrolladores:
+          enlaces is Map<String, dynamic> &&
+              enlaces['desarrolladores'] is String
+          ? enlaces['desarrolladores'] as String
+          : null,
     );
+  }
+}
+
+class PasoApp {
+  const PasoApp({required this.titulo, required this.texto});
+  final String titulo;
+  final String texto;
+
+  static PasoApp? desdeJson(Object? json) {
+    if (json is Map<String, dynamic> &&
+        json['titulo'] is String &&
+        json['texto'] is String) {
+      return PasoApp(
+        titulo: json['titulo'] as String,
+        texto: json['texto'] as String,
+      );
+    }
+    return null;
   }
 }
 

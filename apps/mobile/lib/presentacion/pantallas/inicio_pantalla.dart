@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../aplicacion/aviso.dart';
 import '../../datos/auth_repositorio.dart';
 import '../../datos/incidentes_repositorio.dart';
+import '../componentes/marca_ayni_safe.dart';
 import '../componentes/mensaje_accesible.dart';
 import '../componentes/tarjeta_mensaje.dart';
 import '../navegacion/destinos.dart';
@@ -155,7 +156,7 @@ class InicioPantalla extends StatelessWidget {
                 leading: const Icon(Icons.manage_search),
                 title: const Text('Consultar con código'),
                 subtitle: const Text(
-                  'Si reportaste sin cuenta, revisa el estado con tu referencia y código.',
+                  '¿Reportaste sin cuenta? Consulta con tu código.',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => alNavegar(Destino.consultarCodigo),
@@ -166,7 +167,7 @@ class InicioPantalla extends StatelessWidget {
           const TarjetaMensaje(
             icono: Icons.shield_outlined,
             child: Text(
-              'Para una emergencia, abre Contactos y llama al servicio correspondiente.',
+              'En una emergencia, abre Contactos y llama.',
             ),
           ),
           const SizedBox(height: Espaciado.s2),
@@ -242,44 +243,46 @@ class _BloqueReportar extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(22),
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ExcludeSemantics(
-              child: Icon(
-                Icons.health_and_safety_rounded,
-                color: Colores.iconoSobreOscuro,
-                size: 54,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Semantics(
-              header: true,
-              child: const Text(
-                '¿Necesitas reportar?',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Elige la categoría, describe lo que pasa y marca el punto. Reportar no reemplaza una llamada de emergencia.',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 18),
-            FilledButton.icon(
-              onPressed: alPulsar,
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text('Reportar un incidente'),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF0D796F),
+            // Logo propio (DESIGN.md, «Logotipo») en lugar del icono genérico; decorativo.
+            const SimboloAyniSafe(tamano: 64),
+            const SizedBox(width: Espaciado.s2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: const Text(
+                      '¿Necesitas reportar?',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Elige la categoría, describe y marca el punto.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    onPressed: alPulsar,
+                    icon: const Icon(Icons.arrow_forward),
+                    label: const Text('Reportar un incidente'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: const Color(0xFF0D796F),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

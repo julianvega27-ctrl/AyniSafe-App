@@ -131,15 +131,15 @@ String? cab(SolicitudRegistrada s, String nombre) {
 
 void main() {
   group('sección de fotos en el formulario (11.1)', () {
-    testWidgets('va después de la evaluación y antes del teléfono, vacía al abrir', (tester) async {
+    testWidgets('en el paso 2 va antes del teléfono, vacía al abrir', (tester) async {
       final e = Escenario();
       await e.controlador.cargarCategorias();
+      e.controlador.paso = 2;
       await tester.pumpWidget(e.widget());
       await tester.pumpAndSettle();
       final fotos = tester.getTopLeft(find.text('Fotos (opcional)')).dy;
       final telefono = tester.getTopLeft(find.text('Teléfono de contacto')).dy;
-      final descripcion = tester.getTopLeft(find.text('Describe lo sucedido')).dy;
-      expect(descripcion < fotos, isTrue);
+      expect(find.text('Describe lo sucedido'), findsNothing, reason: 'es del paso 1');
       expect(fotos < telefono, isTrue);
       expect(find.text('Adjuntar foto opcional'), findsOneWidget);
       expect(e.controlador.fotos, isEmpty);
@@ -148,6 +148,7 @@ void main() {
     testWidgets('permiso de cámara denegado: explica y deja enviar sin fotos', (tester) async {
       final e = Escenario(token: 't', seleccion: [const SeleccionDenegada()]);
       await e.completar();
+      e.controlador.paso = 2;
       await tester.pumpWidget(e.widget());
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('adjuntarFoto')));
@@ -167,6 +168,7 @@ void main() {
       for (var i = 0; i < 3; i++) {
         await e.controlador.agregarFoto(OrigenFoto.galeria);
       }
+      e.controlador.paso = 2;
       await tester.pumpWidget(e.widget());
       await tester.pumpAndSettle();
       final boton = tester.widget<OutlinedButton>(
@@ -187,6 +189,7 @@ void main() {
       final e = Escenario(token: 't', seleccion: [FotoElegida(grande)]);
       await e.completar();
       await e.controlador.agregarFoto(OrigenFoto.galeria);
+      e.controlador.paso = 2;
       await tester.pumpWidget(e.widget());
       await tester.pumpAndSettle();
       expect(find.textContaining('supera 5 MB'), findsOneWidget);
