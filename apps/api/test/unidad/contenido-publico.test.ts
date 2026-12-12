@@ -29,6 +29,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   7: 'b76a97858d1ee2c549cd8e02a9cbb121',
   // asistente-redaccion-reporte (08/12/2026): seccion del asistente de redaccion, inactivo en la version publica (ADR-012, opcion D).
   8: 'e68dd015cb8af30ec6c03edfbbaea2dd',
+  // ajustes-ui-ux-movil (12/12/2026): contenido estructurado de «Conoce AyniSafe» (pasos, destinatario, mapa, importante, enlaces); se conserva funcionamiento.
+  9: 'a11c531a9efb3b5a44759f930a288eab',
 };
 
 function huella(): string {
@@ -127,6 +129,45 @@ describe('validarContenido', () => {
     const devs = copia();
     devs.desarrolladores = { estado: 'aprobado', personas: [] };
     expect(errores(devs).length).toBeGreaterThan(0);
+  });
+
+  // ajustes-ui-ux-movil: contenido estructurado de «Conoce AyniSafe» (todo junto, sin textos vacios, sin romper funcionamiento).
+  it('app estructurada: valida, conserva funcionamiento y rechaza pasos, viñetas o enlaces incompletos', () => {
+    const ok = copia();
+    expect(errores(ok)).toEqual([]);
+    expect(typeof ok.app.funcionamiento).toBe('string');
+    expect(ok.app.pasos).toHaveLength(4);
+    const sinEstructura = copia();
+    for (const k of ['pasos', 'destinatario', 'mapa', 'importante', 'enlaces']) delete sinEstructura.app[k];
+    expect(errores(sinEstructura)).toEqual([]); // cliente anterior: solo finalidad y funcionamiento
+    const tresPasos = copia();
+    tresPasos.app.pasos = tresPasos.app.pasos.slice(0, 3);
+    expect(errores(tresPasos).length).toBeGreaterThan(0);
+    const pasoVacio = copia();
+    pasoVacio.app.pasos[1] = { titulo: 'Marca el lugar', texto: ' ' };
+    expect(errores(pasoVacio).length).toBeGreaterThan(0);
+    const vinietaVacia = copia();
+    vinietaVacia.app.importante = ['Ok', ''];
+    expect(errores(vinietaVacia).length).toBeGreaterThan(0);
+    const sinViniietas = copia();
+    sinViniietas.app.importante = [];
+    expect(errores(sinViniietas).length).toBeGreaterThan(0);
+    const faltaDestinatario = copia();
+    delete faltaDestinatario.app.destinatario;
+    expect(errores(faltaDestinatario).length).toBeGreaterThan(0);
+    const enlaceIncompleto = copia();
+    enlaceIncompleto.app.enlaces = { privacidad: 'Cómo cuidamos tu información' };
+    expect(errores(enlaceIncompleto).length).toBeGreaterThan(0);
+    const pendienteConEstructura = copia();
+    pendienteConEstructura.app = { estado: 'pendiente', pasos: ok.app.pasos };
+    expect(errores(pendienteConEstructura).length).toBeGreaterThan(0);
+  });
+
+  it('el contenido estructurado no promete atencion ni participacion confirmada de instituciones', () => {
+    const texto = JSON.stringify([fuente.app.pasos, fuente.app.destinatario, fuente.app.mapa, fuente.app.importante]);
+    expect(texto).not.toMatch(/ya participan|te atender[eé]mos|garantizamos|ayuda en camino/i);
+    expect(fuente.app.importante.join(' ')).toContain('no garantiza');
+    expect(fuente.app.importante.join(' ')).toContain('no despacha emergencias');
   });
 
   // portada-pasos-emergencia: guia con aprobacion propia; aprobada exige aviso, 4 pasos y nota del piloto.

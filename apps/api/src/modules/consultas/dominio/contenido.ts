@@ -24,10 +24,26 @@ export interface ContactoEmergencia {
   readonly verificadoAt: string;
 }
 
+/**
+ * Seccion de aplicacion. `pasos`, `destinatario`, `mapa`, `importante` y `enlaces` son el contenido estructurado de
+ * «Conoce AyniSafe» (cambio ajustes-ui-ux-movil, version 9): opcionales y todos juntos. `funcionamiento` se conserva
+ * para la web y para las versiones anteriores de la app.
+ */
+export interface SeccionApp {
+  readonly estado: EstadoAprobacion;
+  readonly finalidad?: string;
+  readonly funcionamiento?: string;
+  readonly pasos?: readonly SeccionTexto[];
+  readonly destinatario?: string;
+  readonly mapa?: string;
+  readonly importante?: readonly string[];
+  readonly enlaces?: { readonly privacidad: string; readonly desarrolladores: string };
+}
+
 export interface ContenidoPublico {
   readonly version: number;
   readonly actualizadoAt: string;
-  readonly app: { readonly estado: EstadoAprobacion; readonly finalidad?: string; readonly funcionamiento?: string };
+  readonly app: SeccionApp;
   /** Alcance del piloto: pendiente y sin texto hasta que el equipo lo apruebe. */
   readonly piloto: { readonly estado: EstadoAprobacion; readonly texto?: string };
   readonly desarrolladores: { readonly estado: EstadoAprobacion; readonly personas?: readonly Persona[] };
@@ -49,6 +65,9 @@ export interface ContenidoPublico {
 
 /** Numero exacto de pasos de la guia aprobada. */
 export const PASOS_GUIA = 4;
+
+/** Pasos del contenido estructurado de «Conoce AyniSafe». */
+export const PASOS_APP = 4;
 
 export type ResultadoContenido =
   | { readonly ok: true; readonly contenido: ContenidoPublico }
@@ -92,6 +111,25 @@ function lista(o: Obj, campo: string, donde: string, errores: string[]): unknown
 }
 
 /** Valida la fuente completa. Devuelve todos los errores, sin lanzar. */
+/** Contenido estructurado de «Conoce AyniSafe»: todos los campos juntos y sin textos vacios. */
+function validarEstructuraApp(app: Obj, errores: string[]): void {
+  const pasos = Array.isArray(app.pasos) ? app.pasos : [];
+  if (pasos.length !== PASOS_APP) errores.push(`app.pasos: exige exactamente ${PASOS_APP} pasos`);
+  pasos.forEach((p, i) => {
+    if (!esObjeto(p) || !textoNoVacio(p.titulo) || !textoNoVacio(p.texto)) errores.push(`app.pasos[${i}]: exige titulo y texto`);
+    else claves(p, ['titulo', 'texto'], `app.pasos[${i}]`, errores);
+  });
+  if (!textoNoVacio(app.destinatario)) errores.push('app.destinatario: texto obligatorio');
+  if (!textoNoVacio(app.mapa)) errores.push('app.mapa: texto obligatorio');
+  if (!Array.isArray(app.importante) || app.importante.length === 0 || !app.importante.every(textoNoVacio)) {
+    errores.push('app.importante: lista no vacia de textos no vacios');
+  }
+  const enlaces = app.enlaces;
+  if (!esObjeto(enlaces) || !textoNoVacio(enlaces.privacidad) || !textoNoVacio(enlaces.desarrolladores)) {
+    errores.push('app.enlaces: exige privacidad y desarrolladores');
+  } else claves(enlaces, ['privacidad', 'desarrolladores'], 'app.enlaces', errores);
+}
+
 export function validarContenido(entrada: unknown): ResultadoContenido {
   const errores: string[] = [];
   if (!esObjeto(entrada)) return { ok: false, errores: ['el contenido debe ser un objeto'] };
@@ -104,13 +142,15 @@ export function validarContenido(entrada: unknown): ResultadoContenido {
   const app = entrada.app;
   if (!esObjeto(app)) errores.push('app: obligatoria');
   else {
-    claves(app, ['estado', 'finalidad', 'funcionamiento'], 'app', errores);
+    claves(app, ['estado', 'finalidad', 'funcionamiento', 'pasos', 'destinatario', 'mapa', 'importante', 'enlaces'], 'app', errores);
     const estado = estadoDe(app, 'app', errores);
-    const hayTexto = app.finalidad !== undefined || app.funcionamiento !== undefined;
+    const hayEstructura = ['pasos', 'destinatario', 'mapa', 'importante', 'enlaces'].some((k) => app[k] !== undefined);
+    const hayTexto = app.finalidad !== undefined || app.funcionamiento !== undefined || hayEstructura;
     if (estado === 'aprobado' && !(textoNoVacio(app.finalidad) && textoNoVacio(app.funcionamiento))) {
       errores.push('app: aprobada exige finalidad y funcionamiento');
     }
     if (estado === 'pendiente' && hayTexto) errores.push('app: pendiente no lleva texto');
+    if (hayEstructura) validarEstructuraApp(app, errores);
   }
 
   // piloto
