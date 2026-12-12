@@ -55,6 +55,52 @@ final class EnvioListo extends EstadoEnvio {
   final bool codigoGuardado;
 }
 
+/// Estado del asistente de redacción (RF62). Ninguno bloquea el formulario ni el envío.
+sealed class EstadoAsistente {
+  const EstadoAsistente();
+}
+
+final class AsistenteInactivo extends EstadoAsistente {
+  const AsistenteInactivo();
+}
+
+final class AsistentePidiendo extends EstadoAsistente {
+  const AsistentePidiendo();
+}
+
+/// Sugerencia válida. `aplicada` tras pulsar «Aplicar»: la tarjeta sigue visible (con los contactos si
+/// es un caso grave) para que el ciudadano la compare con lo que envía.
+final class AsistenteConSugerencia extends EstadoAsistente {
+  const AsistenteConSugerencia(this.sugerencia, {this.aplicada = false});
+  final SugerenciaReporte sugerencia;
+  final bool aplicada;
+}
+
+/// La API respondió sin sugerencia (`null` o `ASISTENTE_NO_DISPONIBLE`).
+final class AsistenteSinSugerencia extends EstadoAsistente {
+  const AsistenteSinSugerencia();
+}
+
+/// Sin red o tiempo agotado: el texto se conserva.
+final class AsistenteSinConexion extends EstadoAsistente {
+  const AsistenteSinConexion();
+}
+
+final class AsistenteLimite extends EstadoAsistente {
+  const AsistenteLimite(this.texto);
+  final String texto;
+}
+
+const int textoLibreMinimo = 5;
+const int textoLibreMaximo = 1500;
+
+const String textoAsistenteSinConexion =
+    'No pudimos ordenar tu texto ahora. Completa el formulario; tu texto sigue aquí.';
+const String textoAsistenteSinSugerencia =
+    'Esta vez no hay sugerencia. Completa el formulario con tus palabras; tu texto sigue aquí.';
+const String textoAsistenteDesactivado =
+    'El asistente de redacción no está disponible en esta versión. Completa el formulario; lo que escribiste sigue en la descripción.';
+
 /// Estado de una foto elegida (P5.2).
 enum EstadoFoto { lista, subiendo, adjuntada, fallida, rechazada, noAdmitida }
 
@@ -151,6 +197,114 @@ class ReporteControlador extends ChangeNotifier {
   bool get muestraEvaluacion =>
       preguntaHeridos && samuInterviene(categoriaId, heridos, atencionMedica);
   bool get muestraCantidad => muestraEvaluacion && heridos == Respuesta.si;
+
+  // --- Asistente de redacción (RF62). El texto libre no forma parte del cuerpo del registro.
+  String textoLibre = '';
+  String? errorTextoLibre;
+  EstadoAsistente asistente = const AsistenteInactivo();
+
+  /// true tras un 503 `ASISTENTE_DESACTIVADO`: el recuadro se oculta mientras viva este formulario (con
+  /// el shell, mientras la app siga abierta) y no se vuelve a pedir.
+  bool asistenteDesactivado = false;
+
+  /// Categoría de la última sugerencia aplicada; solo se envía para medir (EQ-22).
+  String? get categoriaSugerida => _categoriaSugerida;
+  String? _categoriaSugerida;
+
+  /// Cambia cada vez que se aplica una sugerencia: la vista recrea el selector de categoría.
+  int aplicaciones = 0;
+
+  /// Identifica la solicitud en curso; una respuesta de otra (tardía) se descarta.
+  int _pedido = 0;
+
+  bool get muestraAsistente => !esInvitado && !asistenteDesactivado;
+
+  void cambiarTextoLibre(String texto) {
+    textoLibre = texto;
+    if (errorTextoLibre != null) errorTextoLibre = null;
+    notifyListeners();
+  }
+
+  /// Pide la sugerencia solo al pulsar «Ordenar mi reporte». El formulario sigue operable mientras espera.
+  Future<void> pedirSugerencia() async {
+    final token = _obtenerToken();
+    if (token == null || asistenteDesactivado || asistente is AsistentePidiendo) return;
+    final texto = textoLibre.trim();
+    final largo = texto.runes.length;
+    if (largo < textoLibreMinimo || largo > textoLibreMaximo) {
+      errorTextoLibre = 'Escribe entre $textoLibreMinimo y $textoLibreMaximo caracteres para ordenar tu reporte.';
+      notifyListeners();
+      return;
+    }
+    errorTextoLibre = null;
+    final pedido = ++_pedido;
+    asistente = const AsistentePidiendo();
+    notifyListeners();
+    final r = await _repositorio.sugerir(texto, token);
+    if (pedido != _pedido) return; // Se envió o se reinició el formulario mientras tanto.
+    switch (r) {
+      case SugerenciaObtenida(:final sugerencia):
+        asistente = AsistenteConSugerencia(sugerencia);
+      case SinSugerencia():
+        asistente = const AsistenteSinSugerencia();
+      case SugerenciaSinConexion():
+        asistente = const AsistenteSinConexion();
+      case SugerenciaLimite(:final segundos):
+        asistente = AsistenteLimite(textoDeEspera(segundos, _ahora()));
+      case SugerenciaSesionInvalida():
+        asistente = const AsistenteInactivo();
+        aviso = const Aviso(
+          TipoAviso.error,
+          'Tu sesión ya no es válida. Inicia sesión de nuevo; lo que escribiste se conserva mientras la app siga abierta.',
+        );
+        cuandoSesionInvalida?.call();
+      case AsistenteDesactivado():
+        asistente = const AsistenteInactivo();
+        asistenteDesactivado = true;
+        aviso = const Aviso(TipoAviso.info, textoAsistenteDesactivado);
+        if (descripcion.trim().isEmpty) {
+          _editar(() => descripcion = texto.runes.length > descripcionMaxima ? String.fromCharCodes(texto.runes.take(descripcionMaxima)) : texto);
+        }
+    }
+    notifyListeners();
+  }
+
+  bool _sugerenciaDisponible(SugerenciaReporte s) => switch (categorias) {
+    ConsultaObtenida(:final valor) => valor.any((c) => c.id == s.categoriaId),
+    _ => false,
+  };
+
+  /// true si «Aplicar» reemplazaría algo escrito: otra descripción, otra categoría o respuestas que la
+  /// categoría sugerida descartaría. La vista pide confirmación antes de aplicar.
+  bool get aplicarNecesitaConfirmacion {
+    final a = asistente;
+    if (a is! AsistenteConSugerencia) return false;
+    final s = a.sugerencia;
+    final actual = descripcion.trim();
+    if (actual.isNotEmpty && actual != s.descripcion.trim()) return true;
+    if (categoriaId != null && categoriaId != s.categoriaId) return true;
+    final conHeridos = categoriasConHeridos.contains(s.categoriaId);
+    if (!conHeridos && (heridos != null || cantidad != null || signosVida != null || consciente != null || sangrado != null)) return true;
+    if (!categoriasConAtencionMedica.contains(s.categoriaId) && atencionMedica != null) return true;
+    return false;
+  }
+
+  /// Rellena solo la categoría y la descripción. No envía ni toca ubicación, fotos, preguntas ni teléfono
+  /// (salvo las preguntas que la categoría nueva descarta, como al elegirla a mano).
+  void aplicarSugerencia() {
+    final a = asistente;
+    if (a is! AsistenteConSugerencia || estado is! EnvioEditando) return;
+    final s = a.sugerencia;
+    if (_sugerenciaDisponible(s)) {
+      elegirCategoria(s.categoriaId);
+      _categoriaSugerida = s.categoriaId;
+    }
+    cambiarDescripcion(s.descripcion);
+    errores = {...errores}..remove('descripcion');
+    asistente = AsistenteConSugerencia(s, aplicada: true);
+    aplicaciones++;
+    notifyListeners();
+  }
 
   // --- Mensajes
   Map<String, String> errores = const {};
@@ -445,6 +599,8 @@ class ReporteControlador extends ChangeNotifier {
         'atencionMedica': atencionMedica!.valor,
       'evaluacion': ?evaluacion,
       if (esInvitado) 'telefonoContacto': telefono.trim(),
+      if (!esInvitado && _categoriaSugerida != null)
+        'categoriaSugerida': _categoriaSugerida,
     };
   }
 
@@ -459,6 +615,11 @@ class ReporteControlador extends ChangeNotifier {
       );
       notifyListeners();
       return;
+    }
+    // Una sugerencia que llegue después del envío se descarta: se envía lo que hay en el formulario.
+    if (asistente is AsistentePidiendo) {
+      _pedido++;
+      asistente = const AsistenteInactivo();
     }
     // La clave y el contenido se congelan en el primer intento y se reutilizan al reintentar.
     _clave ??= _nuevaClave();
@@ -563,6 +724,11 @@ class ReporteControlador extends ChangeNotifier {
     }
     fotos.clear();
     avisoFotos = null;
+    textoLibre = '';
+    errorTextoLibre = null;
+    asistente = const AsistenteInactivo();
+    _categoriaSugerida = null;
+    _pedido++;
     errores = const {};
     aviso = null;
     avisoUbicacion = null;

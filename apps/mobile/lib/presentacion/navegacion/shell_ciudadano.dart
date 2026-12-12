@@ -254,6 +254,10 @@ class _ShellCiudadanoState extends State<ShellCiudadano>
       mostrarTeselas: Servicios.of(context).mostrarTeselas,
       alVerMisReportes: () => _navegar(Destino.misReportes),
       alConsultarCodigo: () => _navegar(Destino.consultarCodigo),
+      // Caso grave del asistente: solo los contactos del catálogo verificado (decisión del 08/12/2026).
+      contactosEmergencia: (_) => ContenidoCargado(
+        constructor: (_, contenido) => BloqueContactos(contenido: contenido),
+      ),
     ),
     Destino.mapa => MapaPantalla(
       key: ValueKey('mapa-${_distritoMapa ?? ''}'),
