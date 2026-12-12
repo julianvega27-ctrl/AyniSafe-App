@@ -135,13 +135,38 @@ Future<void> marcarYConfirmarPunto(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Paso 1 → paso 2 del formulario.
+Future<void> continuarAlPaso2(WidgetTester tester) => pulsar(tester, find.text('Continuar'));
+
+/// Paso 1 completo (categoría y descripción), sin avanzar.
+Future<void> completarPaso1(
+  WidgetTester tester, {
+  String categoria = 'Robo',
+}) async {
+  await elegirCategoria(tester, categoria);
+  await escribir(tester, 'Describe lo sucedido', 'Me arrebataron el celular');
+}
+
+/// Paso 1 válido y paso 2 abierto.
+Future<void> irAlPaso2(WidgetTester tester, {String categoria = 'Robo'}) async {
+  await completarPaso1(tester, categoria: categoria);
+  await continuarAlPaso2(tester);
+}
+
+/// Desde el paso 1: avanza, confirma el punto y envía.
+Future<void> enviarDesdePaso1(WidgetTester tester) async {
+  await continuarAlPaso2(tester);
+  await marcarYConfirmarPunto(tester);
+  await pulsar(tester, find.text('Enviar reporte'));
+}
+
 Future<void> completarBasico(
   WidgetTester tester, {
   String categoria = 'Robo',
   bool invitado = false,
 }) async {
-  await elegirCategoria(tester, categoria);
-  await escribir(tester, 'Describe lo sucedido', 'Me arrebataron el celular');
+  await completarPaso1(tester, categoria: categoria);
+  await continuarAlPaso2(tester);
   await marcarYConfirmarPunto(tester);
   if (invitado) {
     await tester.ensureVisible(
@@ -180,6 +205,9 @@ void main() {
         final m = Montaje();
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
+        expect(find.byKey(const Key('burbujaReporteIa')), findsNothing);
+        await irAlPaso2(tester);
+        expect(find.text('Paso 2 de 2'), findsOneWidget);
         expect(
           find.widgetWithText(TextField, 'Teléfono de contacto'),
           findsOneWidget,
@@ -205,9 +233,9 @@ void main() {
           ),
           findsOneWidget,
         );
-        await marcarYConfirmarPunto(tester);
-        await enviar(tester);
+        await pulsar(tester, find.text('Continuar'));
         expect(m.envios, isEmpty);
+        expect(find.text('Paso 1 de 2'), findsOneWidget);
         expect(
           find.textContaining('Explica qué otra emergencia está ocurriendo'),
           findsOneWidget,
@@ -223,7 +251,7 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Accidente de tránsito');
+        await completarPaso1(tester, categoria: 'Accidente de tránsito');
         expect(find.text('¿Hay heridos?'), findsOneWidget);
         expect(find.text('¿Se necesita atención médica?'), findsOneWidget);
         for (final b in tester.widgetList<SegmentedButton<Respuesta>>(
@@ -232,7 +260,7 @@ void main() {
           expect(b.selected, isEmpty);
           expect(b.segments.map((s) => s.value), Respuesta.values);
         }
-        await enviar(tester);
+        await enviarDesdePaso1(tester);
         final cuerpo = m.envios.single.json!;
         expect(cuerpo.containsKey('heridos'), isFalse);
         expect(cuerpo.containsKey('atencionMedica'), isFalse);
@@ -245,13 +273,13 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Pelea');
+        await completarPaso1(tester, categoria: 'Pelea');
         expect(find.text('¿Se necesita atención médica?'), findsNothing);
         await pulsar(tester, find.text('No sé'));
         expect(m.controlador.heridos, Respuesta.noSe);
         await elegirCategoria(tester, 'Robo');
         expect(find.text('¿Hay heridos?'), findsNothing);
-        await enviar(tester);
+        await enviarDesdePaso1(tester);
         expect(m.envios.single.json!.containsKey('heridos'), isFalse);
       },
     );
@@ -269,7 +297,7 @@ void main() {
       final m = Montaje(token: 'tok');
       await tester.pumpWidget(m.widget());
       await tester.pumpAndSettle();
-      await completarBasico(tester, categoria: 'Pelea');
+      await completarPaso1(tester, categoria: 'Pelea');
       expect(find.byKey(const Key('evaluacionSamu')), findsNothing);
       await pulsar(tester, opcion('preguntaHeridos', 'Sí'));
       expect(find.byKey(const Key('evaluacionSamu')), findsOneWidget);
@@ -284,7 +312,7 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Pelea');
+        await completarPaso1(tester, categoria: 'Pelea');
         await pulsar(tester, opcion('preguntaHeridos', 'Sí'));
         await pulsar(tester, find.byKey(const Key('cantidad-2')));
         await pulsar(tester, opcion('evaluacionConsciente', 'No'));
@@ -294,7 +322,7 @@ void main() {
         expect(m.controlador.consciente, Respuesta.no);
         expect(m.controlador.cantidad, const CantidadHeridos.conocida(2));
         await pulsar(tester, opcion('preguntaHeridos', 'No'));
-        await enviar(tester);
+        await enviarDesdePaso1(tester);
         final cuerpo = m.envios.single.json!;
         expect(cuerpo['heridos'], 'no');
         expect(cuerpo.containsKey('evaluacion'), isFalse);
@@ -305,7 +333,7 @@ void main() {
       final m = Montaje(token: 'tok');
       await tester.pumpWidget(m.widget());
       await tester.pumpAndSettle();
-      await completarBasico(tester, categoria: 'Pelea');
+      await completarPaso1(tester, categoria: 'Pelea');
       await pulsar(tester, opcion('preguntaHeridos', 'Sí'));
       await pulsar(tester, find.byKey(const Key('cantidad-otra')));
       await pulsar(tester, find.byKey(const Key('cantidad-sumar')));
@@ -313,7 +341,7 @@ void main() {
         tester,
         opcion('evaluacionSignosVida', 'No se han observado'),
       );
-      await enviar(tester);
+      await enviarDesdePaso1(tester);
       expect(m.envios.single.json!['evaluacion'], {
         'cantidadHeridos': 7,
         'personaPrincipal': {'signosVida': 'no_observados'},
@@ -326,12 +354,12 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Emergencia médica');
+        await completarPaso1(tester, categoria: 'Emergencia médica');
         expect(find.text('¿Hay heridos?'), findsOneWidget);
         expect(find.text('¿Se necesita atención médica?'), findsNothing);
         expect(find.byKey(const Key('evaluacionSamu')), findsOneWidget);
         expect(find.text('¿Cuántas personas heridas hay?'), findsNothing);
-        await enviar(tester);
+        await enviarDesdePaso1(tester);
         final cuerpo = m.envios.single.json!;
         expect(cuerpo.containsKey('heridos'), isFalse);
         expect(cuerpo.containsKey('evaluacion'), isFalse);
@@ -345,7 +373,7 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Accidente de tránsito');
+        await completarPaso1(tester, categoria: 'Accidente de tránsito');
         await pulsar(tester, opcion('preguntaAtencion', 'Sí'));
         expect(find.byKey(const Key('evaluacionSamu')), findsOneWidget);
         expect(find.text('¿Cuántas personas heridas hay?'), findsNothing);
@@ -364,10 +392,10 @@ void main() {
         };
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await completarBasico(tester, categoria: 'Pelea');
+        await completarPaso1(tester, categoria: 'Pelea');
         await pulsar(tester, opcion('preguntaHeridos', 'Sí'));
         await pulsar(tester, opcion('evaluacionSangrado', 'Sí'));
-        await enviar(tester);
+        await enviarDesdePaso1(tester);
         expect(m.controlador.sangrado, Respuesta.si);
         await enviar(tester, 'Reintentar envío');
         expect(m.envios, hasLength(2));
@@ -391,7 +419,9 @@ void main() {
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
         expect(m.ubicacion.solicitudes, 0);
+        await completarPaso1(tester);
         await escribir(tester, 'Describe lo sucedido', 'Texto que se conserva');
+        await continuarAlPaso2(tester);
         await pulsar(tester, find.text('Usar mi ubicación'));
         expect(m.ubicacion.solicitudes, 1);
         expect(
@@ -400,10 +430,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(
-          textoDe(tester, 'Describe lo sucedido'),
-          'Texto que se conserva',
-        );
+        expect(m.controlador.descripcion, 'Texto que se conserva');
         expect(m.controlador.punto, isNull);
       },
     );
@@ -417,6 +444,7 @@ void main() {
         );
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
+        await irAlPaso2(tester);
         await pulsar(tester, find.text('Usar mi ubicación'));
         expect(
           find.textContaining('La ubicación del teléfono está apagada'),
@@ -437,6 +465,7 @@ void main() {
       );
       await tester.pumpWidget(m.widget());
       await tester.pumpAndSettle();
+      await irAlPaso2(tester);
       await pulsar(tester, find.text('Usar mi ubicación'));
       expect(find.text('Punto de tu ubicación'), findsOneWidget);
       expect(find.textContaining('Precisión estimada: 12 m'), findsOneWidget);
@@ -448,6 +477,7 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
+        await irAlPaso2(tester);
         await marcarYConfirmarPunto(tester);
         expect(m.controlador.punto?.manual, isTrue);
         expect(find.text('Punto elegido en el mapa'), findsOneWidget);
@@ -461,22 +491,14 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
-        await elegirCategoria(tester, 'Robo');
-        await escribir(
-          tester,
-          'Describe lo sucedido',
-          'Me arrebataron el celular',
-        );
+        await irAlPaso2(tester);
         await enviar(tester);
         expect(m.envios, isEmpty);
         expect(
           find.textContaining('Falta el punto del incidente'),
           findsOneWidget,
         );
-        expect(
-          textoDe(tester, 'Describe lo sucedido'),
-          'Me arrebataron el celular',
-        );
+        expect(m.controlador.descripcion, 'Me arrebataron el celular');
       },
     );
 
@@ -563,6 +585,7 @@ void main() {
         final m = Montaje(token: 'tok');
         await tester.pumpWidget(m.widget());
         await tester.pumpAndSettle();
+        await irAlPaso2(tester);
         expect(
           find.textContaining('El mapa base no está disponible'),
           findsOneWidget,
@@ -593,10 +616,7 @@ void main() {
           find.text('Teléfono no válido según el servidor.'),
           findsOneWidget,
         );
-        expect(
-          textoDe(tester, 'Describe lo sucedido'),
-          'Me arrebataron el celular',
-        );
+        expect(m.controlador.descripcion, 'Me arrebataron el celular');
       },
     );
 
@@ -618,10 +638,7 @@ void main() {
           find.textContaining('No sabemos si tu reporte se registró'),
           findsOneWidget,
         );
-        expect(
-          textoDe(tester, 'Describe lo sucedido'),
-          'Me arrebataron el celular',
-        );
+        expect(m.controlador.descripcion, 'Me arrebataron el celular');
         await enviar(tester, 'Reintentar envío');
         expect(m.envios, hasLength(2));
         expect(
@@ -641,11 +658,13 @@ void main() {
       await tester.pumpAndSettle();
       await completarBasico(tester);
       await enviar(tester);
+      await pulsar(tester, find.byKey(const Key('volverPaso1')));
       await escribir(
         tester,
         'Describe lo sucedido',
         'Me arrebataron el celular y la billetera',
       );
+      await continuarAlPaso2(tester);
       await enviar(tester);
       expect(
         m.envios[0].cabeceras['Idempotency-Key'],

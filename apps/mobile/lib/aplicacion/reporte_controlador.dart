@@ -306,6 +306,64 @@ class ReporteControlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Edita la descripción de la sugerencia mostrada antes de usarla. No toca el formulario.
+  void editarSugerencia(String descripcionNueva) {
+    final a = asistente;
+    if (a is! AsistenteConSugerencia) return;
+    final s = a.sugerencia;
+    asistente = AsistenteConSugerencia(
+      SugerenciaReporte(
+        categoriaId: s.categoriaId,
+        descripcion: descripcionNueva,
+        peligroInmediato: s.peligroInmediato,
+      ),
+      aplicada: a.aplicada,
+    );
+    notifyListeners();
+  }
+
+  // --- Pasos del formulario (cambio ajustes-ui-ux-movil): paso 1 «Nuevo reporte» y paso 2
+  // «Ubicación y evidencia». Todo lo escrito se conserva al ir y volver; el envío es del paso 2.
+  int paso = 1;
+
+  /// Campos que se validan y se muestran en el paso 1.
+  static const Set<String> camposPaso1 = {
+    'categoriaId',
+    'descripcion',
+    'ocurrencia',
+    'heridos',
+    'atencionMedica',
+    'evaluacion',
+  };
+
+  bool _esDelPaso1(String campo) =>
+      camposPaso1.contains(campo) || campo.startsWith('evaluacion');
+
+  /// Valida el paso 1; con errores permanece en él, y sin ellos abre el paso 2.
+  bool continuar() {
+    final locales = _validar()..removeWhere((k, _) => !_esDelPaso1(k));
+    if (locales.isNotEmpty) {
+      errores = locales;
+      aviso = const Aviso(
+        TipoAviso.error,
+        'Revisa los campos marcados. Lo que escribiste se conserva.',
+      );
+      notifyListeners();
+      return false;
+    }
+    errores = const {};
+    aviso = null;
+    paso = 2;
+    notifyListeners();
+    return true;
+  }
+
+  void volverAlPaso1() {
+    if (paso == 1 || estado is EnvioEnCurso) return;
+    paso = 1;
+    notifyListeners();
+  }
+
   // --- Mensajes
   Map<String, String> errores = const {};
   Aviso? aviso;
@@ -609,6 +667,7 @@ class ReporteControlador extends ChangeNotifier {
     final locales = _validar();
     if (locales.isNotEmpty) {
       errores = locales;
+      if (locales.keys.any(_esDelPaso1)) paso = 1;
       aviso = const Aviso(
         TipoAviso.error,
         'Revisa los campos marcados. Lo que escribiste se conserva.',
@@ -675,6 +734,7 @@ class ReporteControlador extends ChangeNotifier {
       case EnvioCamposInvalidos(:final campos):
         estado = const EnvioEditando();
         errores = campos;
+        if (campos.keys.any(_esDelPaso1)) paso = 1;
         aviso = const Aviso(
           TipoAviso.error,
           'Revisa los campos marcados. Lo que escribiste se conserva.',
@@ -708,6 +768,7 @@ class ReporteControlador extends ChangeNotifier {
 
   /// Nuevo reporte tras ver el comprobante.
   void reiniciar() {
+    paso = 1;
     categoriaId = null;
     descripcion = '';
     modo = ModoOcurrencia.ahora;

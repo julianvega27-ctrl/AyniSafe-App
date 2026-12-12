@@ -54,7 +54,7 @@ class BloqueEvaluacion extends StatelessWidget {
               ),
             ),
             const Text(
-              'Opcional. Responde lo que sepas: puedes enviar con información pendiente.',
+              'Opcional. Responde lo que sepas.',
             ),
             if (mostrarCantidad) ...[
               const SizedBox(height: Espaciado.s2),
@@ -66,7 +66,7 @@ class BloqueEvaluacion extends StatelessWidget {
             ],
             const SizedBox(height: Espaciado.s2),
             Text(
-              'Sobre una sola persona, la más afectada. Si hay varias, no hace falta describirlas a todas.',
+              'Sobre la persona más afectada.',
               style: tema.bodyMedium?.copyWith(color: Colores.textoSecundario),
             ),
             const SizedBox(height: Espaciado.s2),
