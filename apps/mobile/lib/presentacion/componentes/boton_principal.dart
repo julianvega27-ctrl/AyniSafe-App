@@ -11,12 +11,16 @@ class BotonPrincipal extends StatelessWidget {
     required this.alPulsar,
     this.cargando = false,
     this.textoCargando = 'Enviando…',
+    this.icono,
   });
 
   final String texto;
   final VoidCallback? alPulsar;
   final bool cargando;
   final String textoCargando;
+
+  /// Icono opcional junto al texto (decorativo: el texto siempre va escrito).
+  final IconData? icono;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +44,16 @@ class BotonPrincipal extends StatelessWidget {
                 Text(textoCargando),
               ],
             )
-          : Text(texto),
+          : icono == null
+          ? Text(texto)
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ExcludeSemantics(child: Icon(icono, size: 22)),
+                const SizedBox(width: Espaciado.s1),
+                Flexible(child: Text(texto)),
+              ],
+            ),
     );
   }
 }
