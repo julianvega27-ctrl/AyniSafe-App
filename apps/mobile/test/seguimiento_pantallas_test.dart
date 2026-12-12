@@ -84,12 +84,20 @@ void main() {
           );
           await tester.pumpAndSettle();
           if (invitado) await pulsar(tester, find.text('Ver seguimiento'));
-          final bloque = find
-              .descendant(
-                of: find.byType(BloquePendienteAtencion),
-                matching: find.byType(ListTile),
-              )
-              .first;
+          // El detalle propio muestra la institución en su tarjeta de resumen.
+          final bloque = invitado
+              ? find
+                    .descendant(
+                      of: find.byType(BloquePendienteAtencion),
+                      matching: find.byType(ListTile),
+                    )
+                    .first
+              : find
+                    .ancestor(
+                      of: find.text('Institución responsable'),
+                      matching: find.byType(Card),
+                    )
+                    .first;
           await tester.ensureVisible(bloque);
           expect(
             find.descendant(
@@ -120,6 +128,48 @@ void main() {
   }
 
   group('Mis reportes', () {
+    testWidgets('búsqueda, pestañas con contador sobre lo cargado, estado con texto y pie informativo', (tester) async {
+      final api = ApiFalsa();
+      api.manejador = (req) async => respuestaJson(200, {
+        'elementos': [
+          elemento(1),
+          {...elemento(2), 'estado': 'EN_ATENCION', 'categoria': {'id': 'pelea', 'nombre': 'Pelea'}},
+          {...elemento(3), 'estado': 'CERRADO'},
+        ],
+        'siguiente': null,
+      });
+      await tester.pumpWidget(
+        conTema(
+          Scaffold(
+            body: MisReportesPantalla(repositorio: api.incidentes, obtenerToken: () => 'tok', cuandoSesionInvalida: () {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Todos (3)'), findsOneWidget);
+      expect(find.text('En atención (1)'), findsOneWidget);
+      expect(find.text('Cerrados (1)'), findsOneWidget);
+      expect(find.text('Filtros'), findsNothing);
+      await pulsar(tester, find.text('En atención (1)'));
+      expect(find.text('INC-AAAAA-AAA02'), findsOneWidget);
+      expect(find.text('INC-AAAAA-AAA01'), findsNothing);
+      expect(find.text('Estado: En atención'), findsOneWidget);
+      await pulsar(tester, find.text('Todos (3)'));
+      await tester.enterText(find.byType(TextField), 'pelea');
+      await tester.pumpAndSettle();
+      expect(find.text('INC-AAAAA-AAA02'), findsOneWidget);
+      expect(find.text('INC-AAAAA-AAA03'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No hay reportes cargados que coincidan'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'AAA01');
+      await tester.pumpAndSettle();
+      expect(find.text('INC-AAAAA-AAA01'), findsOneWidget);
+      await tester.drag(find.byType(ListView).last, const Offset(0, -1500));
+      await tester.pumpAndSettle();
+      expect(find.text('Solo ves los reportes que registraste con tu cuenta.'), findsOneWidget);
+    });
+
     testWidgets(
       'lista los propios del servidor, carga más con el cursor y abre el detalle con institución pendiente',
       (tester) async {
