@@ -63,6 +63,7 @@ class _SolicitarRecuperacionPantallaState
         final aviso = _controlador.aviso;
         return EstructuraPantalla(
           titulo: 'Recuperar contraseña',
+          conMarca: true,
           conBarra: true,
           hijos: [
             const Text(

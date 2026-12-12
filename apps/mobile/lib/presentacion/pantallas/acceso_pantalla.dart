@@ -112,6 +112,7 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
         final aviso = _login.aviso ?? widget.avisoDeSesion;
         return EstructuraPantalla(
           titulo: 'Inicia sesión',
+          conMarca: true,
           hijos: [
             if (aviso != null) ...[
               MensajeAccesible(aviso: aviso),
@@ -144,27 +145,31 @@ class _AccesoPantallaState extends State<AccesoPantalla> {
             BotonPrincipal(
               texto: 'Ingresar',
               textoCargando: 'Ingresando…',
+              icono: Icons.login,
               cargando: _login.enviando || _guardando,
               alPulsar: _ingresar,
             ),
             const SizedBox(height: Espaciado.s2),
             Align(
-              alignment: Alignment.centerLeft,
               child: TextButton(
                 onPressed: _irARecuperacion,
                 child: const Text(AccesoPantalla.textoOlvide),
               ),
             ),
-            const SizedBox(height: Espaciado.s1),
+            const Divider(height: Espaciado.s3),
             // Wrap: con texto ampliado el enlace baja de línea en vez de desbordar.
             Wrap(
+              alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: Espaciado.s1,
               children: [
                 const Text('¿No tienes cuenta?'),
                 TextButton(
                   onPressed: _irARegistro,
-                  child: const Text('Crear cuenta'),
+                  child: const Text(
+                    'Crear cuenta',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
                 ),
               ],
             ),

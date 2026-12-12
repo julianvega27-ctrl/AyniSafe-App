@@ -96,18 +96,11 @@ class _EditarPerfilPantallaState extends State<EditarPerfilPantalla> {
               alCambiar: (_) => c.limpiarError('nombre'),
             ),
             const SizedBox(height: Espaciado.s2),
-            Semantics(
-              container: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Correo', style: Theme.of(context).textTheme.bodySmall),
-                  Text(c.perfil?.correo ?? ''),
-                  Text(
-                    'Solo lectura: no se puede cambiar desde tu perfil.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
+            // El correo no se edita aquí: aviso informativo corto, sin control de edición.
+            const MensajeAccesible(
+              aviso: Aviso(
+                TipoAviso.info,
+                'Tu correo no se puede cambiar desde aquí.',
               ),
             ),
             const SizedBox(height: Espaciado.s2),
@@ -123,22 +116,53 @@ class _EditarPerfilPantallaState extends State<EditarPerfilPantalla> {
               alCambiar: _alCambiarTelefono,
             ),
             const SizedBox(height: Espaciado.s2),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              minTileHeight: alturaMinimaControl,
-              title: const Text('Autorizo compartir mi teléfono'),
-              subtitle: const Text(
-                'Si autorizas, solo lo verá el responsable de la institución principal de tus reportes '
-                'abiertos; no se publica ni va en los avisos. Puedes revocarlo cuando quieras. Si cambias '
-                'o borras el número, deberás volver a autorizarlo.',
+            Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(Espaciado.s2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const ExcludeSemantics(
+                          child: Icon(
+                            Icons.shield_outlined,
+                            color: Colores.principal,
+                          ),
+                        ),
+                        const SizedBox(width: Espaciado.s1),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              'Compartir mi teléfono',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      minTileHeight: alturaMinimaControl,
+                      title: const Text('Autorizo compartir mi teléfono'),
+                      subtitle: const Text(
+                        'Si autorizas, solo lo verá el responsable de la institución principal de tus reportes '
+                        'abiertos; no se publica ni va en los avisos. Puedes revocarlo cuando quieras. Si cambias '
+                        'o borras el número, deberás volver a autorizarlo.',
+                      ),
+                      value: _compartir,
+                      onChanged: (_hayTelefono && !c.guardando)
+                          ? (v) {
+                              setState(() => _compartir = v);
+                              c.limpiarError('compartirTelefono');
+                            }
+                          : null,
+                    ),
+                  ],
+                ),
               ),
-              value: _compartir,
-              onChanged: (_hayTelefono && !c.guardando)
-                  ? (v) {
-                      setState(() => _compartir = v);
-                      c.limpiarError('compartirTelefono');
-                    }
-                  : null,
             ),
             if (errorCompartir != null) ...[
               const SizedBox(height: Espaciado.s1),

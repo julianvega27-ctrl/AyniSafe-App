@@ -120,12 +120,11 @@ class _NuevaContrasenaPantallaState extends State<NuevaContrasenaPantalla> {
     final aviso = _controlador.aviso;
     return EstructuraPantalla(
       titulo: activando ? 'Activa tu cuenta' : 'Nueva contraseña',
+      conMarca: true,
       conBarra: true,
       hijos: [
         Text(
-          activando
-              ? 'Elige la contraseña con la que ingresarás a AyniSafe.'
-              : 'Elige una contraseña nueva para tu cuenta. Al cambiarla cerraremos tus otras sesiones.',
+          activando ? 'Elige la contraseña con la que ingresarás a AyniSafe.' : 'Elige una contraseña nueva para tu cuenta. Al cambiarla cerraremos tus otras sesiones.',
         ),
         const SizedBox(height: Espaciado.s2),
         if (aviso != null) ...[
@@ -161,10 +160,7 @@ class _NuevaContrasenaPantallaState extends State<NuevaContrasenaPantalla> {
       hijos: [
         if (aviso != null) MensajeAccesible(aviso: aviso),
         const SizedBox(height: Espaciado.s3),
-        BotonPrincipal(
-          texto: 'Reintentar',
-          alPulsar: _controlador.consultar,
-        ),
+        BotonPrincipal(texto: 'Reintentar', alPulsar: _controlador.consultar),
       ],
     );
   }
