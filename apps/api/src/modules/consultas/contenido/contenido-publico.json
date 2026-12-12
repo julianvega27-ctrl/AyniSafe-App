@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "actualizadoAt": "2026-12-04",
+  "version": 8,
+  "actualizadoAt": "2026-12-08",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
@@ -72,6 +72,10 @@
       {
         "titulo": "Servicios de terceros",
         "texto": "Para funcionar, AyniSafe puede apoyarse en proveedores que tratan datos por su cuenta técnica: alojamiento del servidor, la web y la base de datos; envío de correo (Google); almacenamiento privado de fotografías (Cloudinary) cuando está activado; notificaciones push (Google Firebase) cuando están activadas; e imágenes de mapas (OpenStreetMap), que reciben la dirección IP de tu dispositivo al mostrar un mapa. Algunos pueden procesar datos fuera del Perú. No vendemos tus datos ni los usamos para publicidad."
+      },
+      {
+        "titulo": "Asistente de redacción",
+        "texto": "En esta versión pública el asistente de redacción no está activo. Si se activara, funcionaría solo con cuenta y solo al pulsar «Ordenar mi reporte»: el texto que escribas en ese recuadro se enviaría a un servicio de inteligencia artificial externo (Google Gemini) para proponerte una categoría y una descripción, que tú revisas antes de enviar. AyniSafe no guardaría ese texto ni lo registraría. Si aplicaras la sugerencia, guardaríamos con tu reporte la categoría sugerida solo para medir si el asistente acierta; nadie la vería y se eliminaría con el caso. El asistente no envía el reporte ni pide ayuda por ti."
       },
       {
         "titulo": "Tus derechos",

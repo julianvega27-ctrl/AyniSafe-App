@@ -23,6 +23,18 @@ El cambio [`panel-admin-reportes-periodo`](../openspec/changes/panel-admin-repor
 - El detalle, los límites y el aviso propuesto a los operadores están en [informes-sede](validacion/informes-sede.md).
 - La tabla del apartado 2 y su recuento de 57 RF conservan su fecha.
 
+## Actualización del 08/12/2026: asistente de redacción (en curso)
+
+El cambio [`asistente-redaccion-reporte`](../openspec/changes/asistente-redaccion-reporte) está en implementación y sin archivar. Añade RF62 y HU31.
+
+| RF | Estado | Especificaciones | Evidencia | Falta |
+|---|---|---|---|---|
+| RF62 | P | `reportes/asistente-redaccion`, `movil/reporte-incidente`, `reportes/registro-incidentes`, `plataforma/conservacion-datos` | [asistente-redaccion](validacion/asistente-redaccion.md) | Medición de EQ-22 con el proveedor real, anotación del modelo en ADR-012 y prueba manual en el teléfono |
+
+- Implementado y probado con dobles: ruta `POST /incidentes/sugerencia` (contrato 0.22.0), `categoriaSugerida` en el envío, medición agregada, adaptador de Gemini, formulario móvil y texto de privacidad (contenido versión 8).
+- Nada de esto está desplegado.
+- Por la opción D de ADR-012, el asistente está desactivado en la API pública.
+
 ## Qué es y qué no es
 
 Este índice **enlaza** artefactos que ya existen, sin duplicarlos ni reescribir los cambios archivados. La cadena es:

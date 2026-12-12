@@ -318,6 +318,71 @@ export function cargarConfigEvidencias(env: NodeJS.ProcessEnv, nodeEnv: Entorno[
   return { adaptador: 'cloudinary', cloudinary: { cloudName, apiKey, apiSecret }, cuotaBytes, cuotaObjetos };
 }
 
+export interface ConfigAsistente {
+  /** Clave del proveedor; null = asistente desactivado. Nunca se imprime ni se registra. */
+  readonly clave: string | null;
+  readonly modelo: string | null;
+  readonly urlBase: string;
+  readonly timeoutMs: number;
+  readonly limite: { readonly maximo: number; readonly ventanaMs: number };
+  /** true si habia clave pero se ignoro por la salvaguarda de produccion (ADR-012, opcion D). */
+  readonly ignoradaEnProduccion: boolean;
+}
+
+export const URL_BASE_GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+
+/**
+ * Asistente de redaccion (cambio asistente-redaccion-reporte, ADR-012). Sin `ASISTENTE_API_KEY` queda
+ * desactivado y la API arranca igual. Salvaguarda de la opcion D: con NODE_ENV=production la clave se
+ * ignora aunque este definida, porque solo se admite con datos ficticios en el entorno local. Quitarla
+ * exige cambiar ADR-012 y este codigo. Los errores nombran la variable, nunca su valor.
+ */
+export function cargarConfigAsistente(env: NodeJS.ProcessEnv, nodeEnv: Entorno['nodeEnv']): ConfigAsistente {
+  const definida = env.ASISTENTE_API_KEY?.trim() || null;
+  const ignoradaEnProduccion = definida !== null && nodeEnv === 'production';
+  const clave = ignoradaEnProduccion ? null : definida;
+  const modelo = env.ASISTENTE_MODELO?.trim() || null;
+  if (clave && !modelo) throw new Error('Configuracion incompleta: falta ASISTENTE_MODELO (ver .env.example)');
+  if (modelo && !/^[A-Za-z0-9._-]{1,80}$/.test(modelo)) {
+    throw new Error('Configuracion invalida: ASISTENTE_MODELO tiene un formato no valido');
+  }
+  const urlBase = env.ASISTENTE_URL_BASE?.trim() || URL_BASE_GEMINI;
+  let url: URL;
+  try {
+    url = new URL(urlBase);
+  } catch {
+    throw new Error('Configuracion invalida: ASISTENTE_URL_BASE no es una URL');
+  }
+  if (nodeEnv === 'production' && url.protocol !== 'https:') {
+    throw new Error('Configuracion invalida: en produccion ASISTENTE_URL_BASE debe usar https');
+  }
+  return {
+    clave,
+    modelo,
+    urlBase: urlBase.replace(/\/+$/, ''),
+    timeoutMs: entero('ASISTENTE_TIMEOUT_MS', env.ASISTENTE_TIMEOUT_MS, 8000, 1000, 30000),
+    limite: {
+      maximo: entero('ASISTENTE_LIMITE_MAX', env.ASISTENTE_LIMITE_MAX, 20, 1, 10000),
+      ventanaMs: entero('ASISTENTE_LIMITE_VENTANA_MS', env.ASISTENTE_LIMITE_VENTANA_MS, 60 * 60 * 1000, 60 * 1000, 24 * 60 * 60 * 1000),
+    },
+    ignoradaEnProduccion,
+  };
+}
+
+/** Evento de arranque del asistente. Nunca lleva la clave ni el modelo. */
+export function eventoArranqueAsistente(config: ConfigAsistente): {
+  readonly evento: 'arranque';
+  readonly resultado: string;
+  readonly detalle: Readonly<Record<string, string>>;
+} {
+  if (config.ignoradaEnProduccion) {
+    return { evento: 'arranque', resultado: 'asistente_desactivado', detalle: { motivo: 'asistente desactivado en produccion (ADR-012, opcion D)' } };
+  }
+  return config.clave
+    ? { evento: 'arranque', resultado: 'asistente_activo', detalle: { motivo: 'clave_local' } }
+    : { evento: 'arranque', resultado: 'asistente_desactivado', detalle: { motivo: 'sin_clave' } };
+}
+
 export type AdaptadorCache = 'memoria' | 'redis';
 
 export interface ConfigCache {

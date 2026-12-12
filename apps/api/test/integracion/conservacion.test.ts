@@ -119,6 +119,9 @@ async function filasDe(id: string): Promise<Record<string, number>> {
 describe('Conservacion por plazos (EQ-17)', () => {
   it('31 dias, 91 dias y 12 meses: bloqueo y eliminacion por modulo, idempotente y sin datos en el log', async () => {
     const { a, b, c, cierre, fotosA, fotoB } = await escenario();
+    // RF62: el descartado y el atendido llevan una categoria sugerida aplicada.
+    await prisma.envioIncidente.update({ where: { incidenteId: b.id }, data: { categoriaSugerida: 'asalto' } });
+    await prisma.envioIncidente.update({ where: { incidenteId: a.id }, data: { categoriaSugerida: 'accidente-transito' } });
     const reloj = relojDesde(new Date(cierre.getTime() + 31 * DIA));
     const logger = new LoggerMemoria();
     const conservacion = conservacionDe(prisma, logger, reloj.ahora);
@@ -143,6 +146,9 @@ describe('Conservacion por plazos (EQ-17)', () => {
     expect(envB).toMatchObject({ descripcion: null, latitud: null, longitud: null, telefonoContacto: null, codigoHuella: null, codigoEmitidoEn: null, precisionM: null });
     expect(envB.contenidoEliminadoEn).toEqual(reloj.ahora());
     expect(envB.categoriaId).toBe('robo');
+    // La categoria sugerida no es narrativa: sigue a la categoria y se conserva tras el descarte.
+    expect(envB.categoriaSugerida).toBe('asalto');
+    expect(envA.categoriaSugerida).toBe('accidente-transito');
     expect(await prisma.evidenciaIncidente.findUniqueOrThrow({ where: { id: fotoB.id } })).toMatchObject({ estado: 'eliminacion_pendiente', motivoEliminacion: 'plazo' });
     expect(await prisma.publicacionIncidente.count({ where: { incidenteId: b.id } })).toBe(0);
     expect((await prisma.historialIncidente.findFirstOrThrow({ where: { incidenteId: b.id } })).motivo).toBe(MARCA_MOTIVO);

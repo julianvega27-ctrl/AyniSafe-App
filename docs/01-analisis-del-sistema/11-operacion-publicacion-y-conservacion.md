@@ -214,6 +214,7 @@ Máximo **3 fotografías de hasta 5 MB cada una**, sin videos ni documentos. Usa
 | Auditoría de acceso y decisiones | 12 meses desde cada evento. | Eliminar según plazo; no incluir imágenes, respuestas sanitarias, descripciones completas ni teléfonos. Los ID se consideran restringidos, no datos automáticamente anónimos. |
 | Avisos en bandeja y tokens | Avisos hasta 90 días; tokens mientras sean válidos/autorizados. | Eliminar avisos vencidos y retirar tokens al revocarse permiso/cerrar sesión en el dispositivo o notificarse su invalidez. El seguimiento se consulta por separado. |
 | Informe mensual de sede archivado (§10) | 12 meses desde el inicio del mes que documenta, de modo que no sobrevive a los expedientes que contiene. | Eliminar el archivo. La auditoría de generación y descarga sigue el plazo de 12 meses desde cada evento. Una copia descargada queda fuera del control del sistema: el aviso de uso interno y la auditoría son las únicas medidas. |
+| Categoría sugerida por el asistente de redacción (§11) | Como la categoría del incidente: se mantiene tras el descarte a los 30 días, porque no es narrativa ni dato personal. | Se elimina con el expediente a los 12 meses del cierre. |
 | Backups que contengan datos eliminados | Rotación máxima de 30 días. | Expirar copias y reaplicar el registro de eliminaciones antes de permitir accesos tras restaurar. |
 
 Los plazos se cuentan por fecha de cierre del incidente vinculado; consolidar no reinicia un reloj. En reapertura antes de la eliminación, recalcular solo lo que siga existiendo, sin restaurar datos borrados. Revisar mensualmente casos sin cierre que superen 90 días para evitar conservación abierta indefinida: documentar finalidad y próximo control o cerrar cuando proceda. No cerrar automáticamente una emergencia por ahorrar almacenamiento.
@@ -292,3 +293,26 @@ Se acordaron cinco nombres distritales, pero faltan geometrías/UBIGEO y cobertu
 - **Quién los ve.** Los operadores de la sede y el administrador. Este último accede así, por excepción, al punto exacto, al contacto y a los motivos de la sede, que no ve en el panel. Cada generación y cada descarga quedan auditadas.
 - **Archivo del panel.** Cuando existe el informe mensual de la sede, los incidentes cerrados en ese mes salen del panel de esa sede: bandeja, recientes, mapa operativo y resumen. Se consultan en el informe. Los abiertos nunca se archivan, y el seguimiento ciudadano no cambia. En el primer despliegue se generan los informes de los 12 meses anteriores.
 - **Restitución.** El administrador puede devolver un incidente archivado al panel de una sede participante durante 30 días, con motivo e historial. La restitución no reabre el caso: la reapertura queda para un cambio aparte.
+
+## 11. Asistente de redacción del reporte
+
+Decisiones del 07/12/2026 y del 08/12/2026, cambio `asistente-redaccion-reporte` (RF62, ADR-012).
+
+- **Qué hace.** El ciudadano con cuenta escribe o dicta en «Cuéntanos qué pasa con tus palabras» y pulsa «Ordenar mi reporte». Recibe una sugerencia de categoría (una de las activas) y de descripción, que revisa y aplica o descarta. Nunca se envía sola. La categoría sigue siendo una propuesta que el operador confirma o corrige (RF11).
+- **Qué no hace.**
+  - No es un chat.
+  - No sugiere heridos, atención, prioridad, ubicación ni fotos.
+  - No cambia prioridad, enrutamiento ni destinatarios.
+  - No muestra mensajes redactados por el modelo. Los textos los fija la app, y ninguno afirma que se envió ayuda.
+  - Los invitados no lo ven.
+- **Texto enviado a un tercero.**
+  - Solo al pulsar el botón, la API envía al proveedor de IA el texto libre y la lista de categorías activas. Nunca ubicación, teléfono, correo, nombre, cuenta, fotos ni dirección de red.
+  - El recuadro avisa que el texto se envía a un servicio externo y no se guarda en AyniSafe.
+  - Ni la API ni sus registros técnicos guardan el texto ni la descripción sugerida.
+  - Con la opción D de ADR-012, el envío ocurre solo en el entorno local con datos ficticios. En el despliegue público el asistente está desactivado.
+- **Caso grave.** Si la sugerencia indica un posible peligro inmediato, la app destaca los contactos de emergencia **aprobados del catálogo** (§1, RF25) con «Llamar al número», y el aviso de que AyniSafe no despacha emergencias. Sin contactos aprobados, muestra el aviso vigente sin números. Decisión del 08/12/2026: la app no muestra 105 ni 116 fijos. El documento 09 mantiene el 105 como dato por verificar, y la excepción de números fijos vale solo para la portada web.
+- **Medición.**
+  - Si el ciudadano aplicó una sugerencia, el envío guarda la categoría sugerida. Su conservación figura en §7.
+  - No se muestra al operador, para no sesgar su revisión, ni al ciudadano, ni en el panel, los informes o el mapa.
+  - Solo la lee una medición agregada sin referencias (EQ-22).
+- **Fallos.** Si el asistente falla, tarda, responde algo inválido, no hay red o no hay clave, el formulario funciona igual. El asistente nunca bloquea el envío.

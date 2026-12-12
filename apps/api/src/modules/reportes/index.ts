@@ -53,6 +53,12 @@ import { crearRouterAdministracionCategorias } from './presentacion/administraci
 import type { AccesoAdministrador } from '../../compartido/http/administrador';
 import { crearRouterEvaluacionCiudadana } from './presentacion/evaluacion.routes';
 import { crearRouterIncidentes, type IdentificarSolicitante } from './presentacion/incidentes.routes';
+import type { AsistenteReportePort } from './aplicacion/puertos/asistente.port';
+import { SugerirReporte } from './aplicacion/sugerir-reporte.use-case';
+import { crearRouterSugerencia } from './presentacion/sugerencia.routes';
+import { GeminiAsistenteAdapter } from './infraestructura/gemini-asistente.adapter';
+export type { AsistenteReportePort } from './aplicacion/puertos/asistente.port';
+export { SugerirReporte } from './aplicacion/sugerir-reporte.use-case';
 
 export { ConsultarCategorias, type CategoriasRepositorio } from './aplicacion/categorias.use-case';
 export { CATEGORIAS_PILOTO, type Categoria } from './dominio/categorias';
@@ -115,6 +121,15 @@ export interface DependenciasRegistroIncidentes {
    * (consolidacion-telefono-contacto). Sin el no se compone `lecturaContacto`.
    */
   readonly telefonoAutorizado?: TelefonoAutorizadoPort;
+  /**
+   * Asistente de redaccion (ADR-012). `adaptador` null o ausente = desactivado: la ruta responde 503
+   * ASISTENTE_DESACTIVADO.
+   */
+  readonly asistente?: {
+    readonly adaptador: AsistenteReportePort | null;
+    readonly timeoutMs?: number;
+    readonly limite?: { readonly maximo: number; readonly ventanaMs: number };
+  };
   /** Consolidacion 11: activacion auditada de categorias desde el panel del administrador. */
   readonly administracion?: { readonly acceso: AccesoAdministrador; readonly nombres: NombresActores };
   readonly evidencias?: {
@@ -123,6 +138,11 @@ export interface DependenciasRegistroIncidentes {
     readonly procesador?: ProcesadorImagenPort;
     readonly limiteInvitado?: { readonly maximo: number; readonly ventanaMs: number };
   };
+}
+
+/** Proveedor del asistente segun la configuracion (ADR-012, opcion D). Sin clave, null. */
+export function crearAsistente(config: { readonly clave: string | null; readonly modelo: string | null; readonly urlBase: string }): AsistenteReportePort | null {
+  return config.clave && config.modelo ? new GeminiAsistenteAdapter({ clave: config.clave, modelo: config.modelo, urlBase: config.urlBase }) : null;
 }
 
 /** Almacen segun la configuracion (P5.2). Las credenciales solo pasan al adaptador. */
@@ -186,6 +206,17 @@ export function crearModuloReportes(
     despertarEntregas: registro.despertarEntregas,
     ...(registro.limiteInvitado ? { limiteInvitado: registro.limiteInvitado } : {}),
   });
+  const sugerir = new SugerirReporte({
+    categorias,
+    asistente: registro.asistente?.adaptador ?? null,
+    limitador: registro.limitador,
+    logger: registro.logger,
+    ahora: registro.ahora ?? (() => new Date()),
+    ...(registro.asistente?.timeoutMs ? { timeoutMs: registro.asistente.timeoutMs } : {}),
+    ...(registro.asistente?.limite ? { limite: registro.asistente.limite } : {}),
+  });
+  // Antes del router de incidentes: su ruta es mas especifica.
+  router.use(crearRouterSugerencia(sugerir, registro.identificarSolicitante, registro.logger));
   router.use(crearRouterIncidentes(registrar, registro.identificarSolicitante, registro.logger));
   let limpiezaEvidencias: LimpiezaEvidencias | undefined;
   let lecturaEvidencias: LecturaEvidencias | undefined;

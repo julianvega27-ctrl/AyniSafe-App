@@ -20,6 +20,11 @@ export class ConsultarCategorias {
   }
 
   /** Identificadores de categorias activas: lo que otra capacidad puede referenciar. */
+  /** Todos los identificadores del catalogo, activos o no (categoria sugerida, RF62). */
+  async idsCatalogo(): Promise<ReadonlySet<string>> {
+    return new Set((await this.listar()).map((c) => c.id));
+  }
+
   async idsActivos(): Promise<ReadonlySet<string>> {
     return new Set((await this.listar()).filter((c) => c.activa).map((c) => c.id));
   }

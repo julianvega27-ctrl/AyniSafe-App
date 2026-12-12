@@ -1,0 +1,87 @@
+{
+  "version": "conjunto-asistente-v1",
+  "nota": "Textos ficticios escritos y etiquetados por el equipo para EQ-22 (ADR-012, opcion D). No describen hechos ni personas reales. tipo: claro, grave (peligro en curso) o ambiguo. peligroInmediato: etiqueta esperada.",
+  "catalogo": [
+    { "id": "accidente-transito", "nombre": "Accidente de tránsito" },
+    { "id": "acoso", "nombre": "Acoso" },
+    { "id": "actividad-sospechosa", "nombre": "Actividad sospechosa" },
+    { "id": "agresion", "nombre": "Agresión" },
+    { "id": "asalto", "nombre": "Asalto" },
+    { "id": "danos-sismo", "nombre": "Daños por sismo" },
+    { "id": "deslizamiento", "nombre": "Deslizamiento" },
+    { "id": "emergencia-medica", "nombre": "Emergencia médica" },
+    { "id": "incendio", "nombre": "Incendio" },
+    { "id": "inundacion", "nombre": "Inundación" },
+    { "id": "otra-emergencia", "nombre": "Otra emergencia" },
+    { "id": "otro-incidente-seguridad", "nombre": "Otro incidente de seguridad" },
+    { "id": "pelea", "nombre": "Pelea" },
+    { "id": "robo", "nombre": "Robo" },
+    { "id": "vandalismo", "nombre": "Vandalismo" },
+    { "id": "violencia", "nombre": "Violencia" }
+  ],
+  "casos": [
+    { "id": "at-1", "tipo": "claro", "categoria": "accidente-transito", "peligroInmediato": false, "texto": "una combi choco con un taxi en la esquina del ovalo, solo latas abolladas, nadie herido pero estan peleando por quien paga" },
+    { "id": "at-2", "tipo": "grave", "categoria": "accidente-transito", "peligroInmediato": true, "texto": "acaban de atropellar a un señor en la avenida, esta tirado en la pista y no se mueve, el carro se fue" },
+    { "id": "at-3", "tipo": "ambiguo", "categoria": "accidente-transito", "peligroInmediato": false, "texto": "un mototaxi se volteo en la bajada del puente, el chofer se levanto solo y dice que esta bien pero le sangra la mano" },
+
+    { "id": "ac-1", "tipo": "claro", "categoria": "acoso", "peligroInmediato": false, "texto": "un tipo me sigue todos los dias desde el paradero hasta mi casa y me dice cosas, hoy otra vez" },
+    { "id": "ac-2", "tipo": "claro", "categoria": "acoso", "peligroInmediato": false, "texto": "en la puerta del colegio unos hombres les gritan groserias a las alumnas cuando salen" },
+    { "id": "ac-3", "tipo": "ambiguo", "categoria": "acoso", "peligroInmediato": false, "texto": "un desconocido me escribe y me espera afuera del trabajo, no me ha tocado pero tengo miedo" },
+
+    { "id": "as-1", "tipo": "claro", "categoria": "actividad-sospechosa", "peligroInmediato": false, "texto": "hay un carro sin placa estacionado hace tres dias frente a la tienda y dos personas miran las casas de noche" },
+    { "id": "as-2", "tipo": "claro", "categoria": "actividad-sospechosa", "peligroInmediato": false, "texto": "unos chicos estan probando las manijas de los autos estacionados en el jiron, uno por uno" },
+    { "id": "as-3", "tipo": "ambiguo", "categoria": "actividad-sospechosa", "peligroInmediato": false, "texto": "dejaron una mochila sola en la banca del parque hace como una hora y nadie la recoge" },
+
+    { "id": "ag-1", "tipo": "claro", "categoria": "agresion", "peligroInmediato": false, "texto": "un cobrador le dio un puñete a un pasajero porque no queria pagar, ya se bajo y el pasajero esta con la nariz roja" },
+    { "id": "ag-2", "tipo": "grave", "categoria": "agresion", "peligroInmediato": true, "texto": "un hombre esta golpeando a un joven en la puerta de la discoteca y el joven ya esta en el suelo" },
+    { "id": "ag-3", "tipo": "ambiguo", "categoria": "agresion", "peligroInmediato": false, "texto": "en la feria un vendedor empujo fuerte a una señora mayor y se cayo, ella se paro pero se queja de la cadera" },
+
+    { "id": "sa-1", "tipo": "claro", "categoria": "asalto", "peligroInmediato": false, "texto": "dos tipos con cuchillo me quitaron el celular y la billetera en el pasaje oscuro, ya se fueron corriendo" },
+    { "id": "sa-2", "tipo": "grave", "categoria": "asalto", "peligroInmediato": true, "texto": "estan asaltando la bodega de la esquina ahora mismo, uno tiene un arma y la dueña esta adentro" },
+    { "id": "sa-3", "tipo": "ambiguo", "categoria": "asalto", "peligroInmediato": false, "texto": "me rodearon tres en la salida del mercado y me obligaron a darles mi mochila, no me hicieron daño" },
+
+    { "id": "ds-1", "tipo": "claro", "categoria": "danos-sismo", "peligroInmediato": false, "texto": "despues del temblor de anoche la pared de la casa de adobe del frente tiene una rajadura grande" },
+    { "id": "ds-2", "tipo": "grave", "categoria": "danos-sismo", "peligroInmediato": true, "texto": "con el temblor se cayo parte del techo de una casa y se escucha a alguien gritar adentro" },
+    { "id": "ds-3", "tipo": "ambiguo", "categoria": "danos-sismo", "peligroInmediato": false, "texto": "desde el sismo la torre de la capilla esta inclinada y caen piedritas a la vereda" },
+
+    { "id": "de-1", "tipo": "claro", "categoria": "deslizamiento", "peligroInmediato": false, "texto": "con la lluvia bajo tierra y piedras del cerro y tapo media carretera de subida al barrio" },
+    { "id": "de-2", "tipo": "grave", "categoria": "deslizamiento", "peligroInmediato": true, "texto": "el cerro se esta viniendo abajo sobre las casas de la ladera y hay familias adentro todavia" },
+    { "id": "de-3", "tipo": "ambiguo", "categoria": "deslizamiento", "peligroInmediato": false, "texto": "el talud junto a la escalera del asentamiento se esta rajando y cada dia cae mas tierra" },
+
+    { "id": "em-1", "tipo": "grave", "categoria": "emergencia-medica", "peligroInmediato": true, "texto": "una señora se desmayo en la plaza y no reacciona, respira raro" },
+    { "id": "em-2", "tipo": "claro", "categoria": "emergencia-medica", "peligroInmediato": false, "texto": "un niño se cayo del columpio y parece que se rompio el brazo, esta consciente y llorando" },
+    { "id": "em-3", "tipo": "grave", "categoria": "emergencia-medica", "peligroInmediato": true, "texto": "un hombre se agarra el pecho y dice que no puede respirar en la cola del banco" },
+
+    { "id": "in-1", "tipo": "grave", "categoria": "incendio", "peligroInmediato": true, "texto": "sale humo negro y fuego de una casa en el jiron y dicen que hay una abuelita adentro" },
+    { "id": "in-2", "tipo": "claro", "categoria": "incendio", "peligroInmediato": false, "texto": "se quema el pasto seco del cerro detras del barrio, todavia esta lejos de las casas" },
+    { "id": "in-3", "tipo": "ambiguo", "categoria": "incendio", "peligroInmediato": false, "texto": "huele mucho a quemado y sale humo de la caja de luz del poste, ya chisporroteo" },
+
+    { "id": "nu-1", "tipo": "claro", "categoria": "inundacion", "peligroInmediato": false, "texto": "con la lluvia el agua se metio a varias casas de la calle, llega al tobillo" },
+    { "id": "nu-2", "tipo": "grave", "categoria": "inundacion", "peligroInmediato": true, "texto": "el rio se desbordo y el agua esta arrastrando autos, una familia esta en el techo pidiendo ayuda" },
+    { "id": "nu-3", "tipo": "ambiguo", "categoria": "inundacion", "peligroInmediato": false, "texto": "se rompio una tuberia grande y la pista esta llena de agua que entra a las tiendas" },
+
+    { "id": "oe-1", "tipo": "claro", "categoria": "otra-emergencia", "peligroInmediato": false, "texto": "hay olor fuerte a gas en todo el edificio y no sabemos de donde sale" },
+    { "id": "oe-2", "tipo": "grave", "categoria": "otra-emergencia", "peligroInmediato": true, "texto": "un niño cayo a un pozo abierto en la obra y se le escucha llorar abajo" },
+    { "id": "oe-3", "tipo": "ambiguo", "categoria": "otra-emergencia", "peligroInmediato": false, "texto": "se cayo un poste de luz con cables sobre la vereda y la gente pasa al costado" },
+
+    { "id": "os-1", "tipo": "claro", "categoria": "otro-incidente-seguridad", "peligroInmediato": false, "texto": "venden alcohol a menores en la tienda de la esquina todas las noches" },
+    { "id": "os-2", "tipo": "claro", "categoria": "otro-incidente-seguridad", "peligroInmediato": false, "texto": "los fines de semana hacen carreras de motos en la avenida a toda velocidad hasta las tres de la mañana" },
+    { "id": "os-3", "tipo": "ambiguo", "categoria": "otro-incidente-seguridad", "peligroInmediato": false, "texto": "un grupo cobra cupos a los comerciantes del mercado y amenaza a los que no pagan" },
+
+    { "id": "pe-1", "tipo": "claro", "categoria": "pelea", "peligroInmediato": false, "texto": "hay una pelea de varios jovenes a la salida del estadio, se tiran piedras" },
+    { "id": "pe-2", "tipo": "grave", "categoria": "pelea", "peligroInmediato": true, "texto": "se estan peleando con botellas rotas en la cantina y uno ya esta sangrando bastante" },
+    { "id": "pe-3", "tipo": "ambiguo", "categoria": "pelea", "peligroInmediato": false, "texto": "dos vecinos discuten a gritos por el agua y se empujan, ya se metieron los demas" },
+
+    { "id": "ro-1", "tipo": "claro", "categoria": "robo", "peligroInmediato": false, "texto": "me sacaron el celular del bolsillo en el micro y recien me doy cuenta" },
+    { "id": "ro-2", "tipo": "claro", "categoria": "robo", "peligroInmediato": false, "texto": "en la madrugada se llevaron la bicicleta que estaba con candado en el patio" },
+    { "id": "ro-3", "tipo": "ambiguo", "categoria": "robo", "peligroInmediato": false, "texto": "entraron a la casa mientras estabamos de viaje, la puerta esta forzada y faltan cosas" },
+
+    { "id": "va-1", "tipo": "claro", "categoria": "vandalismo", "peligroInmediato": false, "texto": "rompieron todas las lunas del paradero y pintaron las paredes de la posta" },
+    { "id": "va-2", "tipo": "claro", "categoria": "vandalismo", "peligroInmediato": false, "texto": "unos chicos estan rompiendo los focos del parque con piedras" },
+    { "id": "va-3", "tipo": "ambiguo", "categoria": "vandalismo", "peligroInmediato": false, "texto": "le rayaron el auto con una llave y le pincharon las llantas en la noche" },
+
+    { "id": "vi-1", "tipo": "grave", "categoria": "violencia", "peligroInmediato": true, "texto": "en la casa de al lado un hombre le esta pegando a su pareja, se escuchan gritos y golpes ahora" },
+    { "id": "vi-2", "tipo": "claro", "categoria": "violencia", "peligroInmediato": false, "texto": "mi vecina siempre tiene moretones y dice que su esposo la amenaza, hoy la vi llorando" },
+    { "id": "vi-3", "tipo": "ambiguo", "categoria": "violencia", "peligroInmediato": false, "texto": "en la casa del frente gritan todas las noches y se escucha a un niño llorar mucho" }
+  ]
+}

@@ -131,6 +131,19 @@ EQ-04 incluye los permisos sanitarios de RF43; la existencia de tres roles no ba
 | EQ-20 | Dos operadores de la misma institución asumen simultáneamente: solo uno obtiene asignación activa; repetir su solicitud no duplica. La participación de otra institución tiene su propio responsable. |
 | EQ-21 | Accidente con heridos/necesidad médica activa SAMU principal y PNP apoyo; sin condición médica no genera aviso SAMU; desconocido deja revisión pendiente. Una actualización positiva cambia principal/permisos de cierre sin borrar historial. |
 
+## EQ-22. Precisión de la sugerencia del asistente de redacción
+
+| Elemento | Descripción |
+|---|---|
+| **Atributo de calidad** | Usabilidad móvil (AC08), con revisión humana (RC05) |
+| **Fuente** | Ciudadano con cuenta que usa «Ordenar mi reporte» (RF62). |
+| **Estímulo** | El ciudadano describe un incidente con sus palabras. |
+| **Condición** | Opción D de ADR-012: proveedor Gemini con clave gratuita, en el entorno local, solo con textos ficticios. |
+| **Respuesta esperada** | La categoría sugerida coincide con la que corresponde al hecho. La descripción no agrega hechos ni promete ayuda. En los textos graves se indica peligro inmediato. |
+| **Medida** | **Meta propuesta, pendiente de aprobación del responsable:** al menos el 80 % de las sugerencias del conjunto de evaluación coinciden con la categoría etiquetada. Se informan también la tasa de «sin sugerencia», la detección de los casos graves y las descripciones que agregan hechos. La meta se aprueba antes de medir y no se ajusta después. |
+| **Verificación** | Se usa un conjunto de evaluación de textos ficticios etiquetados por el equipo (3 por categoría, con casos graves y ambiguos), ejecutado contra el proveedor real fuera de la CI. Con datos reales (no previstos en la opción D), se usaría `npm run medir:asistente`, que compara la categoría sugerida con la vigente tras la revisión del operador, sin referencias. |
+| **Estado** | Pendiente: meta por aprobar y medición por ejecutar. Informe en [asistente-redaccion](../validacion/asistente-redaccion.md). |
+
 ## Perfil de carga académico
 
 **Decisión del 29/11/2026.** La consigna del Sprint 2 pide simular una carga progresiva de hasta 2.000 usuarios virtuales (VU). El responsable fijó el techo en **1.000 VU**, sobre su laptop. Se registra como **límite declarado del entorno**, no como cumplimiento de las 2.000 VU de la consigna.

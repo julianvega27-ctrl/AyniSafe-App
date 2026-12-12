@@ -496,6 +496,69 @@ class ContornoDistrito {
   final List<List<(double, double)>> anillos;
 }
 
+/// Sugerencia del asistente de redacción (RF62). Solo categoría, descripción y peligro inmediato:
+/// los textos que ve el ciudadano los fija la app.
+class SugerenciaReporte {
+  const SugerenciaReporte({
+    required this.categoriaId,
+    required this.descripcion,
+    required this.peligroInmediato,
+  });
+  final String categoriaId;
+  final String descripcion;
+  final bool peligroInmediato;
+
+  static SugerenciaReporte? desdeJson(Object? j) {
+    if (j is! Map<String, dynamic>) return null;
+    final c = j['categoriaId'];
+    final d = j['descripcion'];
+    final p = j['peligroInmediato'];
+    if (c is! String || d is! String || p is! bool) return null;
+    return SugerenciaReporte(
+      categoriaId: c,
+      descripcion: d,
+      peligroInmediato: p,
+    );
+  }
+}
+
+/// Resultado de pedir una sugerencia. Ninguno bloquea el envío del reporte.
+sealed class ResultadoSugerencia {
+  const ResultadoSugerencia();
+}
+
+final class SugerenciaObtenida extends ResultadoSugerencia {
+  const SugerenciaObtenida(this.sugerencia);
+  final SugerenciaReporte sugerencia;
+}
+
+/// 200 con `sugerencia: null` o 503 `ASISTENTE_NO_DISPONIBLE`: no hay sugerencia esta vez.
+final class SinSugerencia extends ResultadoSugerencia {
+  const SinSugerencia();
+}
+
+/// 503 `ASISTENTE_DESACTIVADO`: la API no tiene el asistente (ADR-012, opción D).
+final class AsistenteDesactivado extends ResultadoSugerencia {
+  const AsistenteDesactivado();
+}
+
+final class SugerenciaLimite extends ResultadoSugerencia {
+  const SugerenciaLimite(this.segundos);
+  final int segundos;
+}
+
+final class SugerenciaSesionInvalida extends ResultadoSugerencia {
+  const SugerenciaSesionInvalida();
+}
+
+/// Sin red, tiempo agotado (12 s) o respuesta inesperada.
+final class SugerenciaSinConexion extends ResultadoSugerencia {
+  const SugerenciaSinConexion();
+}
+
+/// La app deja de esperar la sugerencia a los 12 s (spec móvil «El asistente nunca bloquea el envío»).
+const Duration esperaSugerencia = Duration(seconds: 12);
+
 /// Registro y seguimiento de incidentes sobre la API REST. Sin reintentos automáticos: el reintento
 /// lo decide la persona y reutiliza la misma clave de idempotencia. No registra cuerpos ni códigos.
 class IncidentesRepositorio {
@@ -567,6 +630,44 @@ class IncidentesRepositorio {
         // 5xx: el servidor no confirmó; reintentar con la misma clave no duplica.
         if (r.estado >= 500) return const EnvioIncierto();
         return EnvioErrorInesperado(_requestId(r));
+    }
+  }
+
+  /// Pide al asistente que ordene [texto]. Solo con cuenta; el texto viaja solo en esta solicitud.
+  Future<ResultadoSugerencia> sugerir(String texto, String token) async {
+    final RespuestaApi r;
+    try {
+      r = await _http
+          .enviar(
+            'POST',
+            '/incidentes/sugerencia',
+            cuerpo: {'texto': texto},
+            token: token,
+          )
+          .timeout(esperaSugerencia);
+    } on Exception {
+      return const SugerenciaSinConexion();
+    }
+    final codigo = switch (r.cuerpo?['error']) {
+      final Map<String, dynamic> e => e['code'],
+      _ => null,
+    };
+    switch (r.estado) {
+      case 200:
+        final s = SugerenciaReporte.desdeJson(r.cuerpo?['sugerencia']);
+        return s == null ? const SinSugerencia() : SugerenciaObtenida(s);
+      case 401:
+        return const SugerenciaSesionInvalida();
+      case 429:
+        return SugerenciaLimite(
+          int.tryParse(r.cabeceras['retry-after'] ?? '') ?? 60,
+        );
+      case 503 when codigo == 'ASISTENTE_DESACTIVADO':
+        return const AsistenteDesactivado();
+      case 503 when codigo == 'ASISTENTE_NO_DISPONIBLE':
+        return const SinSugerencia();
+      default:
+        return const SugerenciaSinConexion();
     }
   }
 

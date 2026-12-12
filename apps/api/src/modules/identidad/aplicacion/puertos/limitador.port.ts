@@ -14,7 +14,9 @@ export type TipoLimite =
   | 'seguimiento_ref'
   | 'seguimiento_ip'
   // P5.2: cargas de fotos con permiso de invitado.
-  | 'carga_evidencia_ip';
+  | 'carga_evidencia_ip'
+  // asistente-redaccion-reporte: sugerencias del asistente por cuenta ciudadana.
+  | 'sugerencia_cuenta';
 
 export interface ConsumoLimite {
   readonly tipo: TipoLimite;

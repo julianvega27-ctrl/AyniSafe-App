@@ -4,7 +4,7 @@
  * cabeceras, tokens, contrasenas, correos ni IP.
  */
 export interface EventoLog {
-  readonly evento: 'solicitud' | 'error_interno' | 'purga' | 'arranque' | 'envio_correo' | 'entrega_evento' | 'evidencia_no_disponible' | 'limpieza_evidencias' | 'avisos' | 'limpieza_alertas' | 'conservacion' | 'cache' | 'contacto_publico' | 'informe_sede';
+  readonly evento: 'solicitud' | 'error_interno' | 'purga' | 'arranque' | 'envio_correo' | 'entrega_evento' | 'evidencia_no_disponible' | 'limpieza_evidencias' | 'avisos' | 'limpieza_alertas' | 'conservacion' | 'cache' | 'contacto_publico' | 'informe_sede' | 'asistente';
   readonly requestId?: string;
   readonly metodo?: string;
   readonly ruta?: string;
