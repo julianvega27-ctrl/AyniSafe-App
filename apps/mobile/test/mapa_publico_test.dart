@@ -104,8 +104,10 @@ void main() {
       ubicacion: ubicacion,
       mapa: (_) async => respuestaJson(200, mapaJson([punto(), punto(id: 'b', estado: 'EN_ATENCION', horas: 30)])),
     );
-    expect(find.text('Mapa de incidentes'), findsOneWidget);
-    expect(find.textContaining('tu ubicación no se envía ni se guarda'), findsOneWidget);
+    expect(find.text('Mapa de incidencias'), findsOneWidget);
+    expect(find.text('Incidentes en el área'), findsOneWidget);
+    expect(find.text('Verificados'), findsOneWidget);
+    expect(find.textContaining('ubicación no se envía ni se guarda'), findsOneWidget);
     expect(find.text('2 incidentes publicados'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Ayacucho · En atención · hace 1 día'), 200);
     expect(find.text('Ayacucho · En revisión · hace 3 horas'), findsOneWidget);
@@ -119,14 +121,47 @@ void main() {
   testWidgets('filtrar por distrito y período vuelve a consultar con los filtros', (tester) async {
     final api = await montar(tester, mapa: (_) async => respuestaJson(200, mapaJson([])));
     expect(find.text('Sin incidentes publicados'), findsOneWidget);
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mapaDistrito')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Carmen Alto').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Últimas 24 horas'));
+    await tester.tap(find.byKey(const Key('mapaPeriodo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Últimas 24 horas').last);
+    await tester.pumpAndSettle();
+    expect(api.contar('GET', '/publico/mapa'), 1, reason: 'sin «Aplicar filtros» no se consulta');
+    await tester.ensureVisible(find.text('Aplicar filtros'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aplicar filtros'));
     await tester.pumpAndSettle();
     final consultas = [for (final s in api.solicitudes) if (s.ruta.endsWith('/publico/mapa')) s.consulta];
-    expect(consultas, ['periodo=7d', 'distrito=DIS-02&periodo=7d', 'distrito=DIS-02&periodo=24h']);
+    expect(consultas, ['periodo=7d', 'distrito=DIS-02&periodo=24h']);
+    await tester.ensureVisible(find.text('Limpiar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Limpiar'));
+    await tester.pumpAndSettle();
+    expect(api.solicitudes.where((s) => s.ruta.endsWith('/publico/mapa')).last.consulta, 'periodo=7d');
+  });
+
+  testWidgets('contadores calculados y tarjeta de filtros plegable sin perder lo aplicado', (tester) async {
+    final api = await montar(
+      tester,
+      mapa: (_) async => respuestaJson(200, mapaJson([punto(), punto(id: 'b', estado: 'EN_ATENCION', horas: 30)])),
+    );
+    expect(find.text('2'), findsNWidgets(3), reason: 'dos contadores y el marcador agrupado');
+    expect(find.text('Incidentes'), findsOneWidget);
+    expect(find.text('Período'), findsOneWidget, reason: 'solo el contador: los filtros arrancan plegados');
+    expect(find.text('Aplicar filtros'), findsNothing);
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aplicar filtros'), findsOneWidget);
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aplicar filtros'), findsNothing);
+    expect(api.contar('GET', '/publico/mapa'), 1);
+    expect(find.text('2'), findsNWidgets(3), reason: 'dos contadores y el marcador agrupado');
   });
 
   testWidgets('los casos reservados se informan solo como total por distrito y mes', (tester) async {
@@ -147,6 +182,8 @@ void main() {
       return llamadas == 1 ? respuestaJson(503, {'error': {'code': 'MAPA_NO_DISPONIBLE'}}) : respuestaJson(200, mapaJson([punto()]));
     });
     expect(find.text('El mapa no está disponible en este momento.'), findsOneWidget);
+    await tester.tap(find.text('Filtros'));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('mapaCategoria')), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Reintentar'), 200);
     await tester.tap(find.text('Reintentar'));
