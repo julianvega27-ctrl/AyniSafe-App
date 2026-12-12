@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.21.0
+  version: 0.22.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -1477,6 +1477,74 @@ paths:
         '429': { $ref: '#/components/responses/LimiteExcedido' }
         '503':
           description: Base de datos, catalogo o cartografia no legibles. No queda incidente parcial; reintentar con la misma clave no duplica.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /incidentes/sugerencia:
+    post:
+      tags: [Incidentes]
+      operationId: sugerirReporte
+      summary: Ordenar el texto libre del ciudadano en una sugerencia de categoria y descripcion
+      description: |
+        Asistente de redaccion (RF62, ADR-012). Solo ciudadanos con cuenta: sin `Authorization` o con uno
+        invalido responde 401; una sesion institucional por cookie, 403. Solo el campo `texto` (5 a 1500
+        caracteres tras recortar) se envia al proveedor junto con el catalogo de categorias activas; nunca la
+        ubicacion, la cuenta ni otros datos. El texto no se guarda ni se registra en los logs.
+
+        La sugerencia no registra ni bloquea el reporte: el cliente la muestra para revisar y el ciudadano decide
+        si la aplica. Si el proveedor responde algo que no cumple el esquema (categoria fuera del catalogo activo,
+        descripcion fuera de 5 a 1000 caracteres, campos de mas), la respuesta es 200 con `sugerencia: null`.
+        Limite por cuenta en la misma ventana persistente del registro (20 por hora, configurable): al superarlo,
+        429 con `Retry-After`. Espera maxima al proveedor de 8 s. `ASISTENTE_DESACTIVADO` (503) cuando no hay
+        clave configurada o el despliegue es de produccion (opcion D del ADR-012); `ASISTENTE_NO_DISPONIBLE`
+        (503) ante tiempo agotado, cuota, error del proveedor o de la base. JSON de hasta 8 KiB. Otros metodos
+        reciben 405 con `Allow`.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SolicitudSugerencia' }
+            example:
+              texto: Dos tipos en moto me jalaron la cartera en la esquina del mercado, hace como diez minutos
+      responses:
+        '200':
+          description: Sugerencia valida, o `null` cuando el modelo no produjo una que cumpla el esquema.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaSugerencia' }
+              example:
+                sugerencia:
+                  categoriaId: robo
+                  descripcion: Dos personas en moto me arrebataron la cartera en la esquina del mercado hace unos diez minutos.
+                  peligroInmediato: false
+        '400':
+          description: VALIDATION_ERROR, `texto` ausente, vacio, fuera de 5 a 1500 caracteres, campos no declarados o JSON mal formado.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sesion institucional (operador o administrador) vigente por cookie. El asistente es solo para ciudadanos.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/CuerpoDemasiadoGrande' }
+        '415': { $ref: '#/components/responses/TipoNoSoportado' }
+        '429': { $ref: '#/components/responses/LimiteExcedido' }
+        '503':
+          description: |
+            `ASISTENTE_DESACTIVADO` (sin clave o despliegue de produccion; el cliente oculta el asistente) o
+            `ASISTENTE_NO_DISPONIBLE` (proveedor, cuota o base no disponibles; el cliente conserva el texto y el
+            formulario sigue disponible).
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
@@ -4914,6 +4982,40 @@ components:
         atencionMedica: { type: [string, 'null'], enum: [si, no, no_se, null] }
         telefonoContacto: { type: string, description: "7 a 15 digitos con + opcional; se aceptan espacios, guiones, puntos y parentesis." }
         evaluacion: { $ref: '#/components/schemas/EvaluacionEnvio' }
+        categoriaSugerida:
+          type: [string, 'null']
+          description: |
+            Solo con cuenta: categoria de la ultima sugerencia del asistente que el ciudadano aplico (RF62). Debe
+            existir en el catalogo, aunque ya no este activa; `null` equivale a omitirla. Se guarda con el envio
+            original para medir el acierto del asistente; no cambia la categoria, la prioridad ni el enrutamiento y
+            no aparece en ninguna respuesta. Como invitado, 400.
+    SolicitudSugerencia:
+      type: object
+      additionalProperties: false
+      required: [texto]
+      properties:
+        texto:
+          type: string
+          description: Relato libre del ciudadano, 5 a 1500 caracteres tras recortar espacios. No se guarda.
+    Sugerencia:
+      type: object
+      additionalProperties: false
+      required: [categoriaId, descripcion, peligroInmediato]
+      properties:
+        categoriaId: { type: string, description: Una categoria activa del catalogo. }
+        descripcion: { type: string, minLength: 5, maxLength: 1000, description: Texto ordenado solo con hechos del relato. }
+        peligroInmediato:
+          type: boolean
+          description: El relato describe un riesgo en curso; el cliente muestra los contactos verificados. No implica que se haya enviado ayuda.
+    RespuestaSugerencia:
+      type: object
+      additionalProperties: false
+      required: [sugerencia]
+      properties:
+        sugerencia:
+          oneOf:
+            - $ref: '#/components/schemas/Sugerencia'
+            - type: 'null'
     ComprobanteIncidente:
       type: object
       additionalProperties: false
@@ -6696,6 +6798,8 @@ components:
                 - SEDE_NO_PARTICIPANTE
                 - RESTITUCION_VIGENTE
                 - RESTITUCION_INEXISTENTE
+                - ASISTENTE_DESACTIVADO
+                - ASISTENTE_NO_DISPONIBLE
             message: { type: string }
             estadoActual:
               description: Solo en conflictos de atencion (P6). Estado vigente del incidente.

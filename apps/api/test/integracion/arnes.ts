@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import type { AsistenteReportePort } from '../../src/modules/reportes/aplicacion/puertos/asistente.port';
 import { afterAll } from '@jest/globals';
 import type { Express } from 'express';
 import request from 'supertest';
@@ -114,6 +115,8 @@ export interface OpcionesArnes {
   readonly push?: ProveedorPush;
   /** P8: reloj de Alertas (caducidad, vencimientos y ubicacion). */
   readonly ahoraAlertas?: () => Date;
+  /** Asistente de redaccion (ADR-012). Por defecto, sin adaptador: desactivado. */
+  readonly asistente?: { readonly adaptador: AsistenteReportePort | null; readonly timeoutMs?: number; readonly limite?: { readonly maximo: number; readonly ventanaMs: number } };
   /** Consolidacion 5: registra el consumidor de posibles duplicados (Analisis). Por defecto, no. */
   readonly analizar?: boolean;
 }
@@ -251,6 +254,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
       cuota: opciones.cuotaEvidencias ?? { maxBytes: 500 * 1024 * 1024, maxObjetos: 1000 },
       limiteInvitado: opciones.limiteCargasInvitado ?? { maximo: 100000, ventanaMs: 60 * 60 * 1000 },
     },
+    ...(opciones.asistente ? { asistente: opciones.asistente } : {}),
   });
   const app = crearApp({
     saltosProxyConfianza: opciones.saltosProxy ?? 0,

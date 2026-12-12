@@ -27,6 +27,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   6: '5115aef39f33f9c56cc62ff5799d63c6',
   // portada-landing-descarga-apk: terminos y condiciones y privacidad ampliada (formulario, panel, derechos).
   7: 'b76a97858d1ee2c549cd8e02a9cbb121',
+  // asistente-redaccion-reporte (08/12/2026): seccion del asistente de redaccion, inactivo en la version publica (ADR-012, opcion D).
+  8: 'e68dd015cb8af30ec6c03edfbbaea2dd',
 };
 
 function huella(): string {

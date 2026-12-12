@@ -11,6 +11,7 @@ import { jpegRuido } from '../fixtures/imagenes';
 import { crearApp } from '../../src/app';
 import { crearModuloConsultas } from '../../src/modules/consultas';
 import { crearModuloReportes } from '../../src/modules/reportes';
+import { AsistenteFalsoAdapter } from '../../src/modules/reportes/infraestructura/asistente-falso.adapter';
 import { crearRouterAlertas } from '../../src/modules/alertas/presentacion/alertas.routes';
 import { crearRouterAnalisis } from '../../src/modules/analisis/presentacion/analisis.routes';
 import { ServicioSugerencias } from '../../src/modules/analisis';
@@ -2005,6 +2006,71 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     await post(cuerpo);
     verificar(CT, 'post', await post(cuerpo)); // 429
     verificar(CT, 'post', await request(montar(null)).post(`/api/v1${CT}`).send(cuerpo)); // 503
+  });
+
+  it('asistente de redaccion (asistente-redaccion-reporte): cada estado documentado coincide con la respuesta real', async () => {
+    const SUG = '/incidentes/sugerencia';
+    const U = `/api/v1${SUG}`;
+    const valida = { categoriaId: 'robo', descripcion: 'Me robaron el celular en la plaza.', peligroInmediato: false };
+    const adaptador = new AsistenteFalsoAdapter(
+      { tipo: 'salida', valor: valida },
+      { tipo: 'salida', valor: { ...valida, categoriaId: 'inventada' } },
+      { tipo: 'fallo', codigo: 'cuota' },
+    );
+    const { app } = crearArnes({ prisma, asistente: { adaptador, limite: { maximo: 3, ventanaMs: 60 * 60 * 1000 } } });
+    const pedir = (cuerpo: unknown, cab: Record<string, string> = {}, tipo = 'application/json') =>
+      request(app).post(U).set('Content-Type', tipo).set(cab).send(typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo));
+    const ciudadano = await crearCuentaDePrueba(prisma, { rol: 'ciudadano' });
+    const token = (await request(app).post(RUTA_LOGIN).send({ correo: ciudadano.correo, contrasena: CLAVE })).body.token as string;
+    const auth = { Authorization: `Bearer ${token}` };
+    const texto = { texto: 'Me robaron el celular en la plaza hace un rato' };
+
+    const con = await pedir(texto, auth);
+    expect(con.body.sugerencia).toEqual(valida);
+    verificar(SUG, 'post', con); // 200 con sugerencia
+    const sin = await pedir(texto, auth);
+    expect(sin.body).toEqual({ sugerencia: null });
+    verificar(SUG, 'post', sin); // 200 con null
+    const caido = await pedir(texto, auth);
+    expect(caido.body.error.code).toBe('ASISTENTE_NO_DISPONIBLE');
+    verificar(SUG, 'post', caido); // 503
+    verificar(SUG, 'post', await pedir(texto, auth)); // 429 (limite 3)
+    verificar(SUG, 'post', await pedir({ texto: 'hola' }, auth)); // 400
+    verificar(SUG, 'post', await pedir(texto)); // 401
+    verificar(SUG, 'post', await pedir('x', auth, 'text/plain')); // 415
+    verificar(SUG, 'post', await pedir({ texto: 'x'.repeat(9000) }, auth)); // 413
+    const operador = await crearCuentaDePrueba(prisma, { rol: 'operador' });
+    const login = await request(app).post('/api/v1/auth/institucional/sesiones').set('Origin', ORIGEN_WEB_PRUEBA).send({ correo: operador.correo, contrasena: CLAVE });
+    verificar(SUG, 'post', await pedir(texto, { Cookie: `__Host-ayni_inst=${cookieDe(login) as string}` })); // 403
+
+    const desactivado = await request(crearArnes({ prisma, asistente: { adaptador: null } }).app)
+      .post(U).set('Content-Type', 'application/json').set(auth).send(JSON.stringify(texto));
+    expect(desactivado.body.error.code).toBe('ASISTENTE_DESACTIVADO');
+    verificar(SUG, 'post', desactivado);
+    expect(adaptador.llamadas).toHaveLength(3);
+
+    const get = await request(app).get(U).set(auth);
+    expect(get.status).toBe(405);
+    expect(get.headers.allow).toBe('POST');
+
+    // categoriaSugerida documentada en el envio: con cuenta 201, como invitado 400.
+    const envio = (extra: Record<string, unknown>) => ({
+      categoriaId: 'robo',
+      descripcion: 'Me arrebataron el celular',
+      ocurrencia: { modo: 'ahora', instante: new Date(Date.now() - 60_000).toISOString() },
+      punto: { latitud: -13.16, longitud: -74.22, origen: 'manual' },
+      categoriaSugerida: 'robo',
+      ...extra,
+    });
+    const registrar = (cuerpo: unknown, cab: Record<string, string> = {}) =>
+      request(app).post('/api/v1/incidentes').set('Content-Type', 'application/json').set('Idempotency-Key', randomUUID()).set(cab).send(JSON.stringify(cuerpo));
+    const conCuenta = await registrar(envio({}), auth);
+    expect(conCuenta.status).toBe(201);
+    expect(JSON.stringify(conCuenta.body)).not.toContain('categoriaSugerida');
+    verificar('/incidentes', 'post', conCuenta);
+    const invitado = await registrar(envio({ telefonoContacto: '987654321' }));
+    expect(invitado.status).toBe(400);
+    verificar('/incidentes', 'post', invitado);
   });
 
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {

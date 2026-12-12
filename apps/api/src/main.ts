@@ -17,12 +17,12 @@ import {
   publicacionDe,
   routerOperaciones,
 } from './composicion';
-import { cargarConfigCache, cargarConfigEvidencias, cargarDestinoContacto, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
+import { cargarConfigAsistente, eventoArranqueAsistente, cargarConfigCache, cargarConfigEvidencias, cargarDestinoContacto, cargarEntorno, cargarSecretoSeguimiento } from './config/entorno';
 import { crearCacheAplicacion } from './compartido/cache/crear-cache';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto, PrismaArchivoPanelAdapter } from './modules/consultas';
 import { crearModuloIdentidadConPrisma } from './modules/identidad';
 import { crearModuloOperacionesConPrisma } from './modules/operaciones';
-import { crearAlmacenEvidencias, crearModuloReportesConPrisma, programarLimpieza, type ModuloReportes } from './modules/reportes';
+import { crearAlmacenEvidencias, crearAsistente, crearModuloReportesConPrisma, programarLimpieza, type ModuloReportes } from './modules/reportes';
 import { crearPrismaClient } from './modules/identidad/infraestructura/prisma-cliente';
 import { crearProveedorFcm } from './modules/alertas';
 
@@ -34,6 +34,7 @@ async function main(): Promise<void> {
   const secretoSeguimiento = cargarSecretoSeguimiento();
   const configEvidencias = cargarConfigEvidencias(process.env, entorno.nodeEnv);
   const configCache = cargarConfigCache(process.env);
+  const configAsistente = cargarConfigAsistente(process.env, entorno.nodeEnv);
   const logger = new LoggerConsola();
   const cache = crearCacheAplicacion(configCache, logger);
   const prisma = crearPrismaClient(entorno.urlBaseDeDatos);
@@ -97,7 +98,9 @@ async function main(): Promise<void> {
       almacen: crearAlmacenEvidencias(configEvidencias),
       cuota: { maxBytes: configEvidencias.cuotaBytes, maxObjetos: configEvidencias.cuotaObjetos },
     },
+    asistente: { adaptador: crearAsistente(configAsistente), timeoutMs: configAsistente.timeoutMs, limite: configAsistente.limite },
   });
+  logger.registrar(eventoArranqueAsistente(configAsistente));
   const app = crearApp({
     saltosProxyConfianza: entorno.saltosProxyConfianza,
     identidad,
