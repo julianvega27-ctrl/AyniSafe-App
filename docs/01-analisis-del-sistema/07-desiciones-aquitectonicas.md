@@ -14,6 +14,7 @@
 | ADR-009 | Catálogo territorial propio y mapas por cliente | DA07, DA08 | Separar cartografía base, ubicación y jurisdicción; reutilizar el motor web del origen sin delegarle reglas territoriales. | Decisión 23/11/2026: Leaflet/react-leaflet en web. Decisión 26/11/2026 (P4.1, réplica del origen): Flutter usa `flutter_map` en lugar de MapLibre, con teselas ráster configurables (`TILE_URL`; por defecto, la plantilla OSM del origen) y atribución visible; si fallan, el selector dibuja los límites del catálogo. Catálogo GeoJSON versionado y clasificación territorial en backend. Decisión 27/11/2026 (P7): el proveedor por defecto en web y móvil es OSM estándar, configurable (`VITE_TILE_URL`/`TILE_URL`), cumpliendo su política de uso (atribución visible, Referer/User-Agent identificable, sin precarga masiva); su cuota no es contractual y no se midió; para uso institucional se cambia la URL sin modificar código. La web envía Referer de origen solo a las teselas. No cambia PostgreSQL ni las geometrías de negocio. |
 | ADR-010 | Organización institucional dentro del monolito | DA07 | Asociar operadores con sedes, competencias y cobertura sin nuevos roles ni microservicios. | Identidad gestiona organización; Operaciones coordina principal y apoyos; Alertas persiste avisos individuales. |
 | ADR-011 | Bandeja web persistente y consulta incremental | DA02, DA07 | Avisar a usuarios del panel sin un proveedor adicional de push web. | Polling autenticado visible cada 30 s como propuesta MVP, con lectura por usuario y recuperación de avisos pendientes; sin garantía de inmediatez durante suspensión. |
+| ADR-012 | Proveedor de IA del asistente de redacción | DA03 – Protección de datos; DA06 - Mantenibilidad | Sugerir categoría y descripción a partir del texto libre del ciudadano sin acoplar el dominio a un proveedor y sin exponer datos personales a un tercero que los use para entrenar. | **Elegida por el responsable el 08/12/2026: opción D.** Gemini con clave gratuita de Google AI Studio, solo con datos ficticios y en el entorno local. La API pública queda sin clave y una salvaguarda la ignora en producción. Proveedor sustituible mediante `AsistenteReportePort`. Detalle abajo. |
 
 Las principales de la matriz están acordadas: accidentes con heridos/necesidad médica tienen SAMU principal y PNP de apoyo; sin condición médica, PNP sin aviso SAMU. Otra emergencia corresponde a Serenazgo. Hay un responsable activo por institución mediante «Asumir caso»; reglas y aceptación en [alcance territorial e institucional](09-alcance-territorial-e-institucional.md).
 
@@ -22,6 +23,33 @@ Las principales de la matriz están acordadas: accidentes con heridos/necesidad 
 ADR-005 no exige instalar Redis; correspondería activarlo si la API pasara a más de una instancia. El estado desplegado de ADR-006, ADR-007 y ADR-009 se describe en [despliegue](../despliegue.md). S3 en los ejemplos de código es una implementación ilustrativa de EvidenciasPort; ADR-006 registra Cloudinary validado por el spike de P5.2 con las limitaciones de `docs/validacion/p5-evidencias.md`. Los estados, canal de recuperación y políticas se concretan en el documento 11; falta completar contratos técnicos, geometrías y proveedores antes de implementar los flujos afectados. La interfaz de evaluación rápida se rige por RF41–RF44 y no agrega un servicio clínico externo.
 
 ADR-004 usa eventos de registro del incidente único con entregas persistidas por consumidor para enrutamiento, correlación y avisos. El evento ReporteRegistrado de ejemplos anteriores no implica crear una entidad con ciclo separado; concretar su contrato al adaptar el registro. La prioridad inicial procede de configuración versionada por categoría, no de triaje automático. La bandeja no espera correlación ni publicación.
+
+### ADR-012: proveedor de IA del asistente de redacción
+
+Cambio [`asistente-redaccion-reporte`](../../openspec/changes/asistente-redaccion-reporte). El responsable fijó el 07/12/2026 dos condiciones. Solo se envía el texto libre. El proveedor no debe entrenar con los datos ni conservarlos.
+
+**Conflicto.** Los términos de la API de Gemini (en vigor desde el 23/03/2026, consultados el 08/12/2026) dicen tres cosas de los servicios no pagados:
+- Google usa el contenido enviado y las respuestas para mejorar sus productos.
+- Personas revisoras pueden leerlos.
+- No debe enviarse información personal.
+
+El texto de un ciudadano suele tenerla: nombres, lugares, estado de salud. El plan gratuito no cumple las condiciones del responsable, aunque se pida consentimiento. Los servicios pagados no entrenan con el contenido, pero lo registran «por un periodo limitado» para detectar abusos.
+
+| Opción | Cumple las condiciones | Costo | Observaciones |
+|---|---|---|---|
+| A. Gemini de pago | En parte: no entrena, pero conserva registros por un tiempo limitado | Unos USD 2,85 por cada 1.000 sugerencias con precios de 2027 (400 tokens de entrada y 300 de salida) | Rompe RC04 (USD 0) y exige facturación. Falta verificar la retención cero y si Perú es una región disponible. |
+| B. Gemini gratuito con aviso y consentimiento | No | USD 0 | Choca con las condiciones y con los términos del proveedor. |
+| C. Otro proveedor sin entrenamiento por defecto | Según su contrato | De pago | Verificar sus términos antes de elegirlo; el cambio se limita al adaptador. |
+| **D. Gemini gratuito solo con datos ficticios** | Sí, porque no se envían datos personales | USD 0 | **Elegida.** Coherente con el documento 11 §7: sin presupuesto, el piloto se limita a datos ficticios. |
+
+**Alcance de la opción D:**
+- La clave se crea en un proyecto de Google Cloud dedicado a AyniSafe.
+- Vive solo en `apps/api/.env` local, que Git ignora.
+- Recibe solo los textos ficticios del conjunto de evaluación y los de la demostración.
+- La API de Render no tiene clave. Con `NODE_ENV=production`, la API ignora la clave aunque esté definida y registra «asistente desactivado en producción (ADR-012, opción D)». La APK pública muestra el asistente como no disponible.
+- Usarlo con ciudadanos reales exige pasar a A o C con una nueva decisión registrada y un cambio de código.
+
+**Límites y cuota.** La documentación pública no publica las cifras del nivel gratuito para Flash. Los límites se aplican por proyecto y el diario se reinicia a medianoche del Pacífico. Las cifras que muestre AI Studio se anotan aquí con fecha al crear la clave. Si la cuota se agota, la API responde 503 `ASISTENTE_NO_DISPONIBLE` y el formulario sigue funcionando. La alternativa es cambiar el adaptador, o vaciar la clave para apagar el asistente.
 
 ### Decisiones operativas derivadas
 

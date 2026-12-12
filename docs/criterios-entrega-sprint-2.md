@@ -56,6 +56,7 @@ Referente: [escenarios de atributos de calidad](01-analisis-del-sistema/08-escen
 | EQ-05, EQ-20 | Historial atómico y carrera de asignación | Comparación entre cambios confirmados, actuaciones y responsables activos; solicitudes concurrentes contra BD real. |
 | EQ-06 | Sustitución de un adaptador y modificación de una regla | Diff acotado, dependencias y pruebas de contrato/regresión; clientes y dominio conservados cuando corresponda. |
 | EQ-07, EQ-10 | Fallos externos, reintentos, reinicio y deduplicación | Tareas persistidas, fallas observables y recuperación sin pérdida ni duplicación de efectos persistentes. |
+| EQ-22 | Precisión de la sugerencia del asistente de redacción (RF62, ADR-012 opción D) con un conjunto de evaluación de textos ficticios contra el proveedor real | Porcentaje de coincidencia con la categoría etiquetada frente a la meta propuesta del 80 %, aún pendiente de aprobación. Incluye tasa sin sugerencia, detección de casos graves, descripciones que agregan hechos, fecha, modelo y límites. Si no se alcanza la meta, se registra el resultado negativo. |
 | EQ-08 y demás escenarios funcionales EQ-11 a EQ-21 | Aplicar los casos existentes a las capacidades entregadas, incluyendo evaluación, evidencias, prioridades, conservación y enrutamiento | Resultados por escenario, dispositivo/datos de prueba y comprobaciones observadas. Las pruebas con personas no se sustituyen por unitarias. |
 
 ### Diferencia entre la carga académica y el MVP

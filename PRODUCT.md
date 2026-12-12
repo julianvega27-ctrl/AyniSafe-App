@@ -57,6 +57,12 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
   - conservación por plazos desde el cierre (consolidación 10, 30/11/2026): datos sanitarios y descartes a los 30 días, fotos a los 90 y borrado total a los 12 meses, sin pantalla de supervisión.
 
   Evidencia en `docs/validacion/`.
+- **Asistente de redacción (decisión del 07/12/2026, en implementación):**
+  - sobre el formulario de reporte, solo con cuenta, sugiere una categoría y una descripción a partir del texto libre; el ciudadano revisa y aplica;
+  - no es un chat, no envía el reporte y no promete ayuda;
+  - en un caso grave destaca solo los contactos aprobados del catálogo;
+  - **disponible solo en el entorno local con datos ficticios; desactivado en el despliegue público** (ADR-012, opción D);
+  - reglas en el documento 11 §11.
 - **Aún no existen:**
   - administración de categorías, reglas, contenido y cuentas ciudadanas;
   - push validado.
