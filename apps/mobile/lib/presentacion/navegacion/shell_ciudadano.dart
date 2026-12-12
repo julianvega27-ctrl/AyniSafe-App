@@ -13,12 +13,13 @@ import '../../aplicacion/reporte_controlador.dart';
 import '../../aplicacion/sesion_controlador.dart';
 import '../../datos/auth_repositorio.dart';
 import '../componentes/bloque_contactos.dart';
+import '../componentes/conoce_ayni_safe.dart';
 import '../componentes/contenido_cargado.dart';
+import '../componentes/icono_servicio.dart';
 import '../pantallas/mapa_pantalla.dart';
 import '../pantallas/acceso_pantalla.dart';
 import '../pantallas/alertas_pantalla.dart';
 import '../pantallas/avisos_pantalla.dart';
-import '../pantallas/contenido_publico_pantalla.dart';
 import '../pantallas/inicio_pantalla.dart';
 import '../pantallas/perfil_pantalla.dart';
 import '../pantallas/reporte_pantalla.dart';
@@ -319,7 +320,13 @@ class _ShellCiudadanoState extends State<ShellCiudadano>
     return PopScope(
       canPop: _actual == Destino.inicio,
       onPopInvokedWithResult: (volvio, _) {
-        if (!volvio) _navegar(Destino.inicio);
+        if (volvio) return;
+        // En el paso 2 del reporte, atrás vuelve al paso 1 sin perder lo escrito.
+        if (_actual == Destino.reportar && _reporte?.paso == 2) {
+          _reporte!.volverAlPaso1();
+        } else {
+          _navegar(Destino.inicio);
+        }
       },
       child: Scaffold(
         appBar: AppBar(
@@ -520,17 +527,39 @@ class _Contactos extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 12),
-        Semantics(
-          header: true,
-          child: Text(
-            'Contactos de emergencia',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
+        Row(
+          children: [
+            const CuadroIcono(
+              icono: Icons.phone_in_talk_outlined,
+              color: Colores.principal,
+              fondo: Colores.seleccion,
+            ),
+            const SizedBox(width: Espaciado.s2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      'Contactos de emergencia',
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  const Text(
+                    'Llama rápidamente al servicio que necesites.',
+                    style: TextStyle(color: Colores.textoSecundario),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: Espaciado.s2),
         ContenidoCargado(
-          constructor: (_, contenido) => BloqueContactos(contenido: contenido),
+          constructor: (_, contenido) =>
+              BloqueContactos(contenido: contenido, conAlerta: true),
         ),
       ],
     ),
@@ -557,23 +586,9 @@ class _Informacion extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Espaciado.s2),
-        for (final (seccion, icono) in const [
-          (SeccionPublica.app, Icons.info_outline),
-          (SeccionPublica.desarrolladores, Icons.groups_outlined),
-          (SeccionPublica.privacidad, Icons.lock_outline),
-        ])
-          Card(
-            child: ListTile(
-              leading: Icon(icono),
-              title: Text(seccion.titulo),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => ContenidoPublicoPantalla(seccion: seccion),
-                ),
-              ),
-            ),
-          ),
+        ContenidoCargado(
+          constructor: (_, contenido) => ConoceAyniSafe(contenido: contenido),
+        ),
       ],
     ),
   );
