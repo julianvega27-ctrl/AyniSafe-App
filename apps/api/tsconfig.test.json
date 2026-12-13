@@ -6,6 +6,6 @@
     "isolatedModules": false,
     "types": ["node", "jest"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts", "scripts/demostracion.ts", "scripts/demostracion/**/*.ts"],
   "exclude": ["node_modules", "dist", "coverage"]
 }
