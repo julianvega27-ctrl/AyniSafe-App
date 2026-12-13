@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: AyniSafe API - Identidad, organización, contenido público, territorio y categorías
-  version: 0.22.0
+  version: 0.23.0
   description: |
     Contrato del modulo Identidad: registro, inicio de sesion, consulta y cierre de sesion del
     ciudadano (entrega `registro-login-ciudadano`), mas recuperacion de contrasena y activacion de
@@ -89,7 +89,47 @@ tags:
   - name: Panel
   - name: Administracion
     description: Consolidacion 11 (RF22-RF25, RF36). Categorias, reglas, contactos de emergencia y cuentas del panel del administrador.
+  - name: Operacion
+    description: despliegue-aws. Comprobacion de salud para el balanceador de carga.
 paths:
+  /salud:
+    get:
+      tags: [Operacion]
+      operationId: comprobarSalud
+      summary: Comprobacion de salud (sin sesion)
+      description: |
+        La usa el balanceador para decidir si una instancia recibe trafico. Responde 200 si el proceso
+        atiende y la base de datos contesta en 2 s; si no, 503. El cuerpo solo indica el estado: no
+        incluye versiones, nombre de host, cadena de conexion ni detalles del error. Sin limite de
+        frecuencia; la protege el cortafuegos del borde.
+      security: []
+      responses:
+        '200':
+          description: Instancia sana.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [estado]
+                properties:
+                  estado: { type: string, const: ok }
+        '503':
+          description: La base de datos no responde dentro del plazo.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [estado]
+                properties:
+                  estado: { type: string, const: degradado }
   /auth/ciudadanos/registro:
     post:
       tags: [Acceso ciudadano]

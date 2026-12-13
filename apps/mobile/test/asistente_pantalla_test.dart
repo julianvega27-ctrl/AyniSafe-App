@@ -94,6 +94,8 @@ void main() {
     expect(find.text('Analizar con IA'), findsOneWidget);
     expect(find.textContaining('servicio de IA externo'), findsOneWidget);
     expect(find.textContaining('no se guarda'), findsOneWidget);
+    // ADR-012, opción E: pide no incluir datos personales.
+    expect(find.textContaining('No incluyas nombres, teléfonos ni datos de salud.'), findsOneWidget);
     expect(find.textContaining('Momento sugerido'), findsNothing);
     // Escribir no envía nada.
     await escribir(tester, etiquetaTexto, texto);

@@ -44,7 +44,7 @@ El cambio [`asistente-redaccion-reporte`](../openspec/changes/asistente-redaccio
 
 - Implementado y probado con dobles: ruta `POST /incidentes/sugerencia` (contrato 0.22.0), `categoriaSugerida` en el envío, medición agregada, adaptador de Gemini, formulario móvil y texto de privacidad (contenido versión 8).
 - Nada de esto está desplegado.
-- Por la opción D de ADR-012, el asistente está desactivado en la API pública.
+- Por la opción D de ADR-012, el asistente está desactivado en la API pública de Render. La opción E (13/12/2026) lo habilita en el despliegue de AWS de la entrega final; su verificación en el servidor se registrará en `docs/validacion/servidor/`.
 
 ## Qué es y qué no es
 

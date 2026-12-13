@@ -36,7 +36,8 @@
     "test:cobertura": "node scripts/ejecutar-pruebas.cjs cobertura",
     "test:tipos": "tsc -p tsconfig.test.json --noEmit",
     "arquitectura:verificar": "node scripts/verificar-arquitectura.cjs",
-    "evidencias:spike": "tsx scripts/spike-cloudinary.ts"
+    "evidencias:spike": "tsx scripts/spike-cloudinary.ts",
+    "demostracion": "tsx scripts/demostracion.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "2.2.2",

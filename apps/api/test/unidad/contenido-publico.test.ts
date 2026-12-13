@@ -31,6 +31,8 @@ const HUELLAS_POR_VERSION: Record<number, string> = {
   8: 'e68dd015cb8af30ec6c03edfbbaea2dd',
   // ajustes-ui-ux-movil (12/12/2026): contenido estructurado de «Conoce AyniSafe» (pasos, destinatario, mapa, importante, enlaces); se conserva funcionamiento.
   9: 'a11c531a9efb3b5a44759f930a288eab',
+  // despliegue-aws (13/12/2026): privacidad del asistente activo en produccion (ADR-012, opcion E) con su aviso.
+  10: 'f9ceff68fc0f5e58e105e92d081be5a8',
 };
 
 function huella(): string {

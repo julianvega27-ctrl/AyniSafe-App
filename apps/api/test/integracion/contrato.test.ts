@@ -9,6 +9,7 @@ import { PrismaTerritorioAdapter } from '../../src/modules/consultas/infraestruc
 import { paqueteSintetico } from '../fixtures/territorio';
 import { jpegRuido } from '../fixtures/imagenes';
 import { crearApp } from '../../src/app';
+import { crearRouterSalud } from '../../src/compartido/http/salud';
 import { crearModuloConsultas } from '../../src/modules/consultas';
 import { crearModuloReportes } from '../../src/modules/reportes';
 import { AsistenteFalsoAdapter } from '../../src/modules/reportes/infraestructura/asistente-falso.adapter';
@@ -2071,6 +2072,32 @@ describe('respuestas reales conforme a openapi.yaml', () => {
     const invitado = await registrar(envio({ telefonoContacto: '987654321' }));
     expect(invitado.status).toBe(400);
     verificar('/incidentes', 'post', invitado);
+  });
+
+  it('GET /salud: 200 con la base real y 503 sin detalles si la base falla o tarda (despliegue-aws)', async () => {
+    const arnes = crearArnes({ prisma });
+    const sana = await request(arnes.app).get('/api/v1/salud');
+    expect(sana.status).toBe(200);
+    expect(sana.body).toEqual({ estado: 'ok' });
+    expect(sana.headers['cache-control']).toBe('no-store');
+    verificar('/salud', 'get', sana);
+
+    const conSonda = (sonda: () => Promise<unknown>, plazoMs?: number) =>
+      crearApp({
+        saltosProxyConfianza: 0,
+        identidad: arnes.modulo,
+        consultas: crearModuloConsultas(),
+        reportes: arnes.reportes,
+        salud: crearRouterSalud(sonda, plazoMs),
+      });
+    const caida = await request(conSonda(() => Promise.reject(new Error('ECONNREFUSED 10.20.0.5:5432')))).get('/api/v1/salud');
+    expect(caida.status).toBe(503);
+    expect(caida.body).toEqual({ estado: 'degradado' });
+    expect(caida.text).not.toContain('ECONNREFUSED');
+    verificar('/salud', 'get', caida);
+
+    const lenta = await request(conSonda(() => new Promise((r) => setTimeout(r, 1000)), 50)).get('/api/v1/salud');
+    expect(lenta.status).toBe(503);
   });
 
   it('todos los estados documentados fueron ejercitados y ninguna respuesta real quedo sin documentar', () => {

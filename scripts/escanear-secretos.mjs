@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HOST_LOCAL = /^(127\.0\.0\.1|localhost|::1|\[::1\]|0\.0\.0\.0)$/i;
-const MARCADORES = /^(contrasena|contraseña|password|passwd|usuario|user|pass|secret|secreto|clave|cambia|ejemplo|example|xxx+|\*+|<[^>]*>|\$\{[^}]*\}|%[^%]*%|u|p|x)$/i;
+const MARCADORES = /^(contrasena|contraseña|password|passwd|usuario|user|pass|secret|secreto|clave|cambia|ejemplo|example|xxx+|\*+|<[^>]*>|\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*|%[^%]*%|u|p|x)$/i;
 
 /** Reglas por patron. `validar` (opcional) descarta falsos positivos evidentes (marcadores, hosts locales). */
 export const REGLAS = [

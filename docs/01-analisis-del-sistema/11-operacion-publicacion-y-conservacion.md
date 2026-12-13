@@ -309,7 +309,8 @@ Decisiones del 07/12/2026 y del 08/12/2026, cambio `asistente-redaccion-reporte`
   - Solo al pulsar el botón, la API envía al proveedor de IA el texto libre y la lista de categorías activas. Nunca ubicación, teléfono, correo, nombre, cuenta, fotos ni dirección de red.
   - El recuadro avisa que el texto se envía a un servicio externo y no se guarda en AyniSafe.
   - Ni la API ni sus registros técnicos guardan el texto ni la descripción sugerida.
-  - Con la opción D de ADR-012, el envío ocurre solo en el entorno local con datos ficticios. En el despliegue público el asistente está desactivado.
+  - Con la opción D de ADR-012, el envío ocurre solo en el entorno local con datos ficticios, y la salvaguarda lo desactiva en producción.
+  - Con la opción E (13/12/2026), el asistente se habilita de forma explícita en el despliegue de AWS de la entrega final, solo durante su ventana, con una clave sin facturación. La pantalla pide no incluir nombres, teléfonos ni datos de salud, y la política de privacidad explica que el proveedor, en su modalidad gratuita, puede conservar y revisar el texto.
 - **Caso grave.** Si la sugerencia indica un posible peligro inmediato, la app destaca los contactos de emergencia **aprobados del catálogo** (§1, RF25) con «Llamar al número», y el aviso de que AyniSafe no despacha emergencias. Sin contactos aprobados, muestra el aviso vigente sin números. Decisión del 08/12/2026: la app no muestra 105 ni 116 fijos. El documento 09 mantiene el 105 como dato por verificar, y la excepción de números fijos vale solo para la portada web.
 - **Medición.**
   - Si el ciudadano aplicó una sugerencia, el envío guarda la categoría sugerida. Su conservación figura en §7.

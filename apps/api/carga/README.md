@@ -14,6 +14,7 @@ Ensayo de carga progresiva hasta **1.000 VU** (límite declarado del entorno fre
 | `iniciar-api.sh` | Compila y arranca la API de carga en el puerto 3100. |
 | `k6/progresiva.js` | Ensayo progresivo: 10, 50, 100, 200, 500 y 1.000 VU, con rampa, meseta y recuperación. |
 | `k6/eq02-registro.js` | EQ-02: 50 registros por minuto durante 10 minutos. |
+| `k6/servidor.js` | Ensayo progresivo **contra el entorno AWS** (solo lectura). Ver «Ensayo en el servidor». |
 | `muestrear.mjs` | CPU, memoria y conexiones de la API, PostgreSQL y k6, cada 5 s, en un CSV. |
 | `verificar-persistencia.mjs` | Comprueba que cada registro confirmado existe en la base y que el Outbox no perdió entregas. |
 | `preparar-medicion-bd.mjs` | Prepara la copia para el [informe de BD y caché](../../../docs/validacion/bd-cache.md): contraseñas de medición, publicaciones sembradas, consumidor de análisis en espera y `auto_explain`. Solo toca la copia. |
@@ -102,3 +103,38 @@ Para una prueba de humo del arnés: `-e ETAPAS=2,5 -e RAMPA_S=3 -e MESETA_S=10 -
 - **Una instancia:** no acredita EQ-01 con dos instancias.
 - **EQ-07 (20 tareas en 5 minutos) y EQ-14 no los cubre este arnés.**
 - **Arranque en frío y servicio activo:** la API se calienta durante la etapa de 10 VU. Si necesitas separar el arranque en frío, lanza antes una ejecución corta de humo.
+
+## Ensayo en el servidor (entorno AWS)
+
+`k6/servidor.js` repite el formato de etapas de `progresiva.js` contra `https://<dominio>` (CloudFront → WAF → ALB → ASG). Respalda los criterios 8 y 11 con la infraestructura real; no sustituye al ensayo local, que mide los registros (EQ-02).
+
+**Mezcla de solo lectura** (por iteración, espera de 1 a 2 s):
+
+| Operación | Peso | Solicitud |
+|---|---|---|
+| Mapa público | 50 % | `GET /api/v1/publico/mapa` (40 % sin filtro, 60 % con categoría) |
+| Contenido público | 15 % | `GET /api/v1/publico/contenido` |
+| Distritos | 5 % | `GET /api/v1/publico/territorio/distritos` |
+| Límites distritales | 5 % | `GET /api/v1/publico/territorio/limites` |
+| Inicio del administrador | 15 % | `GET /api/v1/panel/resumen` (caché Redis compartida) |
+| Indicadores | 10 % | `GET /api/v1/panel/indicadores` (caché Redis compartida) |
+
+**Excluido, y por qué:**
+
+- **Registro de incidentes, evidencias y contacto:** escribirían en la base de producción junto a los datos de demostración y dispararían correos y notificaciones reales.
+- **Asistente de redacción:** consumiría la cuota gratuita de Gemini.
+- **Resolución territorial** (`POST /publico/territorio/resolver`): tiene un límite de 60 por minuto por IP y el generador sale de una sola IP. El límite no se elude.
+- **Sin `X-Forwarded-For` falso:** la API está detrás de dos proxies de confianza (CloudFront y ALB). La IP del generador solo se exime de la **regla de frecuencia del WAF** (IP set `generador-carga`) mientras dura el ensayo; las reglas administradas siguen activas.
+
+**Generador:** EC2 `c7g.large` temporal en la misma región (`generador_carga=true`), operada por SSM, sin puertos de entrada. **Límite declarado:** la latencia medida no incluye la red desde Perú.
+
+### Procedimiento
+
+1. `terraform apply -var generador_carga=true`. Anota `generador_ip` y `generador_id` de la salida.
+2. `terraform apply -var generador_carga=true -var 'ips_generador_carga=["<ip>/32"]'` (exención temporal en el WAF).
+3. Copia el script a la instancia y ejecútalo por SSM. La contraseña de la cuenta de verificación se lee de SSM en la propia instancia; no pasa por tu terminal ni por el historial de comandos. Prueba corta (tarea 11.2): `-e ETAPAS=10 -e RAMPA_S=10 -e MESETA_S=60 -e RECUPERACION_S=10`.
+4. Durante el ensayo, captura el panel `aynisafe-produccion`: instancias en servicio, CPU, latencia del ALB y aciertos de Valkey.
+5. Al terminar: `terraform apply` sin las dos variables (retira la IP y destruye el generador).
+6. Comprueba que la base no tiene incidentes ni cuentas nuevas. Redacta el informe en `docs/validacion/servidor/carga.md`: etapas, p95/p99, errores, rps, instancias por etapa y límites declarados.
+
+El resultado de cada ejecución es una **medición de ese momento**, no una garantía de capacidad. Si una etapa no cumple la meta EQ-01 (p95 < 3 s y < 1 % de errores), se informa tal cual.

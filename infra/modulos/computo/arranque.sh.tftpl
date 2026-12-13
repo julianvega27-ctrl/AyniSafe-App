@@ -1,0 +1,104 @@
+#!/bin/bash
+# Arranque de una instancia de la API (design.md D2 y D7). Lee la etiqueta de imagen y los secretos de
+# SSM, compone el entorno (0600) y ejecuta el contenedor con logs en CloudWatch. Nunca imprime valores.
+set -euo pipefail
+exec > >(logger -t aynisafe-arranque) 2>&1
+
+REGION="${region}"
+REGISTRO="${registro}"
+dnf install -y docker jq
+systemctl enable --now docker
+
+install -d -m 0700 /etc/aynisafe
+# CA de RDS para verificar el certificado de la base (sslmode=verify-full).
+curl -fsSL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /etc/aynisafe/rds-ca.pem
+chmod 0444 /etc/aynisafe/rds-ca.pem
+
+cat > /usr/local/bin/aynisafe-entorno <<'SCRIPT'
+#!/bin/bash
+# Recompone /etc/aynisafe/api.env y la cuenta de servicio FCM desde SSM y Secrets Manager.
+set -euo pipefail
+REGION="${region}"
+umask 077
+TMP=$(mktemp)
+{
+  echo "NODE_ENV=production"
+  echo "PORT=3000"
+  echo "TRUST_PROXY_HOPS=2"
+  echo "API_PUBLIC_URL=https://${dominio}"
+  echo "WEB_ORIGIN=https://${dominio}"
+  echo "WEB_PUBLIC_URL=https://${dominio}"
+  echo "API_INSTANCIAS_MULTIPLES=1"
+  echo "REDIS_URL=rediss://${cache_direccion}:6379"
+  echo "NODE_EXTRA_CA_CERTS=/run/aynisafe/rds-ca.pem"
+  echo "GOOGLE_APPLICATION_CREDENTIALS=/run/aynisafe/cuenta-servicio.json"
+  # Parametros de /aynisafe/prod/api/ (el ultimo segmento del nombre es la variable de entorno).
+  aws ssm get-parameters-by-path --region "$REGION" --path /aynisafe/prod/api/ --with-decryption --recursive --output json \
+    | jq -r '.Parameters[] | "\(.Name | split("/") | last)=\(.Value)"'
+  SECRETO=$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "${bd_secreto_arn}" --query SecretString --output text)
+  USUARIO=$(echo "$SECRETO" | jq -r '.username | @uri')
+  CLAVE=$(echo "$SECRETO" | jq -r '.password | @uri')
+  echo "DATABASE_URL=postgresql://$USUARIO:$CLAVE@${bd_direccion}:${bd_puerto}/${bd_nombre}?sslmode=verify-full"
+} > "$TMP"
+install -m 0600 "$TMP" /etc/aynisafe/api.env
+unlink "$TMP"
+if aws ssm get-parameter --region "$REGION" --name /aynisafe/prod/archivos/cuenta-servicio-fcm --with-decryption --query Parameter.Value --output text > /etc/aynisafe/cuenta-servicio.json.nuevo 2>/dev/null; then
+  # El contenedor corre como el usuario node (uid 1000).
+  chown 1000:1000 /etc/aynisafe/cuenta-servicio.json.nuevo
+  chmod 0400 /etc/aynisafe/cuenta-servicio.json.nuevo
+  mv -f /etc/aynisafe/cuenta-servicio.json.nuevo /etc/aynisafe/cuenta-servicio.json
+fi
+SCRIPT
+chmod 0700 /usr/local/bin/aynisafe-entorno
+
+cat > /usr/local/bin/aynisafe-tarea <<'SCRIPT'
+#!/bin/bash
+# Ejecuta una tarea de operacion con la imagen `tareas` y el mismo entorno de la API.
+# Uso: aynisafe-tarea <etiqueta> [comando...]   (sin comando: prisma migrate deploy)
+set -euo pipefail
+ETIQUETA="$1"; shift
+aws ecr get-login-password --region "${region}" | docker login --username AWS --password-stdin "${registro}" >/dev/null
+/usr/local/bin/aynisafe-entorno
+# Semilla de las contraseñas de demostración (solo la usan las tareas; la API no la recibe). Viaja por el
+# entorno del proceso (-e NOMBRE sin valor), nunca en la línea de comandos.
+DEMOSTRACION_SEMILLA=$(aws ssm get-parameter --region "${region}" --name /aynisafe/prod/demostracion/semilla \
+  --with-decryption --query Parameter.Value --output text 2>/dev/null || true)
+export DEMOSTRACION_SEMILLA
+# Fotos de demostración (no viajan en la imagen): copia local desde el bucket privado, solo lectura.
+FOTOS=/var/lib/aynisafe/fotos-demostracion
+mkdir -p "$FOTOS"
+aws s3 sync --region "${region}" --only-show-errors --delete \
+  "s3://${bucket_material}/fotos-demostracion/" "$FOTOS/" || echo "aviso: no se pudieron sincronizar las fotos" >&2
+docker run --rm --env-file /etc/aynisafe/api.env -e DEMOSTRACION_SEMILLA \
+  -e DEMOSTRACION_FOTOS=/run/aynisafe/fotos \
+  -v /etc/aynisafe/rds-ca.pem:/run/aynisafe/rds-ca.pem:ro \
+  -v "$FOTOS":/run/aynisafe/fotos:ro \
+  "${registro}/aynisafe-tareas:$ETIQUETA" "$@"
+SCRIPT
+chmod 0700 /usr/local/bin/aynisafe-tarea
+
+/usr/local/bin/aynisafe-entorno
+ETIQUETA=$(aws ssm get-parameter --region "$REGION" --name /aynisafe/prod/imagen --query Parameter.Value --output text)
+TOKEN=$(curl -fsS -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 300")
+INSTANCIA=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+
+for intento in 1 2 3 4 5; do
+  aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRO" >/dev/null && \
+    docker pull "$REGISTRO/aynisafe-api:$ETIQUETA" && break
+  sleep $((intento * 10))
+done
+
+FCM_MONTAJE=()
+if [ -f /etc/aynisafe/cuenta-servicio.json ]; then
+  FCM_MONTAJE=(-v /etc/aynisafe/cuenta-servicio.json:/run/aynisafe/cuenta-servicio.json:ro)
+fi
+
+docker run -d --name api --restart=always -p 3000:3000 \
+  --env-file /etc/aynisafe/api.env \
+  -v /etc/aynisafe/rds-ca.pem:/run/aynisafe/rds-ca.pem:ro \
+  "$${FCM_MONTAJE[@]}" \
+  --log-driver=awslogs \
+  --log-opt awslogs-region="$REGION" \
+  --log-opt awslogs-group="${grupo_logs}" \
+  --log-opt awslogs-stream="$INSTANCIA" \
+  "$REGISTRO/aynisafe-api:$ETIQUETA"

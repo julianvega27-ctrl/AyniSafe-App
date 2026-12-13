@@ -18,8 +18,8 @@ export function crearRouterTerritorial(consultar: ConsultarTerritorio, limitador
     if (Object.keys(req.query).some(k => k !== 'version')) throw new ErrorTerritorial('VALIDATION_ERROR');
     res.json(await consultar.limites(req.query.version));
   }).all((_req, res) => { res.set('Allow', 'GET, HEAD'); error(res, 405, 'METHOD_NOT_ALLOWED', 'Este recurso solo admite lectura.'); });
-  router.route('/resolver').post((req, res, next) => {
-    const segundos = limitador.consumir(req.ip ?? 'sin-ip');
+  router.route('/resolver').post(async (req, res, next) => {
+    const segundos = await limitador.consumir(req.ip ?? 'sin-ip');
     if (segundos !== null) { res.set('Retry-After', String(segundos)); error(res, 429, 'RATE_LIMITED', 'Espera antes de volver a consultar.'); return; }
     if (Object.keys(req.query).length) { next(new ErrorTerritorial('VALIDATION_ERROR')); return; }
     if (!req.is('application/json')) { error(res, 415, 'UNSUPPORTED_MEDIA_TYPE', 'Envía un cuerpo JSON.'); return; }

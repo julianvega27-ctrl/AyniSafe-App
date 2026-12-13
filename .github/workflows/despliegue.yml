@@ -1,0 +1,271 @@
+# Despliegue continuo a AWS (openspec/changes/despliegue-aws, design.md D9).
+#
+#   - Se dispara cuando CI termina en verde por un push a main, o a mano con un SHA (vuelta atrás).
+#   - Sin llaves de larga vida: cada trabajo que toca AWS asume el rol `aynisafe-despliegue` por OIDC,
+#     cuya confianza solo admite refs/heads/main de este repositorio.
+#   - La configuración no secreta llega por variables del repositorio (Settings → Variables):
+#       AWS_ROL_DESPLIEGUE, AWS_REGION, AWS_ASG, AWS_BUCKET_WEB, AWS_DISTRIBUCION, AWS_REGISTRO,
+#       DOMINIO y APK_URL. Los secretos de la aplicación viven en SSM y nunca pasan por aquí.
+#   - Acciones fijadas por SHA; sin trazas de comandos ni volcado del entorno.
+name: Despliegue
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA completo (40 caracteres) de un commit de main ya desplegable
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Un despliegue a la vez; el siguiente espera en vez de cancelar uno a medias.
+concurrency:
+  group: despliegue-produccion
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  REGISTRO: ${{ vars.AWS_REGISTRO }}
+
+jobs:
+  preparar:
+    name: Resolver el commit
+    # Solo pushes a main de este mismo repositorio (no ramas «main» de copias).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - id: sha
+        name: Validar SHA
+        env:
+          SHA_MANUAL: ${{ inputs.sha }}
+          SHA_CI: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          sha="${SHA_MANUAL:-$SHA_CI}"
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::El SHA debe tener 40 caracteres hexadecimales en minúscula."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  imagen:
+    name: Imágenes arm64 (api y tareas)
+    needs: preparar
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SHA: ${{ needs.preparar.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.preparar.outputs.sha }}
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: imagen-${{ github.run_id }}
+      - name: Construir y publicar (se omite si la etiqueta ya existe)
+        working-directory: apps/api
+        run: |
+          aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRO" > /dev/null
+          for destino in api tareas; do
+            repo="aynisafe-$destino"
+            if aws ecr describe-images --repository-name "$repo" --image-ids "imageTag=$SHA" > /dev/null 2>&1; then
+              echo "$repo:$SHA ya existe; se reutiliza."
+              continue
+            fi
+            docker build --target "$destino" --tag "$REGISTRO/$repo:$SHA" \
+              --label "org.opencontainers.image.revision=$SHA" .
+            docker push "$REGISTRO/$repo:$SHA"
+          done
+
+  migrar:
+    name: Migrar la base
+    needs: [preparar, imagen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SHA: ${{ needs.preparar.outputs.sha }}
+      ASG: ${{ vars.AWS_ASG }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: migrar-${{ github.run_id }}
+      - name: prisma migrate deploy en una instancia del ASG (SSM)
+        run: |
+          instancia=$(aws autoscaling describe-auto-scaling-groups --auto-scaling-group-names "$ASG" \
+            --query "AutoScalingGroups[0].Instances[?LifecycleState=='InService'] | [0].InstanceId" --output text)
+          if [ -z "$instancia" ] || [ "$instancia" = "None" ]; then
+            echo "::error::No hay instancias InService en $ASG."
+            exit 1
+          fi
+          comando=$(aws ssm send-command --instance-ids "$instancia" --document-name AWS-RunShellScript \
+            --comment "migracion $SHA" --timeout-seconds 900 \
+            --parameters "commands=[\"/usr/local/bin/aynisafe-tarea $SHA\"]" \
+            --query Command.CommandId --output text)
+          echo "Comando $comando en $instancia"
+          for _ in $(seq 1 120); do
+            sleep 5
+            estado=$(aws ssm get-command-invocation --command-id "$comando" --instance-id "$instancia" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$estado" in
+              Success) break ;;
+              Pending|InProgress|Delayed) continue ;;
+              *) break ;;
+            esac
+          done
+          # Salida de prisma (sin variables de entorno): últimas líneas para diagnóstico.
+          aws ssm get-command-invocation --command-id "$comando" --instance-id "$instancia" \
+            --query "[StandardOutputContent, StandardErrorContent]" --output text | tail -n 20
+          if [ "$estado" != "Success" ]; then
+            echo "::error::La migración terminó en estado $estado; no se renueva la flota."
+            exit 1
+          fi
+
+  renovar:
+    name: Renovar la flota (instance refresh)
+    needs: [preparar, migrar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SHA: ${{ needs.preparar.outputs.sha }}
+      ASG: ${{ vars.AWS_ASG }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: renovar-${{ github.run_id }}
+          role-duration-seconds: 3600
+      - name: Publicar la etiqueta y renovar sin perder capacidad
+        run: |
+          anterior=$(aws ssm get-parameter --name /aynisafe/prod/imagen --query Parameter.Value --output text)
+          echo "Etiqueta anterior: $anterior"
+          aws ssm put-parameter --name /aynisafe/prod/imagen --value "$SHA" --overwrite > /dev/null
+          restaurar() {
+            aws ssm put-parameter --name /aynisafe/prod/imagen --value "$anterior" --overwrite > /dev/null
+            echo "::error::$1 Se restauró la etiqueta $anterior en SSM; las instancias ya renovadas conservan $SHA hasta el próximo despliegue."
+            exit 1
+          }
+          renovacion=$(aws autoscaling start-instance-refresh --auto-scaling-group-name "$ASG" \
+            --strategy Rolling \
+            --preferences '{"MinHealthyPercentage":100,"MaxHealthyPercentage":150,"InstanceWarmup":180,"SkipMatching":false}' \
+            --query InstanceRefreshId --output text) || restaurar "No se pudo iniciar la renovación."
+          echo "Renovación $renovacion"
+          for _ in $(seq 1 210); do
+            sleep 10
+            estado=$(aws autoscaling describe-instance-refreshes --auto-scaling-group-name "$ASG" \
+              --instance-refresh-ids "$renovacion" --query "InstanceRefreshes[0].[Status,PercentageComplete]" --output text)
+            echo "$estado"
+            case "$estado" in
+              Successful*) exit 0 ;;
+              Failed*|Cancelled*|RollbackSuccessful*|RollbackFailed*) restaurar "La renovación terminó en $estado." ;;
+            esac
+          done
+          aws autoscaling cancel-instance-refresh --auto-scaling-group-name "$ASG" > /dev/null || true
+          restaurar "La renovación superó el tiempo máximo."
+
+  web:
+    name: Web (S3 + CloudFront)
+    needs: [preparar, renovar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      BUCKET: ${{ vars.AWS_BUCKET_WEB }}
+      DISTRIBUCION: ${{ vars.AWS_DISTRIBUCION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.preparar.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Compilar
+        working-directory: apps/web
+        env:
+          VITE_APK_URL: ${{ vars.APK_URL }}
+        run: |
+          npm ci
+          npm run build
+          npm run verificar:dist
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: web-${{ github.run_id }}
+      - name: Publicar en el bucket e invalidar index.html
+        working-directory: apps/web/dist
+        run: |
+          # 1) Recursos con hash: caché larga e inmutable. Los anteriores se conservan para pestañas abiertas.
+          aws s3 sync assets "s3://$BUCKET/assets" --cache-control "public,max-age=31536000,immutable" --only-show-errors
+          # 2) Resto de archivos estáticos (logos, portada, manifiesto): una hora.
+          aws s3 sync . "s3://$BUCKET" --exclude "assets/*" --exclude index.html \
+            --cache-control "public,max-age=3600" --delete --only-show-errors
+          # 3) index.html al final y sin caché, para que nunca apunte a recursos aún no publicados.
+          aws s3 cp index.html "s3://$BUCKET/index.html" --cache-control "no-cache" --only-show-errors
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUCION" --paths "/" "/index.html" \
+            --query Invalidation.Id --output text
+
+  humo:
+    name: Pruebas de humo por el dominio
+    needs: [preparar, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      SHA: ${{ needs.preparar.outputs.sha }}
+      DOMINIO: ${{ vars.DOMINIO }}
+    steps:
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROL_DESPLIEGUE }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: humo-${{ github.run_id }}
+      - name: Comprobar rutas públicas y etiqueta en ejecución
+        run: |
+          fallos=0
+          comprobar() {
+            codigo=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "https://$DOMINIO$1" || echo 000)
+            if [ "$codigo" = "$2" ]; then echo "ok   $codigo $1"; else echo "FALLO $codigo $1 (esperado $2)"; fallos=$((fallos+1)); fi
+          }
+          comprobar /api/v1/salud 200
+          comprobar /api/v1/publico/contenido 200
+          comprobar /acceso 200
+          comprobar /.well-known/assetlinks.json 200
+          redireccion=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "http://$DOMINIO/" || echo 000)
+          if [ "$redireccion" = "301" ]; then echo "ok   301 http → https"; else echo "FALLO $redireccion http → https"; fallos=$((fallos+1)); fi
+          etiqueta=$(aws ssm get-parameter --name /aynisafe/prod/imagen --query Parameter.Value --output text)
+          if [ "$etiqueta" = "$SHA" ]; then echo "ok   imagen $etiqueta"; else echo "FALLO imagen $etiqueta (esperada $SHA)"; fallos=$((fallos+1)); fi
+          [ "$fallos" -eq 0 ]

@@ -64,7 +64,7 @@ P0 cuenta con [informe de línea base y grupos de commits](validacion/p0-linea-b
 
 La evaluación se rige además por la [matriz de entrega del Sprint 2](criterios-entrega-sprint-2.md): Jest con cobertura, validación de arquitectura, OpenAPI, análisis de BD/caché y evidencias EQ/carga. Antes de portar nuevas capacidades, preparar esa base de verificación. La suite del proyecto de origen no sustituye la validación en AyniSafe.
 
-Este plan reemplaza la secuencia de importación preliminar de este documento. `guia_codex.md` conserva la hoja de ruta original como referencia; sus prompts deben adecuarse a estas decisiones antes de usarse. Las fases siguientes no son cambios OpenSpec ya creados ni casillas cumplidas. Revisar los cambios existentes antes de crear otro; planificar una entrega vertical verificable por capacidad, no una copia masiva de backend seguida de todos los clientes.
+Este plan reemplaza la secuencia de importación preliminar de este documento. La hoja de ruta original (`guia_codex.md`) se retiró del repositorio el 13/12/2026 y solo queda en el historial de Git. Las fases siguientes no son cambios OpenSpec ya creados ni casillas cumplidas. Revisar los cambios existentes antes de crear otro; planificar una entrega vertical verificable por capacidad, no una copia masiva de backend seguida de todos los clientes.
 
 | Fase y dependencias | Módulos y reutilización candidata | Entrega y criterio de salida | Commit orientativo |
 |---|---|---|---|

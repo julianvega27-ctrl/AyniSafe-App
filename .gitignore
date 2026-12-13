@@ -41,3 +41,20 @@ Thumbs.db
 .cache/
 .nyc_output/
 .archify/
+
+# Fotos de los datos de demostración (generadas con IA; viajan por S3 privado, no por Git ni imágenes)
+apps/api/data/demostracion/fotos/
+
+# Capturas que generan las pruebas visuales y E2E: se conservan en local; los informes .md/.json sí se versionan
+docs/validacion/**/*.png
+docs/validacion/**/*.jpg
+docs/validacion/**/*.jpeg
+docs/validacion/**/*.webp
+
+# Originales de imagen en alta resolución (las versiones usadas están en apps/web/public y apps/mobile/assets)
+branding/portada-hd/
+branding/Campanario entre colinas verdes.png
+
+# Configuración local de la aplicación Postman
+.postman/
+postman/

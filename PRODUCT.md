@@ -61,7 +61,7 @@ Alcance de integración elegido el 23/11/2026: web con Leaflet, inicio/resumen p
   - sobre el formulario de reporte, solo con cuenta, sugiere una categoría y una descripción a partir del texto libre; el ciudadano revisa y aplica;
   - no es un chat, no envía el reporte y no promete ayuda;
   - en un caso grave destaca solo los contactos aprobados del catálogo;
-  - **disponible solo en el entorno local con datos ficticios; desactivado en el despliegue público** (ADR-012, opción D);
+  - **disponible en local con datos ficticios (ADR-012, opción D) y, durante la ventana de la entrega final, en el despliegue de AWS mediante una habilitación explícita, con aviso de no incluir datos personales** (ADR-012, opción E); fuera de esa ventana, desactivado en producción;
   - reglas en el documento 11 §11.
 - **Aún no existen:**
   - administración de categorías, reglas, contenido y cuentas ciudadanas;

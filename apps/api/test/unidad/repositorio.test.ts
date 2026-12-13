@@ -55,6 +55,7 @@ describe('escaner de secretos', () => {
       'URL=postgresql://ayni@127.0.0.1:5432/ayni_safe_test',
       'URL=postgresql://usuario:clave-identificable-91@localhost:1/bd',
       'URL=postgresql://${USUARIO}:${CLAVE}@host-remoto/bd',
+      'echo "DATABASE_URL=postgresql://$USUARIO:$CLAVE@host-remoto:5432/bd"',
       'ejemplo: postgresql://<usuario>:<clave>@host.remoto/bd',
       'GMAIL_CLIENT_SECRET=secreto-del-cliente',
       'GMAIL_REFRESH_TOKEN=lo-guarda-scripts/obtener-refresh-token.mjs',

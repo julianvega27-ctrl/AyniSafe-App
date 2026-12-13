@@ -80,13 +80,13 @@ describe('POST /publico/contacto', () => {
     expect((await m.post(VALIDO)).status).toBe(202);
   });
 
-  it('tope global de 50 al dia entre origenes', () => {
+  it('tope global de 50 al dia entre origenes', async () => {
     let ahora = 5_000_000_000;
     const l = new LimitadorContacto('s', () => ahora);
-    for (let i = 0; i < 50; i++) expect(l.consumir(`ip-${i}`)).toBeNull();
-    expect(l.consumir('otra')).toBeGreaterThan(0);
+    for (let i = 0; i < 50; i++) expect(await l.consumir(`ip-${i}`)).toBeNull();
+    expect(await l.consumir('otra')).toBeGreaterThan(0);
     ahora += 24 * 60 * 60 * 1000;
-    expect(l.consumir('otra')).toBeNull();
+    expect(await l.consumir('otra')).toBeNull();
   });
 
   it.each([{ fallo: true }, { sinDestino: true }])('responde 503 si no se puede enviar (%o) y no registra datos', async (o) => {
