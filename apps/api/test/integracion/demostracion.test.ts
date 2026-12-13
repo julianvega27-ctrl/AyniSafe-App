@@ -8,6 +8,7 @@ import { PrismaTerritorioAdapter } from '../../src/modules/consultas/infraestruc
 import { CONTRASTE_INEI, prepararPaquete } from '../../src/modules/consultas/infraestructura/paquete-territorial';
 import { crearPrismaClient } from '../../src/modules/identidad/infraestructura/prisma-cliente';
 import { MemoriaEvidenciasAdapter } from '../../src/modules/reportes/infraestructura/memoria-evidencias.adapter';
+import { png } from '../fixtures/imagenes';
 import { crearArnes, limpiarBd, SECRETO_PRUEBA, SECRETO_SEGUIMIENTO_PRUEBA, urlPruebas } from './arnes';
 import { registrarIncidente } from './fixtures-enrutamiento';
 
@@ -21,7 +22,8 @@ const prisma = crearPrismaClient(urlPruebas());
 const DOMINIO = 'aynisafe.online';
 const ORIGEN = `https://${DOMINIO}`;
 const SEMILLA = 'semilla-de-la-siembra-con-al-menos-32-caracteres';
-const FOTOS = resolve(__dirname, '../../data/demostracion/fotos');
+// Las fotos reales (generadas con IA) no se versionan: aquí cada archivo es un PNG sintético distinto.
+const FOTOS = new Map<string, Buffer>();
 const almacen = new MemoriaEvidenciasAdapter();
 const { app, procesador, errores } = componerDemostracion({
   prisma,
@@ -34,7 +36,7 @@ const { app, procesador, errores } = componerDemostracion({
 });
 const opciones = {
   prisma, app, procesador, dominio: DOMINIO, semilla: SEMILLA, origenWeb: ORIGEN,
-  foto: (archivo: string) => readFileSync(resolve(FOTOS, archivo)),
+  foto: (archivo: string) => FOTOS.get(archivo) ?? null,
 };
 // Un incidente y una cuenta ajenos a la siembra, para comprobar que el retiro no los toca.
 const ajeno = crearArnes({ prisma: crearPrismaClient(urlPruebas()) });
@@ -43,6 +45,8 @@ let primera: ResumenSiembra;
 let incidenteAjeno: { id: string };
 
 beforeAll(async () => {
+  const archivos = [...new Set(CASOS.flatMap((c) => c.fotos ?? []))];
+  for (const [i, archivo] of archivos.entries()) FOTOS.set(archivo, await png(40 + i, 20));
   await limpiarBd(prisma);
   const bytes = readFileSync(resolve(__dirname, '../../data/ayacucho-metropolitano.geojson'));
   await new PrismaTerritorioAdapter(prisma).importar(prepararPaquete(bytes, CONTRASTE_INEI), true);
