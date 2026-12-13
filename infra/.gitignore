@@ -1,0 +1,9 @@
+# Estado y cachés de Terraform: nunca se versionan (pueden contener datos sensibles).
+*.tfstate
+*.tfstate.*
+.terraform/
+crash.log
+*.tfplan
+# Secretos locales que carga scripts/cargar-secretos.ps1.
+secretos.*
+!secretos.prod.env.ejemplo

@@ -1,0 +1,17 @@
+# Nunca en la imagen: secretos, dependencias locales, compilaciones y resultados de pruebas.
+.env
+.env.*
+!.env.example
+**/cuenta-servicio.json
+**/*firebase-adminsdk*.json
+node_modules
+dist
+coverage
+test
+carga
+data/demostracion/fotos
+*.log
+*.tsbuildinfo
+.git
+Dockerfile
+.dockerignore
