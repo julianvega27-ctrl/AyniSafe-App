@@ -4,6 +4,7 @@
 - **Fecha:** 08/12/2026.
 - **Requisitos:** RF62 y HU31 ([requisitos funcionales](../01-analisis-del-sistema/03-requisitos-funcionales.md)); EQ-22 ([escenarios de calidad](../01-analisis-del-sistema/08-escenarios-atributos-calidad.md)).
 - **Decisión:** ADR-012, opción D: Gemini con la clave gratuita de Google AI Studio, solo en local y con datos ficticios. En producción la clave se ignora y el asistente queda desactivado.
+- **Actualización del 13/12/2026:** la opción E de ADR-012 (cambio `despliegue-aws`) habilita el asistente en el despliegue de AWS de la entrega final mediante `ASISTENTE_HABILITACION_PRODUCCION=ADR-012-opcion-E`. `config-asistente.test.ts` pasa de 7 a 11 pruebas (habilitación exacta, otros valores, fuera de producción y modelo obligatorio), todas aprobadas. Lo demás de este informe describe el estado del 08/12/2026.
 
 Este informe separa lo implementado y probado de lo que falta ejecutar. Ninguna cifra de esta página proviene de una meta. Lo que no se midió figura como «sin medir».
 
