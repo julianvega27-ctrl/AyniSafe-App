@@ -327,19 +327,27 @@ export interface ConfigAsistente {
   readonly limite: { readonly maximo: number; readonly ventanaMs: number };
   /** true si habia clave pero se ignoro por la salvaguarda de produccion (ADR-012, opcion D). */
   readonly ignoradaEnProduccion: boolean;
+  /** true si la clave se admite en produccion por la habilitacion explicita de la opcion E de ADR-012. */
+  readonly habilitadaOpcionE: boolean;
 }
+
+/** Valor exacto de ASISTENTE_HABILITACION_PRODUCCION que admite la clave en produccion (ADR-012, opcion E). */
+export const HABILITACION_OPCION_E = 'ADR-012-opcion-E';
 
 export const URL_BASE_GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
 
 /**
  * Asistente de redaccion (cambio asistente-redaccion-reporte, ADR-012). Sin `ASISTENTE_API_KEY` queda
  * desactivado y la API arranca igual. Salvaguarda de la opcion D: con NODE_ENV=production la clave se
- * ignora aunque este definida, porque solo se admite con datos ficticios en el entorno local. Quitarla
- * exige cambiar ADR-012 y este codigo. Los errores nombran la variable, nunca su valor.
+ * ignora aunque este definida. Solo la habilitacion explicita de la opcion E (cambio despliegue-aws,
+ * ASISTENTE_HABILITACION_PRODUCCION=ADR-012-opcion-E durante la ventana de la entrega) la admite; cualquier
+ * otro valor equivale a no tenerla. Los errores nombran la variable, nunca su valor.
  */
 export function cargarConfigAsistente(env: NodeJS.ProcessEnv, nodeEnv: Entorno['nodeEnv']): ConfigAsistente {
   const definida = env.ASISTENTE_API_KEY?.trim() || null;
-  const ignoradaEnProduccion = definida !== null && nodeEnv === 'production';
+  const habilitadaOpcionE =
+    definida !== null && nodeEnv === 'production' && env.ASISTENTE_HABILITACION_PRODUCCION === HABILITACION_OPCION_E;
+  const ignoradaEnProduccion = definida !== null && nodeEnv === 'production' && !habilitadaOpcionE;
   const clave = ignoradaEnProduccion ? null : definida;
   const modelo = env.ASISTENTE_MODELO?.trim() || null;
   if (clave && !modelo) throw new Error('Configuracion incompleta: falta ASISTENTE_MODELO (ver .env.example)');
@@ -366,6 +374,7 @@ export function cargarConfigAsistente(env: NodeJS.ProcessEnv, nodeEnv: Entorno['
       ventanaMs: entero('ASISTENTE_LIMITE_VENTANA_MS', env.ASISTENTE_LIMITE_VENTANA_MS, 60 * 60 * 1000, 60 * 1000, 24 * 60 * 60 * 1000),
     },
     ignoradaEnProduccion,
+    habilitadaOpcionE,
   };
 }
 
@@ -377,6 +386,9 @@ export function eventoArranqueAsistente(config: ConfigAsistente): {
 } {
   if (config.ignoradaEnProduccion) {
     return { evento: 'arranque', resultado: 'asistente_desactivado', detalle: { motivo: 'asistente desactivado en produccion (ADR-012, opcion D)' } };
+  }
+  if (config.habilitadaOpcionE) {
+    return { evento: 'arranque', resultado: 'asistente_activo', detalle: { motivo: 'habilitado en produccion (ADR-012, opcion E)' } };
   }
   return config.clave
     ? { evento: 'arranque', resultado: 'asistente_activo', detalle: { motivo: 'clave_local' } }
@@ -395,13 +407,24 @@ export interface ConfigCache {
 
 /**
  * Cache de aplicacion (spec `plataforma/cache-aplicacion`). Con `REDIS_URL` usa Redis; sin ella, la memoria
- * del proceso. `CACHE_ADAPTADOR` fuerza uno (redis exige REDIS_URL). Los errores nombran la variable, nunca su valor.
+ * del proceso. `CACHE_ADAPTADOR` fuerza uno (redis exige REDIS_URL). Con `API_INSTANCIAS_MULTIPLES=1`
+ * (despliegue-aws: varias instancias tras un balanceador) la memoria no basta: se exige Redis con TLS
+ * (`rediss://`). Los errores nombran la variable, nunca su valor.
  */
 export function cargarConfigCache(env: NodeJS.ProcessEnv): ConfigCache {
   const url = env.REDIS_URL?.trim() || undefined;
   const pedido = env.CACHE_ADAPTADOR?.trim() || (url ? 'redis' : 'memoria');
   if (pedido !== 'memoria' && pedido !== 'redis') {
     throw new Error('Configuracion invalida: CACHE_ADAPTADOR debe ser memoria o redis');
+  }
+  const multiples = env.API_INSTANCIAS_MULTIPLES?.trim();
+  if (multiples !== undefined && multiples !== '' && multiples !== '0' && multiples !== '1') {
+    throw new Error('Configuracion invalida: API_INSTANCIAS_MULTIPLES debe ser 0 o 1');
+  }
+  if (multiples === '1') {
+    if (!url) throw new Error('Configuracion incompleta: API_INSTANCIAS_MULTIPLES=1 exige REDIS_URL');
+    if (pedido === 'memoria') throw new Error('Configuracion invalida: API_INSTANCIAS_MULTIPLES=1 no admite CACHE_ADAPTADOR=memoria');
+    if (!url.startsWith('rediss://')) throw new Error('Configuracion invalida: con API_INSTANCIAS_MULTIPLES=1, REDIS_URL debe usar rediss:// (TLS)');
   }
   const ttlResumenMs = entero('CACHE_TTL_RESUMEN_S', env.CACHE_TTL_RESUMEN_S, 30, 1, 300) * 1000;
   const ttlIndicadoresMs = entero('CACHE_TTL_INDICADORES_S', env.CACHE_TTL_INDICADORES_S, 60, 1, 600) * 1000;

@@ -1,4 +1,5 @@
 import { crearApp } from './app';
+import { crearRouterSalud } from './compartido/http/salud';
 import { ProcesadorEntregas } from './compartido/eventos/procesador-entregas';
 import { LoggerConsola } from './compartido/logger';
 import {
@@ -36,7 +37,7 @@ async function main(): Promise<void> {
   const configCache = cargarConfigCache(process.env);
   const configAsistente = cargarConfigAsistente(process.env, entorno.nodeEnv);
   const logger = new LoggerConsola();
-  const cache = crearCacheAplicacion(configCache, logger);
+  const { cache, contador: contadorCompartido } = crearCacheAplicacion(configCache, logger);
   const prisma = crearPrismaClient(entorno.urlBaseDeDatos);
   const operaciones = crearModuloOperacionesConPrisma(prisma);
   // Identidad consume los catalogos de Consultas y Reportes solo por sus fachadas, mediante puertos.
@@ -70,6 +71,7 @@ async function main(): Promise<void> {
     }),
     opcionesContactos(identidad, logger),
     opcionesContactoPublico(identidad, cargarDestinoContacto(), logger),
+    contadorCompartido,
   );
   // Entregas de eventos (ADR-004). El enrutamiento (P4.2) recibe tambien los eventos anteriores a su
   // registro. Los avisos por usuario de P8 se registraran aqui sobre EnrutamientoResuelto.
@@ -109,6 +111,7 @@ async function main(): Promise<void> {
     operaciones: routerOperaciones(enrutamiento, identidad, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
     alertas: alertas.router,
     analisis: analisis.router,
+    salud: crearRouterSalud(() => prisma.$queryRaw`SELECT 1`),
   });
 
   const servidor = app.listen(entorno.puerto, () => {

@@ -43,6 +43,38 @@ describe('cargarConfigCache', () => {
     expect(mensaje).not.toContain('clave-secreta');
   });
 
+  describe('varias instancias (despliegue-aws)', () => {
+    const urlTls = 'rediss://usuario:clave-secreta@cache.interna:6379';
+    const mensajeDe = (env: NodeJS.ProcessEnv): string => {
+      try {
+        cargarConfigCache(env);
+        return '';
+      } catch (e) {
+        return (e as Error).message;
+      }
+    };
+
+    it('sin REDIS_URL no arranca y nombra la variable', () => {
+      expect(mensajeDe({ API_INSTANCIAS_MULTIPLES: '1' })).toBe('Configuracion incompleta: API_INSTANCIAS_MULTIPLES=1 exige REDIS_URL');
+    });
+
+    it('no admite forzar la memoria ni Redis sin TLS, sin mostrar la URL', () => {
+      expect(mensajeDe({ API_INSTANCIAS_MULTIPLES: '1', REDIS_URL: urlTls, CACHE_ADAPTADOR: 'memoria' })).toContain('CACHE_ADAPTADOR=memoria');
+      const sinTls = mensajeDe({ API_INSTANCIAS_MULTIPLES: '1', REDIS_URL: 'redis://usuario:clave-secreta@cache.interna:6379' });
+      expect(sinTls).toContain('rediss://');
+      expect(sinTls).not.toContain('clave-secreta');
+    });
+
+    it('con Redis TLS usa el adaptador compartido', () => {
+      expect(cargarConfigCache({ API_INSTANCIAS_MULTIPLES: '1', REDIS_URL: urlTls })).toMatchObject({ adaptador: 'redis', urlRedis: urlTls });
+    });
+
+    it('con una instancia (0 o sin definir) mantiene el comportamiento actual y rechaza otros valores', () => {
+      expect(cargarConfigCache({ API_INSTANCIAS_MULTIPLES: '0' }).adaptador).toBe('memoria');
+      expect(mensajeDe({ API_INSTANCIAS_MULTIPLES: 'si' })).toContain('API_INSTANCIAS_MULTIPLES');
+    });
+  });
+
   it('rechaza adaptador y TTL fuera de rango', () => {
     expect(() => cargarConfigCache({ CACHE_ADAPTADOR: 'otro' })).toThrow('CACHE_ADAPTADOR');
     expect(() => cargarConfigCache({ CACHE_TTL_RESUMEN_S: '0' })).toThrow('CACHE_TTL_RESUMEN_S');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import express from 'express';
 import request from 'supertest';
-import { cargarConfigAsistente, eventoArranqueAsistente, URL_BASE_GEMINI } from '../../src/config/entorno';
+import { cargarConfigAsistente, eventoArranqueAsistente, HABILITACION_OPCION_E, URL_BASE_GEMINI } from '../../src/config/entorno';
 import { LoggerSilencioso } from '../../src/compartido/logger';
 import { ConsultarCategorias } from '../../src/modules/reportes/aplicacion/categorias.use-case';
 import { SugerirReporte } from '../../src/modules/reportes/aplicacion/sugerir-reporte.use-case';
@@ -11,7 +11,7 @@ import { crearRouterSugerencia } from '../../src/modules/reportes/presentacion/s
 
 const CLAVE = 'clave-secreta-de-ai-studio-123';
 
-describe('configuracion del asistente (ADR-012, opcion D)', () => {
+describe('configuracion del asistente (ADR-012, opciones D y E)', () => {
   it('sin clave queda desactivado y la API puede arrancar', () => {
     const c = cargarConfigAsistente({}, 'development');
     expect(c).toMatchObject({ clave: null, modelo: null, urlBase: URL_BASE_GEMINI, timeoutMs: 8000, ignoradaEnProduccion: false });
@@ -40,6 +40,47 @@ describe('configuracion del asistente (ADR-012, opcion D)', () => {
     });
     expect(JSON.stringify(evento)).not.toContain(CLAVE);
     expect(JSON.stringify(evento)).not.toContain('modelo-flash');
+  });
+
+  it('opcion E: en produccion con la habilitacion exacta admite la clave y lo registra sin ella', () => {
+    const c = cargarConfigAsistente(
+      { ASISTENTE_API_KEY: CLAVE, ASISTENTE_MODELO: 'modelo-flash', ASISTENTE_HABILITACION_PRODUCCION: HABILITACION_OPCION_E },
+      'production',
+    );
+    expect(c).toMatchObject({ clave: CLAVE, ignoradaEnProduccion: false, habilitadaOpcionE: true });
+    expect(crearAsistente(c)).not.toBeNull();
+    const evento = eventoArranqueAsistente(c);
+    expect(evento).toEqual({
+      evento: 'arranque',
+      resultado: 'asistente_activo',
+      detalle: { motivo: 'habilitado en produccion (ADR-012, opcion E)' },
+    });
+    expect(JSON.stringify(evento)).not.toContain(CLAVE);
+  });
+
+  it('opcion E: cualquier otro valor de habilitacion equivale a no tenerla', () => {
+    for (const valor of ['1', 'true', 'adr-012-opcion-e', ' ADR-012-opcion-E', 'ADR-012-opcion-D', '']) {
+      const c = cargarConfigAsistente(
+        { ASISTENTE_API_KEY: CLAVE, ASISTENTE_MODELO: 'modelo-flash', ASISTENTE_HABILITACION_PRODUCCION: valor },
+        'production',
+      );
+      expect(c).toMatchObject({ clave: null, ignoradaEnProduccion: true, habilitadaOpcionE: false });
+    }
+  });
+
+  it('opcion E: la habilitacion no cambia nada fuera de produccion', () => {
+    const c = cargarConfigAsistente(
+      { ASISTENTE_API_KEY: CLAVE, ASISTENTE_MODELO: 'modelo-flash', ASISTENTE_HABILITACION_PRODUCCION: HABILITACION_OPCION_E },
+      'development',
+    );
+    expect(c).toMatchObject({ clave: CLAVE, habilitadaOpcionE: false });
+    expect(eventoArranqueAsistente(c).detalle).toEqual({ motivo: 'clave_local' });
+  });
+
+  it('opcion E con habilitacion pero sin modelo exige el modelo', () => {
+    expect(() =>
+      cargarConfigAsistente({ ASISTENTE_API_KEY: CLAVE, ASISTENTE_HABILITACION_PRODUCCION: HABILITACION_OPCION_E }, 'production'),
+    ).toThrow(/falta ASISTENTE_MODELO/);
   });
 
   it('en produccion sin modelo no falla: la clave se ignora antes de exigirlo', () => {

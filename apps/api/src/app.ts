@@ -15,6 +15,8 @@ export interface OpcionesApp {
   readonly alertas?: Router;
   /** Consolidacion 5: posibles duplicados del operador (modulo Analisis). */
   readonly analisis?: Router;
+  /** despliegue-aws: comprobacion de salud del balanceador (`GET /api/v1/salud`). */
+  readonly salud?: Router;
 }
 
 /** Composicion general del backend. */
@@ -23,6 +25,8 @@ export function crearApp(opciones: OpcionesApp): Express {
   app.disable('x-powered-by');
   // Se confia solo en el numero de saltos configurado, nunca en un X-Forwarded-For arbitrario.
   app.set('trust proxy', opciones.saltosProxyConfianza);
+  // Antes que cualquier modulo: sin sesion, sin limite y sin registro por solicitud del balanceador.
+  if (opciones.salud) app.use('/api/v1', opciones.salud);
   app.use('/api/v1', opciones.identidad.router);
   // Contenido publico (sin sesion). Se monta tras Identidad: sus rutas no se solapan.
   app.use('/api/v1', opciones.consultas.router);

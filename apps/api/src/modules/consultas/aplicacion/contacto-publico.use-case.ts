@@ -7,7 +7,7 @@ export interface AvisoContactoPort {
 
 export interface LimiteContactoPort {
   /** `null` si se admite; si no, segundos de espera. */
-  consumir(origen: string): number | null;
+  consumir(origen: string): Promise<number | null>;
 }
 
 export type ResultadoEnvioContacto =
@@ -26,7 +26,7 @@ export class EnviarContactoPublico {
     if (!r.ok) return { tipo: 'invalido', campos: r.campos };
     if (r.trampa) return { tipo: 'descartado' };
     if (!this.aviso) return { tipo: 'no_disponible', causa: 'sin_destino' };
-    const segundos = this.limite.consumir(origen);
+    const segundos = await this.limite.consumir(origen);
     if (segundos !== null) return { tipo: 'limite', segundos };
     try {
       await this.aviso.enviar(ASUNTO_CONTACTO, redactarAviso(r.mensaje));

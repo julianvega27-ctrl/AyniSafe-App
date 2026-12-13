@@ -1,6 +1,6 @@
 {
-  "version": 9,
-  "actualizadoAt": "2026-12-12",
+  "version": 10,
+  "actualizadoAt": "2026-12-13",
   "app": {
     "estado": "aprobado",
     "finalidad": "AyniSafe es una plataforma móvil para facilitar el reporte, la gestión y la prevención colaborativa de incidentes de seguridad ciudadana en Ayacucho, con información georreferenciada, alertas oportunas y clasificación revisada por operadores.",
@@ -106,7 +106,7 @@
       },
       {
         "titulo": "Asistente de redacción",
-        "texto": "En esta versión pública el asistente de redacción no está activo. Si se activara, funcionaría solo con cuenta y solo al pulsar «Ordenar mi reporte»: el texto que escribas en ese recuadro se enviaría a un servicio de inteligencia artificial externo (Google Gemini) para proponerte una categoría y una descripción, que tú revisas antes de enviar. AyniSafe no guardaría ese texto ni lo registraría. Si aplicaras la sugerencia, guardaríamos con tu reporte la categoría sugerida solo para medir si el asistente acierta; nadie la vería y se eliminaría con el caso. El asistente no envía el reporte ni pide ayuda por ti."
+        "texto": "El asistente de redacción funciona solo con cuenta y solo cuando pulsas «Analizar con IA»: el texto que escribas en su pantalla se envía a un servicio de inteligencia artificial externo (Google Gemini) para proponerte una categoría y una descripción, que tú revisas antes de enviar. Usamos la modalidad gratuita de ese servicio, en la que Google puede conservar el texto y usarlo para mejorar sus productos, y personas revisoras pueden leerlo; por eso te pedimos no incluir nombres, teléfonos ni datos de salud. AyniSafe no guarda ese texto ni lo registra. Si aplicas la sugerencia, guardamos con tu reporte la categoría sugerida solo para medir si el asistente acierta; nadie la ve y se elimina con el caso. El asistente puede no estar disponible en algunos momentos, no envía el reporte ni pide ayuda por ti."
       },
       {
         "titulo": "Tus derechos",

@@ -1,3 +1,4 @@
+import { PrismaExclusionTareas } from './compartido/tareas/prisma-exclusion';
 import { CoordinadorConservacion } from './compartido/conservacion/coordinador';
 import { PrismaTareasConservacion } from './compartido/conservacion/prisma-tareas';
 import { participanteConservacionEventos, purgaOutbox } from './compartido/eventos/conservacion-eventos';
@@ -754,6 +755,7 @@ export function opcionesPanel(
     informes: {
       fuente: fuenteInformes(lectura, obtenerReportes, identidad, distritos),
       repositorio: new PrismaInformesAdapter(prisma),
+      exclusion: new PrismaExclusionTareas(prisma),
       sedeDe: async (usuarioId) => (await identidad.consultarAmbitoOperador.ejecutar(usuarioId))?.sede.id ?? null,
       origenWebPermitido: identidad.origenWebPermitido,
     },

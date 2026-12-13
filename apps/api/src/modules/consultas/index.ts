@@ -32,6 +32,7 @@ import { crearRouterContactos } from './presentacion/contactos.routes';
 import type { AccesoAdministrador } from '../../compartido/http/administrador';
 import { EnviarContactoPublico, type AvisoContactoPort } from './aplicacion/contacto-publico.use-case';
 import { LimitadorContacto } from './infraestructura/limitador-contacto';
+import type { ContadorVentana } from '../../compartido/limites/contador-ventana';
 import { crearRouterContactoPublico } from './presentacion/contacto-publico.routes';
 
 export type { AvisoContactoPort } from './aplicacion/contacto-publico.use-case';
@@ -134,6 +135,8 @@ export interface OpcionesTerritorio {
   readonly repositorio: TerritorioRepositorio;
   readonly secretoLimitador: string;
   readonly ahora?: () => number;
+  /** despliegue-aws: contador compartido (Redis) de los limitadores de contacto publico y territorio. */
+  readonly contadorCompartido?: ContadorVentana | null;
   readonly seguimiento?: OpcionesSeguimiento;
   readonly bandeja?: OpcionesBandeja;
   readonly mapaPublico?: OpcionesMapaPublico;
@@ -230,12 +233,12 @@ export function crearModuloConsultas(entrada: unknown = fuente, opciones?: Opcio
     router.use(crearRouterContactos(admin, contactos.acceso, contactos.logger));
   }
   if (opciones?.contactoPublico) {
-    const limite = new LimitadorContacto(opciones.secretoLimitador, opciones.ahora);
+    const limite = new LimitadorContacto(opciones.secretoLimitador, opciones.ahora, opciones.contadorCompartido ?? null);
     router.use(crearRouterContactoPublico(new EnviarContactoPublico(opciones.contactoPublico.aviso, limite), opciones.contactoPublico.logger));
   }
   const territorio = new ConsultarTerritorio(opciones?.repositorio ?? { leer: async () => null });
   router.use('/publico/territorio', crearRouterTerritorial(territorio,
-    new LimitadorTerritorial(opciones?.secretoLimitador ?? randomBytes(32).toString('hex'), opciones?.ahora)));
+    new LimitadorTerritorial(opciones?.secretoLimitador ?? randomBytes(32).toString('hex'), opciones?.ahora, undefined, opciones?.contadorCompartido ?? null)));
   if (opciones?.mapaPublico) {
     router.use(crearRouterMapaPublico(new MapaPublico(opciones.mapaPublico), opciones.mapaPublico.logger));
   }
@@ -297,6 +300,7 @@ export function crearModuloConsultasConPrisma(
   panel?: OpcionesPanel,
   gestionContactos?: OpcionesContactos,
   contactoPublico?: OpcionesContactoPublico,
+  contadorCompartido?: ContadorVentana | null,
 ): ModuloConsultas {
   return crearModuloConsultas(fuente, {
     ...(gestionContactos ? { contactos: { ...gestionContactos, repositorio: new PrismaContactosAdapter(prisma) } } : {}),
@@ -307,5 +311,6 @@ export function crearModuloConsultasConPrisma(
     ...(mapaPublico ? { mapaPublico } : {}),
     ...(panel ? { panel } : {}),
     ...(contactoPublico ? { contactoPublico } : {}),
+    ...(contadorCompartido ? { contadorCompartido } : {}),
   });
 }

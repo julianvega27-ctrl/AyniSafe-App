@@ -4,6 +4,7 @@ import { afterAll } from '@jest/globals';
 import type { Express } from 'express';
 import request from 'supertest';
 import { crearApp } from '../../src/app';
+import { crearRouterSalud } from '../../src/compartido/http/salud';
 import { crearModuloConsultasConPrisma, idsDistritosPiloto, PrismaArchivoPanelAdapter, type InformesSede } from '../../src/modules/consultas';
 import { crearModuloReportesConPrisma, type ModuloReportes } from '../../src/modules/reportes';
 import { crearModuloOperacionesConPrisma, type ModuloOperaciones, type ServicioAtencion, type ServicioPublicacion, type ServicioEnrutamiento } from '../../src/modules/operaciones';
@@ -264,6 +265,7 @@ export function crearArnes(opciones: OpcionesArnes = {}): Arnes {
     operaciones: routerOperaciones(enrutamiento, modulo, () => reportes!, logger, atencion, operaciones.incidentes, publicacion.servicio),
     alertas: alertas.router,
     analisis: analisis.router,
+    salud: crearRouterSalud(() => prisma.$queryRaw`SELECT 1`),
   });
   return {
     app, prisma, reloj, logger, modulo, reportes, operaciones, procesador, enrutamiento, atencion,

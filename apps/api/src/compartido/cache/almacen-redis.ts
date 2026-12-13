@@ -1,4 +1,5 @@
 import { createClient } from 'redis';
+import type { ContadorVentana } from '../limites/contador-ventana';
 import type { AlmacenCache } from './cache.port';
 
 export interface OpcionesRedis {
@@ -13,7 +14,7 @@ export interface OpcionesRedis {
  * Almacen sobre Redis. Sin cola offline: si el servicio no esta disponible, las operaciones fallan de
  * inmediato y la cache degrada al calculo directo. Reconexion con espera creciente acotada.
  */
-export class AlmacenRedis implements AlmacenCache {
+export class AlmacenRedis implements AlmacenCache, ContadorVentana {
   private readonly cliente;
   private readonly prefijo: string;
   private cerrado = false;
@@ -40,6 +41,20 @@ export class AlmacenRedis implements AlmacenCache {
 
   async escribir(clave: string, valor: string, ttlMs: number): Promise<void> {
     await this.cliente.set(this.prefijo + clave, valor, { PX: ttlMs });
+  }
+
+  /**
+   * Contador de ventana fija para los limitadores compartidos (despliegue-aws). INCR, PEXPIRE NX (la ventana
+   * empieza con el primer incremento) y PTTL en una sola transaccion. Sin enlace, rechaza de inmediato.
+   */
+  async incrementar(clave: string, ventanaMs: number): Promise<{ cantidad: number; restanteMs: number }> {
+    const llave = `${this.prefijo}limite:${clave}`;
+    const [cantidad, , restante] = (await this.cliente.multi().incr(llave).pExpire(llave, ventanaMs, 'NX').pTTL(llave).exec()) as unknown as [
+      number,
+      unknown,
+      number,
+    ];
+    return { cantidad: Number(cantidad), restanteMs: Number(restante) > 0 ? Number(restante) : ventanaMs };
   }
 
   async borrarPrefijo(prefijo: string): Promise<void> {

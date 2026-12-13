@@ -6,6 +6,7 @@
  * de mas de `INCIDENTES_POR_PARTE` incidentes se divide en partes (tarea 5.6): el mensual guarda todas sus
  * partes juntas y el quincenal entrega la parte pedida.
  */
+import type { ExclusionTareas } from '../../../compartido/tareas/exclusion';
 import { createHash } from 'node:crypto';
 import type { Logger } from '../../../compartido/logger';
 import type { GeneradorPdfPort } from '../dominio/documento-pdf';
@@ -103,6 +104,8 @@ export interface DependenciasInformes {
   readonly ahora?: () => Date;
   /** Incidentes como maximo por parte; por omision `INCIDENTES_POR_PARTE` (las pruebas lo reducen). */
   readonly incidentesPorParte?: number;
+  /** despliegue-aws: con varias instancias, una sola ejecuta cada pasada programada. */
+  readonly exclusion?: ExclusionTareas;
 }
 
 export class InformeNoDisponibleError extends Error {
@@ -155,14 +158,18 @@ export class InformesSede {
 
   constructor(private readonly d: DependenciasInformes) {}
 
-  /** Al arrancar y cada hora (patron de la conservacion); nunca dos pasadas a la vez en el proceso. */
+  /**
+   * Al arrancar y cada hora (patron de la conservacion); nunca dos pasadas a la vez en el proceso y, con
+   * exclusion, tampoco entre instancias: si otra ya la ejecuta, esta vuelta se omite.
+   */
   programar(intervaloMs: number = INTERVALO_INFORMES_MS): () => void {
     const correr = () => {
       if (this.enCurso) return;
       this.enCurso = true;
-      this.pasada()
+      const exclusion = this.d.exclusion;
+      (exclusion ? exclusion.ejecutarSiLibre('informes-sede', () => this.pasada()) : this.pasada())
         .then((r) => {
-          if (r.generados || r.fallidos) {
+          if (r && (r.generados || r.fallidos)) {
             this.d.logger.registrar({ evento: 'informe_sede', resultado: 'pasada', detalle: { generados: r.generados, fallidos: r.fallidos, pendientes: r.pendientes } });
           }
         })
