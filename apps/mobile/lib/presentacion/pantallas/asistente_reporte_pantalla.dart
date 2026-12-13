@@ -129,7 +129,8 @@ class _AsistenteReportePantallaState extends State<AsistenteReportePantalla> {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Tu texto se envía a un servicio de IA externo y no se guarda.',
+                  'Tu texto se envía a un servicio de IA externo y no se guarda. '
+                  'No incluyas nombres, teléfonos ni datos de salud.',
                   style: TextStyle(color: Colores.textoSecundario),
                 ),
                 ...switch (estado) {
