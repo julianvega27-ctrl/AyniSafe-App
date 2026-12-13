@@ -15,9 +15,11 @@ ENV NODE_ENV=development
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
 COPY prisma.config.ts ./
-# postinstall ejecuta `prisma generate` (cliente en src/generated).
-RUN npm ci --no-audit --no-fund
+# tsconfig.json va ANTES de `npm ci`: el postinstall ejecuta `prisma generate` (cliente en src/generated) y
+# Prisma deduce de él la extensión de los imports. Sin tsconfig genera `./internal/class.ts`, que el
+# JavaScript compilado no encuentra al arrancar.
 COPY tsconfig.json ./
+RUN npm ci --no-audit --no-fund
 COPY src ./src
 RUN npm run build
 
