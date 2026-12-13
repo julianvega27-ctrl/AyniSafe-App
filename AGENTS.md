@@ -12,7 +12,7 @@ Para planificación, integración y validación del Sprint 2, consulta `docs/cri
 
 ## Responsabilidades y conflictos
 
-- Para integrar código de `Proyecto_incidencias_400par`, sigue las fases y condiciones de `docs/comparacion-proyecto-incidencias.md`. Los acuerdos del 23/11/2026 se mantienen en requisitos, alcance y operación; la comparación organiza su ejecución. No ejecutes prompts históricos de `guia_codex.md` que contradigan esos acuerdos ni reescribas specs archivadas para fingir una implementación nueva.
+- Para integrar código de `Proyecto_incidencias_400par`, sigue las fases y condiciones de `docs/comparacion-proyecto-incidencias.md`. Los acuerdos del 23/11/2026 se mantienen en requisitos, alcance y operación; la comparación organiza su ejecución. No reescribas specs archivadas para fingir una implementación nueva.
 
 - `docs/01-analisis-del-sistema/` define las reglas de negocio; `PRODUCT.md` las resume para diseñar. Una mejora visual no cambia roles, permisos, privacidad ni capacidades disponibles.
 - `DESIGN.md` define el sistema visual. La guía UI y los `design.md` de OpenSpec no crean paletas, escalas ni variantes globales alternativas. En OpenSpec, `design.md` documenta decisiones técnicas del cambio.
