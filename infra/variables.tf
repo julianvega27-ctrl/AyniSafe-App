@@ -26,6 +26,12 @@ variable "github_repo" {
   type        = string
 }
 
+variable "github_repo_inmutable" {
+  description = "Sujeto inmutable del repositorio (propietario@id/repositorio@id), si GitHub lo usa en el token OIDC."
+  type        = string
+  default     = ""
+}
+
 variable "generador_carga" {
   description = "Crea la EC2 temporal del generador k6 (solo durante el ensayo)."
   type        = bool
