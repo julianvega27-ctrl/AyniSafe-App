@@ -9,6 +9,8 @@ dist
 coverage
 test
 carga
+# El cliente de Prisma se genera dentro de la imagen (igual que en CI); nunca se copia el local.
+src/generated
 data/demostracion/fotos
 *.log
 *.tsbuildinfo

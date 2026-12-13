@@ -2,6 +2,11 @@
 # solo desde la rama main del repositorio indicado.
 
 variable "github_repo" { type = string }
+# Formato «immutable subject» de GitHub (propietario@id/repositorio@id). Vacío si el repositorio usa el clásico.
+variable "github_repo_inmutable" {
+  type    = string
+  default = ""
+}
 variable "repositorios_arn" { type = list(string) }
 variable "asg_nombre" { type = string }
 variable "parametro_imagen" { type = string }
@@ -33,7 +38,11 @@ resource "aws_iam_role" "despliegue" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+          # Solo main del repositorio, en cualquiera de los dos formatos de `sub` que emite GitHub.
+          "token.actions.githubusercontent.com:sub" = compact([
+            "repo:${var.github_repo}:ref:refs/heads/main",
+            var.github_repo_inmutable == "" ? "" : "repo:${var.github_repo_inmutable}:ref:refs/heads/main",
+          ])
         }
       }
     }]
