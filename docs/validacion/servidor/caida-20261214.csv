@@ -1,0 +1,36 @@
+hora_utc,fase,destinos,grupo
+2026-12-14T14:43:05Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:43:18Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:43:31Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:43:43Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:43:56Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:44:08Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:44:21Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:44:34Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:44:49Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:02Z,antes,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:18Z,despues,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:26Z,despues,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:34Z,despues,i-0784d85bcf0c83a14:healthy i-06ebb103b18a2bc57:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:42Z,despues,i-0784d85bcf0c83a14:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:50Z,despues,i-0784d85bcf0c83a14:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:45:57Z,despues,i-0784d85bcf0c83a14:healthy ,i-06ebb103b18a2bc57:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:05Z,despues,i-0784d85bcf0c83a14:healthy ,i-06ebb103b18a2bc57:InService:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:13Z,despues,i-0784d85bcf0c83a14:healthy ,i-06ebb103b18a2bc57:InService:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:21Z,despues,i-0784d85bcf0c83a14:healthy ,i-006cef29cc0b71034:Pending:Healthy i-06ebb103b18a2bc57:Terminating:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:29Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:initial ,i-006cef29cc0b71034:InService:Healthy i-06ebb103b18a2bc57:Terminating:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:37Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:initial ,i-006cef29cc0b71034:InService:Healthy i-06ebb103b18a2bc57:Terminating:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:45Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:initial ,i-006cef29cc0b71034:InService:Healthy i-06ebb103b18a2bc57:Terminating:Unhealthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:46:53Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:initial ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:01Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:09Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:17Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:24Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:34Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:41Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:49Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:47:57Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:48:05Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:48:12Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:48:20Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:unhealthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
+2026-12-14T14:48:28Z,despues,i-0784d85bcf0c83a14:healthy i-006cef29cc0b71034:healthy ,i-006cef29cc0b71034:InService:Healthy i-0784d85bcf0c83a14:InService:Healthy 
