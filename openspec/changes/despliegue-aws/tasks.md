@@ -35,7 +35,7 @@
 
 - [ ] 5.1 Crear el módulo `computo`: rol de instancia mínimo, plantilla AL2023 arm64 `t4g.small` con IMDSv2 y `user-data` (secretos → env 0600, FCM → archivo 0400, contenedor con `awslogs`), ALB con oyente HTTPS de `origen.<dominio>` y regla de cabecera secreta, grupo de destino con salud `/api/v1/salud`, ASG 2–4 con *target tracking* al 50 % de CPU y política de *instance refresh*. Verificar con `apply`, 2 *targets* `healthy` y la ausencia de puerto 22 en el SG.
 - [ ] 5.2 Ejecutar en una instancia, vía SSM, el contenedor `tareas` con `prisma migrate deploy`, `npm run territorio` y `npm run admin:bootstrap`. Verificar con los registros de SSM y que `/api/v1/salud` responde 200 a través del ALB con la cabecera.
-- [ ] 5.3 Comprobar la caída de una instancia: terminarla a mano y verificar que el ALB deja de enviarle tráfico y que el ASG la reemplaza. Registrar la hora y una captura en `docs/validacion/servidor/`.
+- [x] 5.3 Comprobar la caída de una instancia: terminarla a mano y verificar que el ALB deja de enviarle tráfico y que el ASG la reemplaza. Registrar la hora y una captura en `docs/validacion/servidor/`.
 
 ## 6. Borde: certificados, CDN, DNS y WAF
 
@@ -71,7 +71,7 @@
 
 - [ ] 11.1 Crear `apps/web/e2e/servidor.mjs` (portada, acceso del administrador y del operador, bandeja y detalle sembrado, mapa operativo y cierre de sesión, con credenciales por variables y capturas). Verificar con dos ejecuciones seguidas en verde y los datos de demostración intactos.
 - [ ] 11.2 Crear `apps/api/carga/k6/servidor.js` con la mezcla de solo lectura de D14 y documentar las exclusiones en `apps/api/carga/README.md`. Verificar con una ejecución corta (10 VU, 1 min) contra el dominio.
-- [ ] 11.3 Crear el generador (`generador_carga=true`), añadir su IP al *IP set* y ejecutar el ensayo progresivo con capturas del panel. Retirar la IP y destruir el generador. Verificar con el informe en `docs/validacion/servidor/carga.md` (etapas, p95/p99, errores, rps, instancias por etapa, límites declarados) y con que la base no tenga incidentes ni cuentas nuevas.
+- [x] 11.3 Crear el generador (`generador_carga=true`), añadir su IP al *IP set* y ejecutar el ensayo progresivo con capturas del panel. Retirar la IP y destruir el generador. Verificar con el informe en `docs/validacion/servidor/carga.md` (etapas, p95/p99, errores, rps, instancias por etapa, límites declarados) y con que la base no tenga incidentes ni cuentas nuevas.
 - [ ] 11.4 Actualizar la matriz de `docs/criterios-entrega-sprint-2.md` y `docs/trazabilidad-entrega.md` con la evidencia de los criterios 6 y 8–13, distinguiendo metas de resultados medidos.
 
 ## 12. Verificación integral y costo

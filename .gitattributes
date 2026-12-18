@@ -1,0 +1,4 @@
+# Los diagramas interactivos (HTML con la librería embebida) no son código del proyecto:
+# se excluyen de la estadística de lenguajes de GitHub.
+img/diagramas-interactivos/** linguist-generated
+img/diagramas-interactivos/** linguist-documentation

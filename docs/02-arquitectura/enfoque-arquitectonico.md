@@ -19,7 +19,11 @@ Su principio fundamental es que las dependencias del código deben orientarse ha
 | Capas definidas | Presentación, Aplicación, Dominio e Infraestructura. |
 | Beneficios | Facilita el mantenimiento, las pruebas unitarias, la sustitución de tecnologías y la evolución de los módulos sin afectar innecesariamente las reglas de negocio. |
 
-![Estilo Arquitectónico](../../img/aynisafe-enfoque-arquitectonico.svg)
+![Enfoque arquitectónico: Clean Architecture](../../img/aynisafe-enfoque-arquitectonico.svg)
+
+[Abrir el diagrama interactivo](../../img/diagramas-interactivos/enfoque-arquitectonico-aynisafe.html).
+
+Los puertos los declara la capa de Aplicación y los implementan los adaptadores de Infraestructura: repositorios con Prisma, correo (Gmail API o SMTP), evidencias (Cloudinary), asistente de redacción (Gemini), push (FCM) y caché (Redis o memoria).
 
 ## Extensiones del alcance
 

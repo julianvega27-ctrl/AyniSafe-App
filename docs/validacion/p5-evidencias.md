@@ -1,5 +1,7 @@
 # P5.2 — Evidencias fotográficas
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p5/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p5/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 - **Fecha de inicio:** 27/11/2026.
 - **Cambio:** `evidencias-fotograficas`, en la rama `feat/p5-evidencias`.
 - **Base destino:** `ecbaea7`. Es `main` con P5.1 (`evaluacion-rapida-samu`) fusionada y archivada (PR #12).

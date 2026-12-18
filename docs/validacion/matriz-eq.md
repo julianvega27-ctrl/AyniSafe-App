@@ -72,3 +72,10 @@ En la columna «Prueba», `integracion/` y `unidad/` son carpetas de `apps/api/t
 | Push desde Render, correo real desde Render y TalkBack | No validados. El push se validó solo en local (03/12/2026). | EQ-07, EQ-13 y EQ-18 |
 | Prueba intermitente de tiempos | `unidad/argon2id.test.ts` falló una vez bajo carga de la laptop. | Ambiente |
 | Cobertura de EQ-06 | Complemento sin hacer (tablas ajenas y puerto de Operaciones). | EQ-06 |
+
+## Actualización del 14/12/2026 (entorno AWS)
+
+La tabla anterior refleja el cierre del Sprint 2 (01/12/2026). En el entorno AWS se midió después:
+
+- **EQ-01:** 10 a 2 000 VU de solo lectura, 0 errores, p95 de 2,09 s a 2 000 VU; el grupo pasó de 2 a 3 instancias cuando la carga ya terminaba. No cubre registros. [Informe](servidor/carga.md).
+- **EQ-03:** instancia retirada del tráfico en ≈ 28 s y ≈ 99,8 % de consultas correctas desde entonces (ventana de 8 minutos). No cubre registros. [Informe](servidor/caida.md).

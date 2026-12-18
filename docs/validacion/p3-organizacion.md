@@ -1,5 +1,7 @@
 # P3.2 — Organización institucional
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p3/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p3/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 Fecha: 25/11/2026. Cambio `organizacion-institucional`, rama `feat/p3-organizacion`, base destino `0f2366a11c9a028435932e14115335ae418b1d39` (PR #2 fusionado, CI aprobado). La especificación se registró antes de implementar en `b2a15f4`. Este informe se completa por grupo de tareas; lo que no figura aquí como ejecutado no está validado.
 
 ## Procedencia

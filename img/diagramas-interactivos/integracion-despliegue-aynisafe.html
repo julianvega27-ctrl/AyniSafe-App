@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="archify 3.0.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>AyniSafe · Integración y despliegue · Diagrama</title>
+  <title>AyniSafe · Integración y despliegue en AWS · Diagrama</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -4978,7 +4978,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="PLANO / REV 01"
            data-preset-badge-editorial="EDITORIAL / NOTA DE CAMPO">
         <div class="pulse-dot"></div>
-        <h1>AyniSafe · Integración y despliegue</h1>
+        <h1>AyniSafe · Integración y despliegue en AWS</h1>
       </div>
     </div>
 
@@ -4987,8 +4987,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1100 818" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">AyniSafe · Integración y despliegue</title>
+      <svg viewBox="0 0 1150 1078" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">AyniSafe · Integración y despliegue en AWS</title>
         <desc id="archify-diagram-description">Un diagrama de arquitectura generado por Archify.</desc>
         <!-- Definitions -->
         <defs>
@@ -5017,143 +5017,299 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 240 395 L 380 395" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dev" data-edge-to="repo" data-edge-label="git push" data-edge-key="0" data-edge-id="dev-repo" data-composition-points="240,395;380,395" data-composition-crossover="halo" data-composition-independent="true" d="M 240 395 L 380 395" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 130 230 L 130 140" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dev" data-edge-to="releases" data-edge-label="Publica (manual)" data-edge-key="0" data-edge-id="dev-releases" data-composition-points="130,230;130,140" data-composition-crossover="halo" data-composition-independent="true" d="M 130 230 L 130 140" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 340 L 500 324 Q 500 316 508 316 L 768 316 Q 776 316 776 308 L 776 103 Q 776 95 784 95 L 800 95" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="repo" data-edge-to="ci" data-edge-label="push / PR" data-edge-key="1" data-edge-id="repo-ci" data-composition-points="500,340;500,316;776,316;776,95;800,95" data-composition-crossover="halo" data-composition-independent="true" d="M 500 340 L 500 324 Q 500 316 508 316 L 768 316 Q 776 316 776 308 L 776 103 Q 776 95 784 95 L 800 95" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 130 330 L 130 420" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dev" data-edge-to="tf" data-edge-label="apply (manual)" data-edge-key="1" data-edge-id="dev-tf" data-composition-points="130,330;130,420" data-composition-crossover="halo" data-composition-independent="true" d="M 130 330 L 130 420" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 620 395 L 800 395" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="repo" data-edge-to="vercel" data-edge-label="main" data-edge-key="2" data-edge-id="repo-vercel" data-composition-points="620,395;800,395" data-composition-crossover="halo" data-composition-independent="true" d="M 620 395 L 800 395" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 260 280 L 332 280 Q 340 280 340 272 L 340 98 Q 340 90 348 90 L 420 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dev" data-edge-to="repo" data-edge-label="git push" data-edge-key="2" data-edge-id="dev-repo" data-composition-points="260,280;340,280;340,90;420,90" data-composition-crossover="halo" data-composition-independent="true" d="M 260 280 L 332 280 Q 340 280 340 272 L 340 98 Q 340 90 348 90 L 420 90" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 500 450 L 500 466 Q 500 474 508 474 L 768 474 Q 776 474 776 482 L 776 687 Q 776 695 784 695 L 800 695" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="repo" data-edge-to="render" data-edge-label="main" data-edge-key="3" data-edge-id="repo-render" data-composition-points="500,450;500,474;776,474;776,695;800,695" data-composition-crossover="halo" data-composition-independent="true" d="M 500 450 L 500 466 Q 500 474 508 474 L 768 474 Q 776 474 776 482 L 776 687 Q 776 695 784 695 L 800 695" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 90 L 850 90" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="repo" data-edge-to="ci" data-edge-label="push / PR" data-edge-key="3" data-edge-id="repo-ci" data-composition-points="680,90;850,90" data-composition-crossover="halo" data-composition-independent="true" d="M 680 90 L 850 90" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 340 L 120 150" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dev" data-edge-to="releases" data-edge-label="Publica (manual)" data-edge-key="4" data-edge-id="dev-releases" data-composition-points="120,340;120,150" data-composition-crossover="halo" data-composition-independent="true" d="M 120 340 L 120 150" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 980 140 L 980 177 Q 980 185 972 185 L 558 185 Q 550 185 550 193 L 550 230" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ci" data-edge-to="imagen" data-edge-label="CI en verde en main" data-edge-key="4" data-edge-id="ci-imagen" data-composition-points="980,140;980,185;550,185;550,230" data-composition-crossover="halo" data-composition-independent="true" d="M 980 140 L 980 177 Q 980 185 972 185 L 558 185 Q 550 185 550 193 L 550 230" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 450 L 120 640" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="dev" data-edge-to="neon" data-edge-label="Migra (manual)" data-edge-key="5" data-edge-id="dev-neon" data-composition-points="120,450;120,640" data-composition-crossover="halo" data-composition-independent="true" d="M 120 450 L 120 640" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 330 L 550 400" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="imagen" data-edge-to="migrar" data-edge-label="Si termina bien" data-edge-key="5" data-edge-id="imagen-migrar" data-composition-points="550,330;550,400" data-composition-crossover="halo" data-composition-independent="true" d="M 550 330 L 550 400" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:6">
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 500 L 550 570" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="migrar" data-edge-to="renovar" data-edge-label="Si migra" data-edge-key="6" data-edge-id="migrar-renovar" data-composition-points="550,500;550,570" data-composition-crossover="halo" data-composition-independent="true" d="M 550 500 L 550 570" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:7">
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 670 L 550 740" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="renovar" data-edge-to="web" data-edge-label="Si renueva" data-edge-key="7" data-edge-id="renovar-web" data-composition-points="550,670;550,740" data-composition-crossover="halo" data-composition-independent="true" d="M 550 670 L 550 740" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:8">
+          <path data-graph-role="automatic-crossover-underlay" d="M 550 840 L 550 910" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="web" data-edge-to="humo" data-edge-label="Al final" data-edge-key="8" data-edge-id="web-humo" data-composition-points="550,840;550,910" data-composition-crossover="halo" data-composition-independent="true" d="M 550 840 L 550 910" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:9">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 280 L 850 280" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="imagen" data-edge-to="ecr" data-edge-label="Publica" data-edge-key="9" data-edge-id="imagen-ecr" data-composition-points="680,280;850,280" data-composition-crossover="halo" data-composition-independent="true" d="M 680 280 L 850 280" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:10">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 450 L 850 450" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="migrar" data-edge-to="rds" data-edge-label="Migraciones" data-edge-key="10" data-edge-id="migrar-rds" data-composition-points="680,450;850,450" data-composition-crossover="halo" data-composition-independent="true" d="M 680 450 L 850 450" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 620 L 850 620" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="renovar" data-edge-to="asg" data-edge-label="Sustituye" data-edge-key="11" data-edge-id="renovar-asg" data-composition-points="680,620;850,620" data-composition-crossover="halo" data-composition-independent="true" d="M 680 620 L 850 620" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 790 L 850 790" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="web" data-edge-to="s3" data-edge-label="Sube" data-edge-key="12" data-edge-id="web-s3" data-composition-points="680,790;850,790" data-composition-crossover="halo" data-composition-independent="true" d="M 680 790 L 850 790" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 680 960 L 850 960" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="humo" data-edge-to="dominio" data-edge-label="Comprueba" data-edge-key="13" data-edge-id="humo-dominio" data-composition-points="680,960;850,960" data-composition-crossover="halo" data-composition-independent="true" d="M 680 960 L 850 960" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-dev" data-node-id="dev" data-node-label="Responsable" tabindex="0" role="button" aria-label="Enfocar Responsable, [Persona], Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="[Persona]" data-node-tag="Cambios y pasos manuales" data-node-context="Componente de arquitectura">
-          <title>Responsable · [Persona] · Componente de arquitectura · Cambios y pasos manuales</title>
-          <rect x="0" y="340" width="240" height="110" rx="6" class="c-mask"/>
-          <rect x="0" y="340" width="240" height="110" rx="6" class="c-frontend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-frontend" transform="translate(6 346) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="120" y="393" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Responsable</text>
-        <text data-detail="context" x="120" y="409" class="t-muted" font-size="9" text-anchor="middle">[Persona]</text>
-        <text data-detail="fine" x="120" y="442" class="t-frontend" font-size="7" text-anchor="middle">Cambios y pasos manuales</text>
-        </g>
-
-        <g id="node-repo" data-node-id="repo" data-node-label="Repositorio" tabindex="0" role="button" aria-label="Enfocar Repositorio, GitHub, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="GitHub" data-node-tag="main y pull requests" data-node-context="Componente de arquitectura">
-          <title>Repositorio · GitHub · Componente de arquitectura · main y pull requests</title>
-          <rect x="380" y="340" width="240" height="110" rx="6" class="c-mask"/>
-          <rect x="380" y="340" width="240" height="110" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(386 346) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="500" y="393" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Repositorio</text>
-        <text data-detail="context" x="500" y="409" class="t-muted" font-size="9" text-anchor="middle">GitHub</text>
-        <text data-detail="fine" x="500" y="442" class="t-backend" font-size="7" text-anchor="middle">main y pull requests</text>
-        </g>
-
-        <g id="node-ci" data-node-id="ci" data-node-label="Integración continua" tabindex="0" role="button" aria-label="Enfocar Integración continua, GitHub Actions, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="GitHub Actions" data-node-tag="API, web, Flutter y secretos" data-node-context="Componente de arquitectura">
-          <title>Integración continua · GitHub Actions · Componente de arquitectura · API, web, Flutter y secretos</title>
-          <rect x="800" y="40" width="260" height="110" rx="6" class="c-mask"/>
-          <rect x="800" y="40" width="260" height="110" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(806 46) scale(0.6875)">
-            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="930" y="93" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Integración continua</text>
-        <text data-detail="context" x="930" y="109" class="t-muted" font-size="9" text-anchor="middle">GitHub Actions</text>
-        <text data-detail="fine" x="930" y="142" class="t-backend" font-size="7" text-anchor="middle">API, web, Flutter y secretos</text>
-        </g>
-
-        <g id="node-vercel" data-node-id="vercel" data-node-label="Web" tabindex="0" role="button" aria-label="Enfocar Web, Vercel, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Vercel" data-node-tag="No espera a CI" data-node-context="Componente de arquitectura">
-          <title>Web · Vercel · Componente de arquitectura · No espera a CI</title>
-          <rect x="800" y="340" width="260" height="110" rx="6" class="c-mask"/>
-          <rect x="800" y="340" width="260" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(806 346) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="930" y="393" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Web</text>
-        <text data-detail="context" x="930" y="409" class="t-muted" font-size="9" text-anchor="middle">Vercel</text>
-        <text data-detail="fine" x="930" y="442" class="t-external" font-size="7" text-anchor="middle">No espera a CI</text>
-        </g>
-
-        <g id="node-render" data-node-id="render" data-node-label="API" tabindex="0" role="button" aria-label="Enfocar API, Render, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Render" data-node-tag="Compila desde main" data-node-context="Componente de arquitectura">
-          <title>API · Render · Componente de arquitectura · Compila desde main</title>
-          <rect x="800" y="640" width="260" height="110" rx="6" class="c-mask"/>
-          <rect x="800" y="640" width="260" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(806 646) scale(0.6875)">
-            <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
-            <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="930" y="693" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">API</text>
-        <text data-detail="context" x="930" y="709" class="t-muted" font-size="9" text-anchor="middle">Render</text>
-        <text data-detail="fine" x="930" y="742" class="t-external" font-size="7" text-anchor="middle">Compila desde main</text>
-        </g>
-
         <g id="node-releases" data-node-id="releases" data-node-label="APK firmada" tabindex="0" role="button" aria-label="Enfocar APK firmada, GitHub Releases, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="GitHub Releases" data-node-tag="Compilación local" data-node-context="Componente de arquitectura">
           <title>APK firmada · GitHub Releases · Componente de arquitectura · Compilación local</title>
-          <rect x="0" y="40" width="240" height="110" rx="6" class="c-mask"/>
-          <rect x="0" y="40" width="240" height="110" rx="6" class="c-external" stroke-width="1.5"/>
+          <rect x="0" y="40" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="0" y="40" width="260" height="100" rx="6" class="c-external" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(6 46) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="120" y="93" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">APK firmada</text>
-        <text data-detail="context" x="120" y="109" class="t-muted" font-size="9" text-anchor="middle">GitHub Releases</text>
-        <text data-detail="fine" x="120" y="142" class="t-external" font-size="7" text-anchor="middle">Compilación local</text>
+          <text data-node-label="" data-detail-anchor="" x="130" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">APK firmada</text>
+        <text data-detail="context" x="130" y="104" class="t-muted" font-size="9" text-anchor="middle">GitHub Releases</text>
+        <text data-detail="fine" x="130" y="132" class="t-external" font-size="7" text-anchor="middle">Compilación local</text>
         </g>
 
-        <g id="node-neon" data-node-id="neon" data-node-label="Base de datos" tabindex="0" role="button" aria-label="Enfocar Base de datos, Neon, Componente de arquitectura" aria-pressed="false" data-node-kind="database" data-node-sublabel="Neon" data-node-tag="Migraciones manuales" data-node-context="Componente de arquitectura">
-          <title>Base de datos · Neon · Componente de arquitectura · Migraciones manuales</title>
-          <rect x="0" y="640" width="240" height="110" rx="6" class="c-mask"/>
-          <rect x="0" y="640" width="240" height="110" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(6 646) scale(0.6875)">
+        <g id="node-dev" data-node-id="dev" data-node-label="Responsable" tabindex="0" role="button" aria-label="Enfocar Responsable, [Persona], Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="[Persona]" data-node-tag="Cambios y pasos manuales" data-node-context="Componente de arquitectura">
+          <title>Responsable · [Persona] · Componente de arquitectura · Cambios y pasos manuales</title>
+          <rect x="0" y="230" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="0" y="230" width="260" height="100" rx="6" class="c-frontend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-frontend" transform="translate(6 236) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="130" y="278" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Responsable</text>
+        <text data-detail="context" x="130" y="294" class="t-muted" font-size="9" text-anchor="middle">[Persona]</text>
+        <text data-detail="fine" x="130" y="322" class="t-frontend" font-size="7" text-anchor="middle">Cambios y pasos manuales</text>
+        </g>
+
+        <g id="node-tf" data-node-id="tf" data-node-label="Terraform" tabindex="0" role="button" aria-label="Enfocar Terraform, Desde la laptop, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Desde la laptop" data-node-tag="Crea la infraestructura" data-node-context="Componente de arquitectura">
+          <title>Terraform · Desde la laptop · Componente de arquitectura · Crea la infraestructura</title>
+          <rect x="0" y="420" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="0" y="420" width="260" height="100" rx="6" class="c-frontend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(6 426) scale(0.6875)">
+            <rect x="2" y="3" width="12" height="10" rx="2"/>
+            <path d="M2 6.5h12"/>
+            <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
+            <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="130" y="468" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Terraform</text>
+        <text data-detail="context" x="130" y="484" class="t-muted" font-size="9" text-anchor="middle">Desde la laptop</text>
+        <text data-detail="fine" x="130" y="512" class="t-frontend" font-size="7" text-anchor="middle">Crea la infraestructura</text>
+        </g>
+
+        <g id="node-repo" data-node-id="repo" data-node-label="Repositorio" tabindex="0" role="button" aria-label="Enfocar Repositorio, GitHub, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="GitHub" data-node-tag="main y pull requests" data-node-context="Componente de arquitectura">
+          <title>Repositorio · GitHub · Componente de arquitectura · main y pull requests</title>
+          <rect x="420" y="40" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="40" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 46) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Repositorio</text>
+        <text data-detail="context" x="550" y="104" class="t-muted" font-size="9" text-anchor="middle">GitHub</text>
+        <text data-detail="fine" x="550" y="132" class="t-backend" font-size="7" text-anchor="middle">main y pull requests</text>
+        </g>
+
+        <g id="node-ci" data-node-id="ci" data-node-label="CI" tabindex="0" role="button" aria-label="Enfocar CI, Pruebas y secretos, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Pruebas y secretos" data-node-tag="API, web y Flutter" data-node-context="Componente de arquitectura">
+          <title>CI · Pruebas y secretos · Componente de arquitectura · API, web y Flutter</title>
+          <rect x="850" y="40" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="40" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(856 46) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="980" y="88" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CI</text>
+        <text data-detail="context" x="980" y="104" class="t-muted" font-size="9" text-anchor="middle">Pruebas y secretos</text>
+        <text data-detail="fine" x="980" y="132" class="t-backend" font-size="7" text-anchor="middle">API, web y Flutter</text>
+        </g>
+
+        <g id="node-imagen" data-node-id="imagen" data-node-label="1. Imágenes" tabindex="0" role="button" aria-label="Enfocar 1. Imágenes, Docker arm64, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Docker arm64" data-node-tag="api y tareas" data-node-context="Componente de arquitectura">
+          <title>1. Imágenes · Docker arm64 · Componente de arquitectura · api y tareas</title>
+          <rect x="420" y="230" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="230" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 236) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="278" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">1. Imágenes</text>
+        <text data-detail="context" x="550" y="294" class="t-muted" font-size="9" text-anchor="middle">Docker arm64</text>
+        <text data-detail="fine" x="550" y="322" class="t-backend" font-size="7" text-anchor="middle">api y tareas</text>
+        </g>
+
+        <g id="node-migrar" data-node-id="migrar" data-node-label="2. Migrar" tabindex="0" role="button" aria-label="Enfocar 2. Migrar, prisma migrate deploy, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="prisma migrate deploy" data-node-tag="Vía SSM" data-node-context="Componente de arquitectura">
+          <title>2. Migrar · prisma migrate deploy · Componente de arquitectura · Vía SSM</title>
+          <rect x="420" y="400" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="400" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 406) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="448" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">2. Migrar</text>
+        <text data-detail="context" x="550" y="464" class="t-muted" font-size="9" text-anchor="middle">prisma migrate deploy</text>
+        <text data-detail="fine" x="550" y="492" class="t-backend" font-size="7" text-anchor="middle">Vía SSM</text>
+        </g>
+
+        <g id="node-renovar" data-node-id="renovar" data-node-label="3. Renovar" tabindex="0" role="button" aria-label="Enfocar 3. Renovar, Instance refresh, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Instance refresh" data-node-tag="Sin perder capacidad" data-node-context="Componente de arquitectura">
+          <title>3. Renovar · Instance refresh · Componente de arquitectura · Sin perder capacidad</title>
+          <rect x="420" y="570" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="570" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 576) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="618" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">3. Renovar</text>
+        <text data-detail="context" x="550" y="634" class="t-muted" font-size="9" text-anchor="middle">Instance refresh</text>
+        <text data-detail="fine" x="550" y="662" class="t-backend" font-size="7" text-anchor="middle">Sin perder capacidad</text>
+        </g>
+
+        <g id="node-web" data-node-id="web" data-node-label="4. Publicar web" tabindex="0" role="button" aria-label="Enfocar 4. Publicar web, Compilar y sincronizar, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Compilar y sincronizar" data-node-tag="Invalida index.html" data-node-context="Componente de arquitectura">
+          <title>4. Publicar web · Compilar y sincronizar · Componente de arquitectura · Invalida index.html</title>
+          <rect x="420" y="740" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="740" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 746) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="788" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">4. Publicar web</text>
+        <text data-detail="context" x="550" y="804" class="t-muted" font-size="9" text-anchor="middle">Compilar y sincronizar</text>
+        <text data-detail="fine" x="550" y="832" class="t-backend" font-size="7" text-anchor="middle">Invalida index.html</text>
+        </g>
+
+        <g id="node-humo" data-node-id="humo" data-node-label="5. Pruebas de humo" tabindex="0" role="button" aria-label="Enfocar 5. Pruebas de humo, Por el dominio, Componente de arquitectura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Por el dominio" data-node-tag="curl y etiqueta vigente" data-node-context="Componente de arquitectura">
+          <title>5. Pruebas de humo · Por el dominio · Componente de arquitectura · curl y etiqueta vigente</title>
+          <rect x="420" y="910" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="420" y="910" width="260" height="100" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(426 916) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="550" y="958" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">5. Pruebas de humo</text>
+        <text data-detail="context" x="550" y="974" class="t-muted" font-size="9" text-anchor="middle">Por el dominio</text>
+        <text data-detail="fine" x="550" y="1002" class="t-backend" font-size="7" text-anchor="middle">curl y etiqueta vigente</text>
+        </g>
+
+        <g id="node-ecr" data-node-id="ecr" data-node-label="ECR" tabindex="0" role="button" aria-label="Enfocar ECR, Imágenes por SHA, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Imágenes por SHA" data-node-context="Componente de arquitectura">
+          <title>ECR · Imágenes por SHA · Componente de arquitectura</title>
+          <rect x="850" y="230" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="230" width="260" height="100" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(856 236) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="980" y="278" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ECR</text>
+        <text data-detail="context" x="980" y="294" class="t-muted" font-size="9" text-anchor="middle">Imágenes por SHA</text>
+        </g>
+
+        <g id="node-rds" data-node-id="rds" data-node-label="RDS PostgreSQL" tabindex="0" role="button" aria-label="Enfocar RDS PostgreSQL, Base de producción, Componente de arquitectura" aria-pressed="false" data-node-kind="database" data-node-sublabel="Base de producción" data-node-context="Componente de arquitectura">
+          <title>RDS PostgreSQL · Base de producción · Componente de arquitectura</title>
+          <rect x="850" y="400" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="400" width="260" height="100" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(856 406) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="120" y="693" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Base de datos</text>
-        <text data-detail="context" x="120" y="709" class="t-muted" font-size="9" text-anchor="middle">Neon</text>
-        <text data-detail="fine" x="120" y="742" class="t-database" font-size="7" text-anchor="middle">Migraciones manuales</text>
+          <text data-node-label="" data-detail-anchor="" x="980" y="448" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RDS PostgreSQL</text>
+        <text data-detail="context" x="980" y="464" class="t-muted" font-size="9" text-anchor="middle">Base de producción</text>
+        </g>
+
+        <g id="node-asg" data-node-id="asg" data-node-label="Auto Scaling Group" tabindex="0" role="button" aria-label="Enfocar Auto Scaling Group, 2 instancias como mínimo, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="2 instancias como mínimo" data-node-context="Componente de arquitectura">
+          <title>Auto Scaling Group · 2 instancias como mínimo · Componente de arquitectura</title>
+          <rect x="850" y="570" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="570" width="260" height="100" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(856 576) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="980" y="618" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Auto Scaling Group</text>
+        <text data-detail="context" x="980" y="634" class="t-muted" font-size="9" text-anchor="middle">2 instancias como mínimo</text>
+        </g>
+
+        <g id="node-s3" data-node-id="s3" data-node-label="S3 + CloudFront" tabindex="0" role="button" aria-label="Enfocar S3 + CloudFront, Panel web, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Panel web" data-node-context="Componente de arquitectura">
+          <title>S3 + CloudFront · Panel web · Componente de arquitectura</title>
+          <rect x="850" y="740" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="740" width="260" height="100" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(856 746) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="980" y="788" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">S3 + CloudFront</text>
+        <text data-detail="context" x="980" y="804" class="t-muted" font-size="9" text-anchor="middle">Panel web</text>
+        </g>
+
+        <g id="node-dominio" data-node-id="dominio" data-node-label="aynisafe.online" tabindex="0" role="button" aria-label="Enfocar aynisafe.online, Sitio publicado, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Sitio publicado" data-node-context="Componente de arquitectura">
+          <title>aynisafe.online · Sitio publicado · Componente de arquitectura</title>
+          <rect x="850" y="910" width="260" height="100" rx="6" class="c-mask"/>
+          <rect x="850" y="910" width="260" height="100" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(856 916) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="980" y="958" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">aynisafe.online</text>
+        <text data-detail="context" x="980" y="974" class="t-muted" font-size="9" text-anchor="middle">Sitio publicado</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="dev" data-edge-to="repo" data-edge-label="git push" data-edge-key="0" data-edge-id="dev-repo">
-          <rect x="285.8" y="375" width="48.4" height="14" rx="3" class="c-mask"/>
-          <text x="310" y="385" class="t-edge-default" font-size="8" text-anchor="middle">git push</text>
+        <g data-detail="context" data-edge-from="dev" data-edge-to="releases" data-edge-label="Publica (manual)" data-edge-key="0" data-edge-id="dev-releases">
+          <rect x="86.6" y="210" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="130" y="220" class="t-edge-default" font-size="8" text-anchor="middle">Publica (manual)</text>
         </g>
-        <g data-detail="context" data-edge-from="repo" data-edge-to="ci" data-edge-label="push / PR" data-edge-key="1" data-edge-id="repo-ci">
-          <rect x="611.4" y="296" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
-          <text x="638" y="306" class="t-edge-default" font-size="8" text-anchor="middle">push / PR</text>
+        <g data-detail="context" data-edge-from="dev" data-edge-to="tf" data-edge-label="apply (manual)" data-edge-key="1" data-edge-id="dev-tf">
+          <rect x="46.800000000000004" y="368" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="85.4" y="378" class="t-edge-default" font-size="8" text-anchor="middle">apply (manual)</text>
         </g>
-        <g data-detail="context" data-edge-from="repo" data-edge-to="vercel" data-edge-label="main" data-edge-key="2" data-edge-id="repo-vercel">
-          <rect x="695" y="375" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="710" y="385" class="t-edge-default" font-size="8" text-anchor="middle">main</text>
+        <g data-detail="context" data-edge-from="dev" data-edge-to="repo" data-edge-label="git push" data-edge-key="2" data-edge-id="dev-repo">
+          <rect x="315.8" y="165" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="340" y="175" class="t-edge-default" font-size="8" text-anchor="middle">git push</text>
         </g>
-        <g data-detail="context" data-edge-from="repo" data-edge-to="render" data-edge-label="main" data-edge-key="3" data-edge-id="repo-render">
-          <rect x="623" y="454" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="638" y="464" class="t-edge-default" font-size="8" text-anchor="middle">main</text>
+        <g data-detail="context" data-edge-from="repo" data-edge-to="ci" data-edge-label="push / PR" data-edge-key="3" data-edge-id="repo-ci">
+          <rect x="738.4" y="70" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="80" class="t-edge-default" font-size="8" text-anchor="middle">push / PR</text>
         </g>
-        <g data-detail="context" data-edge-from="dev" data-edge-to="releases" data-edge-label="Publica (manual)" data-edge-key="4" data-edge-id="dev-releases">
-          <rect x="76.6" y="320" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="120" y="330" class="t-edge-default" font-size="8" text-anchor="middle">Publica (manual)</text>
+        <g data-detail="context" data-edge-from="ci" data-edge-to="imagen" data-edge-label="CI en verde en main" data-edge-key="4" data-edge-id="ci-imagen">
+          <rect x="714.4" y="165" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="175" class="t-edge-default" font-size="8" text-anchor="middle">CI en verde en main</text>
         </g>
-        <g data-detail="context" data-edge-from="dev" data-edge-to="neon" data-edge-label="Migra (manual)" data-edge-key="5" data-edge-id="dev-neon">
-          <rect x="36.800000000000004" y="538" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="75.4" y="548" class="t-edge-default" font-size="8" text-anchor="middle">Migra (manual)</text>
+        <g data-detail="context" data-edge-from="imagen" data-edge-to="migrar" data-edge-label="Si termina bien" data-edge-key="5" data-edge-id="imagen-migrar">
+          <rect x="462" y="358" width="82" height="14" rx="3" class="c-mask"/>
+          <text x="503" y="368" class="t-edge-default" font-size="8" text-anchor="middle">Si termina bien</text>
+        </g>
+        <g data-detail="context" data-edge-from="migrar" data-edge-to="renovar" data-edge-label="Si migra" data-edge-key="6" data-edge-id="migrar-renovar">
+          <rect x="495.59999999999997" y="528" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="519.8" y="538" class="t-edge-default" font-size="8" text-anchor="middle">Si migra</text>
+        </g>
+        <g data-detail="context" data-edge-from="renovar" data-edge-to="web" data-edge-label="Si renueva" data-edge-key="7" data-edge-id="renovar-web">
+          <rect x="486" y="698" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="515" y="708" class="t-edge-default" font-size="8" text-anchor="middle">Si renueva</text>
+        </g>
+        <g data-detail="context" data-edge-from="web" data-edge-to="humo" data-edge-label="Al final" data-edge-key="8" data-edge-id="web-humo">
+          <rect x="495.59999999999997" y="868" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="519.8" y="878" class="t-edge-default" font-size="8" text-anchor="middle">Al final</text>
+        </g>
+        <g data-detail="context" data-edge-from="imagen" data-edge-to="ecr" data-edge-label="Publica" data-edge-key="9" data-edge-id="imagen-ecr">
+          <rect x="743.2" y="260" width="43.6" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="270" class="t-edge-default" font-size="8" text-anchor="middle">Publica</text>
+        </g>
+        <g data-detail="context" data-edge-from="migrar" data-edge-to="rds" data-edge-label="Migraciones" data-edge-key="10" data-edge-id="migrar-rds">
+          <rect x="733.6" y="430" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="440" class="t-edge-default" font-size="8" text-anchor="middle">Migraciones</text>
+        </g>
+        <g data-detail="context" data-edge-from="renovar" data-edge-to="asg" data-edge-label="Sustituye" data-edge-key="11" data-edge-id="renovar-asg">
+          <rect x="738.4" y="600" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="610" class="t-edge-default" font-size="8" text-anchor="middle">Sustituye</text>
+        </g>
+        <g data-detail="context" data-edge-from="web" data-edge-to="s3" data-edge-label="Sube" data-edge-key="12" data-edge-id="web-s3">
+          <rect x="750" y="770" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="780" class="t-edge-default" font-size="8" text-anchor="middle">Sube</text>
+        </g>
+        <g data-detail="context" data-edge-from="humo" data-edge-to="dominio" data-edge-label="Comprueba" data-edge-key="13" data-edge-id="humo-dominio">
+          <rect x="738.4" y="940" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="765" y="950" class="t-edge-default" font-size="8" text-anchor="middle">Comprueba</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -5161,22 +5317,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="782" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Equipo" data-legend-x="40" data-legend-baseline="802" data-legend-width="73">
-            <rect x="40" y="793" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="802" class="t-muted" font-size="10" font-weight="500">Equipo</text>
+          <text x="40" y="1042" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Equipo y pasos manuales" data-legend-x="40" data-legend-baseline="1062" data-legend-width="158">
+            <rect x="40" y="1053" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="1062" class="t-muted" font-size="10" font-weight="500">Equipo y pasos manuales</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Automatización" data-legend-x="135" data-legend-baseline="802" data-legend-width="113">
-            <rect x="135" y="793" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="157" y="802" class="t-muted" font-size="10" font-weight="500">Automatización</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="GitHub Actions" data-legend-x="220" data-legend-baseline="1062" data-legend-width="113">
+            <rect x="220" y="1053" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="242" y="1062" class="t-muted" font-size="10" font-weight="500">GitHub Actions</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Datos" data-legend-x="270" data-legend-baseline="802" data-legend-width="68">
-            <rect x="270" y="793" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="292" y="802" class="t-muted" font-size="10" font-weight="500">Datos</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Datos" data-legend-x="355" data-legend-baseline="1062" data-legend-width="68">
+            <rect x="355" y="1053" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="377" y="1062" class="t-muted" font-size="10" font-weight="500">Datos</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Servicio de destino" data-legend-x="360" data-legend-baseline="802" data-legend-width="138">
-            <rect x="360" y="793" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="382" y="802" class="t-muted" font-size="10" font-weight="500">Servicio de destino</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Destino en AWS" data-legend-x="445" data-legend-baseline="1062" data-legend-width="113">
+            <rect x="445" y="1053" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="467" y="1062" class="t-muted" font-size="10" font-weight="500">Destino en AWS</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Publicación externa" data-legend-x="580" data-legend-baseline="1062" data-legend-width="138">
+            <rect x="580" y="1053" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="602" y="1062" class="t-muted" font-size="10" font-weight="500">Publicación externa</text>
           </g>
         </g>
       </svg>
@@ -5361,19 +5521,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Automático</h3>
         </div>
         <ul>
-          <li>CI en cada push a main y en cada pull request, sin secretos del repositorio.</li>
-          <li>Vercel publica al recibir main; Render según su opción Auto-Deploy.</li>
+          <li>CI en cada push a main y en cada pull request.</li>
+          <li>Si CI queda en verde en main, el flujo Despliegue ejecuta los pasos 1 a 5.</li>
+          <li>Sin llaves de larga vida: cada trabajo asume un rol por OIDC.</li>
         </ul>
       </div>
 
       <div class="card">
         <div class="card-header">
           <div class="card-dot amber"></div>
-          <h3>Manual</h3>
+          <h3>Manual y vuelta atrás</h3>
         </div>
         <ul>
-          <li>Migraciones contra Neon antes de desplegar la API que las necesite.</li>
-          <li>APK compilada y firmada en local; luego gh release create.</li>
+          <li>Infraestructura (Terraform), secretos en SSM y APK.</li>
+          <li>Para volver atrás se lanza Despliegue con un SHA anterior; las migraciones no se revierten.</li>
         </ul>
       </div>
     </div>

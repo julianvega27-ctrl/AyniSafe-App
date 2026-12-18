@@ -132,6 +132,7 @@ const v = (m, k) => (m && m.values && m.values[k] !== undefined ? m.values[k] : 
 const f = (x, d = 0) => (x === null ? '—' : Number(x).toFixed(d));
 
 export function handleSummary(data) {
+  delete data.setup_data; // contiene la cookie de sesión: no debe quedar en el informe
   const filas = [];
   for (const n of [...ETAPAS.map(String), 'recuperacion']) {
     const d = data.metrics[`http_req_duration{etapa:${n}}`];

@@ -1,5 +1,7 @@
 # P4.1 — Registro y seguimiento de incidentes
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p4/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p4/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 - **Fecha:** 26/11/2026.
 - **Cambio:** `registro-incidentes`, en la rama `feat/p4-registro`.
 - **Base destino:** `039e9f4b4edd3b5b54303ee111f75613e626e8a2`. Es `main` con el PR #4 fusionado y el CI aprobado.

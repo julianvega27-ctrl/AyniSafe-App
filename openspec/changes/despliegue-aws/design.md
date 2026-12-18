@@ -170,7 +170,7 @@ Se construyen para `linux/arm64` en el *runner* `ubuntu-24.04-arm` de GitHub, si
   - Nuevo escenario `apps/api/carga/k6/servidor.js` que reutiliza el formato de etapas, sin `X-Forwarded-For` falso.
   - Mezcla de solo lectura: mapa público (con y sin filtro), contenido público, territorio y resumen e indicadores del administrador con una sesión iniciada en `setup()` (ejercita la caché Redis).
   - Excluye registros, evidencias, asistente y contacto, y lo declara.
-  - Generador: EC2 `c7g.large` temporal (`generador_carga=true`) con k6 arm64, ejecutado vía SSM. Su IP se añade al *IP set* del WAF solo durante el ensayo.
+  - Generador: EC2 `c7i-flex.large` temporal (`generador_carga=true`) con k6 amd64 (el plan gratuito de la cuenta no admite `c7g.large`), ejecutado vía SSM. Su IP se añade al *IP set* del WAF solo durante el ensayo.
 - Si los límites por IP de territorio frenan la mezcla, esa operación se excluye y se declara; no se eluden.
 
 ### D15. App Android
