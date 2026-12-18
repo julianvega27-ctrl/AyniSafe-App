@@ -126,7 +126,7 @@ Para una prueba de humo del arnés: `-e ETAPAS=2,5 -e RAMPA_S=3 -e MESETA_S=10 -
 - **Resolución territorial** (`POST /publico/territorio/resolver`): tiene un límite de 60 por minuto por IP y el generador sale de una sola IP. El límite no se elude.
 - **Sin `X-Forwarded-For` falso:** la API está detrás de dos proxies de confianza (CloudFront y ALB). La IP del generador solo se exime de la **regla de frecuencia del WAF** (IP set `generador-carga`) mientras dura el ensayo; las reglas administradas siguen activas.
 
-**Generador:** EC2 `c7g.large` temporal en la misma región (`generador_carga=true`), operada por SSM, sin puertos de entrada. **Límite declarado:** la latencia medida no incluye la red desde Perú.
+**Generador:** EC2 `c7i-flex.large` temporal en la misma región (`generador_carga=true`), operada por SSM, sin puertos de entrada. **Límite declarado:** la latencia medida no incluye la red desde Perú.
 
 ### Procedimiento
 

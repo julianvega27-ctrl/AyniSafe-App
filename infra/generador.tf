@@ -1,5 +1,5 @@
 # Generador de carga k6 (design.md D14, tarea 11.3). Solo existe con generador_carga=true durante el
-# ensayo: c7g.large en subred pública, sin puertos de entrada, operado por SSM.
+# ensayo: c7i-flex.large (apto para el plan gratuito) en subred pública, sin puertos de entrada, operado por SSM.
 
 locals {
   k6_version = "v2.4.0"
@@ -74,13 +74,13 @@ resource "aws_security_group" "generador" {
 
 data "aws_ssm_parameter" "ami_generador" {
   count = var.generador_carga ? 1 : 0
-  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
+  name  = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
 
 resource "aws_instance" "generador" {
   count                       = var.generador_carga ? 1 : 0
   ami                         = data.aws_ssm_parameter.ami_generador[0].value
-  instance_type               = "c7g.large"
+  instance_type               = "c7i-flex.large"
   subnet_id                   = module.red.subredes_publicas[0]
   vpc_security_group_ids      = [aws_security_group.generador[0].id]
   iam_instance_profile        = aws_iam_instance_profile.generador[0].name
@@ -100,9 +100,9 @@ resource "aws_instance" "generador" {
     #!/bin/bash
     set -euo pipefail
     cd /tmp
-    curl -fsSL -o k6.tgz "https://github.com/grafana/k6/releases/download/${local.k6_version}/k6-${local.k6_version}-linux-arm64.tar.gz"
+    curl -fsSL -o k6.tgz "https://github.com/grafana/k6/releases/download/${local.k6_version}/k6-${local.k6_version}-linux-amd64.tar.gz"
     tar -xzf k6.tgz
-    install -m 0755 "k6-${local.k6_version}-linux-arm64/k6" /usr/local/bin/k6
+    install -m 0755 "k6-${local.k6_version}-linux-amd64/k6" /usr/local/bin/k6
     # Límite de descriptores para cientos de conexiones simultáneas.
     echo "* soft nofile 65535" >> /etc/security/limits.conf
     echo "* hard nofile 65535" >> /etc/security/limits.conf
