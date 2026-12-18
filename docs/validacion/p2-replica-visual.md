@@ -1,5 +1,7 @@
 # P2 — Réplica visual incremental
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p2/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p2/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 Fecha: 24/11/2026. Cambio: `replica-visual-web-movil`. Alcance aplicado: P2.1 (trazabilidad y web pública), P2.2 (panel institucional y catálogo de la API) y el código de P2.3–P2.4 (tema, formularios y navegación Flutter). La comparación renderizada Android, TalkBack, el E2E real del panel y la validación integrada/CI siguen pendientes; no se declara terminada la UI completa.
 
 ## Trazabilidad inicial

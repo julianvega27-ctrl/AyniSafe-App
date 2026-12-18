@@ -1,5 +1,7 @@
 # P3.1 — Territorio versionado
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p3/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p3/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 Fecha: 25/11/2026. Cambio `territorio-versionado`, base destino `dbacb27797ef16958734f2f0f0bf3d762834dccb`. Antes de aplicar solo había artefactos locales no versionados de este cambio; no se eliminan ni se presentan como commit. Implementación y validación local completadas; CI aprobado sobre 0f2366a (ver al final).
 
 ## Procedencia

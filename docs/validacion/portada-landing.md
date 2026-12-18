@@ -1,5 +1,7 @@
 # Portada pública según maqueta
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/portada-landing/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/portada-landing/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 Cambio OpenSpec `portada-landing-descarga-apk`. Verificado el 04/12/2026 en la PC de desarrollo (Windows).
 
 | Comprobación | Resultado |

@@ -1,5 +1,7 @@
 # P5.1 — Evaluación rápida para SAMU
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p5/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p5/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 - **Fecha de inicio:** 27/11/2026.
 - **Cambio:** `evaluacion-rapida-samu`, en la rama `feat/p5-evaluacion`.
 - **Base destino:** `24a33f6`. Es `main` con P4.1 y P4.2 fusionadas y archivadas, más la corrección del informe de P4.2 (PR #10).

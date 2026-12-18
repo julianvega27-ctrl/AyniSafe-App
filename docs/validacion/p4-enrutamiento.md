@@ -1,5 +1,7 @@
 # P4.2 — Enrutamiento y bandeja inicial
 
+> **Aviso (17/12/2026):** las capturas y archivos JSON/SQL de `docs/validacion/p4/` citados abajo se retiraron del árbol de trabajo para aligerar el repositorio. Siguen en el historial de Git (commit `fc180d5` de `main`: `git show fc180d5:docs/validacion/p4/<archivo>`). Los enlaces relativos a esa carpeta ya no resuelven.
+
 - **Fecha:** 26/11/2026.
 - **Cambio:** `enrutamiento-bandeja-inicial`, en la rama `feat/p4-enrutamiento`.
 - **Base destino:** `e0f6694`. Es `main` con P4.1 fusionada (PR #5) y archivada (PR #6).
