@@ -23,7 +23,7 @@ const SCRIPT = join(RAIZ, 'scripts', 'escanear-secretos.mjs');
 const ciCompleto = readFileSync(join(RAIZ, '.github', 'workflows', 'ci.yml'), 'utf8');
 // Sin comentarios: las comprobaciones de «no usa X» no deben dispararse por una mencion en un comentario.
 const ci = ciCompleto
-  .split('\n')
+  .split(/\r?\n/)
   .map((l) => l.replace(/^\s*#.*$/, '').replace(/\s+#.*$/, ''))
   .join('\n');
 
