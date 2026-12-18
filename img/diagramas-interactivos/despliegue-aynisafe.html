@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="generator" content="archify 3.0.1">
   <meta name="archify-reader-contract" content="declared-wide-v1">
-  <title>AyniSafe · Despliegue · Diagrama</title>
+  <title>AyniSafe · Despliegue en AWS · Diagrama</title>
   <script>
     // Resolve the theme before first paint so light-preference users don't
     // see a dark flash. The toolbar script below re-applies with UI state.
@@ -4978,7 +4978,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
            data-preset-badge-blueprint="PLANO / REV 01"
            data-preset-badge-editorial="EDITORIAL / NOTA DE CAMPO">
         <div class="pulse-dot"></div>
-        <h1>AyniSafe · Despliegue</h1>
+        <h1>AyniSafe · Despliegue en AWS</h1>
       </div>
     </div>
 
@@ -4987,8 +4987,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <!-- Main Diagram -->
     <div class="diagram-container" data-detail-level="read"
          data-preset-badge-editorial-plate="ARCHIFY / LÁMINA 04">
-      <svg viewBox="0 0 1210 1298" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
-        <title id="archify-diagram-title">AyniSafe · Despliegue</title>
+      <svg viewBox="0 0 1240 1208" role="img" lang="es" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14">
+        <title id="archify-diagram-title">AyniSafe · Despliegue en AWS</title>
         <desc id="archify-diagram-description">Un diagrama de arquitectura generado por Archify.</desc>
         <!-- Definitions -->
         <defs>
@@ -5013,283 +5013,395 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <rect width="100%" height="100%" fill="url(#grid)" />
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Vercel" x="615" y="305" width="280" height="155" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="AWS · us-east-2 (Ohio)" x="16" y="556" width="978" height="584" rx="12" class="c-region" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Render" x="415" y="675" width="320" height="195" rx="12" class="c-region" stroke-width="1"/>
-
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="2" data-composition-frame-label="Neon" x="435" y="1075" width="280" height="155" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="1" data-composition-frame-label="VPC" x="308" y="556" width="464" height="584" rx="8" class="c-security-group" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 280 80 L 264 80 Q 256 80 256 88 L 256 93 Q 256 101 248 101 L 222 101 Q 214 101 214 93 L 214 93 Q 214 85 206 85 L 190 85" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ciudadano" data-edge-to="releases" data-edge-label="Descarga la APK" data-edge-key="0" data-edge-id="ciudadano-releases" data-composition-points="280,80;256,80;256,101;214,101;214,85;190,85" data-composition-crossover="halo" data-composition-independent="true" d="M 280 80 L 264 80 Q 256 80 256 88 L 256 93 Q 256 101 248 101 L 222 101 Q 214 101 214 93 L 214 93 Q 214 85 206 85 L 190 85" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 340 80 L 230 80" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ciudadano" data-edge-to="releases" data-edge-label="Descarga APK" data-edge-key="0" data-edge-id="ciudadano-releases" data-composition-points="340,80;230,80" data-composition-crossover="halo" data-composition-independent="true" d="M 340 80 L 230 80" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 390 130 L 390 330" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ciudadano" data-edge-to="app" data-edge-label="Usa" data-edge-key="1" data-edge-id="ciudadano-app" data-composition-points="390,130;390,330" data-composition-crossover="halo" data-composition-independent="true" d="M 390 130 L 390 330" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 440 130 L 440 210" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="ciudadano" data-edge-to="app" data-edge-label="Usa" data-edge-key="1" data-edge-id="ciudadano-app" data-composition-points="440,130;440,210" data-composition-crossover="halo" data-composition-independent="true" d="M 440 130 L 440 210" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 755 130 L 755 330" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="personal" data-edge-to="web" data-edge-label="Navegador [HTTPS]" data-edge-key="2" data-edge-id="personal-web" data-composition-points="755,130;755,330" data-composition-crossover="halo" data-composition-independent="true" d="M 755 130 L 755 330" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 440 300 L 440 337 Q 440 345 448 345 L 525 345 Q 533 345 533 353 L 533 390" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="app" data-edge-to="cdn" data-edge-label="HTTPS /api/v1" data-edge-key="2" data-edge-id="app-cdn" data-composition-points="440,300;440,345;533,345;533,390" data-composition-crossover="halo" data-composition-independent="true" d="M 440 300 L 440 337 Q 440 345 448 345 L 525 345 Q 533 345 533 353 L 533 390" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 390 440 L 390 562 Q 390 570 398 570 L 560 570 Q 568 570 568 578 L 568 700" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="app" data-edge-to="api" data-edge-label="HTTPS /api/v1" data-edge-key="3" data-edge-id="app-api" data-composition-points="390,440;390,570;568,570;568,700" data-composition-crossover="halo" data-composition-independent="true" d="M 390 440 L 390 562 Q 390 570 398 570 L 560 570 Q 568 570 568 578 L 568 700" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 700 130 L 700 252 Q 700 260 692 260 L 555 260 Q 547 260 547 268 L 547 390" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="personal" data-edge-to="cdn" data-edge-label="HTTPS" data-edge-key="3" data-edge-id="personal-cdn" data-composition-points="700,130;700,260;547,260;547,390" data-composition-crossover="halo" data-composition-independent="true" d="M 700 130 L 700 252 Q 700 260 692 260 L 555 260 Q 547 260 547 268 L 547 390" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 755 440 L 755 562 Q 755 570 747 570 L 590 570 Q 582 570 582 578 L 582 700" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="web" data-edge-to="api" data-edge-label="Reescritura /api/*" data-edge-key="4" data-edge-id="web-api" data-composition-points="755,440;755,570;582,570;582,700" data-composition-crossover="halo" data-composition-independent="true" d="M 755 440 L 755 562 Q 755 570 747 570 L 590 570 Q 582 570 582 578 L 582 700" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 250 440 L 390 440" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="dns" data-edge-to="cdn" data-edge-label="DNS y TLS" data-edge-key="4" data-edge-id="dns-cdn" data-composition-points="250,440;390,440" data-composition-crossover="halo" data-composition-independent="true" d="M 250 440 L 390 440" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 870 385 L 980 385" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="web" data-edge-to="osm" data-edge-label="Teselas" data-edge-key="5" data-edge-id="web-osm" data-composition-points="870,385;980,385" data-composition-crossover="halo" data-composition-independent="true" d="M 870 385 L 980 385" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 490 L 540 580" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cdn" data-edge-to="alb" data-edge-label="/api/*" data-edge-key="5" data-edge-id="cdn-alb" data-composition-points="540,490;540,580" data-composition-crossover="halo" data-composition-independent="true" d="M 540 490 L 540 580" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 575 850 L 575 1100" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="db" data-edge-label="SQL con SSL" data-edge-key="6" data-edge-id="api-db" data-composition-points="575,850;575,1100" data-composition-crossover="halo" data-composition-independent="true" d="M 575 850 L 575 1100" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 690 440 L 872 440 Q 880 440 880 448 L 880 580" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="cdn" data-edge-to="s3" data-edge-label="Estáticos" data-edge-key="6" data-edge-id="cdn-s3" data-composition-points="690,440;880,440;880,580" data-composition-crossover="halo" data-composition-independent="true" d="M 690 440 L 872 440 Q 880 440 880 448 L 880 580" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 440 775 L 190 775" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="fcm" data-edge-label="Solicita push" data-edge-key="7" data-edge-id="api-fcm" data-composition-points="440,775;190,775" data-composition-crossover="halo" data-composition-independent="true" d="M 440 775 L 190 775" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 540 670 L 540 760" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="alb" data-edge-to="api" data-edge-label="HTTP a la API" data-edge-key="7" data-edge-id="alb-api" data-composition-points="540,670;540,760" data-composition-crossover="halo" data-composition-independent="true" d="M 540 670 L 540 760" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 710 768 L 980 768" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="cloud" data-edge-label="Fotografías" data-edge-key="8" data-edge-id="api-cloud" data-composition-points="710,768;980,768" data-composition-crossover="halo" data-composition-independent="true" d="M 710 768 L 980 768" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 533 910 L 533 957 Q 533 965 525 965 L 428 965 Q 420 965 420 973 L 420 1020" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="rds" data-edge-label="SQL con TLS" data-edge-key="8" data-edge-id="api-rds" data-composition-points="533,910;533,965;420,965;420,1020" data-composition-crossover="halo" data-composition-independent="true" d="M 533 910 L 533 957 Q 533 965 525 965 L 428 965 Q 420 965 420 973 L 420 1020" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 710 782 L 837 782 Q 845 782 845 790 L 845 1147 Q 845 1155 853 1155 L 980 1155" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="api" data-edge-to="gmail" data-edge-label="Correo" data-edge-key="9" data-edge-id="api-gmail" data-composition-points="710,782;845,782;845,1155;980,1155" data-composition-crossover="halo" data-composition-independent="true" d="M 710 782 L 837 782 Q 845 782 845 790 L 845 1147 Q 845 1155 853 1155 L 980 1155" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 547 910 L 547 957 Q 547 965 555 965 L 652 965 Q 660 965 660 973 L 660 1020" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="cache" data-edge-label="TLS" data-edge-key="9" data-edge-id="api-cache" data-composition-points="547,910;547,965;660,965;660,1020" data-composition-crossover="halo" data-composition-independent="true" d="M 547 910 L 547 957 Q 547 965 555 965 L 652 965 Q 660 965 660 973 L 660 1020" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 95 720 L 95 704 Q 95 696 103 696 L 248 696 Q 256 696 256 688 L 256 393 Q 256 385 264 385 L 280 385" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="fcm" data-edge-to="app" data-edge-label="Entrega push" data-edge-key="10" data-edge-id="fcm-app" data-composition-points="95,720;95,696;256,696;256,385;280,385" data-composition-crossover="halo" data-composition-independent="true" d="M 95 720 L 95 704 Q 95 696 103 696 L 248 696 Q 256 696 256 688 L 256 393 Q 256 385 264 385 L 280 385" class="a-dashed" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 330 821 L 298 821 Q 290 821 290 813 L 290 748 Q 290 740 282 740 L 250 740" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="ssm" data-edge-key="10" data-edge-id="api-ssm" data-composition-points="330,821;290,821;290,740;250,740" data-composition-crossover="halo" data-composition-independent="true" d="M 330 821 L 298 821 Q 290 821 290 813 L 290 748 Q 290 740 282 740 L 250 740" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:11">
+          <path data-graph-role="automatic-crossover-underlay" d="M 330 835 L 250 835" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="ecr" data-edge-key="11" data-edge-id="api-ecr" data-composition-points="330,835;250,835" data-composition-crossover="halo" data-composition-independent="true" d="M 330 835 L 250 835" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:12">
+          <path data-graph-role="automatic-crossover-underlay" d="M 330 849 L 298 849 Q 290 849 290 857 L 290 952 Q 290 960 282 960 L 250 960" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="cw" data-edge-key="12" data-edge-id="api-cw" data-composition-points="330,849;290,849;290,960;250,960" data-composition-crossover="halo" data-composition-independent="true" d="M 330 849 L 298 849 Q 290 849 290 857 L 290 952 Q 290 960 282 960 L 250 960" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:13">
+          <path data-graph-role="automatic-crossover-underlay" d="M 750 814 L 766 814 Q 774 814 774 806 L 774 688 Q 774 680 782 680 L 1020 680" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="cloudinary" data-edge-key="13" data-edge-id="api-cloudinary" data-composition-points="750,814;774,814;774,680;1020,680" data-composition-crossover="halo" data-composition-independent="true" d="M 750 814 L 766 814 Q 774 814 774 806 L 774 688 Q 774 680 782 680 L 1020 680" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:14">
+          <path data-graph-role="automatic-crossover-underlay" d="M 750 828 L 877 828 Q 885 828 885 820 L 885 808 Q 885 800 893 800 L 1020 800" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="fcm" data-edge-key="14" data-edge-id="api-fcm" data-composition-points="750,828;885,828;885,800;1020,800" data-composition-crossover="halo" data-composition-independent="true" d="M 750 828 L 877 828 Q 885 828 885 820 L 885 808 Q 885 800 893 800 L 1020 800" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:15">
+          <path data-graph-role="automatic-crossover-underlay" d="M 750 842 L 877 842 Q 885 842 885 850 L 885 912 Q 885 920 893 920 L 1020 920" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="gmail" data-edge-key="15" data-edge-id="api-gmail" data-composition-points="750,842;885,842;885,920;1020,920" data-composition-crossover="halo" data-composition-independent="true" d="M 750 842 L 877 842 Q 885 842 885 850 L 885 912 Q 885 920 893 920 L 1020 920" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:16">
+          <path data-graph-role="automatic-crossover-underlay" d="M 750 856 L 766 856 Q 774 856 774 864 L 774 1032 Q 774 1040 782 1040 L 1020 1040" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="api" data-edge-to="gemini" data-edge-label="HTTPS" data-edge-key="16" data-edge-id="api-gemini" data-composition-points="750,856;774,856;774,1040;1020,1040" data-composition-crossover="halo" data-composition-independent="true" d="M 750 856 L 766 856 Q 774 856 774 864 L 774 1032 Q 774 1040 782 1040 L 1020 1040" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-ciudadano" data-node-id="ciudadano" data-node-label="Ciudadano" tabindex="0" role="button" aria-label="Enfocar Ciudadano, [Persona], Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="[Persona]" data-node-tag="Instala la APK y reporta" data-node-context="Componente de arquitectura">
-          <title>Ciudadano · [Persona] · Componente de arquitectura · Instala la APK y reporta</title>
-          <rect x="280" y="30" width="220" height="100" rx="6" class="c-mask"/>
-          <rect x="280" y="30" width="220" height="100" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(286 36) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="390" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ciudadano</text>
-        <text data-detail="context" x="390" y="94" class="t-muted" font-size="9" text-anchor="middle">[Persona]</text>
-        <text data-detail="fine" x="390" y="122" class="t-external" font-size="7" text-anchor="middle">Instala la APK y reporta</text>
-        </g>
-
-        <g id="node-personal" data-node-id="personal" data-node-label="Operador y admin." tabindex="0" role="button" aria-label="Enfocar Operador y admin., [Personas], Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="[Personas]" data-node-tag="Usan el panel" data-node-context="Componente de arquitectura">
-          <title>Operador y admin. · [Personas] · Componente de arquitectura · Usan el panel</title>
-          <rect x="640" y="30" width="230" height="100" rx="6" class="c-mask"/>
-          <rect x="640" y="30" width="230" height="100" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(646 36) scale(0.6875)">
-            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
-          </g>
-          <text data-node-label="" data-detail-anchor="" x="755" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Operador y admin.</text>
-        <text data-detail="context" x="755" y="94" class="t-muted" font-size="9" text-anchor="middle">[Personas]</text>
-        <text data-detail="fine" x="755" y="122" class="t-external" font-size="7" text-anchor="middle">Usan el panel</text>
-        </g>
-
         <g id="node-releases" data-node-id="releases" data-node-label="GitHub Releases" tabindex="0" role="button" aria-label="Enfocar GitHub Releases, Distribución, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Distribución" data-node-tag="aynisafe.apk" data-node-context="Componente de arquitectura">
           <title>GitHub Releases · Distribución · Componente de arquitectura · aynisafe.apk</title>
-          <rect x="0" y="30" width="190" height="110" rx="6" class="c-mask"/>
-          <rect x="0" y="30" width="190" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(6 36) scale(0.6875)">
+          <rect x="40" y="30" width="190" height="100" rx="6" class="c-mask"/>
+          <rect x="40" y="30" width="190" height="100" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(46 36) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="95" y="83" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">GitHub Releases</text>
-        <text data-detail="context" x="95" y="99" class="t-muted" font-size="9" text-anchor="middle">Distribución</text>
-        <text data-detail="fine" x="95" y="132" class="t-external" font-size="7" text-anchor="middle">aynisafe.apk</text>
+          <text data-node-label="" data-detail-anchor="" x="135" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">GitHub Releases</text>
+        <text data-detail="context" x="135" y="94" class="t-muted" font-size="9" text-anchor="middle">Distribución</text>
+        <text data-detail="fine" x="135" y="122" class="t-external" font-size="7" text-anchor="middle">aynisafe.apk</text>
         </g>
 
-        <g id="node-app" data-node-id="app" data-node-label="App Android" tabindex="0" role="button" aria-label="Enfocar App Android, Flutter · APK, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Flutter · APK" data-node-tag="Teléfono del ciudadano" data-node-context="Componente de arquitectura">
-          <title>App Android · Flutter · APK · Componente de arquitectura · Teléfono del ciudadano</title>
-          <rect x="280" y="330" width="220" height="110" rx="6" class="c-mask"/>
-          <rect x="280" y="330" width="220" height="110" rx="6" class="c-frontend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(286 336) scale(0.6875)">
+        <g id="node-ciudadano" data-node-id="ciudadano" data-node-label="Ciudadano" tabindex="0" role="button" aria-label="Enfocar Ciudadano, [Persona], Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="[Persona]" data-node-tag="Reporta desde la app" data-node-context="Componente de arquitectura">
+          <title>Ciudadano · [Persona] · Componente de arquitectura · Reporta desde la app</title>
+          <rect x="340" y="30" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="340" y="30" width="200" height="100" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(346 36) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="440" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Ciudadano</text>
+        <text data-detail="context" x="440" y="94" class="t-muted" font-size="9" text-anchor="middle">[Persona]</text>
+        <text data-detail="fine" x="440" y="122" class="t-external" font-size="7" text-anchor="middle">Reporta desde la app</text>
+        </g>
+
+        <g id="node-personal" data-node-id="personal" data-node-label="Operador y admin." tabindex="0" role="button" aria-label="Enfocar Operador y admin., [Personas], Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="[Personas]" data-node-tag="Usan el panel web" data-node-context="Componente de arquitectura">
+          <title>Operador y admin. · [Personas] · Componente de arquitectura · Usan el panel web</title>
+          <rect x="600" y="30" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="600" y="30" width="200" height="100" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(606 36) scale(0.6875)">
+            <circle cx="8" cy="4.5" r="2.5"/><path d="M3 14v-2a5 5 0 0 1 10 0v2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="700" y="78" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Operador y admin.</text>
+        <text data-detail="context" x="700" y="94" class="t-muted" font-size="9" text-anchor="middle">[Personas]</text>
+        <text data-detail="fine" x="700" y="122" class="t-external" font-size="7" text-anchor="middle">Usan el panel web</text>
+        </g>
+
+        <g id="node-app" data-node-id="app" data-node-label="App Android" tabindex="0" role="button" aria-label="Enfocar App Android, Flutter · APK, Componente de arquitectura" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Flutter · APK" data-node-tag="Teléfono" data-node-context="Componente de arquitectura">
+          <title>App Android · Flutter · APK · Componente de arquitectura · Teléfono</title>
+          <rect x="340" y="210" width="200" height="90" rx="6" class="c-mask"/>
+          <rect x="340" y="210" width="200" height="90" rx="6" class="c-frontend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(346 216) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="390" y="383" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">App Android</text>
-        <text data-detail="context" x="390" y="399" class="t-muted" font-size="9" text-anchor="middle">Flutter · APK</text>
-        <text data-detail="fine" x="390" y="432" class="t-frontend" font-size="7" text-anchor="middle">Teléfono del ciudadano</text>
+          <text data-node-label="" data-detail-anchor="" x="440" y="253" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">App Android</text>
+        <text data-detail="context" x="440" y="269" class="t-muted" font-size="9" text-anchor="middle">Flutter · APK</text>
+        <text data-detail="fine" x="440" y="292" class="t-frontend" font-size="7" text-anchor="middle">Teléfono</text>
         </g>
 
-        <g id="node-web" data-node-id="web" data-node-label="Web: portada y panel" tabindex="0" role="button" aria-label="Enfocar Web: portada y panel, Vercel, Vercel" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Vercel" data-node-tag="React estático; reescribe /api/*" data-node-context="Vercel">
-          <title>Web: portada y panel · Vercel · Vercel · React estático; reescribe /api/*</title>
-          <rect x="640" y="330" width="230" height="110" rx="6" class="c-mask"/>
-          <rect x="640" y="330" width="230" height="110" rx="6" class="c-frontend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(646 336) scale(0.6875)">
+        <g id="node-dns" data-node-id="dns" data-node-label="Route 53 y ACM" tabindex="0" role="button" aria-label="Enfocar Route 53 y ACM, aynisafe.online, Componente de arquitectura" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="aynisafe.online" data-node-tag="DNS y certificados" data-node-context="Componente de arquitectura">
+          <title>Route 53 y ACM · aynisafe.online · Componente de arquitectura · DNS y certificados</title>
+          <rect x="40" y="390" width="210" height="100" rx="6" class="c-mask"/>
+          <rect x="40" y="390" width="210" height="100" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(46 396) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="145" y="438" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Route 53 y ACM</text>
+        <text data-detail="context" x="145" y="454" class="t-muted" font-size="9" text-anchor="middle">aynisafe.online</text>
+        <text data-detail="fine" x="145" y="482" class="t-cloud" font-size="7" text-anchor="middle">DNS y certificados</text>
+        </g>
+
+        <g id="node-cdn" data-node-id="cdn" data-node-label="CloudFront + WAF" tabindex="0" role="button" aria-label="Enfocar CloudFront + WAF, CDN y cortafuegos web, Componente de arquitectura" aria-pressed="false" data-node-kind="security" data-node-sublabel="CDN y cortafuegos web" data-node-tag="Único punto de entrada HTTPS" data-node-context="Componente de arquitectura">
+          <title>CloudFront + WAF · CDN y cortafuegos web · Componente de arquitectura · Único punto de entrada HTTPS</title>
+          <rect x="390" y="390" width="300" height="100" rx="6" class="c-mask"/>
+          <rect x="390" y="390" width="300" height="100" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(396 396) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="540" y="438" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CloudFront + WAF</text>
+        <text data-detail="context" x="540" y="454" class="t-muted" font-size="9" text-anchor="middle">CDN y cortafuegos web</text>
+        <text data-detail="fine" x="540" y="482" class="t-security" font-size="7" text-anchor="middle">Único punto de entrada HTTPS</text>
+        </g>
+
+        <g id="node-alb" data-node-id="alb" data-node-label="Balanceador (ALB)" tabindex="0" role="button" aria-label="Enfocar Balanceador (ALB), HTTPS · 2 zonas, AWS · us-east-2 (Ohio) › VPC" aria-pressed="false" data-node-kind="security" data-node-sublabel="HTTPS · 2 zonas" data-node-tag="Solo admite CloudFront" data-node-context="AWS · us-east-2 (Ohio) › VPC">
+          <title>Balanceador (ALB) · HTTPS · 2 zonas · AWS · us-east-2 (Ohio) › VPC · Solo admite CloudFront</title>
+          <rect x="390" y="580" width="300" height="90" rx="6" class="c-mask"/>
+          <rect x="390" y="580" width="300" height="90" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(396 586) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="540" y="623" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Balanceador (ALB)</text>
+        <text data-detail="context" x="540" y="639" class="t-muted" font-size="9" text-anchor="middle">HTTPS · 2 zonas</text>
+        <text data-detail="fine" x="540" y="662" class="t-security" font-size="7" text-anchor="middle">Solo admite CloudFront</text>
+        </g>
+
+        <g id="node-s3" data-node-id="s3" data-node-label="S3 privado" tabindex="0" role="button" aria-label="Enfocar S3 privado, Panel web React, AWS · us-east-2 (Ohio)" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Panel web React" data-node-tag="Acceso por OAC" data-node-context="AWS · us-east-2 (Ohio)">
+          <title>S3 privado · Panel web React · AWS · us-east-2 (Ohio) · Acceso por OAC</title>
+          <rect x="790" y="580" width="180" height="90" rx="6" class="c-mask"/>
+          <rect x="790" y="580" width="180" height="90" rx="6" class="c-frontend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(796 586) scale(0.6875)">
             <rect x="2" y="3" width="12" height="10" rx="2"/>
             <path d="M2 6.5h12"/>
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="755" y="383" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Web: portada y panel</text>
-        <text data-detail="context" x="755" y="399" class="t-muted" font-size="9" text-anchor="middle">Vercel</text>
-        <text data-detail="fine" x="755" y="432" class="t-frontend" font-size="7" text-anchor="middle">React estático; reescribe /api/*</text>
+          <text data-node-label="" data-detail-anchor="" x="880" y="623" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">S3 privado</text>
+        <text data-detail="context" x="880" y="639" class="t-muted" font-size="9" text-anchor="middle">Panel web React</text>
+        <text data-detail="fine" x="880" y="662" class="t-frontend" font-size="7" text-anchor="middle">Acceso por OAC</text>
         </g>
 
-        <g id="node-api" data-node-id="api" data-node-label="API AyniSafe" tabindex="0" role="button" aria-label="Enfocar API AyniSafe, Render · Virginia, Render" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Render · Virginia" data-node-tag="Express, tareas y caché en memoria" data-node-context="Render">
-          <title>API AyniSafe · Render · Virginia · Render · Express, tareas y caché en memoria</title>
-          <rect x="440" y="700" width="270" height="150" rx="6" class="c-mask"/>
-          <rect x="440" y="700" width="270" height="150" rx="6" class="c-backend" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(446 706) scale(0.6875)">
+        <g id="node-api" data-node-id="api" data-node-label="API · Auto Scaling Group" tabindex="0" role="button" aria-label="Enfocar API · Auto Scaling Group, 2 a 4 EC2 t4g.small · 2 zonas, AWS · us-east-2 (Ohio) › VPC" aria-pressed="false" data-node-kind="backend" data-node-sublabel="2 a 4 EC2 t4g.small · 2 zonas" data-node-tag="Express en Docker (arm64)" data-node-context="AWS · us-east-2 (Ohio) › VPC">
+          <title>API · Auto Scaling Group · 2 a 4 EC2 t4g.small · 2 zonas · AWS · us-east-2 (Ohio) › VPC · Express en Docker (arm64)</title>
+          <rect x="330" y="760" width="420" height="150" rx="6" class="c-mask"/>
+          <rect x="330" y="760" width="420" height="150" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(336 766) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="575" y="773" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">API AyniSafe</text>
-        <text data-detail="context" x="575" y="789" class="t-muted" font-size="9" text-anchor="middle">Render · Virginia</text>
-        <text data-detail="fine" x="575" y="842" class="t-backend" font-size="7" text-anchor="middle">Express, tareas y caché en memoria</text>
+          <text data-node-label="" data-detail-anchor="" x="540" y="833" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">API · Auto Scaling Group</text>
+        <text data-detail="context" x="540" y="849" class="t-muted" font-size="9" text-anchor="middle">2 a 4 EC2 t4g.small · 2 zonas</text>
+        <text data-detail="fine" x="540" y="902" class="t-backend" font-size="7" text-anchor="middle">Express en Docker (arm64)</text>
         </g>
 
-        <g id="node-db" data-node-id="db" data-node-label="PostgreSQL 18" tabindex="0" role="button" aria-label="Enfocar PostgreSQL 18, Neon · us-east-1, Neon" aria-pressed="false" data-node-kind="database" data-node-sublabel="Neon · us-east-1" data-node-tag="Conexión con SSL" data-node-context="Neon">
-          <title>PostgreSQL 18 · Neon · us-east-1 · Neon · Conexión con SSL</title>
-          <rect x="460" y="1100" width="230" height="110" rx="6" class="c-mask"/>
-          <rect x="460" y="1100" width="230" height="110" rx="6" class="c-database" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(466 1106) scale(0.6875)">
+        <g id="node-rds" data-node-id="rds" data-node-label="RDS PostgreSQL 18" tabindex="0" role="button" aria-label="Enfocar RDS PostgreSQL 18, db.t4g.micro · 1 zona, AWS · us-east-2 (Ohio) › VPC" aria-pressed="false" data-node-kind="database" data-node-sublabel="db.t4g.micro · 1 zona" data-node-tag="Subred privada" data-node-context="AWS · us-east-2 (Ohio) › VPC">
+          <title>RDS PostgreSQL 18 · db.t4g.micro · 1 zona · AWS · us-east-2 (Ohio) › VPC · Subred privada</title>
+          <rect x="320" y="1020" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="320" y="1020" width="200" height="100" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(326 1026) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="575" y="1153" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">PostgreSQL 18</text>
-        <text data-detail="context" x="575" y="1169" class="t-muted" font-size="9" text-anchor="middle">Neon · us-east-1</text>
-        <text data-detail="fine" x="575" y="1202" class="t-database" font-size="7" text-anchor="middle">Conexión con SSL</text>
+          <text data-node-label="" data-detail-anchor="" x="420" y="1068" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RDS PostgreSQL 18</text>
+        <text data-detail="context" x="420" y="1084" class="t-muted" font-size="9" text-anchor="middle">db.t4g.micro · 1 zona</text>
+        <text data-detail="fine" x="420" y="1112" class="t-database" font-size="7" text-anchor="middle">Subred privada</text>
         </g>
 
-        <g id="node-fcm" data-node-id="fcm" data-node-label="Firebase" tabindex="0" role="button" aria-label="Enfocar Firebase, Cloud Messaging, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Cloud Messaging" data-node-tag="Push a Android" data-node-context="Componente de arquitectura">
-          <title>Firebase · Cloud Messaging · Componente de arquitectura · Push a Android</title>
-          <rect x="0" y="720" width="190" height="110" rx="6" class="c-mask"/>
-          <rect x="0" y="720" width="190" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(6 726) scale(0.6875)">
+        <g id="node-cache" data-node-id="cache" data-node-label="ElastiCache Valkey 8" tabindex="0" role="button" aria-label="Enfocar ElastiCache Valkey 8, cache.t4g.micro, AWS · us-east-2 (Ohio) › VPC" aria-pressed="false" data-node-kind="database" data-node-sublabel="cache.t4g.micro" data-node-tag="Caché y límites" data-node-context="AWS · us-east-2 (Ohio) › VPC">
+          <title>ElastiCache Valkey 8 · cache.t4g.micro · AWS · us-east-2 (Ohio) › VPC · Caché y límites</title>
+          <rect x="560" y="1020" width="200" height="100" rx="6" class="c-mask"/>
+          <rect x="560" y="1020" width="200" height="100" rx="6" class="c-database" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(566 1026) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="660" y="1068" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ElastiCache Valkey 8</text>
+        <text data-detail="context" x="660" y="1084" class="t-muted" font-size="9" text-anchor="middle">cache.t4g.micro</text>
+        <text data-detail="fine" x="660" y="1112" class="t-database" font-size="7" text-anchor="middle">Caché y límites</text>
+        </g>
+
+        <g id="node-ssm" data-node-id="ssm" data-node-label="SSM y Secrets Manager" tabindex="0" role="button" aria-label="Enfocar SSM y Secrets Manager, Se leen al arrancar, AWS · us-east-2 (Ohio)" aria-pressed="false" data-node-kind="security" data-node-sublabel="Se leen al arrancar" data-node-context="AWS · us-east-2 (Ohio)">
+          <title>SSM y Secrets Manager · Se leen al arrancar · AWS · us-east-2 (Ohio)</title>
+          <rect x="40" y="700" width="210" height="80" rx="6" class="c-mask"/>
+          <rect x="40" y="700" width="210" height="80" rx="6" class="c-security" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(46 706) scale(0.6875)">
+            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
+            <path d="m5.8 8 1.5 1.5 3-3"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="145" y="738" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">SSM y Secrets Manager</text>
+        <text data-detail="context" x="145" y="754" class="t-muted" font-size="9" text-anchor="middle">Se leen al arrancar</text>
+        </g>
+
+        <g id="node-ecr" data-node-id="ecr" data-node-label="ECR" tabindex="0" role="button" aria-label="Enfocar ECR, Imagen de la API, AWS · us-east-2 (Ohio)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Imagen de la API" data-node-context="AWS · us-east-2 (Ohio)">
+          <title>ECR · Imagen de la API · AWS · us-east-2 (Ohio)</title>
+          <rect x="40" y="810" width="210" height="80" rx="6" class="c-mask"/>
+          <rect x="40" y="810" width="210" height="80" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(46 816) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="145" y="848" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">ECR</text>
+        <text data-detail="context" x="145" y="864" class="t-muted" font-size="9" text-anchor="middle">Imagen de la API</text>
+        </g>
+
+        <g id="node-cw" data-node-id="cw" data-node-label="CloudWatch" tabindex="0" role="button" aria-label="Enfocar CloudWatch, Logs, panel y alarmas, AWS · us-east-2 (Ohio)" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Logs, panel y alarmas" data-node-context="AWS · us-east-2 (Ohio)">
+          <title>CloudWatch · Logs, panel y alarmas · AWS · us-east-2 (Ohio)</title>
+          <rect x="40" y="920" width="210" height="80" rx="6" class="c-mask"/>
+          <rect x="40" y="920" width="210" height="80" rx="6" class="c-cloud" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(46 926) scale(0.6875)">
+            <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="145" y="958" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CloudWatch</text>
+        <text data-detail="context" x="145" y="974" class="t-muted" font-size="9" text-anchor="middle">Logs, panel y alarmas</text>
+        </g>
+
+        <g id="node-cloudinary" data-node-id="cloudinary" data-node-label="Cloudinary" tabindex="0" role="button" aria-label="Enfocar Cloudinary, Fotografías, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Fotografías" data-node-context="Componente de arquitectura">
+          <title>Cloudinary · Fotografías · Componente de arquitectura</title>
+          <rect x="1020" y="640" width="180" height="80" rx="6" class="c-mask"/>
+          <rect x="1020" y="640" width="180" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1026 646) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="95" y="773" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase</text>
-        <text data-detail="context" x="95" y="789" class="t-muted" font-size="9" text-anchor="middle">Cloud Messaging</text>
-        <text data-detail="fine" x="95" y="822" class="t-external" font-size="7" text-anchor="middle">Push a Android</text>
+          <text data-node-label="" data-detail-anchor="" x="1110" y="678" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloudinary</text>
+        <text data-detail="context" x="1110" y="694" class="t-muted" font-size="9" text-anchor="middle">Fotografías</text>
         </g>
 
-        <g id="node-cloud" data-node-id="cloud" data-node-label="Cloudinary" tabindex="0" role="button" aria-label="Enfocar Cloudinary, Fotografías, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Fotografías" data-node-tag="Entrega autenticada" data-node-context="Componente de arquitectura">
-          <title>Cloudinary · Fotografías · Componente de arquitectura · Entrega autenticada</title>
-          <rect x="980" y="720" width="190" height="110" rx="6" class="c-mask"/>
-          <rect x="980" y="720" width="190" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(986 726) scale(0.6875)">
+        <g id="node-fcm" data-node-id="fcm" data-node-label="Firebase (FCM)" tabindex="0" role="button" aria-label="Enfocar Firebase (FCM), Push a Android, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Push a Android" data-node-context="Componente de arquitectura">
+          <title>Firebase (FCM) · Push a Android · Componente de arquitectura</title>
+          <rect x="1020" y="760" width="180" height="80" rx="6" class="c-mask"/>
+          <rect x="1020" y="760" width="180" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1026 766) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1075" y="773" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Cloudinary</text>
-        <text data-detail="context" x="1075" y="789" class="t-muted" font-size="9" text-anchor="middle">Fotografías</text>
-        <text data-detail="fine" x="1075" y="822" class="t-external" font-size="7" text-anchor="middle">Entrega autenticada</text>
+          <text data-node-label="" data-detail-anchor="" x="1110" y="798" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Firebase (FCM)</text>
+        <text data-detail="context" x="1110" y="814" class="t-muted" font-size="9" text-anchor="middle">Push a Android</text>
         </g>
 
-        <g id="node-gmail" data-node-id="gmail" data-node-label="Gmail API" tabindex="0" role="button" aria-label="Enfocar Gmail API, Correo, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Correo" data-node-tag="OAuth sobre HTTPS" data-node-context="Componente de arquitectura">
-          <title>Gmail API · Correo · Componente de arquitectura · OAuth sobre HTTPS</title>
-          <rect x="980" y="1100" width="190" height="110" rx="6" class="c-mask"/>
-          <rect x="980" y="1100" width="190" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(986 1106) scale(0.6875)">
+        <g id="node-gmail" data-node-id="gmail" data-node-label="Gmail API" tabindex="0" role="button" aria-label="Enfocar Gmail API, Correo, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Correo" data-node-context="Componente de arquitectura">
+          <title>Gmail API · Correo · Componente de arquitectura</title>
+          <rect x="1020" y="880" width="180" height="80" rx="6" class="c-mask"/>
+          <rect x="1020" y="880" width="180" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1026 886) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1075" y="1153" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Gmail API</text>
-        <text data-detail="context" x="1075" y="1169" class="t-muted" font-size="9" text-anchor="middle">Correo</text>
-        <text data-detail="fine" x="1075" y="1202" class="t-external" font-size="7" text-anchor="middle">OAuth sobre HTTPS</text>
+          <text data-node-label="" data-detail-anchor="" x="1110" y="918" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Gmail API</text>
+        <text data-detail="context" x="1110" y="934" class="t-muted" font-size="9" text-anchor="middle">Correo</text>
         </g>
 
-        <g id="node-osm" data-node-id="osm" data-node-label="OpenStreetMap" tabindex="0" role="button" aria-label="Enfocar OpenStreetMap, Teselas, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Teselas" data-node-tag="Mapa de web y app" data-node-context="Componente de arquitectura">
-          <title>OpenStreetMap · Teselas · Componente de arquitectura · Mapa de web y app</title>
-          <rect x="980" y="330" width="190" height="110" rx="6" class="c-mask"/>
-          <rect x="980" y="330" width="190" height="110" rx="6" class="c-external" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(986 336) scale(0.6875)">
+        <g id="node-gemini" data-node-id="gemini" data-node-label="Gemini" tabindex="0" role="button" aria-label="Enfocar Gemini, Asistente de redacción, Componente de arquitectura" aria-pressed="false" data-node-kind="external" data-node-sublabel="Asistente de redacción" data-node-context="Componente de arquitectura">
+          <title>Gemini · Asistente de redacción · Componente de arquitectura</title>
+          <rect x="1020" y="1000" width="180" height="80" rx="6" class="c-mask"/>
+          <rect x="1020" y="1000" width="180" height="80" rx="6" class="c-external" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1026 1006) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" data-detail-anchor="" x="1075" y="383" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OpenStreetMap</text>
-        <text data-detail="context" x="1075" y="399" class="t-muted" font-size="9" text-anchor="middle">Teselas</text>
-        <text data-detail="fine" x="1075" y="432" class="t-external" font-size="7" text-anchor="middle">Mapa de web y app</text>
+          <text data-node-label="" data-detail-anchor="" x="1110" y="1038" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Gemini</text>
+        <text data-detail="context" x="1110" y="1054" class="t-muted" font-size="9" text-anchor="middle">Asistente de redacción</text>
         </g>
 
         <!-- Connection labels -->
-        <g data-detail="context" data-edge-from="ciudadano" data-edge-to="releases" data-edge-label="Descarga la APK" data-edge-key="0" data-edge-id="ciudadano-releases">
-          <rect x="194" y="63" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="235" y="73" class="t-edge-default" font-size="8" text-anchor="middle">Descarga la APK</text>
+        <g data-detail="context" data-edge-from="ciudadano" data-edge-to="releases" data-edge-label="Descarga APK" data-edge-key="0" data-edge-id="ciudadano-releases">
+          <rect x="251.2" y="60" width="67.6" height="14" rx="3" class="c-mask"/>
+          <text x="285" y="70" class="t-edge-default" font-size="8" text-anchor="middle">Descarga APK</text>
         </g>
         <g data-detail="context" data-edge-from="ciudadano" data-edge-to="app" data-edge-label="Usa" data-edge-key="1" data-edge-id="ciudadano-app">
-          <rect x="354" y="223" width="30" height="14" rx="3" class="c-mask"/>
-          <text x="369" y="233" class="t-edge-default" font-size="8" text-anchor="middle">Usa</text>
+          <rect x="404" y="163" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="419" y="173" class="t-edge-default" font-size="8" text-anchor="middle">Usa</text>
         </g>
-        <g data-detail="context" data-edge-from="personal" data-edge-to="web" data-edge-label="Navegador [HTTPS]" data-edge-key="2" data-edge-id="personal-web">
-          <rect x="657.4000000000001" y="223" width="91.6" height="14" rx="3" class="c-mask"/>
-          <text x="703.2" y="233" class="t-edge-default" font-size="8" text-anchor="middle">Navegador [HTTPS]</text>
+        <g data-detail="context" data-edge-from="app" data-edge-to="cdn" data-edge-label="HTTPS /api/v1" data-edge-key="2" data-edge-id="app-cdn">
+          <rect x="450.3" y="325" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="486.5" y="335" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS /api/v1</text>
         </g>
-        <g data-detail="context" data-edge-from="app" data-edge-to="api" data-edge-label="HTTPS /api/v1" data-edge-key="3" data-edge-id="app-api">
-          <rect x="442.8" y="550" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="479" y="560" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS /api/v1</text>
+        <g data-detail="context" data-edge-from="personal" data-edge-to="cdn" data-edge-label="HTTPS" data-edge-key="3" data-edge-id="personal-cdn">
+          <rect x="606.5" y="240" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="623.5" y="250" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS</text>
         </g>
-        <g data-detail="context" data-edge-from="web" data-edge-to="api" data-edge-label="Reescritura /api/*" data-edge-key="4" data-edge-id="web-api">
-          <rect x="620.3" y="550" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="668.5" y="560" class="t-edge-default" font-size="8" text-anchor="middle">Reescritura /api/*</text>
+        <g data-detail="context" data-edge-from="dns" data-edge-to="cdn" data-edge-label="DNS y TLS" data-edge-key="4" data-edge-id="dns-cdn">
+          <rect x="293.4" y="420" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="320" y="430" class="t-edge-default" font-size="8" text-anchor="middle">DNS y TLS</text>
         </g>
-        <g data-detail="context" data-edge-from="web" data-edge-to="osm" data-edge-label="Teselas" data-edge-key="5" data-edge-id="web-osm">
-          <rect x="903.2" y="365" width="43.6" height="14" rx="3" class="c-mask"/>
-          <text x="925" y="375" class="t-edge-default" font-size="8" text-anchor="middle">Teselas</text>
+        <g data-detail="context" data-edge-from="cdn" data-edge-to="alb" data-edge-label="/api/*" data-edge-key="5" data-edge-id="cdn-alb">
+          <rect x="495.20000000000005" y="528" width="38.8" height="14" rx="3" class="c-mask"/>
+          <text x="514.6" y="538" class="t-edge-default" font-size="8" text-anchor="middle">/api/*</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="db" data-edge-label="SQL con SSL" data-edge-key="6" data-edge-id="api-db">
-          <rect x="506.20000000000005" y="968" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="537.6" y="978" class="t-edge-default" font-size="8" text-anchor="middle">SQL con SSL</text>
+        <g data-detail="context" data-edge-from="cdn" data-edge-to="s3" data-edge-label="Estáticos" data-edge-key="6" data-edge-id="cdn-s3">
+          <rect x="853.4" y="490" width="53.199999999999996" height="14" rx="3" class="c-mask"/>
+          <text x="880" y="500" class="t-edge-default" font-size="8" text-anchor="middle">Estáticos</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="fcm" data-edge-label="Solicita push" data-edge-key="7" data-edge-id="api-fcm">
-          <rect x="278.8" y="755" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="315" y="765" class="t-edge-default" font-size="8" text-anchor="middle">Solicita push</text>
+        <g data-detail="context" data-edge-from="alb" data-edge-to="api" data-edge-label="HTTP a la API" data-edge-key="7" data-edge-id="alb-api">
+          <rect x="461.6" y="708" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="497.8" y="718" class="t-edge-default" font-size="8" text-anchor="middle">HTTP a la API</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="cloud" data-edge-label="Fotografías" data-edge-key="8" data-edge-id="api-cloud">
-          <rect x="813.6" y="748" width="62.8" height="14" rx="3" class="c-mask"/>
-          <text x="845" y="758" class="t-edge-default" font-size="8" text-anchor="middle">Fotografías</text>
+        <g data-detail="context" data-edge-from="api" data-edge-to="rds" data-edge-label="SQL con TLS" data-edge-key="8" data-edge-id="api-rds">
+          <rect x="445.1" y="945" width="62.8" height="14" rx="3" class="c-mask"/>
+          <text x="476.5" y="955" class="t-edge-default" font-size="8" text-anchor="middle">SQL con TLS</text>
         </g>
-        <g data-detail="context" data-edge-from="api" data-edge-to="gmail" data-edge-label="Correo" data-edge-key="9" data-edge-id="api-gmail">
-          <rect x="825.6" y="948.5" width="38.8" height="14" rx="3" class="c-mask"/>
-          <text x="845" y="958.5" class="t-edge-default" font-size="8" text-anchor="middle">Correo</text>
+        <g data-detail="context" data-edge-from="api" data-edge-to="cache" data-edge-label="TLS" data-edge-key="9" data-edge-id="api-cache">
+          <rect x="588.5" y="945" width="30" height="14" rx="3" class="c-mask"/>
+          <text x="603.5" y="955" class="t-edge-default" font-size="8" text-anchor="middle">TLS</text>
         </g>
-        <g data-detail="context" data-edge-from="fcm" data-edge-to="app" data-edge-label="Entrega push" data-edge-key="10" data-edge-id="fcm-app">
-          <rect x="141.7" y="676" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="175.5" y="686" class="t-edge-dashed" font-size="8" text-anchor="middle">Entrega push</text>
+
+
+
+
+
+
+        <g data-detail="context" data-edge-from="api" data-edge-to="gemini" data-edge-label="HTTPS" data-edge-key="16" data-edge-id="api-gemini">
+          <rect x="757" y="928" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="774" y="938" class="t-edge-default" font-size="8" text-anchor="middle">HTTPS</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Vercel">
-          <rect data-graph-role="structural-frame-label-mask" x="619" y="310" width="42.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="623" y="323" class="t-cloud" font-size="9" font-weight="600">Vercel</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="AWS · us-east-2 (Ohio)">
+          <rect data-graph-role="structural-frame-label-mask" x="20" y="560" width="128.8" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="24" y="573" class="t-cloud" font-size="9" font-weight="600">AWS · us-east-2 (Ohio)</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Render">
-          <rect data-graph-role="structural-frame-label-mask" x="419" y="680" width="42.4" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="423" y="693" class="t-cloud" font-size="9" font-weight="600">Render</text>
-        </g>
-
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="2" data-composition-frame-kind="region" data-composition-frame-label="Neon">
-          <rect data-graph-role="structural-frame-label-mask" x="439" y="1080" width="31.599999999999998" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="443" y="1093" class="t-cloud" font-size="9" font-weight="600">Neon</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="security-group" data-composition-frame-label="VPC">
+          <rect data-graph-role="structural-frame-label-mask" x="312" y="560" width="30" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="316" y="573" class="t-security" font-size="9" font-weight="600">VPC</text>
         </g>
 
         <!-- Legend -->
         <g data-legend="" data-legend-bridge="">
-          <text x="40" y="1262" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
-          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Cliente" data-legend-x="40" data-legend-baseline="1282" data-legend-width="78">
-            <rect x="40" y="1273" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
-            <text x="62" y="1282" class="t-muted" font-size="10" font-weight="500">Cliente</text>
+          <text x="40" y="1172" class="t-primary" font-size="12" font-weight="650">Leyenda</text>
+          <g data-legend-semantic-kind="frontend" data-legend-kind="frontend" data-legend-label="Cliente y web" data-legend-x="40" data-legend-baseline="1192" data-legend-width="108">
+            <rect x="40" y="1183" width="16" height="10" rx="2.5" class="c-frontend" stroke-width="1"/>
+            <text x="62" y="1192" class="t-muted" font-size="10" font-weight="500">Cliente y web</text>
           </g>
-          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Backend" data-legend-x="140" data-legend-baseline="1282" data-legend-width="78">
-            <rect x="140" y="1273" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="162" y="1282" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <g data-legend-semantic-kind="backend" data-legend-kind="backend" data-legend-label="Cómputo" data-legend-x="170" data-legend-baseline="1192" data-legend-width="78">
+            <rect x="170" y="1183" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="192" y="1192" class="t-muted" font-size="10" font-weight="500">Cómputo</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Datos" data-legend-x="240" data-legend-baseline="1282" data-legend-width="68">
-            <rect x="240" y="1273" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="262" y="1282" class="t-muted" font-size="10" font-weight="500">Datos</text>
+          <g data-legend-semantic-kind="database" data-legend-kind="database" data-legend-label="Datos" data-legend-x="270" data-legend-baseline="1192" data-legend-width="68">
+            <rect x="270" y="1183" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="292" y="1192" class="t-muted" font-size="10" font-weight="500">Datos</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Persona o servicio externo" data-legend-x="330" data-legend-baseline="1282" data-legend-width="172">
-            <rect x="330" y="1273" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="352" y="1282" class="t-muted" font-size="10" font-weight="500">Persona o servicio externo</text>
+          <g data-legend-semantic-kind="cloud" data-legend-kind="cloud" data-legend-label="Servicio de AWS" data-legend-x="360" data-legend-baseline="1192" data-legend-width="118">
+            <rect x="360" y="1183" width="16" height="10" rx="2.5" class="c-cloud" stroke-width="1"/>
+            <text x="382" y="1192" class="t-muted" font-size="10" font-weight="500">Servicio de AWS</text>
+          </g>
+          <g data-legend-semantic-kind="security" data-legend-kind="security" data-legend-label="Borde y seguridad" data-legend-x="500" data-legend-baseline="1192" data-legend-width="128">
+            <rect x="500" y="1183" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="522" y="1192" class="t-muted" font-size="10" font-weight="500">Borde y seguridad</text>
+          </g>
+          <g data-legend-semantic-kind="external" data-legend-kind="external" data-legend-label="Persona o servicio externo" data-legend-x="650" data-legend-baseline="1192" data-legend-width="172">
+            <rect x="650" y="1183" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="672" y="1192" class="t-muted" font-size="10" font-weight="500">Persona o servicio externo</text>
           </g>
         </g>
       </svg>
@@ -5474,8 +5586,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Publicado</h3>
         </div>
         <ul>
-          <li>Web: ayni-safe-app.vercel.app. API: aynisafe-api.onrender.com.</li>
-          <li>APK v1.0.0 en GitHub Releases.</li>
+          <li>https://aynisafe.online (panel, portada y API).</li>
+          <li>APK v1.1.0 en GitHub Releases.</li>
+          <li>Terraform; despliegue con GitHub Actions (OIDC).</li>
         </ul>
       </div>
 
@@ -5485,8 +5598,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Límites</h3>
         </div>
         <ul>
-          <li>Planes gratuitos, una instancia, sin Redis. La API se suspende sin tráfico.</li>
-          <li>Correo y push desde producción siguen sin verificar.</li>
+          <li>Base de datos y caché en una sola zona.</li>
+          <li>Sin NAT: las EC2 salen con IP pública y solo aceptan al ALB.</li>
+          <li>Web y app cargan teselas de OpenStreetMap.</li>
         </ul>
       </div>
     </div>
